@@ -1,0 +1,1307 @@
+{
+  "schema_version": "0.1.0",
+  "as_of": "2026-12-07",
+  "status": "draft_source_checked_not_approved_CSA_policy",
+  "description": "Selected publicly announced PQC migration milestones. Source-linked synthesis, not a prediction of security, completion or universal legal obligation.",
+  "sources": {
+    "cf-roadmap": {
+      "publisher": "Cloudflare",
+      "title": "Cloudflare targets 2029 for full post-quantum security",
+      "url": "https://blog.cloudflare.com/post-quantum-roadmap/",
+      "published": "2026-04-07",
+      "type": "primary"
+    },
+    "cf-ap": {
+      "publisher": "Associated Press",
+      "title": "Tech companies back US call to upgrade digital security systems as AI fears mount",
+      "url": "https://apnews.com/article/a3b2a091e71e6ab8c166fe07f1cbe0cf",
+      "published": "2026-12-03",
+      "type": "secondary"
+    },
+    "cf-bi": {
+      "publisher": "Business Insider",
+      "title": "Tech leaders and the NSA issue stark new warning about AI cracking encryption",
+      "url": "https://www.businessinsider.com/cryptography-encryption-upgrade-nsa-ai-anthropic-openai-apple-google-2026-12",
+      "published": "2026-12-03",
+      "type": "secondary"
+    },
+    "google": {
+      "publisher": "Google Cloud",
+      "title": "PQC in Plaintext: Google Cloud’s post-quantum cryptography roadmap",
+      "url": "https://cloud.google.com/blog/products/identity-security/pqc-in-plaintext-google-clouds-post-quantum-cryptography-roadmap",
+      "published": "2026-08-11",
+      "type": "primary"
+    },
+    "ca": {
+      "publisher": "Treasury Board of Canada Secretariat",
+      "title": "Migrating the Government of Canada to Post-Quantum Cryptography: Security Policy Implementation Notice",
+      "url": "https://www.canada.ca/en/government/system/digital-government/policies-standards/spin/migrating-government-canada-post-quantum-cryptography.html",
+      "published": "2025-10-09",
+      "type": "primary"
+    },
+    "ca-roadmap": {
+      "publisher": "Canadian Centre for Cyber Security",
+      "title": "Roadmap for the migration to post-quantum cryptography for the Government of Canada (ITSM.40.001)",
+      "url": "https://www.cyber.gc.ca/en/guidance/roadmap-migration-post-quantum-cryptography-government-canada-itsm40001",
+      "published": null,
+      "type": "primary"
+    },
+    "uk": {
+      "publisher": "UK NCSC",
+      "title": "Timelines for migration to post-quantum cryptography",
+      "url": "https://www.ncsc.gov.uk/guidance/pqc-migration-timelines",
+      "published": "2025-03-20",
+      "type": "primary"
+    },
+    "uk-dec": {
+      "publisher": "UK NCSC",
+      "title": "NCSC advises urgent action on migration to post-quantum cryptography",
+      "url": "https://www.ncsc.gov.uk/news/ncsc-advises-urgent-action-on-migration-to-post-quantum-cryptography",
+      "published": "2026-12-02",
+      "type": "primary"
+    },
+    "au": {
+      "publisher": "Australian Signals Directorate",
+      "title": "Planning for post-quantum cryptography",
+      "url": "https://www.cyber.gov.au/publication/planning-for-post-quantum-cryptography",
+      "published": "2022-07-06",
+      "last_updated": "2025-09-22",
+      "type": "primary",
+      "updated": "2025-09-22"
+    },
+    "eu": {
+      "publisher": "European Commission",
+      "title": "Post-Quantum Cryptography",
+      "url": "https://digital-strategy.ec.europa.eu/en/policies/post-quantum-cryptography",
+      "published": null,
+      "type": "primary"
+    },
+    "eu-roadmap": {
+      "publisher": "EU Member States / NIS Cooperation Group",
+      "title": "A Coordinated Implementation Roadmap for the Transition to Post-Quantum Cryptography",
+      "url": "https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography",
+      "published": "2025-06-23",
+      "type": "primary"
+    },
+    "omb": {
+      "publisher": "US Office of Management and Budget",
+      "title": "M-26-15 Execution of the Migration to Post-Quantum Cryptography",
+      "url": "https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf",
+      "published": "2026-06-24",
+      "type": "primary"
+    },
+    "nsa": {
+      "publisher": "NSA",
+      "title": "NSA Announces Post-Quantum Cryptography Measures to Safeguard National Security Systems Against Quantum Computing Threats",
+      "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/article/4615285/nsa-announces-post-quantum-cryptography-measures-to-safeguard-national-security/",
+      "published": "2026-10-01",
+      "type": "primary"
+    },
+    "nist-ir8547": {
+      "publisher": "NIST",
+      "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final)",
+      "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+      "document_url": "https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf",
+      "published": "2026-10-27",
+      "type": "primary"
+    },
+    "cf-quantum-leap": {
+      "publisher": "Cloudflare",
+      "title": "Project Quantum Leap: Cloudflare will be fully post-quantum in 2027",
+      "url": "https://blog.cloudflare.com/project-quantum-leap/",
+      "published": "2026-12-03",
+      "type": "primary"
+    },
+    "us-eo-14412": {
+      "publisher": "White House",
+      "title": "Executive Order 14412: Securing the Nation Against Advanced Cryptographic Attacks",
+      "url": "https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/",
+      "published": "2026-06-22",
+      "type": "primary"
+    },
+    "us-joint-dec2": {
+      "publisher": "ONCD / NSA / CISA",
+      "title": "Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities",
+      "url": "https://www.whitehouse.gov/wp-content/uploads/2026/12/Encryption-Statement.pdf",
+      "published": "2026-12-02",
+      "type": "primary",
+      "notes": "Reiterates acceleration and references EO 14412; does not itself set a new dated deadline or identify a demonstrated practical universal break."
+    },
+    "eu-quantum-act": {
+      "publisher": "European Commission",
+      "title": "COM(2026) 965 final — proposed Quantum Act",
+      "url": "https://publications.europa.eu/resource/cellar/a4c2f277-e8b5-11f1-b745-01aa75ed71a1.0001.02/DOC_1",
+      "published": "2026-11-25",
+      "type": "primary",
+      "notes": "Recital 31 restates EU roadmap; Articles 21 and 24 concern procurement and migration. Proposal, not enacted law."
+    },
+    "de-roadmap": {
+      "publisher": "BMDS / BMI / BSI",
+      "title": "Nationale Umsetzung der EU-Roadmap zur Umstellung auf Post-Quanten-Kryptografie",
+      "url": "https://www.publikationen-bundesregierung.de/pp-de/publikationssuche/post-quanten-kryptografie-2456584",
+      "published": "2026-09-11",
+      "type": "primary",
+      "notes": "Document date; official catalog accessed, document text checked via mirror. Official PDF and mirror page rendering unavailable."
+    },
+    "de-roadmap-mirror": {
+      "publisher": "BMDS / BMI / BSI (document mirror)",
+      "title": "National implementation of the EU roadmap — original German document mirrored by Publicnow",
+      "url": "https://docs.publicnow.com/viewDoc?filename=99417%5CEXT%5C4DF02805DAF9D09118ADAC0C96099C236B9147A7_914D01611A759FAAF0158D4105B4173FC4F9411D.PDF",
+      "published": "2026-09-11",
+      "type": "primary_document_mirror",
+      "notes": "Text of §§3–4 checked; page image unavailable."
+    },
+    "fr-anssi": {
+      "publisher": "ANSSI",
+      "title": "Post-quantum cryptography (PQC)",
+      "url": "https://cyber.gouv.fr/en/technological-and-cybersecurity-challenges/post-quantum-cryptography/",
+      "published": null,
+      "type": "primary",
+      "notes": "Qualification objective and renewal-cycle guidance; not blanket legal mandates."
+    },
+    "nl-ncsc": {
+      "publisher": "NCSC Netherlands",
+      "title": "Quantumveilige cryptografie",
+      "url": "https://www.ncsc.nl/quantumveilige-cryptografie",
+      "published": null,
+      "type": "primary",
+      "notes": "Risk analysis and practical guidance; no dated national completion target established here."
+    },
+    "dk-roadmap": {
+      "publisher": "Kvantesikker",
+      "title": "National roadmap for the transition to quantum-secure cryptography",
+      "url": "https://kvantesikker.dk/roadmap-for-the-transition-to-quantum-secure-cryptography-english/",
+      "published": null,
+      "type": "primary",
+      "notes": "Linked by European Commission national implementation page; document milestones need separate verification."
+    },
+    "g7-call": {
+      "publisher": "G7 Cybersecurity Working Group / ANSSI",
+      "title": "Preparing for the Post-Quantum Era: A Call to Action",
+      "url": "https://cyber.gouv.fr/en/publications/jointly-led-international-publications/preparing-for-the-post-quantum-era-a-call-to-action/",
+      "published": "2026-09-03",
+      "type": "primary",
+      "notes": "Calls for early action; no fixed date asserted here."
+    },
+    "eccg-acm3": {
+      "publisher": "European Cybersecurity Certification Group",
+      "title": "Agreed Cryptographic Mechanisms v3.0",
+      "url": "https://certification.enisa.europa.eu/document/download/66de2afa-4863-4115-8253-855a557b6967_en?filename=202612-eccg-acm-3.0.pdf",
+      "published": "2026-12",
+      "type": "primary",
+      "notes": "Certification mechanism reference; not an enterprise migration deadline. Indexed text checked, page rendering unavailable."
+    },
+    "ms-2025": {
+      "publisher": "Microsoft",
+      "title": "Quantum-safe security: Progress towards next-generation cryptography",
+      "url": "https://www.microsoft.com/en-us/security/blog/2025/08/20/quantum-safe-security-progress-towards-next-generation-cryptography/",
+      "published": "2025-08-20",
+      "type": "primary",
+      "notes": "Company-wide transition goal 2033; early adoption 2029."
+    },
+    "ms-2026": {
+      "publisher": "Microsoft",
+      "title": "Accelerating the quantum-safe timeline",
+      "url": "https://www.microsoft.com/en-us/security/blog/2026/06/30/microsoft-advances-quantum-safe-security-as-the-risk-timeline-shifts/",
+      "published": "2026-06-30",
+      "type": "primary",
+      "notes": "Cites quantum R&D and government guidance; predates December disclosures."
+    },
+    "tencent-roadmap": {
+      "publisher": "Tencent Cloud",
+      "title": "Tencent Cloud Post-Quantum Cryptography Migration Roadmap",
+      "url": "https://pqc.tencent.com/en/articles/tencent-cloud-pqc-migration-roadmap/",
+      "published": "2026-11-18",
+      "type": "primary",
+      "notes": "Plans subject to change, not SLA or contractual feature commitment; long-lived trust assets continue migration."
+    },
+    "aws-dec2": {
+      "publisher": "AWS",
+      "title": "Accelerating the adoption of post-quantum cryptography",
+      "url": "https://aws.amazon.com/blogs/security/accelerating-the-adoption-of-post-quantum-cryptography/",
+      "published": "2026-12-02",
+      "type": "primary",
+      "notes": "Accelerating API endpoint migration; no completion date specified."
+    },
+    "aws-readiness": {
+      "publisher": "AWS",
+      "title": "Post-Quantum Confidentiality Readiness on AWS",
+      "url": "https://aws.amazon.com/security/post-quantum-cryptography/aws-pq-readiness-confidentiality/",
+      "published": null,
+      "type": "primary",
+      "notes": "Living service-level capability matrix; shared responsibility; not an overall deadline."
+    },
+    "aws-lc": {
+      "publisher": "AWS",
+      "title": "Make post-quantum cryptography updates routine with AWS-LC",
+      "url": "https://aws.amazon.com/blogs/security/make-post-quantum-cryptography-updates-routine-with-aws-lc/",
+      "published": "2026-11-25",
+      "type": "primary",
+      "notes": "Cryptographic agility and engineering approach."
+    },
+    "nsa-cnsa2-faq": {
+      "publisher": "NSA",
+      "title": "The Commercial National Security Algorithm Suite 2.0 and Quantum Computing FAQ (version 2.1)",
+      "url": "https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF",
+      "published": "2024-12",
+      "type": "primary"
+    }
+  },
+  "milestones": [
+    {
+      "id": "cf-2029",
+      "organization": "Cloudflare",
+      "target_year": 2029,
+      "date_precision": "year",
+      "target_date": null,
+      "milestone_type": "full_readiness",
+      "scope": "Entire Cloudflare product suite, including authentication",
+      "authority_type": "vendor_target",
+      "summary": "Published target for full post-quantum security.",
+      "source_ids": [
+        "cf-roadmap"
+      ],
+      "source_location": "Cloudflare’s roadmap to full post-quantum security",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "revision_status": "superseded",
+      "announced_on": "2026-04-07",
+      "target_evidence_date": "2026-04-07",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "cf-roadmap"
+    },
+    {
+      "id": "cf-2027-reported",
+      "organization": "Cloudflare",
+      "target_year": 2027,
+      "date_precision": "year",
+      "target_date": null,
+      "milestone_type": "full_readiness",
+      "scope": "Reported company-wide transition; exact revised scope awaits primary confirmation",
+      "authority_type": "vendor_target",
+      "summary": "AP and Business Insider report acceleration from 2029 to 2027.",
+      "source_ids": [
+        "cf-ap",
+        "cf-bi"
+      ],
+      "source_location": "December 3 reporting",
+      "evidence_status": "secondary_reported",
+      "reviewed_on": "2026-12-03",
+      "revision_status": "confirmed_by_primary_source",
+      "previous_milestone_id": "cf-2029",
+      "notes": "Historical secondary report; see cf-2027-confirmed for primary confirmation. Do not count twice.",
+      "target_evidence_date": "2026-12-03",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "cf-ap"
+    },
+    {
+      "id": "cf-2027-mtc",
+      "organization": "Cloudflare",
+      "target_year": 2027,
+      "date_precision": "mid_year",
+      "target_date": null,
+      "milestone_type": "authentication",
+      "scope": "Visitor-to-Cloudflare connections",
+      "authority_type": "vendor_target",
+      "summary": "Support post-quantum server authentication on visitor connections, using Merkle Tree Certificates.",
+      "source_ids": [
+        "cf-roadmap"
+      ],
+      "source_location": "Roadmap diagram",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "revision_status": "earlier_roadmap",
+      "target_evidence_date": "2026-04-07",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "cf-roadmap",
+      "announced_on": "2026-04-07"
+    },
+    {
+      "id": "google-2027",
+      "organization": "Google Cloud",
+      "target_year": 2027,
+      "date_precision": "end_of_year",
+      "target_date": null,
+      "milestone_type": "confidentiality",
+      "scope": "Google Cloud roadmap SNDL mitigation workstream",
+      "authority_type": "vendor_target",
+      "summary": "Complete targeted retrospective-decryption mitigations.",
+      "source_ids": [
+        "google"
+      ],
+      "source_location": "Domain 1 roadmap",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "target_evidence_date": "2026-08-11",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "google",
+      "announced_on": "2026-08-11"
+    },
+    {
+      "id": "google-2028",
+      "organization": "Google Cloud",
+      "target_year": 2028,
+      "date_precision": "end_of_year",
+      "target_date": null,
+      "milestone_type": "authentication",
+      "scope": "Google Cloud integrity and foundational key management workstreams",
+      "authority_type": "vendor_target",
+      "summary": "Target integrity, non-repudiation, key management and foundational upgrades.",
+      "source_ids": [
+        "google"
+      ],
+      "source_location": "Domains 2 and 3 roadmaps",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "target_evidence_date": "2026-08-11",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "google",
+      "announced_on": "2026-08-11"
+    },
+    {
+      "id": "google-2029",
+      "organization": "Google Cloud",
+      "target_year": 2029,
+      "date_precision": "year",
+      "target_date": null,
+      "milestone_type": "broad_readiness",
+      "scope": "Cloud provider infrastructure and services; customer responsibilities separate",
+      "authority_type": "vendor_target",
+      "summary": "Target broad PQC readiness; some physical components may transition later.",
+      "source_ids": [
+        "google"
+      ],
+      "source_location": "Our strategy; shared responsibility",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "target_evidence_date": "2026-08-11",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "google",
+      "announced_on": "2026-08-11"
+    },
+    {
+      "id": "ca-2026",
+      "organization": "Canada federal",
+      "target_year": 2026,
+      "date_precision": "day",
+      "target_date": "2026-04-01",
+      "milestone_type": "planning",
+      "scope": "Canadian federal departmental and enterprise IT, up to Protected B; classified/Protected C handled separately",
+      "authority_type": "government_policy",
+      "summary": "Initial plans, annual progress reporting and PQC-related procurement clauses.",
+      "source_ids": [
+        "ca"
+      ],
+      "source_location": "§6.1; §6.3.1",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "target_evidence_date": "2025-10-09",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "ca"
+    },
+    {
+      "id": "ca-2027",
+      "organization": "Canada federal",
+      "target_year": 2027,
+      "date_precision": "day",
+      "target_date": "2027-04-01",
+      "milestone_type": "planning",
+      "scope": "Canadian federal departmental and enterprise IT, up to Protected B; classified/Protected C handled separately",
+      "authority_type": "government_policy",
+      "summary": "Update migration plans for the identification phase.",
+      "source_ids": [
+        "ca"
+      ],
+      "source_location": "§6.2.1–2",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "target_evidence_date": "2025-10-09",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "ca"
+    },
+    {
+      "id": "ca-2028",
+      "organization": "Canada federal",
+      "target_year": 2028,
+      "date_precision": "day",
+      "target_date": "2028-04-01",
+      "milestone_type": "inventory_and_start",
+      "scope": "Canadian federal departmental and enterprise IT, up to Protected B; classified/Protected C handled separately",
+      "authority_type": "government_policy",
+      "summary": "Update system inventories, identify priority systems and begin transition.",
+      "source_ids": [
+        "ca"
+      ],
+      "source_location": "§6.2.3–5; §6.3.2–5",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "target_evidence_date": "2025-10-09",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "ca"
+    },
+    {
+      "id": "ca-2031",
+      "organization": "Canada federal",
+      "target_year": 2031,
+      "date_precision": "end_of_year",
+      "target_date": null,
+      "milestone_type": "priority_completion",
+      "scope": "Canadian federal departmental and enterprise IT, up to Protected B; classified/Protected C handled separately",
+      "authority_type": "government_policy",
+      "summary": "Complete high-priority migration.",
+      "source_ids": [
+        "ca",
+        "ca-roadmap"
+      ],
+      "source_location": "SPIN §6.3.6; roadmap §4",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "target_evidence_date": "2025-10-09",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "ca"
+    },
+    {
+      "id": "ca-2035",
+      "organization": "Canada federal",
+      "target_year": 2035,
+      "date_precision": "end_of_year",
+      "target_date": null,
+      "milestone_type": "remaining_completion",
+      "scope": "Canadian federal departmental and enterprise IT, up to Protected B; classified/Protected C handled separately",
+      "authority_type": "government_policy",
+      "summary": "Complete remaining migration; roadmap requires mitigation of quantum-vulnerable mechanisms, not mere support.",
+      "source_ids": [
+        "ca",
+        "ca-roadmap"
+      ],
+      "source_location": "SPIN §6.3.7; roadmap §4",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "target_evidence_date": "2025-10-09",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "ca"
+    },
+    {
+      "id": "uk-2028",
+      "organization": "UK NCSC",
+      "target_year": 2028,
+      "date_precision": "year",
+      "target_date": null,
+      "milestone_type": "planning",
+      "scope": "UK organizations; especially large organizations, critical infrastructure and bespoke IT",
+      "authority_type": "advisory_guidance",
+      "summary": "Finish discovery and initial migration planning.",
+      "source_ids": [
+        "uk"
+      ],
+      "source_location": "Recommended timeline",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "target_evidence_date": "2025-03-20",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "uk"
+    },
+    {
+      "id": "uk-2031",
+      "organization": "UK NCSC",
+      "target_year": 2031,
+      "date_precision": "year",
+      "target_date": null,
+      "milestone_type": "priority_completion",
+      "scope": "UK organizations; especially large organizations, critical infrastructure and bespoke IT",
+      "authority_type": "advisory_guidance",
+      "summary": "Finish highest-priority activities.",
+      "source_ids": [
+        "uk"
+      ],
+      "source_location": "Recommended timeline",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "revision_status": "clarified_by_later_statement",
+      "target_evidence_date": "2025-03-20",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "uk"
+    },
+    {
+      "id": "uk-2031-jan",
+      "organization": "UK NCSC",
+      "target_year": 2031,
+      "date_precision": "day",
+      "target_date": "2031-01-01",
+      "milestone_type": "priority_completion",
+      "scope": "UK organizations; especially large organizations, critical infrastructure and bespoke IT",
+      "authority_type": "advisory_guidance",
+      "summary": "December 2 statement explicitly focuses on completing highest-priority actions by January 1, 2031.",
+      "source_ids": [
+        "uk-dec",
+        "uk"
+      ],
+      "source_location": "December 2 CEO statement",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "revision_status": "clarification",
+      "previous_milestone_id": "uk-2031",
+      "target_evidence_date": "2026-12-02",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "uk-dec"
+    },
+    {
+      "id": "uk-2035",
+      "organization": "UK NCSC",
+      "target_year": 2035,
+      "date_precision": "year",
+      "target_date": null,
+      "milestone_type": "remaining_completion",
+      "scope": "UK organizations; especially large organizations, critical infrastructure and bespoke IT",
+      "authority_type": "advisory_guidance",
+      "summary": "Complete PQC migration, with recognition of difficult residual technologies.",
+      "source_ids": [
+        "uk"
+      ],
+      "source_location": "Recommended timeline",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "target_evidence_date": "2025-03-20",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "uk"
+    },
+    {
+      "id": "au-2026",
+      "organization": "Australia ASD",
+      "target_year": 2026,
+      "date_precision": "end_of_year",
+      "target_date": null,
+      "milestone_type": "planning",
+      "scope": "Organizations relying on traditional asymmetric cryptography; ASD ISM guidance",
+      "authority_type": "advisory_guidance",
+      "summary": "Refined transition plan.",
+      "source_ids": [
+        "au"
+      ],
+      "source_location": "Transition milestones",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "target_evidence_date": "2025-09-22",
+      "target_evidence_date_type": "source_update",
+      "target_evidence_source_id": "au"
+    },
+    {
+      "id": "au-2028",
+      "organization": "Australia ASD",
+      "target_year": 2028,
+      "date_precision": "end_of_year",
+      "target_date": null,
+      "milestone_type": "priority_start",
+      "scope": "Organizations relying on traditional asymmetric cryptography; ASD ISM guidance",
+      "authority_type": "advisory_guidance",
+      "summary": "Start transition with critical systems and sensitive data.",
+      "source_ids": [
+        "au"
+      ],
+      "source_location": "Transition milestones",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "target_evidence_date": "2025-09-22",
+      "target_evidence_date_type": "source_update",
+      "target_evidence_source_id": "au"
+    },
+    {
+      "id": "au-2030",
+      "organization": "Australia ASD",
+      "target_year": 2030,
+      "date_precision": "end_of_year",
+      "target_date": null,
+      "milestone_type": "full_migration",
+      "scope": "Organizations relying on traditional asymmetric cryptography; ASD ISM guidance",
+      "authority_type": "advisory_guidance",
+      "summary": "Complete transition and cease traditional asymmetric cryptography under ISM recommendation.",
+      "source_ids": [
+        "au"
+      ],
+      "source_location": "Transition timeline and milestones",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "target_evidence_date": "2025-09-22",
+      "target_evidence_date_type": "source_update",
+      "target_evidence_source_id": "au"
+    },
+    {
+      "id": "eu-2026",
+      "organization": "European Union",
+      "target_year": 2026,
+      "date_precision": "end_of_year",
+      "target_date": null,
+      "milestone_type": "transition_start",
+      "scope": "EU Member States, coordinated roadmap",
+      "authority_type": "advisory_guidance",
+      "summary": "Start transition to PQC.",
+      "source_ids": [
+        "eu",
+        "eu-roadmap"
+      ],
+      "source_location": "European Commission PQC policy",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "target_evidence_date": "2025-06-23",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "eu-roadmap"
+    },
+    {
+      "id": "eu-2030",
+      "organization": "European Union",
+      "target_year": 2030,
+      "date_precision": "end_of_year",
+      "target_date": null,
+      "milestone_type": "priority_completion",
+      "scope": "High-risk use cases under EU coordinated roadmap",
+      "authority_type": "advisory_guidance",
+      "summary": "Transition protection of high-risk use cases as soon as possible, by end of 2030.",
+      "source_ids": [
+        "eu",
+        "eu-roadmap"
+      ],
+      "source_location": "European Commission PQC policy",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "target_evidence_date": "2025-06-23",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "eu-roadmap"
+    },
+    {
+      "id": "us-2030",
+      "organization": "US federal (OMB)",
+      "target_year": 2030,
+      "date_precision": "day",
+      "target_date": "2030-12-31",
+      "milestone_type": "priority_key_establishment",
+      "scope": "US federal agencies, excluding national security systems; prioritized high-impact systems, HVAs, sensitive or particularly exposed systems",
+      "authority_type": "government_policy",
+      "summary": "Phase 3: transition priority systems to PQC key establishment; overall risk mitigation objective by December 31, 2030.",
+      "source_ids": [
+        "omb",
+        "us-eo-14412"
+      ],
+      "source_location": "§3.A and §3.D, pages 2, 4–5; EO 14412 §4(b)(ii)",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "target_evidence_date": "2026-06-22",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "us-eo-14412"
+    },
+    {
+      "id": "us-2031",
+      "organization": "US federal (OMB)",
+      "target_year": 2031,
+      "date_precision": "day",
+      "target_date": "2031-12-31",
+      "milestone_type": "priority_signatures",
+      "scope": "US federal agencies, excluding national security systems; prioritized high-impact systems, HVAs, sensitive or particularly exposed systems",
+      "authority_type": "government_policy",
+      "summary": "Phase 4: transition priority systems to PQC signatures.",
+      "source_ids": [
+        "omb",
+        "us-eo-14412"
+      ],
+      "source_location": "§3.D, page 5; EO 14412 §4(b)(iii)",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "target_evidence_date": "2026-06-22",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "us-eo-14412"
+    },
+    {
+      "id": "us-2035",
+      "organization": "US federal (OMB)",
+      "target_year": 2035,
+      "date_precision": "year",
+      "target_date": null,
+      "milestone_type": "remaining_completion",
+      "scope": "US federal agencies, excluding national security systems",
+      "authority_type": "government_policy",
+      "summary": "Phase 5: complete remaining migrations considering risk and commercial availability.",
+      "source_ids": [
+        "omb"
+      ],
+      "source_location": "§3.D, page 5",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "target_evidence_date": "2026-06-24",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "omb"
+    },
+    {
+      "id": "nss-2027",
+      "organization": "US NSA / NSS",
+      "target_year": 2027,
+      "date_precision": "year",
+      "target_date": null,
+      "milestone_type": "new_system_capability",
+      "scope": "New commercial National Security Systems",
+      "authority_type": "government_policy",
+      "summary": "Starting in 2027, new commercial NSS must support quantum-resistant algorithms.",
+      "source_ids": [
+        "nsa"
+      ],
+      "source_location": "October 1 press release",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "target_evidence_date": "2026-10-01",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "nsa"
+    },
+    {
+      "id": "nss-2030",
+      "organization": "US NSA / NSS",
+      "target_year": 2030,
+      "date_precision": "year",
+      "target_date": null,
+      "milestone_type": "legacy_retirement",
+      "scope": "Legacy NSS unable to support quantum-resilient algorithms",
+      "authority_type": "government_policy",
+      "summary": "Phase out incompatible legacy systems by 2030.",
+      "source_ids": [
+        "nsa"
+      ],
+      "source_location": "October 1 press release",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "target_evidence_date": "2026-10-01",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "nsa"
+    },
+    {
+      "id": "nss-2031",
+      "organization": "US NSA / NSS",
+      "target_year": 2031,
+      "date_precision": "day",
+      "target_date": "2031-12-31",
+      "milestone_type": "mandatory_use",
+      "scope": "National Security Systems under CNSSP 15; \"unless otherwise noted\"",
+      "authority_type": "government_policy",
+      "summary": "CNSA 2.0 algorithms are mandated for use by December 31, 2031, unless otherwise noted.",
+      "source_ids": [
+        "nsa-cnsa2-faq"
+      ],
+      "source_location": "CNSA 2.0 FAQ v2.1 (December 2024), CNSSP 15 answer",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-07",
+      "target_evidence_date": "2024-12",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "nsa-cnsa2-faq"
+    },
+    {
+      "id": "nist-2030",
+      "organization": "NIST",
+      "target_year": 2030,
+      "date_precision": "end_of_year",
+      "target_date": null,
+      "milestone_type": "standards_deprecation",
+      "scope": "Quantum-vulnerable public-key signatures and key-establishment schemes under NIST standards and guidelines; earlier application-specific requirements may apply",
+      "authority_type": "standards_transition",
+      "summary": "Deprecate quantum-vulnerable public-key signature and key-establishment algorithms after 2030.",
+      "source_ids": [
+        "nist-ir8547"
+      ],
+      "source_location": "IR 8547 §§4.1.1–4.1.2, tables 2 and 4",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "notes": "The status changes after the stated year. Not an enterprise migration deadline or universal statutory obligation.",
+      "target_evidence_date": "2026-10-27",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "nist-ir8547"
+    },
+    {
+      "id": "nist-2035",
+      "organization": "NIST",
+      "target_year": 2035,
+      "date_precision": "end_of_year",
+      "target_date": null,
+      "milestone_type": "standards_disallowance",
+      "scope": "Quantum-vulnerable public-key signatures and key-establishment schemes under NIST standards and guidelines; earlier application-specific requirements may apply",
+      "authority_type": "standards_transition",
+      "summary": "Disallow use of quantum-vulnerable public-key signature and key-establishment algorithms under NIST standards after 2035.",
+      "source_ids": [
+        "nist-ir8547"
+      ],
+      "source_location": "IR 8547 §§4.1.1–4.1.2, tables 2 and 4",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "notes": "The status changes after the stated year. Not an enterprise migration deadline or universal statutory obligation.",
+      "target_evidence_date": "2026-10-27",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "nist-ir8547"
+    },
+    {
+      "id": "cf-2027-confirmed",
+      "organization": "Cloudflare",
+      "target_year": 2027,
+      "date_precision": "end_of_year",
+      "target_date": null,
+      "milestone_type": "full_readiness",
+      "scope": "All Cloudflare products and internal infrastructure; critical vendors required to protect Cloudflare data with PQC",
+      "authority_type": "vendor_target",
+      "summary": "Revised target: all products and internal infrastructure fully post-quantum by end-2027.",
+      "source_ids": [
+        "cf-quantum-leap"
+      ],
+      "source_location": "New timeline, 2027",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "revision_status": "revised_target",
+      "previous_milestone_id": "cf-2029",
+      "notes": "Target, not evidence of achieved deployment or readiness of all third-party clients.",
+      "announced_on": "2026-12-03",
+      "stated_drivers": [
+        "AI-accelerated research",
+        "Cloudflare's own recent risk analysis",
+        "December 2 ONCD/NSA/CISA joint statement"
+      ],
+      "context": "Attributed vendor rationale, not proof of a practical cryptographic break.",
+      "target_evidence_date": "2026-12-03",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "cf-quantum-leap"
+    },
+    {
+      "id": "cf-2026-components",
+      "organization": "Cloudflare",
+      "target_year": 2026,
+      "date_precision": "end_of_year",
+      "target_date": null,
+      "target_quarter": null,
+      "milestone_type": "authentication",
+      "scope": "Key system components including internal CA",
+      "authority_type": "vendor_target",
+      "summary": "Key components to support PQC by end-2026.",
+      "source_ids": [
+        "cf-quantum-leap"
+      ],
+      "source_location": "New timeline",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "target_evidence_date": "2026-12-03",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "cf-quantum-leap",
+      "announced_on": "2026-12-03"
+    },
+    {
+      "id": "cf-2027-q1",
+      "organization": "Cloudflare",
+      "target_year": 2027,
+      "date_precision": "quarter_end",
+      "target_date": null,
+      "target_quarter": 1,
+      "milestone_type": "authentication",
+      "scope": "MTC certificate issuance readiness",
+      "authority_type": "vendor_target",
+      "summary": "Ready to issue post-quantum MTC certificates by end-Q1 2027.",
+      "source_ids": [
+        "cf-quantum-leap"
+      ],
+      "source_location": "New timeline",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "target_evidence_date": "2026-12-03",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "cf-quantum-leap",
+      "announced_on": "2026-12-03"
+    },
+    {
+      "id": "cf-2027-q2",
+      "organization": "Cloudflare",
+      "target_year": 2027,
+      "date_precision": "quarter_end",
+      "target_date": null,
+      "target_quarter": 2,
+      "milestone_type": "authentication",
+      "scope": "Internal and customer-facing interfaces",
+      "authority_type": "vendor_target",
+      "summary": "Support PQ JWT and PQ encrypted/authenticated TLS and SSH by end-Q2 2027.",
+      "source_ids": [
+        "cf-quantum-leap"
+      ],
+      "source_location": "New timeline",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "target_evidence_date": "2026-12-03",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "cf-quantum-leap",
+      "announced_on": "2026-12-03"
+    },
+    {
+      "id": "us-nist-pilot-2027",
+      "organization": "NIST",
+      "target_year": 2027,
+      "date_precision": "day",
+      "target_date": "2027-12-31",
+      "milestone_type": "pilot_completion",
+      "scope": "Appropriate subset of NIST-operated or owned systems",
+      "authority_type": "government_policy",
+      "summary": "Complete NIST PQC migration pilot.",
+      "source_ids": [
+        "us-eo-14412"
+      ],
+      "source_location": "§4(c)",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "target_evidence_date": "2026-06-22",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "us-eo-14412"
+    },
+    {
+      "id": "eu-2035",
+      "organization": "European Union",
+      "target_year": 2035,
+      "date_precision": "day",
+      "target_date": "2035-12-31",
+      "milestone_type": "remaining_completion",
+      "scope": "Medium-risk use cases and low-risk use cases where feasible",
+      "authority_type": "advisory_guidance",
+      "summary": "Complete medium-risk migrations and as many low-risk migrations as feasible by end-2035.",
+      "source_ids": [
+        "eu-roadmap",
+        "eu-quantum-act"
+      ],
+      "source_location": "Roadmap timeline; Quantum Act proposal recital 31",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "target_evidence_date": "2025-06-23",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "eu-roadmap"
+    },
+    {
+      "id": "de-2026",
+      "organization": "Germany",
+      "target_year": 2026,
+      "date_precision": "day",
+      "target_date": "2026-12-31",
+      "milestone_type": "planning",
+      "scope": "German public administrations, organizations and businesses; risk-based national guidance",
+      "authority_type": "advisory_guidance",
+      "summary": "Complete initial planning and begin transition.",
+      "source_ids": [
+        "de-roadmap",
+        "de-roadmap-mirror"
+      ],
+      "source_location": "§§3–4",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "target_evidence_date": "2026-09-11",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "de-roadmap"
+    },
+    {
+      "id": "de-2030",
+      "organization": "Germany",
+      "target_year": 2030,
+      "date_precision": "day",
+      "target_date": "2030-12-31",
+      "milestone_type": "priority_completion",
+      "scope": "German public administrations, organizations and businesses; risk-based national guidance; high-risk use cases",
+      "authority_type": "advisory_guidance",
+      "summary": "Complete high-risk migration by end-2030.",
+      "source_ids": [
+        "de-roadmap",
+        "de-roadmap-mirror"
+      ],
+      "source_location": "§3",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "target_evidence_date": "2026-09-11",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "de-roadmap"
+    },
+    {
+      "id": "de-2035",
+      "organization": "Germany",
+      "target_year": 2035,
+      "date_precision": "day",
+      "target_date": "2035-12-31",
+      "milestone_type": "remaining_completion",
+      "scope": "German public administrations, organizations and businesses; risk-based national guidance; medium-risk and feasible low-risk use cases",
+      "authority_type": "advisory_guidance",
+      "summary": "Complete medium-risk migration and as many low-risk migrations as feasible.",
+      "source_ids": [
+        "de-roadmap",
+        "de-roadmap-mirror"
+      ],
+      "source_location": "§3",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "target_evidence_date": "2026-09-11",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "de-roadmap"
+    },
+    {
+      "id": "fr-2027",
+      "organization": "France ANSSI",
+      "target_year": 2027,
+      "date_precision": "year",
+      "target_date": null,
+      "milestone_type": "qualification_target",
+      "scope": "ANSSI product qualification",
+      "authority_type": "advisory_guidance",
+      "summary": "Aim to introduce PQC qualification requirements starting in 2027.",
+      "source_ids": [
+        "fr-anssi"
+      ],
+      "source_location": "Security Assessments",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "target_evidence_date": null,
+      "target_evidence_date_type": "not_established",
+      "target_evidence_source_id": "fr-anssi"
+    },
+    {
+      "id": "fr-2030",
+      "organization": "France ANSSI",
+      "target_year": 2030,
+      "date_precision": "end_of_year",
+      "target_date": null,
+      "milestone_type": "procurement_transition",
+      "scope": "New product purchasing; advice to public/private organizations",
+      "authority_type": "advisory_guidance",
+      "summary": "ANSSI advises against purchasing products lacking PQC after 2030; integrate PQC into IT renewal cycles.",
+      "source_ids": [
+        "fr-anssi"
+      ],
+      "source_location": "Recommendations to prepare for the post-quantum transition",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "target_evidence_date": null,
+      "target_evidence_date_type": "not_established",
+      "target_evidence_source_id": "fr-anssi"
+    },
+    {
+      "id": "ms-2033",
+      "organization": "Microsoft",
+      "target_year": 2033,
+      "date_precision": "year",
+      "target_date": null,
+      "milestone_type": "full_readiness",
+      "scope": "Microsoft services and products",
+      "authority_type": "vendor_target",
+      "summary": "Original broad transition target.",
+      "source_ids": [
+        "ms-2025"
+      ],
+      "source_location": "Published roadmap",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "announced_on": "2025-08-20",
+      "revision_status": "superseded",
+      "target_evidence_date": "2025-08-20",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "ms-2025"
+    },
+    {
+      "id": "ms-2029-early",
+      "organization": "Microsoft",
+      "target_year": 2029,
+      "date_precision": "year",
+      "target_date": null,
+      "milestone_type": "early_adoption",
+      "scope": "Microsoft services and products",
+      "authority_type": "vendor_target",
+      "summary": "Original early-adoption milestone, not the original completion date.",
+      "source_ids": [
+        "ms-2025"
+      ],
+      "source_location": "Published roadmap",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "announced_on": "2025-08-20",
+      "revision_status": "earlier_roadmap",
+      "target_evidence_date": "2025-08-20",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "ms-2025"
+    },
+    {
+      "id": "ms-2029",
+      "organization": "Microsoft",
+      "target_year": 2029,
+      "date_precision": "year",
+      "target_date": null,
+      "milestone_type": "full_readiness",
+      "scope": "Microsoft products and services (including Azure)",
+      "authority_type": "vendor_target",
+      "summary": "Revised broad transition goal.",
+      "source_ids": [
+        "ms-2026"
+      ],
+      "source_location": "Published roadmap",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "announced_on": "2026-06-30",
+      "previous_milestone_id": "ms-2033",
+      "revision_status": "revised_target",
+      "stated_drivers": [
+        "Advances in quantum research and development",
+        "Emerging government guidance"
+      ],
+      "context": "Predates December 2026 disclosures; no causal link to them.",
+      "target_evidence_date": "2026-06-30",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "ms-2026"
+    },
+    {
+      "id": "tencent-2026",
+      "organization": "Tencent Cloud",
+      "target_year": 2026,
+      "date_precision": "year",
+      "target_date": null,
+      "milestone_type": "planning",
+      "scope": "Shared cryptographic infrastructure and long-lived trust assets",
+      "authority_type": "vendor_target",
+      "summary": "Inventory, agility and initial modernization of long-lived assets.",
+      "source_ids": [
+        "tencent-roadmap"
+      ],
+      "source_location": "Published roadmap",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "announced_on": "2026-11-18",
+      "notes": "Roadmap, not contractual commitment.",
+      "target_evidence_date": "2026-11-18",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "tencent-roadmap"
+    },
+    {
+      "id": "tencent-2027",
+      "organization": "Tencent Cloud",
+      "target_year": 2027,
+      "date_precision": "year",
+      "target_date": null,
+      "milestone_type": "priority_key_establishment",
+      "scope": "Critical internet-facing endpoints",
+      "authority_type": "vendor_target",
+      "summary": "Hybrid key agreement for key public ingress and management endpoints.",
+      "source_ids": [
+        "tencent-roadmap"
+      ],
+      "source_location": "Published roadmap",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "announced_on": "2026-11-18",
+      "notes": "Roadmap, not contractual commitment.",
+      "target_evidence_date": "2026-11-18",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "tencent-roadmap"
+    },
+    {
+      "id": "tencent-2028",
+      "organization": "Tencent Cloud",
+      "target_year": 2028,
+      "date_precision": "year",
+      "target_date": null,
+      "milestone_type": "authentication",
+      "scope": "Public-facing endpoints",
+      "authority_type": "vendor_target",
+      "summary": "Begin hybrid certificate adoption as standards and client support mature; expand endpoint coverage.",
+      "source_ids": [
+        "tencent-roadmap"
+      ],
+      "source_location": "Published roadmap",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "announced_on": "2026-11-18",
+      "notes": "Roadmap, not contractual commitment.",
+      "target_evidence_date": "2026-11-18",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "tencent-roadmap"
+    },
+    {
+      "id": "tencent-2029",
+      "organization": "Tencent Cloud",
+      "target_year": 2029,
+      "date_precision": "year",
+      "target_date": null,
+      "milestone_type": "broad_readiness",
+      "scope": "Products and services; long-lived trust assets continue migration",
+      "authority_type": "vendor_target",
+      "summary": "Extend PQC protection broadly across products and services; trust infrastructure work continues.",
+      "source_ids": [
+        "tencent-roadmap"
+      ],
+      "source_location": "Published roadmap",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-03",
+      "announced_on": "2026-11-18",
+      "notes": "Roadmap, not contractual commitment.",
+      "target_evidence_date": "2026-11-18",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "tencent-roadmap"
+    }
+  ],
+  "source_statements": [
+    {
+      "id": "fr-renewal",
+      "source_ids": [
+        "fr-anssi"
+      ],
+      "type": "advisory_guidance",
+      "summary": "Incorporate PQC into information-system renewal cycles to manage and potentially reduce transition cost."
+    },
+    {
+      "id": "eu-proposed-procurement",
+      "source_ids": [
+        "eu-quantum-act"
+      ],
+      "type": "legislative_proposal",
+      "summary": "Article 21 proposes PQC and agility for certain NIS2-covered public administration procurements six months after entry into force; where suitable solutions are absent, require agility and a migration plan, with limited documented technical exceptions. Not enacted."
+    },
+    {
+      "id": "nl-risk",
+      "source_ids": [
+        "nl-ncsc"
+      ],
+      "type": "advisory_guidance",
+      "summary": "Begin with risk analysis and understanding organizational exposure."
+    },
+    {
+      "id": "dk-roadmap",
+      "source_ids": [
+        "dk-roadmap"
+      ],
+      "type": "roadmap_reference",
+      "summary": "National roadmap and asset management resources for Danish organizations; numeric dates not yet extracted."
+    },
+    {
+      "id": "g7-start",
+      "source_ids": [
+        "g7-call"
+      ],
+      "type": "joint_statement",
+      "summary": "Begin transition as soon as practical; no fixed deadline recorded."
+    },
+    {
+      "id": "eccg-reference",
+      "source_ids": [
+        "eccg-acm3"
+      ],
+      "type": "certification_reference",
+      "summary": "Use mechanism-specific acceptance and deprecation guidance; distinguish algorithm acceptance from migration completion."
+    },
+    {
+      "id": "aws-acceleration",
+      "source_ids": [
+        "aws-dec2"
+      ],
+      "type": "vendor_acceleration",
+      "announced_on": "2026-12-02",
+      "summary": "AWS reports majority of API endpoints support PQC and acceleration of remaining endpoint migration; no completion year stated.",
+      "stated_drivers": [
+        "Supports new NSA guidance"
+      ],
+      "target_year": null
+    },
+    {
+      "id": "aws-service-readiness",
+      "source_ids": [
+        "aws-readiness",
+        "aws-lc"
+      ],
+      "type": "product_capability_reference",
+      "summary": "Service-by-service confidentiality status; distinguish AWS-managed endpoint support from customer client updates and opt-in resource configuration."
+    }
+  ]
+}

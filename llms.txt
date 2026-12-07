@@ -1,0 +1,29 @@
+# CSA Post-Quantum Cryptography Guidance
+
+> Because cryptography is everyone's responsibility now. Evidence-backed decision support; not a compliance certification.
+
+Release 0.1.0 (December 2026), the first public release; the user-facing skill is version 0.1.0.
+
+## Use
+- [Standalone skill](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/main/SKILLS.md): paste into a chatbot.
+- [Agent Skill](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/main/skills/post-quantum-cryptography-guidance/SKILL.md): portable expertise.
+- [Business-aware modernization](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/main/docs/business-modernization.md): proportionate risk and investment, six planning clocks, client populations and existing budgets.
+- [Procurement and renewal](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/main/docs/procurement.md): vendor requirements, upgrade paths, contract renewals and incremental/lifecycle cost.
+- [Practical guidance](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/main/docs/guidance.md): actions and watchlist.
+- [Maturity](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/main/docs/maturity.md): technical-to-business decision support.
+- [Intelligence](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/main/docs/intelligence.md): evidence status.
+- [Evidence collection and announcement chronology](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/main/data/README.md): current chart, source dates, historical targets and vendor evidence.
+- [Migration pace and decisions](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/main/data/guidance/README.md): contextual traffic-light timing, evidence-to-action and system-specific risk decisions.
+- [Migration timelines](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/main/data/migration-timelines.json): structured milestones, scope, authority, dated source references and verification status; see [data notes](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/main/data/README.md).
+- [CSA quantum-safe publication history](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/main/docs/csa-pqc-publications.md): dated research since 2015, NIST selection and final standards chronology, current guidance, draft and Labs distinctions.
+- [Research watchlist](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/main/docs/research-watchlist.md): known trust and operational dependencies, mathematical diversity, AI-assisted research hypotheses and sources.
+- [Sources](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/main/docs/sources.md): CSA and external references.
+- [Scope of expertise](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/main/docs/SCOPE.md): capabilities, technical scope, assistance levels, boundaries.
+- [Change history](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/main/CHANGELOG.md): documentation and skill revisions.
+- [Interaction model](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/main/docs/INTERACTION.md): design specification for user-directed assistance and exposure-based urgency; not runtime-validated.
+- [Implementation roadmap](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/main/docs/ROADMAP.md): priorities, workstreams, release and evaluation criteria.
+- [Project](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/main/docs/PROJECT.md): scope and plan.
+- [Contributing](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/main/.github/CONTRIBUTING.md): public evidence and ideas.
+- [License](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/main/licenses/LICENSING.md): original content and third-party exclusions.
+
+These are absolute raw-file addresses for the project repository. If access is unavailable, ask the user to supply relevant files. Never request credentials or pretend to have retrieved them. Use SKILLS.md for end-user assistance and AGENTS.md for repository work. Verify links and source currency before relying on them.

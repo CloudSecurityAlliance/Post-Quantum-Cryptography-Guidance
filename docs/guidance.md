@@ -1,0 +1,45 @@
+# Practical modernization
+
+The technical direction is adopt appropriate standardized PQC and improve agility. The operational question is how quickly, widely, safely and economically to do so. Do not wait for every unknown to be resolved; do not use rumor as authority to disable critical access.
+
+The [integrated expertise model](SCOPE.md#integrated-expertise-model) connects technical and security foundations with business decisions and maturity. Use the [business-aware framework](business-modernization.md) to choose a proportionate path and the [maturity guide](maturity.md) to adapt assistance to actual capabilities. Do not trade away necessary security for convenience or cost; evaluate alternatives and escalate residual-risk decisions.
+
+## Start with what you already have
+
+Use the skill to inventory assets, versions, patches, ownership, documentation, capabilities, configuration, actual usage, counterparties and business consequences. The right tools are different for different environments. Ask where TLS/VPN terminates, what logs are available, what their fields mean, whether they count requests or handshakes, whether client support was observed, and how to safely validate. See maturity.md.
+
+## Days, weeks, months, years
+
+| Horizon | Candidate activities |
+|---|---|
+| Days | Verify current guidance and applicable obligations. Identify important systems and termination points. Review existing inventories, available tooling and low-disruption configuration opportunities. |
+| Weeks | Upgrade supported clients and servers; test enabling or preferring standardized hybrid PQC where available; measure negotiation and counterparties; inventory signing and key-management dependencies. |
+| Months | Model costs and disruption; coordinate suppliers; stage stronger enforcement with tests and rollback; manage necessary legacy exceptions; plan private PKI, identity, signing, recovery and procurement. |
+| Years | Adopt upstream public authentication/trust changes as available; replace incompatible systems; meet applicable deadlines and maintain continuous agility. |
+
+These are not fixed deadlines or permission to defer urgent action. Confirm requirements, scope and resource constraints.
+
+## Modernization baseline
+
+Use current standards and appropriate profiles, not blanket declarations. Review obsolete mechanisms urgently. Move traditional public-key key establishment toward ML-KEM/standardized hybrid constructions (agencies differ on hybrids: Germany's [BSI](https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Informationen-und-Empfehlungen/Quantentechnologien-und-Post-Quanten-Kryptografie/quantentechnologien-und-post-quanten-kryptografie_node.html) advises combining post-quantum and classical algorithms where possible, while NSA's [CNSA 2.0 FAQ](https://web.archive.org/web/20251223232129id_/https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF) says it will not require hybrid products in national security systems "for security purposes", though interoperability may lead to them; follow the guidance that applies to you) and signatures toward standardized PQC as the ecosystem permits. Strong symmetric crypto and hashing do not automatically need replacing; assess construction and protection of keys. Avoid assuming a library or OS version proves effective security.
+
+## Cloud and managed services
+
+Use the [current commercial roadmap evidence](../data/README.md#commercial-roadmap-revisions-separate-dates-separate-reasons) as a starting point, then verify the exact service, region, version, protocol, client, default and opt-in requirements. A provider's target does not establish an individual workload's actual protection. Map responsibilities across vendor-managed infrastructure, customer-managed configuration, clients, identity/signing and upstream trust. For AWS, consult its [service-level confidentiality readiness](https://aws.amazon.com/security/post-quantum-cryptography/aws-pq-readiness-confidentiality/); distinguish endpoint support from customer negotiation and authentication. Record what can be enabled and tested now and what depends on vendor delivery.
+
+## Use procurement and planned renewal
+
+Make appropriate PQC and agility requirements part of hardware, software and service selection and renewal. Use planned budgets and replacement cycles where risk permits. Verify vendor capability and commitments over the full support life; compare the incremental premium with potential premature replacement and repeat integration costs. Do not postpone high-risk or mandated actions. See [procurement and renewal guidance](procurement.md).
+
+## Support versus enforcement
+
+Upgrade → enable → prefer → measure → restrict → enforce → retire. Supporting PQC need not mean disabling every legacy option immediately. Distinguish tested downgrade protections, classical-only residual exposure and authentication paths. Test by service and counterparty; consider segmentation, gateways, bounded exceptions and alternative access. A gateway cannot repair all endpoint risks.
+
+## What to prepare for
+
+PQC key exchange does not imply PQC certificates. Public PKI is an upstream dependency: inventory roots, intermediates, signature and verification paths; monitor CA/Browser Forum, CCADB and vendor pilots. Do not promise that local configuration resolves a vulnerable root. Examine management identity, software/firmware signing, recovery keys, key wrapping and long-term authenticity. Prepare independent recovery before trust failures. A past recording cannot be made secret retroactively; assess confidentiality lifetime and collection opportunities separately.
+
+## Use and contribute
+
+Open [SKILLS.md](../SKILLS.md) and describe your situation. Contribute publicly verifiable facts, useful methods and business considerations through [CONTRIBUTING.md](../.github/CONTRIBUTING.md). Test practical changes in an authorized environment.
+

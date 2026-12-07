@@ -1,0 +1,10 @@
+{
+  "name": "post-quantum-cryptography-guidance",
+  "version": "0.1.0",
+  "description": "Post-quantum cryptography assessment and migration planning guidance from the Cloud Security Alliance",
+  "author": {
+    "name": "Cloud Security Alliance"
+  },
+  "homepage": "https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance",
+  "license": "CC-BY-4.0"
+}

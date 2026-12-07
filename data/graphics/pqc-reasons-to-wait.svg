@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 900" role="img" aria-labelledby="title desc">
+<title id="title">The reasons to wait, and what answered them</title>
+<desc id="desc">The case for starting a move to post-quantum cryptography has stayed the same: vulnerable encrypted data captured today can be decrypted later, and migration takes years. What changed is what organizations can act on. Timeline from 2014 to 2026 of five reasons an organization might give for waiting, paraphrased by this project. Four are shown as bars ending at a dated milestone addressing them. We're waiting for a production tool to enable it by default: Google ran a Chrome Canary experiment in 2016, and in April 2022 OpenSSH 9.0 enabled a hybrid post-quantum key exchange by default; Signal (2023) and Apple (2024) then announced support, and the IETF published hybrid key exchange for TLS 1.3 as RFC 10024 in August 2026. NIST hasn't picked its algorithms yet: NIST called for algorithms in December 2016, announced 69 first-round candidates in December 2017, named finalists in July 2020 and picked its first four competition algorithms in July 2022. The competition's first standards aren't final: drafts in August 2023; FIPS 203, 204 and 205 final in August 2024. There's no deadline: in 2022 National Security Memorandum 10 set a goal of 2035 and NSA's CNSA 2.0 followed; in December 2024 NSA reported required dates for national security systems; in June 2026 Executive Order 14412 required key establishment by 2030 and signatures by 2031 for US federal high value assets and high impact systems, excluding national security systems. These federal requirements set no common deadline for other organizations. The fifth reason, we don't know where our cryptography is, continues past 2026: no outside event removes it, only an inventory of your own systems. Side note: the estimated quantum machine for breaking RSA-2048 fell from 20 million noisy qubits in eight hours (2019 estimate) to under one million in under a week (2025 estimate); these are paper estimates and no such machine exists. A band along the bottom shows CSA's quantum-safe work alongside, 12 years from its working group charter opened for comment in October 2014 to December 2026: 2015, data captured now can be decrypted later; 2017, start now and manage it as a risk; 2019, the X + Y &gt; Z test, inventory and crypto-agility; 2021, a project plan; 2024, a mapping to the Cloud Controls Matrix; August 2026, key management; December 2026, start with one critical service within 30 days. The band shows what CSA published and when, not that it caused the events above. Some CSA examples later dated: papers up to 2021 listed SIKE and Rainbow among candidates, though a 2021 paper warned candidates might be dropped; SIKE was broken in 2022 and an attack on Rainbow recovered keys for its smallest second-round parameters; CSA sources have differed on quantum key distribution. A University of Waterloo researcher presented X + Y &gt; Z at an ETSI workshop in 2013. Draft. See the companion source notes.</desc>
+<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#FCE7E8"/><line x1="0" y1="0" x2="0" y2="7" stroke="#FFFFFF" stroke-width="4"/></pattern><linearGradient id="fadein" x1="0" x2="1"><stop offset="0" stop-color="#FCE7E8" stop-opacity="0"/><stop offset="1" stop-color="#FCE7E8"/></linearGradient><linearGradient id="fadeamber" x1="0" x2="1"><stop offset="0" stop-color="#FFF3CF" stop-opacity="0"/><stop offset="1" stop-color="#FFF3CF"/></linearGradient></defs>
+<rect width="1060" height="900" fill="#FFFFFF"/>
+<g font-family="Arial,sans-serif" fill="#0C2040">
+<text x="24" y="38" font-size="30" font-weight="700">The reasons to wait, and what answered them</text>
+<text x="24" y="65" font-size="15">Post-quantum cryptography, 2014 to 2026. The case for starting hasn’t changed: data captured now can be decrypted later, and migration takes years.</text>
+<text x="24" y="87" font-size="16" font-weight="700">What changed is what organizations can act on.</text>
+<text x="1036" y="37" font-size="12" font-weight="700" fill="#59626F" text-anchor="end">DRAFT · DEC 2026</text>
+<text x="40.0" y="124" font-size="12" fill="#59626F" text-anchor="middle">2014</text>
+<path d="M40.0 132 V792" stroke="#899CAC" opacity=".35"/>
+<text x="115.4" y="124" font-size="12" fill="#59626F" text-anchor="middle">2015</text>
+<path d="M115.4 132 V792" stroke="#899CAC" opacity=".35"/>
+<text x="190.8" y="124" font-size="12" fill="#59626F" text-anchor="middle">2016</text>
+<path d="M190.8 132 V792" stroke="#899CAC" opacity=".35"/>
+<text x="266.2" y="124" font-size="12" fill="#59626F" text-anchor="middle">2017</text>
+<path d="M266.2 132 V792" stroke="#899CAC" opacity=".35"/>
+<text x="341.5" y="124" font-size="12" fill="#59626F" text-anchor="middle">2018</text>
+<path d="M341.5 132 V792" stroke="#899CAC" opacity=".35"/>
+<text x="416.9" y="124" font-size="12" fill="#59626F" text-anchor="middle">2019</text>
+<path d="M416.9 132 V792" stroke="#899CAC" opacity=".35"/>
+<text x="492.3" y="124" font-size="12" fill="#59626F" text-anchor="middle">2020</text>
+<path d="M492.3 132 V792" stroke="#899CAC" opacity=".35"/>
+<text x="567.7" y="124" font-size="12" fill="#59626F" text-anchor="middle">2021</text>
+<path d="M567.7 132 V792" stroke="#899CAC" opacity=".35"/>
+<text x="643.1" y="124" font-size="12" fill="#59626F" text-anchor="middle">2022</text>
+<path d="M643.1 132 V792" stroke="#899CAC" opacity=".35"/>
+<text x="718.5" y="124" font-size="12" fill="#59626F" text-anchor="middle">2023</text>
+<path d="M718.5 132 V792" stroke="#899CAC" opacity=".35"/>
+<text x="793.8" y="124" font-size="12" fill="#59626F" text-anchor="middle">2024</text>
+<path d="M793.8 132 V792" stroke="#899CAC" opacity=".35"/>
+<text x="869.2" y="124" font-size="12" fill="#59626F" text-anchor="middle">2025</text>
+<path d="M869.2 132 V792" stroke="#899CAC" opacity=".35"/>
+<text x="944.6" y="124" font-size="12" fill="#59626F" text-anchor="middle">2026</text>
+<path d="M944.6 132 V792" stroke="#899CAC" opacity=".35"/>
+<text x="1020.0" y="124" font-size="12" fill="#59626F" text-anchor="middle">2027</text>
+<path d="M1020.0 132 V792" stroke="#899CAC" opacity=".35"/>
+<text x="40" y="168" font-size="17" font-weight="700" fill="#59626F">“We’re waiting for a production tool to enable it by default.”</text>
+<rect x="40" y="178" width="106.6" height="20" fill="url(#fadein)"/>
+<rect x="146.6" y="178" width="516.5" height="20" fill="#FCE7E8"/>
+<circle cx="229.5" cy="188.0" r="4" fill="#FFFFFF" stroke="#59626F" stroke-width="1.5"/>
+<text x="225.5" y="214" font-size="11" fill="#59626F" text-anchor="start">2016: Chrome Canary experiment</text>
+<circle cx="663.1" cy="188.0" r="11" fill="#008757"/>
+<path d="M658.1 188.0 l4 4 l7 -8" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="681.1" y="187" font-size="13" font-weight="700">Apr 2022: OpenSSH 9.0 enables a hybrid</text>
+<text x="681.1" y="203" font-size="13" font-weight="700">post-quantum key exchange by default</text>
+<text x="681.1" y="219" font-size="11" fill="#59626F">then Signal (2023) and Apple (2024) announce support;</text>
+<text x="681.1" y="233" font-size="11" fill="#59626F">IETF: hybrid key exchange for TLS 1.3, RFC 10024 (2026)</text>
+<text x="40" y="260" font-size="17" font-weight="700" fill="#59626F">“NIST hasn’t picked its algorithms yet.”</text>
+<rect x="40" y="270" width="106.6" height="20" fill="url(#fadein)"/>
+<rect x="146.6" y="270" width="534.6999999999999" height="20" fill="#FCE7E8"/>
+<circle cx="263.7" cy="280.0" r="4" fill="#FFFFFF" stroke="#59626F" stroke-width="1.5"/>
+<text x="259.7" y="306" font-size="11" fill="#59626F" text-anchor="start">Dec 2016: NIST call</text>
+<circle cx="339.3" cy="280.0" r="4" fill="#FFFFFF" stroke="#59626F" stroke-width="1.5"/>
+<text x="335.3" y="306" font-size="11" fill="#59626F" text-anchor="start"></text>
+<text x="335.3" y="320" font-size="11" fill="#59626F">2017: 69 candidates</text>
+<circle cx="534.1" cy="280.0" r="4" fill="#FFFFFF" stroke="#59626F" stroke-width="1.5"/>
+<text x="530.1" y="306" font-size="11" fill="#59626F" text-anchor="start">2020: finalists</text>
+<circle cx="681.3" cy="280.0" r="11" fill="#008757"/>
+<path d="M676.3 280.0 l4 4 l7 -8" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="699.3" y="279" font-size="13" font-weight="700">Jul 2022: NIST picks its first</text>
+<text x="699.3" y="295" font-size="13" font-weight="700">four competition algorithms</text>
+<text x="699.3" y="311" font-size="11" fill="#59626F">Kyber, Dilithium, Falcon, SPHINCS+</text>
+<text x="40" y="352" font-size="17" font-weight="700" fill="#59626F">“The competition’s first standards aren’t final.”</text>
+<rect x="40" y="362" width="106.6" height="20" fill="url(#fadein)"/>
+<rect x="146.6" y="362" width="693.6" height="20" fill="#FCE7E8"/>
+<circle cx="767.0" cy="372.0" r="4" fill="#FFFFFF" stroke="#59626F" stroke-width="1.5"/>
+<text x="767.0" y="398" font-size="11" fill="#59626F" text-anchor="end">2023: drafts</text>
+<circle cx="840.2" cy="372.0" r="11" fill="#008757"/>
+<path d="M835.2 372.0 l4 4 l7 -8" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="858.2" y="371" font-size="13" font-weight="700">Aug 2024: FIPS 203,</text>
+<text x="858.2" y="387" font-size="13" font-weight="700">204 and 205 final</text>
+<text x="40" y="444" font-size="17" font-weight="700" fill="#59626F">“There’s no deadline.”</text>
+<rect x="40" y="454" width="106.6" height="20" fill="url(#fadein)"/>
+<rect x="146.6" y="454" width="833.5" height="20" fill="#FCE7E8"/>
+<rect x="668.5" y="454" width="311.6" height="20" fill="url(#hatch)"/>
+<circle cx="668.5" cy="464.0" r="4" fill="#FFFFFF" stroke="#59626F" stroke-width="1.5"/>
+<text x="664.5" y="490" font-size="11" fill="#59626F" text-anchor="start"></text>
+<circle cx="694.5" cy="464.0" r="4" fill="#FFFFFF" stroke="#59626F" stroke-width="1.5"/>
+<text x="690.5" y="490" font-size="11" fill="#59626F" text-anchor="start"></text>
+<circle cx="865.7" cy="464.0" r="4" fill="#FFFFFF" stroke="#59626F" stroke-width="1.5"/>
+<text x="861.7" y="490" font-size="11" fill="#59626F" text-anchor="start"></text>
+<text x="672.5" y="490" font-size="11" fill="#59626F" text-anchor="end">2022: goal of 2035 (NSM-10, May);</text>
+<text x="672.5" y="504" font-size="11" fill="#59626F" text-anchor="end">NSA CNSA 2.0 (Sep)</text>
+<text x="865.7" y="490" font-size="11" fill="#59626F" text-anchor="middle">Dec 2024: NSA reports required</text>
+<text x="865.7" y="504" font-size="11" fill="#59626F" text-anchor="middle">dates for national security systems</text>
+<circle cx="980.1" cy="464.0" r="11" fill="#008757"/>
+<path d="M975.1 464.0 l4 4 l7 -8" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1036" y="428" font-size="13" font-weight="700" text-anchor="end">Jun 2026: EO 14412, for federal high value assets and high impact systems:</text>
+<text x="1036" y="444" font-size="11" fill="#59626F" text-anchor="end">key establishment by 2030, signatures by 2031; excludes national security systems</text>
+<text x="40" y="542" font-size="17" font-weight="700" fill="#7A5300">“We don’t know where our cryptography is.”</text>
+<rect x="40" y="552" width="106.6" height="20" fill="url(#fadeamber)"/>
+<path d="M146.6 552 H1028 l12 10.0 l-12 10.0 H146.6 Z" fill="#FFF3CF" stroke="#B07A00" stroke-width="1.2"/>
+<text x="1036" y="542" font-size="13" font-weight="700" fill="#7A5300" text-anchor="end">Still here. No outside event removes it:</text>
+<text x="1036" y="589" font-size="13" font-weight="700" fill="#7A5300" text-anchor="end">it takes an inventory of your own systems.</text>
+<rect x="40" y="600" width="980" height="44" rx="4" fill="#F4F6F8"/>
+<text x="52" y="618" font-size="13" font-weight="700">Meanwhile, the estimated machine shrank.</text>
+<text x="52" y="635" font-size="12" fill="#59626F">Breaking RSA-2048: 20 million noisy qubits in eight hours (2019 estimate), then under one million in under a week (2025). Paper estimates; no such machine exists.</text>
+<text x="40" y="676" font-size="17" font-weight="700">CSA’s quantum-safe work, alongside: 12 years, October 2014 to December 2026</text>
+<rect x="101.1" y="728" width="913.1" height="14" rx="7" fill="#DCE6F0"/>
+<circle cx="101.1" cy="735" r="6" fill="#0C2040" stroke="#FFFFFF" stroke-width="2"/>
+<path d="M101.1 727 V716" stroke="#0C2040"/>
+<text x="97.1" y="698" font-size="12">2014: Working group</text>
+<text x="97.1" y="712" font-size="12">charter for comment</text>
+<circle cx="143.9" cy="735" r="6" fill="#0C2040" stroke="#FFFFFF" stroke-width="2"/>
+<path d="M143.9 743 V754" stroke="#0C2040"/>
+<text x="139.9" y="768" font-size="12">2015: Data captured now can be decrypted later</text>
+<circle cx="280.8" cy="735" r="6" fill="#0C2040" stroke="#FFFFFF" stroke-width="2"/>
+<path d="M280.8 727 V716" stroke="#0C2040"/>
+<text x="276.8" y="712" font-size="12">2017: Start now; manage it as a risk</text>
+<circle cx="446.3" cy="735" r="6" fill="#0C2040" stroke="#FFFFFF" stroke-width="2"/>
+<path d="M446.3 743 V754" stroke="#0C2040"/>
+<text x="442.3" y="768" font-size="12">2019: X + Y &gt; Z; inventory; crypto-agility</text>
+<circle cx="627.8" cy="735" r="6" fill="#0C2040" stroke="#FFFFFF" stroke-width="2"/>
+<path d="M627.8 727 V716" stroke="#0C2040"/>
+<text x="623.8" y="712" font-size="12">2021: A project plan</text>
+<circle cx="837.3" cy="735" r="6" fill="#0C2040" stroke="#FFFFFF" stroke-width="2"/>
+<path d="M837.3 743 V754" stroke="#0C2040"/>
+<text x="837.3" y="768" font-size="12" text-anchor="middle">2024: Mapped to the Cloud Controls Matrix</text>
+<circle cx="992.1" cy="735" r="6" fill="#0C2040" stroke="#FFFFFF" stroke-width="2"/>
+<circle cx="1014.2" cy="735" r="6" fill="#0C2040" stroke="#FFFFFF" stroke-width="2"/>
+<path d="M1014.2 727 V716" stroke="#0C2040"/>
+<text x="1018.2" y="684" font-size="12" text-anchor="end">Aug 2026: Key management</text>
+<text x="1018.2" y="698" font-size="12" text-anchor="end">Dec: start with one critical</text>
+<text x="1018.2" y="712" font-size="12" text-anchor="end">service within 30 days</text>
+<text x="24" y="804" font-size="11" fill="#59626F">Some CSA examples later dated: papers up to 2021 listed SIKE and Rainbow among candidates, though a 2021 paper warned that candidates might be dropped.</text>
+<text x="24" y="822" font-size="11" fill="#59626F">SIKE was broken in 2022, and an attack on Rainbow recovered keys for its smallest second-round parameters. CSA sources have differed on QKD.</text>
+<text x="24" y="840" font-size="11" fill="#59626F">A University of Waterloo researcher presented X + Y &gt; Z at an ETSI workshop in 2013 (R10). The band shows what CSA published and when, not that it caused the events above.</text>
+<text x="24" y="858" font-size="11" fill="#59626F">The reasons in quotation marks are this project’s paraphrases, not quotations. Records and sources: data/graphics/pqc-reasons-to-wait.md. Draft, not reviewed by a cryptographer.</text>
+</g></svg>

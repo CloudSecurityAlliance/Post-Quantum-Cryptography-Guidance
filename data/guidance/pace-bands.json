@@ -1,0 +1,58 @@
+{
+  "vocabulary_version": "1.0.0",
+  "as_of": "2026-12-03",
+  "purpose": "Project-defined relative timing vocabulary; not a validated risk rating or universal deadline. Classify individual milestones, not entire organizations. Milestone scope and evidence status are independent.",
+  "bands": [
+    {
+      "id": "accelerated",
+      "label": "Accelerated",
+      "from_year": null,
+      "through_year": 2027,
+      "marker_color": "#005D31",
+      "background_color": "#BDE4CA",
+      "description": "Urgent modernization, potentially outside normal IT cycles."
+    },
+    {
+      "id": "proactive",
+      "label": "Proactive",
+      "from_year": 2028,
+      "through_year": 2029,
+      "marker_color": "#008757",
+      "background_color": "#E6F5DB",
+      "description": "Deliberately brought forward ahead of conventional migration schedules."
+    },
+    {
+      "id": "conventional",
+      "label": "Conventional",
+      "from_year": 2030,
+      "through_year": 2031,
+      "marker_color": "#B07A00",
+      "background_color": "#FFF3CF",
+      "description": "Broadly consistent with traditional enterprise IT planning and replacement cycles."
+    },
+    {
+      "id": "extended",
+      "label": "Extended",
+      "from_year": 2032,
+      "through_year": null,
+      "marker_color": "#CB002B",
+      "background_color": "#FCE7E8",
+      "description": "Longer schedules; investigate constraints, interim controls and residual risk.",
+      "visual_subbands": [
+        {
+          "from_year": 2032,
+          "through_year": 2035,
+          "marker_color": "#CB002B",
+          "background_color": "#FCE7E8"
+        },
+        {
+          "from_year": 2036,
+          "through_year": null,
+          "marker_color": "#760010",
+          "background_color": "#F2C6CE",
+          "description": "Beyond 2035; particularly long horizon, not a separate migration category."
+        }
+      ]
+    }
+  ]
+}
