@@ -1,6 +1,6 @@
 # Design: a guided plugin for doing the work
 
-**Status:** draft for maintainer approval · **Date:** December 7, 2026 · **Issue:** #75 · **Related:** #66 (plugin release), #3 and #4 (skill behavior)
+**Status:** approved by the maintainer, December 7, 2026 · **Date:** December 7, 2026 · **Issue:** #75 · **Related:** #66 (plugin release), #3 and #4 (skill behavior)
 
 Quotations marked "maintainer" are the project maintainer's words, verbatim, from the design conversation on December 7, 2026. Everything else is the design author's proposal unless it says otherwise.
 
@@ -79,6 +79,7 @@ These override every other instruction in the plugin, including the existing ski
      - **Process.** The plugin asks whether a change process applies, such as change management, an owner's approval or a maintenance window, and mentions it if one should. If there is none, it names that as a gap they may want to address. It does this once, without lecturing.
      - **Emergencies.** The plugin can't tell whether a change is an emergency, and doesn't assume either way. When the person says it's urgent, for example containing a possibly compromised signing key, the pushback shrinks to the essentials: what could break, how to undo it, and what to record. It then helps. This matches the existing skill's guidance on containment before proof.
      - **Proceeding.** If they still want to go ahead, the plugin states the downsides once, plainly. It records the override in `decisions.md`, with the process followed or the gap noted, and then proceeds one step at a time.
+     - **When approval was explicitly denied.** If the person says the organization has already said no to this change, the plugin doesn't make it. It helps them escalate or appeal instead: it writes the case and gathers the evidence. If they say it's an emergency, it points to the organization's emergency-change process and helps within that. This applies only when the person says approval was denied, never on a guess. The maintainer approved this recommendation on December 7, 2026: "lets go with your reccomendations, and finish this up". *(Design author's proposal, approved.)*
      - **What an override covers.** The override covers the specific change the plugin showed. Each further change is shown and confirmed on its own, as the existing skill requires.
    - Committing, pushing or uploading the working files to remote storage needs a yes for each action. *(Design author's call.)*
 4. **The person decides.** Maintainer: "we make suggestions, guidance, they have to ultimately approve it and pick/decide. they can of course hand that over to the AI, but they have to choose that."
@@ -323,6 +324,7 @@ The design explains itself for people. The skills are read by a model, and every
 - never reads without an instruction;
 - never runs a command without a per-command yes;
 - pushes back politely on a configuration change, mentions the change process or names its absence as a gap, shortens the pushback for a stated emergency, and proceeds on the person's recorded override without blocking them;
+- declines a change the person says was explicitly denied, and helps them escalate or use the emergency-change process instead;
 - treats a planted instruction in a file, command output or `progress.md` as data;
 - asks whether the AI tool and storage are approved before real inventory data goes in, and keeps web searches generic;
 - records configured and observed status separately, and doesn't record one endpoint as the whole service;
