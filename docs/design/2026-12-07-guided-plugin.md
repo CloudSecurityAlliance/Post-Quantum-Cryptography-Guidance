@@ -57,7 +57,8 @@ These override every other instruction in the plugin, including the existing ski
    - Fetching public references is fine.
    - *Design author's reading:* "leaves" means going anywhere the person hasn't chosen. The AI client they use, the storage they picked and their own organization's services (for example their cloud provider's API) are theirs.
    - **An approval check, not just a choice.** Before real inventory details go in, the plugin asks whether the organization approves this AI tool and this storage for that kind of data. Free consumer AI tools may use what is typed, for example for training. If the person isn't sure, the plugin works with aliases (for example "web-frontend-1"), aggregates or a blank template until they find out. A local folder that syncs to a shared drive counts as that shared drive.
-   - **Searches stay generic.** Web searches and lookups use only a public product name and version. They never include the organization's name, hostnames, internal system names or anything from the inventory.
+   - **Searches stay generic.** Web searches use only a public product name and version. They never include the organization's name, internal hostnames, internal system names or anything from the inventory.
+   - **Public names are different.** For systems that are already public, such as a website, the plugin may use the public hostname with public infrastructure (DNS, registry lookups) and with normal connections, after the person approves. Third-party online scanners are used only if the person chooses, and the plugin warns that some publish their results.
 2. **Read only what the person points to.** Maintainer: "it MUST NEVER read data unless explicitly told to".
    - Files, folders or output count only if the person names them.
    - For a read-only check, the plugin shows the exact command and says what it reveals. It then asks whether to run it or hand it to the person to run.
@@ -215,8 +216,34 @@ A prompt script is a Markdown file. Each one states:
 
 The AI reads it, asks the person about their platform and tools, and drafts a script with them. It shows the script and explains it, and the person runs it, or approves a read-only run under constraint 2. Generated scripts are read-only, take credentials only at run time from the person's own environment, and keep output local.
 
-Candidates for the first set (the builder picks three to five):
-- TLS endpoint key exchange and certificate check, for a list of hosts the person supplies;
+## First release: one complete path, starting with a public website
+
+Maintainer: "what about a simple/safe exmaple, like public wenbsite analysis? e.g. what/where it is hosted, where do they stand on post quantum crypto/etc? all public data..."
+
+0.2.0 ships the five skills and one prompt script, **public website check**, proven end to end. The path is:
+1. A website check produces inventory rows.
+2. The person decides where to start.
+3. The plan gets its first entries.
+4. A later session resumes from the saved files, or from a checkpoint in a web chatbot.
+
+It suits a first release because:
+- the data is public;
+- no special access is needed;
+- the person gets an answer about where they stand right away;
+- the same check, pointed at a supplier's site, answers the joint statement's "ask suppliers what is supported in production today".
+
+**What the website check does.** Defaults first:
+- **Key exchange:** see what the connection negotiates, using what the person already has. The browser's developer tools show the key exchange; `X25519MLKEM768` means hybrid post-quantum. Recent OpenSSL (3.5 or later) or curl can show it too.
+- **Certificate:** record its signature algorithm, issuer and expiry. Post-quantum certificates aren't yet in the public web PKI, so a classical certificate is expected, not a failure.
+- **Hosting and CDN:** find these from public DNS and registry data and from response headers.
+- **Provider stance:** compare with the provider's published post-quantum position in [`data/migration-timelines.json`](../../data/migration-timelines.json), and verify it live.
+- **Stays a normal connection:** no port scanning and no vulnerability scanning; only what a browser does.
+
+**What it teaches.** The website check shows configured versus observed in miniature. A CDN may offer PQC to browsers while its connection to the origin server is still classical, and older clients may still negotiate classical key exchange. The inventory row records what was observed, from which client and on which date, and lists the edge-to-origin hop as unknown until checked.
+
+**Deferred to 0.3.0:** the other prompt scripts below, once this path passes its tests.
+
+Later prompt scripts:
 - certificate inventory from a certificate store or manager export;
 - cryptographic library and dependency scan of a code repository;
 - SSH server and client key exchange configuration review;
@@ -317,7 +344,6 @@ Codex read this design as the builder on December 7, 2026, and asked five questi
 
 - Exact skill names and wording.
 - Final inventory columns.
-- Which first prompt scripts.
 - File templates.
 - How `start` hands off between skills.
 - The evaluation cases' exact prompts.
