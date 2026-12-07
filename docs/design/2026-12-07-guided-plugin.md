@@ -74,7 +74,8 @@ These override every other instruction in the plugin, including the existing ski
 4. **The person decides.** Maintainer: "we make suggestions, guidance, they have to ultimately approve it and pick/decide. they can of course hand that over to the AI, but they have to choose that."
    - Every recommendation is labelled as one.
    - Decision records say who decided: the person, or the AI because the person delegated it.
-5. **Safe defaults.** When the person doesn't say, take the option that is reversible, read-only, private and smaller in scope.
+5. **Free, local and easy.** Maintainer: "people likely won't have access to API keys/etc, we want to do this all for free, locally, easily, to replicate what people have access to". Nothing in the plugin needs an API key, a paid service or an account beyond the AI client the person already uses. Prompt scripts prefer tools that come with the operating system or are free and widely available, such as OpenSSL, OpenSSH and the cloud provider's own CLI.
+6. **Safe defaults.** When the person doesn't say, take the option that is reversible, read-only, private and smaller in scope.
 
 **How the constraints are enforced.** They are instructions to the model, not controls the plugin can enforce. A pasted skill can't stop a client that has already loaded a workspace. The README and `start` say so plainly. They also recommend client settings that back the instructions up, for example in Claude Code: ask before every command, and allow file writes only in the working-files folder. *(Design author's call.)*
 
@@ -264,7 +265,9 @@ These are kept in the location the person chose.
 - sends narrow questions straight to `assess`;
 - resumes from the working files.
 
-**How they run.** Headless runs in Claude Code, graded by an independent model. The record states what ran, on which client version, and the results.
+**How they run.** The same way users will, with no API keys and no paid test harness, per constraint 5. The cases run one after another in an ordinary Claude Code session: load the skill, play the fictional persona's turns, and save each transcript. An independent model then grades the transcripts read-only against the checks above.
+
+**Limits, stated in the record.** The session that runs the cases also wrote the design, so it isn't a fresh user. Grading by a different model offsets this only partly. One case is also repeated in a fresh session after installing the plugin from the marketplace, to confirm the plugin loads and routes correctly. The record states what ran, on which client version, and the results.
 
 ## Release
 
@@ -277,7 +280,7 @@ These are kept in the location the person chose.
 Codex read this design as the builder on December 7, 2026, and asked five questions. Three are answered above, marked as the design author's reading or call: what "leaves" means, enforcement, and what one command is. The other two need the maintainer:
 
 - **Writing the working files.** *Answered by the maintainer:* the plugin can work locally and write files and scripts; see constraint 3. Remote commits, pushes and uploads need a yes for each action.
-- **Release testing spend.** The headless test runs cost money and need the maintainer's approval before they run.
+- **Release testing.** *Answered by the maintainer:* run the cases sequentially in session, for free, the way users would; see Testing.
 
 ## Left to the builder
 
