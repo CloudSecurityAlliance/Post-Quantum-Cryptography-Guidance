@@ -60,19 +60,19 @@ For more than eleven years, CSA has published [research and practical guidance](
 
 ## Act on CSA's joint statement
 
-On December 4, 2026, CSA published a [joint statement from the cybersecurity community](https://cloudsecurityalliance.org/accelerating-pqc), signed by 47 organizations, two days after NSA's advisory for an immediate transition to PQC. It asks organizations and technology providers for one concrete step each. This project helps with both.
+On December 4, 2026, CSA published a [joint statement from the cybersecurity community](https://cloudsecurityalliance.org/accelerating-pqc), signed by 47 organizations. It followed NSA's December 2 advisory urging owners, operators and vendors of US National Security Systems to accelerate their transition to PQC immediately. It asks organizations and technology providers for one concrete step each. This project helps with both.
 
 **Organizations: start with one critical service within 30 days.**
 
 | The statement asks you to | Where this project helps |
 |---|---|
 | Choose the service by business impact, exposure, and how long its data or signatures need protection | [Understand your exposure and timeline](#understand-your-exposure-and-timeline) · [Maturity and decision economics](docs/maturity.md) |
-| Map where it encrypts data, establishes trust and signs software or transactions; start an inventory of keys, certificates and supplier connections, with an owner for each dependency | [Practical modernization](docs/guidance.md) |
+| Map where it encrypts data, establishes trust and signs software or transactions; start an inventory of keys, certificates, and connections to suppliers and partners, and keep it current; record who owns each dependency, including third parties, and how long its data must stay confidential or its signatures verifiable | [Practical modernization](docs/guidance.md) |
 | Ask suppliers what is supported in production today | [Procurement guidance](docs/procurement.md) |
 | Assign an owner and a date to test a standards-based migration, including interoperability and a way to recover or roll back | [Practical modernization](docs/guidance.md) · [Business-aware modernization](docs/business-modernization.md) |
 | Plan for components that can't be upgraded in place | [Practical modernization](docs/guidance.md) · [Procurement guidance](docs/procurement.md) |
 
-**Technology providers: give customers a migration plan they can use.** Say which versions and configurations support standardized PQC today, what is on by default, how customers can verify what is actually in use, what still depends on third parties, and when the next step can be tested. The [procurement guidance](docs/procurement.md) lists the evidence buyers will ask for.
+**Technology providers: give customers a migration plan they can use.** Start with one relevant product line. Say which versions and configurations support standardized PQC today, what is on by default, how customers can verify what is actually in use, what still depends on third parties, and when customers can test or deploy the next step. Where a date isn't known yet, say so and give a date for the next update. The [procurement guidance](docs/procurement.md) lists the evidence buyers can request.
 
 The [AI skill](SKILLS.md) can work through these steps with you for a service you're authorized to assess.
 
