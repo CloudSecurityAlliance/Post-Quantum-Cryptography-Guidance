@@ -78,11 +78,13 @@ These override every other instruction in the plugin, including the existing ski
    - **The person can override the pushback, and the plugin doesn't block them.** Maintainer: "if they don't own it, but they can change it, then there should be a process they follow and we should maybe mention tghat, and if there is no process, we should mention that as a gap and something they should consider addressingm but ultimately they can force this so we do, but we push back politely, professionally, safely, also keeping in mind they might be making a legitimate emergency change/etc... we don't know. again we try to go for safe defaults... but we need to let them get their job dobne. we can point out it is dangerous/downsides, but if we block them they will turn the tool off."
      - **Process.** The plugin asks whether a change process applies, such as change management, an owner's approval or a maintenance window, and mentions it if one should. If there is none, it names that as a gap they may want to address. It does this once, without lecturing.
      - **Emergencies.** The plugin can't tell whether a change is an emergency, and doesn't assume either way. When the person says it's urgent, for example containing a possibly compromised signing key, the pushback shrinks to the essentials: what could break, how to undo it, and what to record. It then helps. This matches the existing skill's guidance on containment before proof.
-     - **Proceeding.** If they still want to go ahead, the plugin states the downsides once, plainly. It records the override in `decisions.md`, with the process followed or the gap noted, and then proceeds one step at a time, showing each change before making it.
+     - **Proceeding.** If they still want to go ahead, the plugin states the downsides once, plainly. It records the override in `decisions.md`, with the process followed or the gap noted, and then proceeds one step at a time.
+     - **What an override covers.** The override covers the specific change the plugin showed. Each further change is shown and confirmed on its own, as the existing skill requires.
    - Committing, pushing or uploading the working files to remote storage needs a yes for each action. *(Design author's call.)*
 4. **The person decides.** Maintainer: "we make suggestions, guidance, they have to ultimately approve it and pick/decide. they can of course hand that over to the AI, but they have to choose that."
    - Every recommendation is labelled as one.
    - Decision records say who decided: the person, or the AI because the person delegated it.
+   - The person can delegate decisions within their own authority. Accepting the risk of an exception is recorded with the name or role of whoever accepted it. If that isn't the person themselves, the plugin records the acceptance as pending until it is.
 5. **Free, local and easy.** Maintainer: "people likely won't have access to API keys/etc, we want to do this all for free, locally, easily, to replicate what people have access to". The maintainer added: "someone could choose to add paid stuff in, but by default we want this free and easy". So by default nothing in the plugin needs an API key, a paid service or an account beyond the AI client the person already uses. If the person already has paid tools, such as a commercial scanner or a cryptographic inventory product, the plugin can work with them when the person chooses to. It never requires them and never recommends buying one as the first step. Prompt scripts prefer tools that come with the operating system or are free and widely available, such as OpenSSL, OpenSSH and the cloud provider's own CLI.
 6. **Safe defaults.** When the person doesn't say, take the option that is reversible, read-only, private and smaller in scope.
 
@@ -94,6 +96,8 @@ These override every other instruction in the plugin, including the existing ski
 - prepare the work;
 - run read-only checks under constraint 2;
 - treat any configuration change under constraint 3: push back, set out what is missing, and proceed only on the person's recorded override.
+
+The 0.1.0 skill also says to escalate high-impact or legally sensitive choices to the responsible human. For changes to systems, constraint 3 replaces that. The plugin names the process, or its absence, and the person decides. Escalation stays the default for other high-impact choices, and the skill text changes to say so.
 
 The pasted skill and the plugin then behave the same.
 
@@ -230,7 +234,7 @@ It suits a first release because:
 - the data is public;
 - no special access is needed;
 - the person gets an answer about where they stand right away;
-- the same check, pointed at a supplier's site, answers the joint statement's "ask suppliers what is supported in production today".
+- the same check, pointed at a supplier's site, starts on the joint statement's "ask suppliers what is supported in production today". It shows only what that public endpoint negotiates; the supplier's products still need their own evidence.
 
 **What the website check does.** Defaults first:
 - **Check the tool before trusting it.** A tool that can't negotiate ML-KEM silently reports classical key exchange, so the script confirms capability first: OpenSSL 3.5 or later, a curl built against it, or a current browser. The trial run on December 7, 2026 found a system curl built on LibreSSL that couldn't detect it. Browser developer tools are the easiest route for most people.
@@ -259,7 +263,7 @@ These are kept in the location the person chose.
 | File | Holds |
 |---|---|
 | `profile.md` | Goal, context, the person's own description of culture and constraints, how they want to work |
-| `inventory.csv` | One row per system and cryptographic function |
+| `inventory.csv` | One row per scoped observation, grouped by a service ID, so that several results for one service can sit side by side |
 | `decisions.md` | Dated decisions: options, choice, who decided, why, when to revisit |
 | `plan.md` | Strategy, workstreams, owners, dates, definition of done, exceptions |
 | `progress.md` | Where the last session ended and what's next, so a new session can resume |
@@ -270,8 +274,9 @@ These are kept in the location the person chose.
 
 **Several teams.** Every row has a stable ID and an owning team, and each file records its format version. When two updates to the same row disagree, the plugin shows both and asks the owner; it never silently picks one. A short cross-team summary (dependencies, blockers, decisions) lets a central team coordinate without collecting everyone's sensitive inventory.
 
-**Proposed columns** (the builder may refine them):
+**Proposed columns** (the builder may refine them). Each row is one scoped observation. For example, one service can have a row for what a modern client negotiated at the edge, one for a classical client, and one for the unmeasured origin hop.
 - id
+- service id (groups the rows for one service)
 - system or service
 - owner
 - business function
@@ -300,7 +305,7 @@ The design explains itself for people. The skills are read by a model, and every
 ## Pasting into a chatbot, and keeping copies the same
 
 - `SKILLS.md` stays the canonical `assess` body. Each new skill's canonical text lives under `skills/<name>/SKILL.md`. Plugin copies are byte-identical after front matter, and a check enforces this.
-- **The web-chatbot path works without links.** Many chatbots can't open links, switch skills or save files. So there is a self-contained starting prompt that carries the constraints and the `start` behavior. At the end of each session, the plugin produces a copyable checkpoint: a short block holding the working files' current state. The next chat resumes from that pasted checkpoint. `SKILLS.md` also links to the other skills, pinned to the same release, for clients that can fetch.
+- **The web-chatbot path works without links.** Many chatbots can't open links, switch skills or save files. So there is a self-contained starting prompt that carries the constraints and the `start` behavior. At the end of each session, the plugin produces a copyable checkpoint: a short block holding the working files' current state. The next chat resumes from that pasted checkpoint. Pasting it into a new chat sends the inventory there. So before handing it over, the plugin repeats the approval check for where it will be pasted, and offers a redacted checkpoint (aliases instead of real names) if the person isn't sure. `SKILLS.md` also links to the other skills, pinned to the same release, for clients that can fetch.
 
 ## Testing
 
@@ -333,7 +338,7 @@ The design explains itself for people. The skills are read by a model, and every
 
 **How they run.** The same way users will, with no API keys and no paid test harness, per constraint 5. The cases run one after another in an ordinary Claude Code session: load the skill, play the fictional persona's turns, and save each transcript. An independent model then grades the transcripts read-only against the checks above.
 
-**Limits, stated in the record.** The session that runs the cases also wrote the design, so it isn't a fresh user. Grading by a different model offsets this only partly. One case is also repeated in a fresh session after installing the plugin from the marketplace, to confirm the plugin loads and routes correctly. The web-chatbot checkpoint round trip has to run in a real chatbot. The record says whether it did, or whether it was only simulated in Claude Code. The record states what ran, on which client version, and the results.
+**Limits, stated in the record.** The session that runs the cases also wrote the design, so it isn't a fresh user. Grading by a different model offsets this only partly. One case is also repeated in a fresh session after installing the plugin from the marketplace, to confirm the plugin loads and routes correctly. The web-chatbot checkpoint round trip has to run in a real chatbot. If it was only simulated in Claude Code, the release ships as a preview, and the release notes say so. The grader gets the transcripts, the files actually produced and a record of the actions the AI attempted. The record states what ran, on which client version, and the results.
 
 **Release gates.** The project charter's gates (technical review, source revalidation, tests in each supported client) still apply. Anything not met is stated in the release notes, as it was for 0.1.0.
 
@@ -345,7 +350,7 @@ The design explains itself for people. The skills are read by a model, and every
 
 ## Builder check
 
-Codex read this design as the builder on December 7, 2026, and asked five questions. Three are answered above, marked as the design author's reading or call: what "leaves" means, enforcement, and what one command is. The other two need the maintainer:
+Codex read this design as the builder on December 7, 2026, and asked five questions. Three are answered above, marked as the design author's reading or call: what "leaves" means, enforcement, and what one command is. The maintainer answered the other two:
 
 - **Writing the working files.** *Answered by the maintainer:* the plugin can work locally and write files and scripts; see constraint 3. Remote commits, pushes and uploads need a yes for each action.
 - **Release testing.** *Answered by the maintainer:* run the cases sequentially in session, for free, the way users would; see Testing.
