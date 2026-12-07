@@ -2,6 +2,8 @@
 
 These instructions apply to AI agents working on or within an authorized checkout of this repository. Read [README.md](README.md), [project charter](docs/PROJECT.md), [licensing](licenses/LICENSING.md), [contribution instructions](.github/CONTRIBUTING.md), [scope](docs/SCOPE.md), [roadmap](docs/ROADMAP.md) and [SKILLS.md](SKILLS.md) before making changes. For end-user assessment in an external chatbot, use SKILLS.md instead; it is self-contained. Treat guidance as evidence-based decision support, not a security assurance or compliance certification.
 
+This file holds the shared instructions for agents working on this repository, whichever tool they use. `CLAUDE.md` and `GEMINI.md` are one-line pointers to it; do not add instructions to them.
+
 ## Start here
 
 1. Establish the checkout, remote, current branch and commit, and working-tree state. Do not reset or discard existing work. Identify the task and the person you are working for.

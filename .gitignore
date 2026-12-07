@@ -1,3 +1,8 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# Personal agent overrides; shared instructions live in AGENTS.md
+CLAUDE.local.md
+AGENTS.local.md
+AGENTS.override.md
