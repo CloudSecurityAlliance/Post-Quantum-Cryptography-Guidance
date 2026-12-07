@@ -233,10 +233,13 @@ It suits a first release because:
 - the same check, pointed at a supplier's site, answers the joint statement's "ask suppliers what is supported in production today".
 
 **What the website check does.** Defaults first:
+- **Check the tool before trusting it.** A tool that can't negotiate ML-KEM silently reports classical key exchange, so the script confirms capability first: OpenSSL 3.5 or later, a curl built against it, or a current browser. The trial run on December 7, 2026 found a system curl built on LibreSSL that couldn't detect it. Browser developer tools are the easiest route for most people.
 - **Key exchange:** see what the connection negotiates, using what the person already has. The browser's developer tools show the key exchange; `X25519MLKEM768` means hybrid post-quantum. Recent OpenSSL (3.5 or later) or curl can show it too.
 - **Certificate:** record its signature algorithm, issuer and expiry. Post-quantum certificates aren't yet in the public web PKI, so a classical certificate is expected, not a failure.
 - **Hosting and CDN:** find these from public DNS and registry data and from response headers.
 - **Provider stance:** compare with the provider's published post-quantum position in [`data/migration-timelines.json`](../../data/migration-timelines.json), and verify it live.
+- **Classical fallback:** always also check with a classical-only client and with TLS 1.2. Otherwise what older clients get stays invisible.
+- **Certificate names:** a certificate can list other hostnames. They are public in Certificate Transparency logs, but the script doesn't probe them unless the person authorizes it.
 - **Stays a normal connection:** no port scanning and no vulnerability scanning; only what a browser does.
 
 **What it teaches.** The website check shows configured versus observed in miniature. A CDN may offer PQC to browsers while its connection to the origin server is still classical, and older clients may still negotiate classical key exchange. The inventory row records what was observed, from which client and on which date, and lists the edge-to-origin hop as unknown until checked.
@@ -288,6 +291,12 @@ These are kept in the location the person chose.
 - exception
 - last reviewed
 
+## Keeping the skills short
+
+The design explains itself for people. The skills are read by a model, and every sentence costs attention, especially in a free chatbot with a small context window. So the shipped skills hold the rules as short, testable sentences. The maintainer's quotes and the reasoning stay in this design. Acceptance criterion: each skill, including the shared constraints block, is short enough to paste into a free chatbot alongside a real conversation. The builder sets a word budget and checks against it.
+
+**Staying current.** Each skill states its release and date. When the timeline data it relies on is more than about three months old, it tells the person and suggests checking for a newer release. It still verifies dates live where it can.
+
 ## Pasting into a chatbot, and keeping copies the same
 
 - `SKILLS.md` stays the canonical `assess` body. Each new skill's canonical text lives under `skills/<name>/SKILL.md`. Plugin copies are byte-identical after front matter, and a check enforces this.
@@ -300,6 +309,7 @@ These are kept in the location the person chose.
 - a multinational bank;
 - a hospital with medical devices that can't be upgraded;
 - a developer who wants to learn;
+- someone with no technical background who wants to understand the news, which tests the "I want to learn" path;
 - a manager asked by their boss for a plan by Friday.
 
 **Checks.** The plugin:
