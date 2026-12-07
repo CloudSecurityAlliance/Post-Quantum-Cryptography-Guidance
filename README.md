@@ -1,9 +1,5 @@
 # CSA Post-Quantum Cryptography Guidance
 
-*The reasons to wait*\
-*have, one by one, been answered —*\
-*all but your own list.*
-
 *Because cryptography is everyone's responsibility now.*
 
 **Release 0.1.0 · December 2026.** The first public release of the guidance, the AI skill and the Claude Code plugin.
