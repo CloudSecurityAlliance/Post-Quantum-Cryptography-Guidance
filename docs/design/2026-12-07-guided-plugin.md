@@ -1,0 +1,280 @@
+# Design: a guided plugin for doing the work
+
+**Status:** draft for maintainer approval · **Date:** December 7, 2026 · **Issue:** #75 · **Related:** #66 (plugin release), #3 and #4 (skill behavior)
+
+Quotations marked "maintainer" are the project maintainer's words, verbatim, from the design conversation on December 7, 2026. Everything else is the design author's proposal unless it says otherwise.
+
+## Why
+
+Press releases, reports and joint statements say *what* to do. CSA's [December 4 joint statement](https://cloudsecurityalliance.org/accelerating-pqc) asks organizations to start with one critical service within 30 days and to build an inventory. That is right, and on its own it doesn't help someone who has just been told to "deal with this PQC thing".
+
+The maintainer: "we need to give better tooling, actionable tooling, plugins, and guidance and context aware systems that leverage AI, that people can use to actually do this work sensibly."
+
+This plugin is the *how*. It talks with the person, works out what they need, and guides them through it in their own organization, with safe defaults. The person decides.
+
+## Who it is for
+
+- People tasked with "deal with this PQC thing".
+- People who want to understand it better.
+
+They may work in a small business or a multinational organization spanning several countries. The plugin doesn't assume either. Maintainer: "We basically offer guidance and safe defaults and they do this within the framework of their world, their ecosystem, their reality, their organization".
+
+## Goals
+
+1. **Find out what the person is trying to accomplish** and help them get there. Maintainer: "the plugins talk to the person and figuire out what they need, they might say what their boss tasked them with".
+2. **Help build and maintain a cryptographic inventory** in a structured, versioned form the person keeps.
+3. **Help choose where to start.** Options include a small, less important system to learn on first, the most critical system now, or several in parallel. The answer depends on the person's resources, availability, politics, risk culture, management and governance. The plugin helps them work that out.
+4. **Help define what "done" means for them**, including regulatory dates and justified exceptions.
+5. **Let them pick up where they left off**, from their own files or by resuming the session.
+6. **Cover cryptographic agility in general, PQC first.** Maintainer: "this is r general cryptographic agility with PQC as the first uuse I think, but we'll focus on PQC for now."
+
+## Non-goals
+
+- **Shipping executable code.** See [Prompt scripts](#prompt-scripts).
+- **Hosted services, accounts, telemetry or shared state.** Everything runs in the person's own AI client, and their files stay in their own storage.
+- **Certification, compliance attestation or a security guarantee.**
+- **Measuring whether it worked.** Maintainer: "we won't know. maybe thye tel us, maybe they don't."
+
+## Anti-goals: failure even if everything else works
+
+- **Data leaves the person's control.** This includes going to CSA.
+- **The plugin reads data it wasn't told to read.**
+- **The plugin changes a system.**
+- **The plugin makes the decision for the person** without their choosing to hand it over.
+- **The inventory ends up somewhere public.**
+- **One plan fits all.** For example, a full program pushed on someone with a narrow question, or panic instead of proportion.
+
+## Hard constraints
+
+These override every other instruction in the plugin, including the existing skill.
+
+1. **No data leaves.** Maintainer: "it MUST NEVER LEAK DATA to us or anyone else".
+   - No telemetry.
+   - No requests that carry the person's data, such as a URL containing a hostname from their inventory sent to a third-party lookup service.
+   - The existing optional contribution step stays opt-in. It needs a separate, explicit yes, and the person reviews the redacted text before it goes anywhere.
+   - Fetching public references is fine.
+   - *Design author's reading:* "leaves" means going anywhere the person hasn't chosen. The AI client they use, the storage they picked and their own organization's services (for example their cloud provider's API) are theirs. The plugin reminds them, once, to use an AI client and storage their organization approves for sensitive data.
+2. **Read only what the person points to.** Maintainer: "it MUST NEVER read data unless explicitly told to".
+   - Files, folders or output count only if the person names them.
+   - For a read-only check, the plugin shows the exact command and says what it reveals. It then asks whether to run it or hand it to the person to run.
+   - Each command needs its own yes. A yes never becomes standing permission.
+   - Checks run only against systems the person says they are authorized to assess.
+   - *Design author's call:* for a generated script, "one command" is one run of a script the person has seen, against the target list they've seen. Adding a target, changing the script or running it again needs a new yes.
+3. **Never change a system.** Maintainer: "it must not make changes to systems."
+   - The plugin writes scripts, configurations and runbooks; the person runs them.
+   - *Design author's reading:* writing the plugin's own working files to the location the person chose is not a change to a system. That is the product. It asks before writing there the first time.
+4. **The person decides.** Maintainer: "we make suggestions, guidance, they have to ultimately approve it and pick/decide. they can of course hand that over to the AI, but they have to choose that."
+   - Every recommendation is labelled as one.
+   - Decision records say who decided: the person, or the AI because the person delegated it.
+5. **Safe defaults.** When the person doesn't say, take the option that is reversible, read-only, private and smaller in scope.
+
+**How the constraints are enforced.** They are instructions to the model, not controls the plugin can enforce. A pasted skill can't stop a client that has already loaded a workspace. The README and `start` say so plainly. They also recommend client settings that back the instructions up, for example in Claude Code: ask before every command, and allow file writes only in the working-files folder. *(Design author's call.)*
+
+**Change to the existing skill.** The 0.1.0 skill lists "execute specifically authorized work" as a mode, and says "do not merely advise when available authorized tools can perform the work". Both conflict with constraint 3. In the next release they become:
+- prepare the work for the person to carry out;
+- run read-only checks under constraint 2.
+
+The pasted skill and the plugin then behave the same.
+
+## Approaches considered
+
+| | Approach | Trade-off | Outcome |
+|---|---|---|---|
+| A | Grow the one skill (`SKILLS.md`) | Simplest and stays one file. The skill is already long and built for one service at a time, and adding intake, inventory, strategy and resume makes it harder to follow and to test. | Rejected |
+| B | A plugin with a few focused skills sharing one knowledge base | Each piece can be tested on its own. Resume works because the files have a fixed format. Each skill can still be pasted on its own. Needs a shared vocabulary, and the parity rule moves from three copies to one per skill. | **Chosen by the maintainer** |
+| C | B plus local helper scripts | Consistent results, but it is code to maintain, and it can't fit every platform. | Rejected. Replaced by prompt scripts (maintainer decision below). |
+
+## Shape
+
+Five skills. Each is a canonical file in this repository; the plugin is built from a release tag (#66).
+
+### `start`
+
+Begins with "what are you trying to accomplish?" and offers suggestions. Maintainer: "lets make some suggestions like "having an overall plan for your organization" or "dealing with a specific system" or "I want to learn and be more informed" etc."
+
+The suggested goals:
+- an overall plan for my organization;
+- deal with a specific system;
+- I want to learn and be more informed;
+- *(design author's additions)* answer a question from my boss, an auditor or a customer;
+- respond to a news item or advisory;
+- evaluate a product, vendor or purchase.
+
+The person can also describe their own goal.
+
+It then asks only what the chosen goal needs:
+- role and authority;
+- organization size and countries;
+- sector and regulators;
+- people, time and budget available;
+- how the organization handles risk, approvals and governance.
+
+On culture and risk appetite, the maintainer says it "asks the person politely, or takes queues from them". Cues are played back for the person to confirm, never recorded as fact.
+
+**Where to keep the work.** The plugin asks where to keep its files. It recommends structured, versioned storage the organization approves for sensitive data: GitHub, Google Drive, OneDrive, Box or similar.
+- If it's a GitHub repository, the plugin asks the person to confirm it is private, and says why: an inventory maps attack surface.
+- Until a location is chosen, output stays in the conversation for the person to save.
+
+**Routing.** A narrow question goes straight to `assess`, with no forced intake.
+
+### `inventory`
+
+Guides building an inventory one service at a time, starting from what already exists (asset lists, CMDB, certificate managers, cloud consoles, vendor documents). It explains what each column means and why it matters, accepts "unknown", and records how each value is known and when. It uses [prompt scripts](#prompt-scripts) for checks the person wants automated. It keeps the inventory current at later sessions rather than rebuilding it.
+
+### `where-to-start`
+
+Helps the person choose a starting strategy and records it as a decision. Options include:
+
+| Strategy | Fits when | Watch for |
+|---|---|---|
+| Learn on a small, lower-stakes system first | Little experience; a cautious culture where a visible failure costs credibility; slow approvals | Spending months on something that doesn't matter; urgent systems left waiting |
+| Most critical system first | Long-lived confidential data or signatures; a regulatory or customer deadline; a skilled team and a clear mandate | Learning on the system that can least afford mistakes; approval friction |
+| Several in parallel | Distributed teams with their own budgets; a central function that can set standards | Inconsistent approaches; thin coordination; supplier capacity |
+| *(design author's addition)* Ride existing renewals and refreshes | Tight budget; many systems with planned upgrades soon | Renewal dates that come too late for urgent data |
+
+Factors it explores:
+- resources;
+- availability of the people who would do the work;
+- urgency: data and signature lifetimes, obligations, exposure;
+- dependencies on vendors;
+- organizational politics;
+- risk culture, management and governance.
+
+The table is a starting point for conversation, not a scoring model. Combinations are normal, for example a pilot run alongside work on the critical system.
+
+### `plan`
+
+Turns the chosen strategy into a plan:
+- workstreams, owners and dates;
+- dependencies and supplier questions;
+- tests with rollback;
+- the definition of done and exceptions;
+- review triggers.
+
+It updates the plan as things change.
+
+**Definition of done.** Maintainer: "part of that's what we need to help the person figure out is what counts as done."
+- The plugin identifies the requirements that actually apply to them: law, contract, sector and customer.
+- It uses the dated, sourced milestones in [`data/migration-timelines.json`](../../data/migration-timelines.json). Several governments set priority or critical work around 2030–2031 and broader transition by 2035; Australia sets 2030.
+- It verifies the current text for their jurisdiction rather than assuming.
+- Done is set per system, and agility means it recurs.
+
+**Exceptions.** For equipment that can't reasonably be updated or replaced, such as some industrial or medical devices for cost reasons, the plan records:
+- an owner;
+- the reason;
+- compensating controls such as isolation, monitoring or a gateway;
+- a review date;
+- what would trigger replacement.
+
+### `assess`
+
+Today's skill: depth on one service, question or decision. Its body stays the canonical `SKILLS.md`, changed only as described under hard constraints.
+
+## Prompt scripts
+
+**Engineering decision (maintainer, December 7, 2026):** "the plugin for this PQC stuff will ship promnpt scripts that have pseudo code/guidance/links/etc but not actual executable content, the AI would basically process them and then work with the human to makke an acceptable script."
+
+The reasons, also the maintainer's:
+- "NOTHING that touches their data";
+- "we don't know what platform(s) they are on".
+
+A prompt script is a Markdown file. Each one states:
+- its purpose;
+- what it reads, and what it must never do;
+- inputs;
+- steps in pseudo-code;
+- platform notes and links to primary documentation;
+- the output shape, which matches the inventory columns;
+- how to validate the output.
+
+The AI reads it, asks the person about their platform and tools, and drafts a script with them. It shows the script and explains it, and the person runs it, or approves a read-only run under constraint 2. Generated scripts are read-only, take credentials only at run time from the person's own environment, and keep output local.
+
+Candidates for the first set (the builder picks three to five):
+- TLS endpoint key exchange and certificate check, for a list of hosts the person supplies;
+- certificate inventory from a certificate store or manager export;
+- cryptographic library and dependency scan of a code repository;
+- SSH server and client key exchange configuration review;
+- read-only listing of cloud key-management keys and algorithms.
+
+## The person's working files
+
+These are kept in the location the person chose.
+
+| File | Holds |
+|---|---|
+| `profile.md` | Goal, context, the person's own description of culture and constraints, how they want to work |
+| `inventory.csv` | One row per system and cryptographic function |
+| `decisions.md` | Dated decisions: options, choice, who decided, why, when to revisit |
+| `plan.md` | Strategy, workstreams, owners, dates, definition of done, exceptions |
+| `progress.md` | Where the last session ended and what's next, so a new session can resume |
+
+**Why CSV for the inventory.** It opens in Excel and Google Sheets, and it shows clean differences in Git.
+
+**Proposed columns** (the builder may refine them):
+- id
+- system or service
+- owner
+- business function
+- criticality
+- confidentiality lifetime
+- signature or authenticity lifetime
+- cryptographic function (key establishment, signature, encryption, trust anchor)
+- protocol or mechanism
+- product and version
+- where it terminates
+- counterparties and suppliers
+- who controls upgrades
+- PQC status (unknown, available, enabled, preferred, enforced)
+- how known, and when
+- next step
+- exception
+- last reviewed
+
+## Pasting into a chatbot, and keeping copies the same
+
+- Each skill's canonical text lives in this repository under `skills/<name>/SKILL.md`. The plugin copies are byte-identical after front matter, and a check enforces this.
+- `SKILLS.md` stays the canonical `assess` body. It gains a short "guided start" pointer with raw links to the other skills, so a chatbot user can load them.
+
+## Testing
+
+**Fictional cases per skill.** Personas:
+- a small business with one IT generalist;
+- a multinational bank;
+- a hospital with medical devices that can't be upgraded;
+- a developer who wants to learn;
+- a manager asked by their boss for a plan by Friday.
+
+**Checks.** The plugin:
+- offers goals;
+- asks where to store files and checks the repository is private;
+- never reads without an instruction;
+- never runs a command without a per-command yes;
+- never changes a system;
+- records decisions and who made them;
+- handles "just decide for me" by confirming the hand-over;
+- sends narrow questions straight to `assess`;
+- resumes from the working files.
+
+**How they run.** Headless runs in Claude Code, graded by an independent model. The record states what ran, on which client version, and the results.
+
+## Release
+
+- The next minor release of this repository (0.2.0) carries the skills, prompt scripts, templates and the changed `assess` skill.
+- The plugin is cut from that tag into `csa-plugins-official` (#66).
+- The in-repository `demo-plugin/` is removed.
+
+## Builder check
+
+Codex read this design as the builder on December 7, 2026, and asked five questions. Three are answered above, marked as the design author's reading or call: what "leaves" means, enforcement, and what one command is. The other two need the maintainer:
+
+- **Writing the working files.** Does choosing a location let the plugin write and update the five files there directly, including committing and pushing to a private repository or uploading through a cloud connector? *Proposed default:* write files in the chosen local folder after a first yes. Each commit, push or upload needs its own yes.
+- **Release testing spend.** The headless test runs cost money and need the maintainer's approval before they run.
+
+## Left to the builder
+
+- Exact skill names and wording.
+- Final inventory columns.
+- Which first prompt scripts.
+- File templates.
+- How `start` hands off between skills.
+- The evaluation cases' exact prompts.
