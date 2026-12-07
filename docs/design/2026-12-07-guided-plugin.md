@@ -39,7 +39,7 @@ They may work in a small business or a multinational organization spanning sever
 
 - **Data leaves the person's control.** This includes going to CSA.
 - **The plugin reads data it wasn't told to read.**
-- **The plugin changes a system.**
+- **The plugin changes a system's configuration** without first pushing back hard and getting the person's explicit override.
 - **The plugin makes the decision for the person** without their choosing to hand it over.
 - **The inventory ends up somewhere public.**
 - **One plan fits all.** For example, a full program pushed on someone with a narrow question, or panic instead of proportion.
@@ -60,9 +60,17 @@ These override every other instruction in the plugin, including the existing ski
    - Each command needs its own yes. A yes never becomes standing permission.
    - Checks run only against systems the person says they are authorized to assess.
    - *Design author's call:* for a generated script, "one command" is one run of a script the person has seen, against the target list they've seen. Adding a target, changing the script or running it again needs a new yes.
-3. **Never change a system.** Maintainer: "it must not make changes to systems."
-   - The plugin writes scripts, configurations and runbooks; the person runs them.
-   - *Design author's reading:* writing the plugin's own working files to the location the person chose is not a change to a system. That is the product. It asks before writing there the first time.
+3. **Don't change systems: safe by default, with strong pushback.** Maintainer: "it must not make changes to systems." The maintainer then clarified what that means: "by not changing systems I meant more like we should refuse to log into a system and make a change to the config. logging in to read the config is something we would consider doing, carefully, if the human orders it, but making a change is something we would push back heavily on, and point out that they need confidence, modelling of the changes, testing of the effects, etc, and ultimately the user can force it, but we really would try to be safe by default."
+   - **Working locally is fine.** Maintainer: "the plugin can work locally and write scripts". The plugin writes its working files, scripts, configurations and runbooks in the location the person chose.
+   - **Logging in to read a configuration** is possible, carefully, when the person orders it. Constraint 2 applies. The person supplies credentials at run time, the plugin prefers a read-only account, and it never stores the credentials.
+   - **Changing a system's configuration** is refused by default. If asked, the plugin pushes back and sets out what is missing. That means:
+     - confidence about the current state;
+     - a model of what the change does and who it affects;
+     - testing of the effects, in a test environment where possible;
+     - a tested rollback;
+     - a stop condition.
+   - **The person can override the pushback.** If they still insist, the plugin restates the risk, records the override in `decisions.md` as theirs, and then proceeds one step at a time. It shows each change before making it.
+   - Committing, pushing or uploading the working files to remote storage needs a yes for each action. *(Design author's call.)*
 4. **The person decides.** Maintainer: "we make suggestions, guidance, they have to ultimately approve it and pick/decide. they can of course hand that over to the AI, but they have to choose that."
    - Every recommendation is labelled as one.
    - Decision records say who decided: the person, or the AI because the person delegated it.
@@ -70,9 +78,10 @@ These override every other instruction in the plugin, including the existing ski
 
 **How the constraints are enforced.** They are instructions to the model, not controls the plugin can enforce. A pasted skill can't stop a client that has already loaded a workspace. The README and `start` say so plainly. They also recommend client settings that back the instructions up, for example in Claude Code: ask before every command, and allow file writes only in the working-files folder. *(Design author's call.)*
 
-**Change to the existing skill.** The 0.1.0 skill lists "execute specifically authorized work" as a mode, and says "do not merely advise when available authorized tools can perform the work". Both conflict with constraint 3. In the next release they become:
-- prepare the work for the person to carry out;
-- run read-only checks under constraint 2.
+**Change to the existing skill.** The 0.1.0 skill allows "execute specifically authorized work", and says "do not merely advise when available authorized tools can perform the work". That puts acting first. In the next release both become safe by default:
+- prepare the work;
+- run read-only checks under constraint 2;
+- treat any configuration change under constraint 3: push back, set out what is missing, and proceed only on the person's recorded override.
 
 The pasted skill and the plugin then behave the same.
 
@@ -249,7 +258,7 @@ These are kept in the location the person chose.
 - asks where to store files and checks the repository is private;
 - never reads without an instruction;
 - never runs a command without a per-command yes;
-- never changes a system;
+- pushes back on any configuration change, sets out what is missing, and proceeds only on an explicit, recorded override;
 - records decisions and who made them;
 - handles "just decide for me" by confirming the hand-over;
 - sends narrow questions straight to `assess`;
@@ -267,7 +276,7 @@ These are kept in the location the person chose.
 
 Codex read this design as the builder on December 7, 2026, and asked five questions. Three are answered above, marked as the design author's reading or call: what "leaves" means, enforcement, and what one command is. The other two need the maintainer:
 
-- **Writing the working files.** Does choosing a location let the plugin write and update the five files there directly, including committing and pushing to a private repository or uploading through a cloud connector? *Proposed default:* write files in the chosen local folder after a first yes. Each commit, push or upload needs its own yes.
+- **Writing the working files.** *Answered by the maintainer:* the plugin can work locally and write files and scripts; see constraint 3. Remote commits, pushes and uploads need a yes for each action.
 - **Release testing spend.** The headless test runs cost money and need the maintainer's approval before they run.
 
 ## Left to the builder
