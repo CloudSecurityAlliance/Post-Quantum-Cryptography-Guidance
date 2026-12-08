@@ -7,4 +7,4 @@
 - [ ] No secrets, confidential information or personal data
 - [ ] Technical and security claims, business implications and limitations are consistent with the integrated expertise model
 - [ ] Skill copies and relevant evaluation cases updated if needed, or explicitly deferred in an issue for a documentation-only change
-- [ ] Human review requested for substantive security or policy changes
+- [ ] Anything that needs a human decision is flagged (see "How contributions are reviewed" in CONTRIBUTING.md)

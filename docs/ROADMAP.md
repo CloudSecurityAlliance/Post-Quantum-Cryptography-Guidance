@@ -59,7 +59,7 @@ Prioritize a reviewed, useful minimum over exhaustive product or terminology cov
 - Measure actual usefulness and failures; revise priorities without narrowing scope.
 
 ### Phase D — Scale delivery
-- Automate validation, chart/table generation and source refresh where justified; keep provenance and human review. Provide a stable machine-readable capability schema, downloadable data and generated searchable human/AI-facing views; reuse upstream identifiers and existing CSA Labs, GitHub, SecID and MCP rather than duplicate services. Measure coverage, freshness, evidence quality and maintenance burden.
+- Automate validation, chart/table generation and source refresh where justified; keep provenance and review, escalating to people as CONTRIBUTING.md describes. Provide a stable machine-readable capability schema, downloadable data and generated searchable human/AI-facing views; reuse upstream identifiers and existing CSA Labs, GitHub, SecID and MCP rather than duplicate services. Measure coverage, freshness, evidence quality and maintenance burden.
 - Use SecID references and existing CSA infrastructure, adding integrations only after testing. Support ongoing operations through the user's authorized systems; no new hosted customer execution platform.
 
 ## Definition of done (per feature)
