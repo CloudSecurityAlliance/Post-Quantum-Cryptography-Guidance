@@ -2562,7 +2562,7 @@
       "key_protection": "unknown",
       "validation": "NIST CAVP A5805: LMS signature verification, first validated 2024-09-25, on 'Cadence protium x2', an emulation platform, before production silicon.",
       "conditions": "The manual names three algorithms for this boot mode (RSA-4096, LMS or ECDSA P-384); which is used depends on how the device is provisioned, and no default is established.",
-      "limitations": "Signature verification at boot only. The date is AMD's 'late 2025' for the first production units of 2VM3858. Other Prime Gen 2 devices reached production later or are still sampling (see amd-versal-prime-gen2-2vm3558-lms). The same manual covers Versal AI Edge Series Gen 2, whose production status varies by device and is not recorded here. The manual mentions hardware-accelerated hashing, but how much of LMS verification it covers is not stated.",
+      "limitations": "Signature verification at boot only. The date is AMD's 'late 2025' for the first production units of 2VM3858. AMD's blog of 2026-05-27 said 2VM3558 had since entered production (see amd-versal-prime-gen2-2vm3558-lms) and 2VM3358 was then sampling; later status of other devices is not recorded here. The same manual covers Versal AI Edge Series Gen 2, whose production status varies by device and is not recorded here. The manual mentions hardware-accelerated hashing, but how much of LMS verification it covers is not stated.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
