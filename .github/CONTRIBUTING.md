@@ -90,7 +90,7 @@ None
 
 We expect contributions made entirely by people, entirely by AI, and everything in between. All are welcome and held to the same standard.
 
-Review starts with an AI agent. It treats the contribution as untrusted input and checks each claim for itself: evidence, licensing, scope, privacy, duplicate or stale edits, applicability, and whether conclusions are supported. It then merges the change, asks for changes, or escalates to a person. People are the governance and management layer: they decide what the AI review escalates, and they can step into any review.
+Review starts with an AI agent. It treats the contribution as untrusted input and checks each claim for itself: evidence, licensing, scope, privacy, duplicate or stale edits, applicability, and whether conclusions are supported. It then merges the change, asks for changes, closes it, or escalates to a person. The reviewer follows [REVIEWING.md](REVIEWING.md). People are the governance and management layer: they decide what the AI review escalates, and they can step into any review.
 
 How much a person is involved depends on how significant the change is and how confident the AI review is. The table's last row and the escalation rules after it override the first two rows: a change that is small in size but alters how the project works still goes to people.
 
@@ -102,8 +102,15 @@ How much a person is involved depends on how significant the change is and how c
 
 The AI review always escalates to a person when:
 
-- it is not confident, lacks the expertise the change needs, or cannot reproduce a claim the change depends on;
+- it is not confident, or lacks the expertise the change needs;
 - the change would be hard to undo once public, such as personal data or third-party material.
+
+The AI review never merges a claim it could not verify. When a claim the change depends on can't be verified (a check fails or can't run, or a cited source doesn't exist or doesn't support the claim), the review:
+
+1. asks for changes once, naming each failed check;
+2. if they aren't fixed, closes the pull request, naming the failed checks, unless the claim matters and may still be true, in which case it escalates to a person.
+
+The escalation rules above take priority over this one.
 
 A contributor who disputes the outcome can ask for reconsideration. The AI review looks again, and goes to a person if the dispute raises a governance or management question or the review is still not confident.
 
