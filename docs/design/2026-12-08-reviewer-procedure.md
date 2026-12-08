@@ -299,5 +299,9 @@ These files point to `REVIEWING.md`:
 ## Left for the maintainer, later
 
 - **Automation:** a GitHub Action, after the audit.
-- **The reviewer's GitHub identity:** whether it gets a bot account, so the record and the merge don't appear under a person's account.
-- **Repository settings:** a ruleset on `main`, and per-contributor PR caps.
+- **Repository settings:** per-contributor PR caps.
+
+Decided by the maintainer on December 8, 2026: "no bot account, the reviews run as my account/etc. we protect main branch, require pr/merge, but the same person (me) can do it for myself and for others."
+
+- **The reviewer's GitHub identity:** no bot account. The reviewer works from the maintainer's account, and every record it posts says it was written by an AI reviewer.
+- **Ruleset on `main`:** a pull request is required, with no approving review, so the maintainer can merge their own pull requests and other people's. Force-pushes and deletion are blocked. It was applied the same day.

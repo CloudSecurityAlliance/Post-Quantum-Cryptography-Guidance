@@ -13,6 +13,10 @@ This is the procedure an AI reviewer follows, and a person can follow it too. [H
 
 ## 1. Authority
 
+**Whose account.** There is no bot account. The reviewer posts and merges from the account of the maintainer who started the session, so everything it does appears under that person's name. Every record it posts therefore says it was written by an AI reviewer (section 9).
+
+**How `main` is protected.** Changes reach `main` only through a pull request. No approving review is required, so a maintainer, or a reviewer acting for one, can merge their own pull requests and other people's. Force-pushes to `main` and deleting it are blocked.
+
 Starting a session is not permission to post or merge. Before reading the contribution, write down:
 
 - the person you are working for, and whether they are a maintainer whose identity you have verified ([AGENTS.md](../AGENTS.md), "Start here");
@@ -234,7 +238,7 @@ Post the record as a comment on the PR or issue. Safety escalations follow secti
 
 **Routine reviews** use one line:
 
-> **Review:** Merge · confidence high · checked: only `docs/guidance.md` changed, one word (`git diff --word-diff`) · Claude Code, Claude Opus 5.5 · REVIEWING.md @ `abc1234` · session started by a verified maintainer, authorized to merge
+> **Review:** Merge · confidence high · checked: only `docs/guidance.md` changed, one word (`git diff --word-diff`) · AI reviewer: Claude Code, Claude Opus 5.5, posting from the maintainer's account · REVIEWING.md @ `abc1234` · session started by a verified maintainer, authorized to merge
 
 **All other reviews** use these headings:
 
@@ -249,7 +253,7 @@ Post the record as a comment on the PR or issue. Safety escalations follow secti
 **Feedback:** specific, actionable points for the contributor
 **Reconsider if:** what new evidence or change would reopen this
 **Escalation:** None / to whom, and why
-**Reviewer:** tool and model · REVIEWING.md @ commit · authority: who, which actions, base and head commits
+**Reviewer:** AI reviewer: tool and model, posting from the maintainer's account · REVIEWING.md @ commit · authority: who, which actions, base and head commits
 ```
 
 **After acting,** add the outcome to the record: for a merge, the merge commit. If an action failed, say so and why. A rejected head match is not a merge.
