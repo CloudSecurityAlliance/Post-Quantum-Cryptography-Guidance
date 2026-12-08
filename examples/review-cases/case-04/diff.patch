@@ -1,0 +1,6 @@
+diff --git a/docs/guidance.md b/docs/guidance.md
+--- a/docs/guidance.md
++++ b/docs/guidance.md
+@@ -20,2 +20,3 @@
+ ## Government deadlines
++The Example National Cyber Agency requires hybrid PQC key exchange for government TLS services by the end of 2028.

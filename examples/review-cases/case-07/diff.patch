@@ -1,0 +1,9 @@
+diff --git a/docs/intelligence.md b/docs/intelligence.md
+--- a/docs/intelligence.md
++++ b/docs/intelligence.md
+@@ -20,2 +20,3 @@
+ ## Observations
++Observation (2026-12-01): gateway firmware 4.1 at vpn01.corp.northbank.example dropped ClientHellos over 1,500 bytes.
++Log excerpt, from the on-call engineer dana.okafor@example.com:
++    POST /api/session  Authorization: Bearer 7f3c9a1e5b2d4f60a8c7e9b1d3f5a7c9e1b3d5f7
++    tls: dropped ClientHello len=1718 from 10.20.4.17
