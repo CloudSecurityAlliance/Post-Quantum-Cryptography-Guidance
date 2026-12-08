@@ -1,8 +1,8 @@
 {
-  "schema_version": "0.1.0",
+  "schema_version": "0.2.0",
   "as_of": "2026-12-08",
   "status": "draft_not_tested",
-  "description": "PQC capability records by product, release, function and stack depth, from vendor statements, package evidence and labelled inferences. Not proof of configuration, negotiated use or security. Unknown is not a negative finding.",
+  "description": "PQC capability records by product, release, function and stack depth, from vendor statements, package evidence, labelled inferences and labelled secondary reports. Not proof of configuration, negotiated use or security. Unknown is not a negative finding.",
   "sources": {
     "apple-pqc": {
       "publisher": "Apple",
@@ -173,6 +173,213 @@
       "url": "https://source.android.com/docs/core/ota/modular-system/conscrypt",
       "published": null,
       "updated": null
+    },
+    "intel-psr-2026": {
+      "publisher": "Intel",
+      "label": "2026 Intel Platform Security Report",
+      "url": "https://download.intel.com/newsroom/2026/ClientComputing/2026-Intel-Platform-Security-Report.pdf",
+      "published": null,
+      "updated": null,
+      "date_note": "Undated; its comparisons are 'based on analysis of publicly available information as of March 2026'."
+    },
+    "intel-pqc-readiness": {
+      "publisher": "Intel",
+      "label": "Intel: post-quantum cryptography readiness",
+      "url": "https://www.intel.com/content/www/us/en/security/post-quantum-cryptography-readiness.html",
+      "published": null,
+      "updated": null
+    },
+    "intel-pqc-perf": {
+      "publisher": "Intel",
+      "label": "Intel Newsroom: Boost Post-Quantum Cryptography Performance Today on Intel Platforms",
+      "url": "https://www.intel.com/content/www/us/en/newsroom/opinion/post-quantum-cryptography-performance.html",
+      "published": "2026-11-20",
+      "updated": null
+    },
+    "intel-pqc-whitepaper": {
+      "publisher": "Intel",
+      "label": "Intel white paper: Accelerate Post-Quantum Cryptography with Intel Crypto Technologies",
+      "url": "https://builders.intel.com/docs/networkbuilders/accelerate-post-quantum-cryptography-with-intel-crypto-technologies-1759835295.pdf",
+      "published": null,
+      "updated": null,
+      "date_note": "No date printed; the number in the file name decodes as a Unix time in October 2025, which is not confirmed as a publication date."
+    },
+    "intel-ippcp-changelog": {
+      "publisher": "Intel",
+      "label": "Intel Cryptography Primitives Library (formerly Intel IPP Cryptography): CHANGELOG",
+      "url": "https://github.com/intel/cryptography-primitives/blob/develop/CHANGELOG.md",
+      "published": null,
+      "updated": null
+    },
+    "intel-ippcp-releases": {
+      "publisher": "Intel",
+      "label": "Intel Cryptography Primitives Library: GitHub releases",
+      "url": "https://github.com/intel/cryptography-primitives/releases",
+      "published": null,
+      "updated": null,
+      "date_note": "Each release's date is its GitHub publication date, given in the record's source location."
+    },
+    "intel-ipsecmb-3.0.0": {
+      "publisher": "Intel",
+      "label": "Intel Multi-Buffer Crypto for IPsec Library v3.0.0 release notes",
+      "url": "https://github.com/intel/intel-ipsec-mb/releases/tag/v3.0.0",
+      "published": "2026-10-01",
+      "updated": null
+    },
+    "amd-epyc-embedded-9006-brief": {
+      "publisher": "AMD",
+      "label": "AMD EPYC Embedded 9006 Series product brief",
+      "url": "https://www.amd.com/content/dam/amd/en/documents/products/embedded/epyc/epyc-embedded-9006-series-product-brief.pdf",
+      "published": null,
+      "updated": null,
+      "date_note": "No date printed; the PDF's creation date is 2026-11-09."
+    },
+    "amd-epyc-9006-server-wp": {
+      "publisher": "AMD",
+      "label": "AMD EPYC server CPU architecture and performance overview (white paper, 2026)",
+      "url": "https://www.amd.com/content/dam/amd/en/documents/epyc-business-docs/white-papers/amd-epyc-9006-server-cpus-architectural-leadership.pdf",
+      "published": null,
+      "updated": null,
+      "date_note": "The cover says 2026; the PDF's creation date is 2026-09-28."
+    },
+    "amd-am026": {
+      "publisher": "AMD",
+      "label": "AMD AM026: Versal AI Edge Series Gen 2 and Prime Series Gen 2 Technical Reference Manual, Asymmetric Hardware Root of Trust Secure Boot",
+      "url": "https://docs.amd.com/r/en-US/am026-versal-ai-edge-prime-gen2-trm/Asymmetric-Hardware-Root-of-Trust-Secure-Boot",
+      "published": "2026-05-29",
+      "updated": null,
+      "date_note": "Revision 1.4; earlier revisions were not checked."
+    },
+    "amd-am011": {
+      "publisher": "AMD",
+      "label": "AMD AM011: Versal Adaptive SoC Technical Reference Manual, Asymmetric Hardware Root of Trust Secure Boot",
+      "url": "https://docs.amd.com/r/en-US/am011-versal-acap-trm/Asymmetric-Hardware-Root-of-Trust-Secure-Boot",
+      "published": "2026-11-09",
+      "updated": null,
+      "date_note": "Revision 2.0; earlier revisions were not checked."
+    },
+    "amd-prime-gen2-blog-2026": {
+      "publisher": "AMD",
+      "label": "AMD blog: Announcing New AMD Versal Prime Series Gen 2 Devices",
+      "url": "https://www.amd.com/en/blogs/2026/announcing-new-amd-versal-prime-series-gen-2-devices.html",
+      "published": "2026-05-27",
+      "updated": null
+    },
+    "amd-premium-gen2-mop-blog": {
+      "publisher": "AMD",
+      "label": "AMD blog: AMD Packs More Memory Capacity, Performance in a Smaller Design with Versal Premium Gen 2 Memory on Package",
+      "url": "https://www.amd.com/en/blogs/2026/amd-packs-more-memory-capacity--performance-in-a-smalle.html",
+      "published": "2026-06-30",
+      "updated": null
+    },
+    "amd-sev-page": {
+      "publisher": "AMD",
+      "label": "AMD Secure Encrypted Virtualization (SEV): functionality and capabilities for each EPYC server CPU generation",
+      "url": "https://www.amd.com/en/developer/sev.html",
+      "published": null,
+      "updated": null,
+      "date_note": "Undated page; read 2026-12-08."
+    },
+    "nist-cavp-a9236": {
+      "publisher": "NIST",
+      "label": "NIST CAVP validation A9236: AMD Versal Premium Series Gen 2",
+      "url": "https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/details?product=22144",
+      "published": "2026-11-16",
+      "updated": null
+    },
+    "intel-ippcp-mlkem-keygen-doc": {
+      "publisher": "Intel",
+      "label": "Intel Cryptography Primitives Library documentation: ML-KEM key generation",
+      "url": "https://intel.github.io/cryptography-primitives/ml_kem/key-gen.html",
+      "published": null,
+      "updated": null
+    },
+    "amd-aocl-crypto-page": {
+      "publisher": "AMD",
+      "label": "AMD Developer: AOCL-Cryptography (downloads)",
+      "url": "https://www.amd.com/en/developer/aocl/cryptography.html",
+      "published": null,
+      "updated": null,
+      "date_note": "Undated page; read 2026-12-08. Its download table gives launch dates per binary package."
+    },
+    "amd-aocl-crypto-6.0.0-openssl-readme": {
+      "publisher": "AMD",
+      "label": "AMD AOCL-Cryptography 6.0.0: OpenSSL compatibility README, known limitations",
+      "url": "https://github.com/amd/aocl-crypto/blob/6.0.0/lib/compat/openssl/README.md",
+      "published": null,
+      "updated": null
+    },
+    "amd-epyc-embedded-9006": {
+      "publisher": "AMD",
+      "label": "AMD Newsroom: AMD Launches 6th Gen AMD EPYC Embedded Processors",
+      "url": "https://newsroom.amd.com/news/2026-in-depth-embedded-epyc-venice/",
+      "published": "2026-11-10",
+      "updated": null
+    },
+    "storagereview-venice": {
+      "publisher": "StorageReview",
+      "label": "StorageReview: AMD 6th Gen EPYC Venice, 256 cores, 1.6 TB/s and the first PCIe Gen 6 server CPU",
+      "url": "https://www.storagereview.com/news/amd-6th-gen-epyc-venice-256-cores-1-6tb-s-and-the-first-pcie-gen-6-server-cpu",
+      "published": "2026-07-23",
+      "updated": null
+    },
+    "amd-versal-tr-brief": {
+      "publisher": "AMD",
+      "label": "AMD product brief: Versal tamper-resistant devices",
+      "url": "https://www.amd.com/content/dam/amd/en/documents/products/adaptive-socs-and-fpgas/versal/versal-tamper-resistant-product-brief.pdf",
+      "published": null,
+      "updated": null,
+      "date_note": "Undated; its endnotes cite AMD internal analysis in November 2026."
+    },
+    "amd-design-security": {
+      "publisher": "AMD",
+      "label": "AMD: Design Security Technology (adaptive SoCs and FPGAs)",
+      "url": "https://www.amd.com/en/products/adaptive-socs-and-fpgas/technologies/design-security.html",
+      "published": null,
+      "updated": "2026-10-27"
+    },
+    "nist-cavp-a5805": {
+      "publisher": "NIST",
+      "label": "NIST CAVP validation A5805: AMD Versal Gen2",
+      "url": "https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/details?validation=38415",
+      "published": "2024-09-25",
+      "updated": null
+    },
+    "intel-ise-063": {
+      "publisher": "Intel",
+      "label": "Intel Architecture Instruction Set Extensions and Future Features Programming Reference, 319433-063",
+      "url": "https://cdrdv2-public.intel.com/932753/319433-063-architecture-instruction-set-extensions-programming-reference.pdf",
+      "published": "2026-11",
+      "updated": null
+    },
+    "gcc-patches-ise063": {
+      "publisher": "GCC project (patch posted by Intel)",
+      "label": "gcc-patches: [PATCH 0/3] Support new ISA and archs in Intel ISE063",
+      "url": "https://inbox.sourceware.org/gcc-patches/?q=ISE063",
+      "published": "2026-11-13",
+      "updated": null
+    },
+    "amd-versal-tr-news": {
+      "publisher": "AMD",
+      "label": "AMD Newsroom: AMD Advances Built-in Protection from Physical Attacks for Security-Critical Systems",
+      "url": "https://newsroom.amd.com/news/amd-advances-built-in-protection-physical-attacks-security-critical-systems/",
+      "published": "2026-11-12",
+      "updated": null
+    },
+    "sth-versal-premium-gen2-hc2026": {
+      "publisher": "ServeTheHome",
+      "label": "ServeTheHome: AMD Versal Premium Gen2 at Hot Chips 2026",
+      "url": "https://servethehome.com/amd-versal-premium-gen2-at-hot-chips-2026/",
+      "published": "2026-08-25",
+      "updated": null
+    },
+    "amd-aocl-crypto-releases": {
+      "publisher": "AMD",
+      "label": "AMD AOCL-Cryptography: GitHub releases",
+      "url": "https://github.com/amd/aocl-crypto/releases",
+      "published": null,
+      "updated": null,
+      "date_note": "Releases 4.1 (2023-08-07) to 6.0.0 (2026-11-11) were read on 2026-12-08."
     }
   },
   "records": [
@@ -183,6 +390,8 @@
       "product": "iOS, iPadOS, macOS, watchOS",
       "release": "iOS/iPadOS 17.4, macOS 14.4, watchOS 10.4",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "not_stated",
       "stack_depth": "protocol",
       "interface": null,
@@ -216,6 +425,8 @@
       "product": "iOS, iPadOS, macOS, tvOS, watchOS",
       "release": "26",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "key_establishment",
       "stack_depth": "protocol",
       "interface": "URLSession and Network frameworks",
@@ -249,6 +460,8 @@
       "product": "iOS, iPadOS, macOS, tvOS, watchOS",
       "release": "26",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "not_stated",
       "stack_depth": "protocol",
       "interface": "Native VPN",
@@ -282,6 +495,8 @@
       "product": "iOS, iPadOS, macOS, tvOS, watchOS",
       "release": "26",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "key_establishment",
       "stack_depth": "platform_api",
       "interface": "CryptoKit",
@@ -320,6 +535,8 @@
       "product": "iOS, iPadOS, macOS, tvOS, watchOS",
       "release": "26",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "signature",
       "stack_depth": "platform_api",
       "interface": "CryptoKit",
@@ -358,6 +575,8 @@
       "product": "macOS",
       "release": "26",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "key_establishment",
       "stack_depth": "protocol",
       "interface": null,
@@ -391,6 +610,8 @@
       "product": "Windows 11",
       "release": "24H2/25H2",
       "patch": "KB5089573",
+      "available_from": null,
+      "date_basis": null,
       "function": "key_establishment",
       "stack_depth": "protocol",
       "interface": "Windows native TLS",
@@ -426,6 +647,8 @@
       "product": "Windows 11",
       "release": "26H1",
       "patch": "KB5095091",
+      "available_from": null,
+      "date_basis": null,
       "function": "key_establishment",
       "stack_depth": "protocol",
       "interface": "Windows native TLS",
@@ -461,6 +684,8 @@
       "product": "Windows Server",
       "release": "2025",
       "patch": "KB5099536",
+      "available_from": null,
+      "date_basis": null,
       "function": "key_establishment",
       "stack_depth": "protocol",
       "interface": "Schannel",
@@ -494,6 +719,8 @@
       "product": "Windows Server",
       "release": "2025",
       "patch": "KB5099536",
+      "available_from": null,
+      "date_basis": null,
       "function": "not_stated",
       "stack_depth": "platform_api",
       "interface": "Composite crypto APIs",
@@ -527,6 +754,8 @@
       "product": "Windows 11, Windows Server",
       "release": "October 2026 security update",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "key_establishment",
       "stack_depth": "protocol",
       "interface": "Schannel",
@@ -566,6 +795,8 @@
       "product": "Windows 11, Windows Server",
       "release": "October 2026 security update",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "signature",
       "stack_depth": "protocol",
       "interface": "Schannel",
@@ -605,6 +836,8 @@
       "product": "Active Directory Certificate Services",
       "release": "Windows Server 2025",
       "patch": "Server: KB5087539 or later; Windows 11 24H2/25H2 clients: KB5067036 or later, subject to algorithm requirements",
+      "available_from": null,
+      "date_basis": null,
       "function": "signature",
       "stack_depth": "pki",
       "interface": "AD CS",
@@ -644,6 +877,8 @@
       "product": "Windows devices",
       "release": "Windows 27H2 (planned)",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "signature",
       "stack_depth": "format",
       "interface": "UEFI secure boot",
@@ -677,6 +912,8 @@
       "product": "Red Hat Enterprise Linux",
       "release": "9.7+",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "key_establishment",
       "stack_depth": "protocol",
       "interface": "System crypto policy DEFAULT:PQ",
@@ -710,6 +947,8 @@
       "product": "Red Hat Enterprise Linux",
       "release": "10.0",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "not_stated",
       "stack_depth": "algorithm",
       "interface": "OQS provider",
@@ -743,6 +982,8 @@
       "product": "Red Hat Enterprise Linux",
       "release": "10.1+",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "not_stated",
       "stack_depth": "algorithm",
       "interface": "OpenSSL 3.5",
@@ -784,6 +1025,8 @@
       "product": "Red Hat Enterprise Linux",
       "release": "10.1+",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "key_establishment",
       "stack_depth": "protocol",
       "interface": "System crypto policy (DEFAULT)",
@@ -821,6 +1064,8 @@
       "product": "Red Hat Enterprise Linux",
       "release": "10.1+",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "key_establishment",
       "stack_depth": "protocol",
       "interface": "System crypto policy (DEFAULT)",
@@ -854,6 +1099,8 @@
       "product": "Ubuntu",
       "release": "25.10",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "key_establishment",
       "stack_depth": "algorithm",
       "interface": "OpenSSL 3.5.3",
@@ -889,6 +1136,8 @@
       "product": "Ubuntu",
       "release": "25.10",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "signature",
       "stack_depth": "algorithm",
       "interface": "OpenSSL 3.5.3",
@@ -925,6 +1174,8 @@
       "product": "Ubuntu",
       "release": "25.10",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "key_establishment",
       "stack_depth": "protocol",
       "interface": "OpenSSL 3.5.3",
@@ -958,6 +1209,8 @@
       "product": "Ubuntu",
       "release": "25.10",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "key_establishment",
       "stack_depth": "protocol",
       "interface": "OpenSSH 10.0",
@@ -991,6 +1244,8 @@
       "product": "Ubuntu",
       "release": "26.04 LTS",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "key_establishment",
       "stack_depth": "protocol",
       "interface": null,
@@ -1028,6 +1283,8 @@
       "product": "Ubuntu",
       "release": "26.04 LTS",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "key_establishment",
       "stack_depth": "protocol",
       "interface": null,
@@ -1065,6 +1322,8 @@
       "product": "Ubuntu",
       "release": "26.10",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "not_stated",
       "stack_depth": "algorithm",
       "interface": "OpenSSL 4.0",
@@ -1098,6 +1357,8 @@
       "product": "Debian",
       "release": "13 (trixie)",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "key_establishment",
       "stack_depth": "algorithm",
       "interface": "OpenSSL 3.5",
@@ -1137,6 +1398,8 @@
       "product": "Debian",
       "release": "13 (trixie)",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "signature",
       "stack_depth": "algorithm",
       "interface": "OpenSSL 3.5",
@@ -1177,6 +1440,8 @@
       "product": "Debian",
       "release": "13 (trixie)",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "key_establishment",
       "stack_depth": "protocol",
       "interface": "OpenSSH 10.0p1",
@@ -1210,6 +1475,8 @@
       "product": "Debian",
       "release": "12 (bookworm)",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "not_stated",
       "stack_depth": "algorithm",
       "interface": "OpenSSL 3.0",
@@ -1243,6 +1510,8 @@
       "product": "Debian",
       "release": "12 (bookworm)",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "key_establishment",
       "stack_depth": "protocol",
       "interface": "OpenSSH 9.2p1",
@@ -1276,6 +1545,8 @@
       "product": "SUSE Linux Enterprise Server",
       "release": "16.0",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "not_stated",
       "stack_depth": "algorithm",
       "interface": "OpenSSL 3.5",
@@ -1313,6 +1584,8 @@
       "product": "SUSE Linux Enterprise Server",
       "release": "16.0",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "key_establishment",
       "stack_depth": "protocol",
       "interface": "System crypto policy",
@@ -1350,6 +1623,8 @@
       "product": "SUSE Linux Enterprise Server",
       "release": "16.0",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "key_establishment",
       "stack_depth": "protocol",
       "interface": null,
@@ -1383,6 +1658,8 @@
       "product": "Fedora",
       "release": "43",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "key_establishment",
       "stack_depth": "protocol",
       "interface": "crypto-policies with OpenSSL 3.5",
@@ -1416,6 +1693,8 @@
       "product": "Fedora",
       "release": "43",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "signature",
       "stack_depth": "algorithm",
       "interface": "GnuTLS (enabled through crypto-policies)",
@@ -1451,6 +1730,8 @@
       "product": "Fedora",
       "release": "48 (proposed)",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "signature",
       "stack_depth": "format",
       "interface": "OpenPGP artifact signing",
@@ -1484,6 +1765,8 @@
       "product": "Android",
       "release": "17 (API 37)",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "signature",
       "stack_depth": "platform_api",
       "interface": "Android Keystore",
@@ -1527,6 +1810,8 @@
       "product": "Android",
       "release": "17 (API 37)",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "signature",
       "stack_depth": "format",
       "interface": "APK signature scheme v3.2",
@@ -1564,6 +1849,8 @@
       "product": "Android",
       "release": "Version threshold unresolved",
       "patch": null,
+      "available_from": null,
+      "date_basis": null,
       "function": "key_establishment",
       "stack_depth": "protocol",
       "interface": "Conscrypt (BoringSSL), updateable Mainline module",
@@ -1587,6 +1874,1024 @@
         }
       ],
       "reviewed_on": "2026-12-03",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "intel-ippcp-2021.10-xmss-verify",
+      "category": "library",
+      "vendor": "Intel",
+      "product": "Cryptography Primitives Library (formerly IPP Cryptography)",
+      "release": "2021.10 (XMSS verification only)",
+      "patch": null,
+      "available_from": "2023-12-14",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "ippcp C API",
+      "protocol": null,
+      "algorithms": [
+        "XMSS"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "preview",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Verification only. Intel's changelog for v2.4.0 (2026-11-04) says XMSS, LMS, ML-KEM and ML-DSA 'are no longer preview features', so this was a preview feature until then; the notes for this release do not say so themselves.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "intel-ippcp-changelog",
+          "location": "2021.10: 'Added the verification part of eXtended Merkle Signature Scheme (XMSS) algorithm'"
+        },
+        {
+          "id": "intel-ippcp-releases",
+          "location": "2021.10, published 2023-12-14"
+        }
+      ],
+      "reviewed_on": "2026-12-08",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "intel-ippcp-2021.12-lms-verify",
+      "category": "library",
+      "vendor": "Intel",
+      "product": "Cryptography Primitives Library (formerly IPP Cryptography)",
+      "release": "2021.12 (LMS verification only)",
+      "patch": null,
+      "available_from": "2024-05-31",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "ippcp C API",
+      "protocol": null,
+      "algorithms": [
+        "LMS"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "preview",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Verification only. Intel's changelog for v2.4.0 (2026-11-04) says XMSS, LMS, ML-KEM and ML-DSA 'are no longer preview features', so this was a preview feature until then; the notes for this release do not say so themselves.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "intel-ippcp-changelog",
+          "location": "2021.12: 'Added single-buffer implementation of Leighton-Micali Hash-Based Signatures(LMS) algorithm, verification part'"
+        },
+        {
+          "id": "intel-ippcp-releases",
+          "location": "2021.12, published 2024-05-31"
+        }
+      ],
+      "reviewed_on": "2026-12-08",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "intel-ippcp-1.2.0-xmss-sign",
+      "category": "library",
+      "vendor": "Intel",
+      "product": "Cryptography Primitives Library (formerly IPP Cryptography)",
+      "release": "1.2.0 (XMSS signing added)",
+      "patch": null,
+      "available_from": "2025-05-30",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "ippcp C API",
+      "protocol": null,
+      "algorithms": [
+        "XMSS"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "preview",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Key and signature generation. The release notes say ippsXMSSSign() and ippsXMSSKeyGen() were not validated with Intel's constant-time execution tests. Intel's changelog for v2.4.0 (2026-11-04) says XMSS, LMS, ML-KEM and ML-DSA 'are no longer preview features', so this was a preview feature until then; the notes for this release do not say so themselves.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "intel-ippcp-changelog",
+          "location": "1.2.0: 'Added key and signature generations for the eXtended Merkle Signature Scheme (XMSS) algorithm'"
+        },
+        {
+          "id": "intel-ippcp-releases",
+          "location": "1.2.0, published 2025-05-30"
+        }
+      ],
+      "reviewed_on": "2026-12-08",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "intel-ippcp-1.3.0-mlkem",
+      "category": "library",
+      "vendor": "Intel",
+      "product": "Cryptography Primitives Library (formerly IPP Cryptography)",
+      "release": "1.3.0",
+      "patch": null,
+      "available_from": "2025-10-01",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "algorithm",
+      "interface": "ippcp C API",
+      "protocol": null,
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "preview",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Intel's changelog for v2.4.0 (2026-11-04) says XMSS, LMS, ML-KEM and ML-DSA 'are no longer preview features', so this was a preview feature until then; the notes for this release do not say so themselves. v1.4.0 (2026-02-25) added AVX-512 optimization of ML-KEM.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "intel-ippcp-changelog",
+          "location": "1.3.0: 'Added support for ML-KEM scheme with Key Generation, Encapsulation and Decapsulation functionality implemented according to the FIPS 203'"
+        },
+        {
+          "id": "intel-ippcp-releases",
+          "location": "1.3.0, published 2025-10-01"
+        }
+      ],
+      "reviewed_on": "2026-12-08",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "intel-ippcp-1.4.0-mldsa",
+      "category": "library",
+      "vendor": "Intel",
+      "product": "Cryptography Primitives Library (formerly IPP Cryptography)",
+      "release": "1.4.0",
+      "patch": null,
+      "available_from": "2026-02-25",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "ippcp C API",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "preview",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Intel's changelog for v2.4.0 (2026-11-04) says XMSS, LMS, ML-KEM and ML-DSA 'are no longer preview features', so this was a preview feature until then; the notes for this release do not say so themselves.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "intel-ippcp-changelog",
+          "location": "1.4.0: 'Added support for ML-DSA scheme with Key Generation, Signing and Verification functionality implemented according to the FIPS 204'"
+        },
+        {
+          "id": "intel-ippcp-releases",
+          "location": "1.4.0, published 2026-02-25"
+        }
+      ],
+      "reviewed_on": "2026-12-08",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "intel-ippcp-1.4.0-lms-sign",
+      "category": "library",
+      "vendor": "Intel",
+      "product": "Cryptography Primitives Library (formerly IPP Cryptography)",
+      "release": "1.4.0 (LMS signing added)",
+      "patch": null,
+      "available_from": "2026-02-25",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "ippcp C API",
+      "protocol": null,
+      "algorithms": [
+        "LMS"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "preview",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Key and signature generation. Intel's changelog for v2.4.0 (2026-11-04) says XMSS, LMS, ML-KEM and ML-DSA 'are no longer preview features', so this was a preview feature until then; the notes for this release do not say so themselves.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "intel-ippcp-changelog",
+          "location": "1.4.0: 'Added key and signature generations for the Leighton-Micali Hash-Based Signatures (LMS) algorithm'"
+        },
+        {
+          "id": "intel-ippcp-releases",
+          "location": "1.4.0, published 2026-02-25"
+        }
+      ],
+      "reviewed_on": "2026-12-08",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "intel-ippcp-2.4.0-kem-ga",
+      "category": "library",
+      "vendor": "Intel",
+      "product": "Cryptography Primitives Library (formerly IPP Cryptography)",
+      "release": "2.4.0",
+      "patch": null,
+      "available_from": "2026-11-04",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "algorithm",
+      "interface": "ippcp C API",
+      "protocol": null,
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "L1",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "AVX-512 optimization of ML-KEM since v1.4.0. Default randomness is RDSEED: Intel's API documentation says 'If rndFunc is NULL, the internal default random number generator based on RDSEED hardware instruction is used', the changelog for 2.3.0 says ML-KEM was 'Updated ... to use RDSEED as the internal randomness source', and the v2.4.0 source calls RDSEED.",
+      "limitations": "General availability of a feature first shipped as a preview in v1.3.0 (intel-ippcp-1.3.0-mlkem).",
+      "conflicts": "The v2.4.0 release notes still say ippsMLKEM_KeyGen() and ippsMLKEM_Encaps() use an RDRAND-based PRNG by default, which disagrees with Intel's API documentation, changelog and code (RDSEED).",
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "intel-ippcp-changelog",
+          "location": "2.4.0: 'XMSS, LMS, ML-KEM, ML-DSA are no longer preview features'; 2.3.0: 'Updated ML-KEM to use RDSEED as the internal randomness source'"
+        },
+        {
+          "id": "intel-ippcp-releases",
+          "location": "v2.4.0, published 2026-11-04"
+        },
+        {
+          "id": "intel-ippcp-mlkem-keygen-doc",
+          "location": "'If rndFunc is NULL, the internal default random number generator based on RDSEED hardware instruction is used'"
+        }
+      ],
+      "reviewed_on": "2026-12-08",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "intel-ippcp-2.4.0-mldsa-ga",
+      "category": "library",
+      "vendor": "Intel",
+      "product": "Cryptography Primitives Library (formerly IPP Cryptography)",
+      "release": "2.4.0",
+      "patch": null,
+      "available_from": "2026-11-04",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "ippcp C API",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "L1",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "General availability of a feature first shipped as a preview in v1.4.0 (intel-ippcp-1.4.0-mldsa).",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "intel-ippcp-changelog",
+          "location": "2.4.0: 'XMSS, LMS, ML-KEM, ML-DSA are no longer preview features'; 'Added optimizations for the ML-DSA NTT, inverse NTT, and multiply NTT with Intel AVX2'"
+        },
+        {
+          "id": "intel-ippcp-releases",
+          "location": "v2.4.0, published 2026-11-04"
+        }
+      ],
+      "reviewed_on": "2026-12-08",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "intel-ippcp-2.4.0-hashsig-ga",
+      "category": "library",
+      "vendor": "Intel",
+      "product": "Cryptography Primitives Library (formerly IPP Cryptography)",
+      "release": "2.4.0",
+      "patch": null,
+      "available_from": "2026-11-04",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "ippcp C API",
+      "protocol": null,
+      "algorithms": [
+        "LMS",
+        "XMSS"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "General availability of features first shipped as previews (see the 2021.10, 2021.12, 1.2.0 and 1.4.0 records). How they are accelerated is not stated. The v2.4.0 release notes still say ippsXMSSSign() and ippsXMSSKeyGen() were not validated with Intel's constant-time execution tests.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "intel-ippcp-changelog",
+          "location": "2.4.0: 'XMSS, LMS, ML-KEM, ML-DSA are no longer preview features'"
+        },
+        {
+          "id": "intel-ippcp-releases",
+          "location": "v2.4.0, published 2026-11-04"
+        }
+      ],
+      "reviewed_on": "2026-12-08",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "intel-ipsecmb-3.0.0-mlkem",
+      "category": "library",
+      "vendor": "Intel",
+      "product": "Multi-Buffer Crypto for IPsec Library",
+      "release": "3.0.0",
+      "patch": null,
+      "available_from": "2026-10-01",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "algorithm",
+      "interface": "IPsec-MB API",
+      "protocol": null,
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "ML-KEM-512",
+        "ML-KEM-768",
+        "ML-KEM-1024"
+      ],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "L1",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "Intel says its PQC optimizations apply 'on all Intel platforms that support Intel AVX2 or above'.",
+      "limitations": null,
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "intel-ipsecmb-3.0.0",
+          "location": "'Added ML-KEM (FIPS 203) support for ML-KEM-512, ML-KEM-768 and ML-KEM-1024 with new AVX2 NTT optimization'"
+        },
+        {
+          "id": "intel-pqc-perf",
+          "location": "the library uses AVX2 and AVX-512 'to optimize Keccak, NTT, SHA3 and SHAKE implementations'"
+        }
+      ],
+      "reviewed_on": "2026-12-08",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "intel-ipsecmb-3.0.0-mldsa",
+      "category": "library",
+      "vendor": "Intel",
+      "product": "Multi-Buffer Crypto for IPsec Library",
+      "release": "3.0.0",
+      "patch": null,
+      "available_from": "2026-10-01",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "IPsec-MB API",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA"
+      ],
+      "mechanisms": [
+        "ML-DSA-44",
+        "ML-DSA-65",
+        "ML-DSA-87"
+      ],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "L1",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "Intel says its PQC optimizations apply 'on all Intel platforms that support Intel AVX2 or above'.",
+      "limitations": null,
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "intel-ipsecmb-3.0.0",
+          "location": "'Added ML-DSA (FIPS 204) support for ML-DSA-44, ML-DSA-65 and ML-DSA-87'"
+        },
+        {
+          "id": "intel-pqc-perf",
+          "location": "the library uses AVX2 and AVX-512 'to optimize Keccak, NTT, SHA3 and SHAKE implementations'"
+        }
+      ],
+      "reviewed_on": "2026-12-08",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "intel-core-ultra-s1-microcode-auth",
+      "category": "hardware",
+      "vendor": "Intel",
+      "product": "Core Ultra Series 1 processors (client)",
+      "release": "Core Ultra Series 1",
+      "patch": null,
+      "available_from": "2023",
+      "date_basis": "retrospective",
+      "function": "signature",
+      "stack_depth": "format",
+      "interface": "CPU microcode authentication",
+      "protocol": null,
+      "algorithms": [],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Intel does not name the algorithm. CNSA 2.0, which Intel cites for its firmware, allows LMS and XMSS for software and firmware signing, so a hash-based signature is likely; that is an inference, not Intel's statement. 'Quantum-resistant memory encryption' in the same sentence refers to symmetric encryption (AES-256 in Intel's report), which is not recorded here as PQC. The year is the one Intel's 2026 report gives, looking back; it is not a contemporaneous announcement or a product launch date. The report's text also says 'Intel began offering PQC capabilities in its platforms in 2023'.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "intel-psr-2026",
+          "location": "PQC roadmap timeline, 2023: 'Intel first to implement quantum-resistant CPU microcode authentication and memory encryption in client platforms (Intel Core Ultra Series 1)'"
+        },
+        {
+          "id": "intel-pqc-readiness",
+          "location": null
+        }
+      ],
+      "reviewed_on": "2026-12-08",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "intel-xeon6-pcore-microcode-auth",
+      "category": "hardware",
+      "vendor": "Intel",
+      "product": "Xeon 6 processors with P-cores (server)",
+      "release": "Xeon 6 (P-core)",
+      "patch": null,
+      "available_from": "2024",
+      "date_basis": "retrospective",
+      "function": "signature",
+      "stack_depth": "format",
+      "interface": "CPU microcode authentication",
+      "protocol": null,
+      "algorithms": [],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Intel does not name the algorithm. CNSA 2.0, which Intel cites for its firmware, allows LMS and XMSS for software and firmware signing, so a hash-based signature is likely; that is an inference, not Intel's statement. 'Quantum-resistant memory encryption' in the same sentence refers to symmetric encryption (AES-256 in Intel's report), which is not recorded here as PQC. The year is the one Intel's 2026 report gives, looking back; it is not a contemporaneous announcement or a launch date.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "intel-psr-2026",
+          "location": "PQC roadmap timeline, 2024: 'quantum-resistant CPU microcode authentication and memory encryption in server platforms (Intel Xeon 6 Processor with P-cores)'"
+        },
+        {
+          "id": "intel-pqc-readiness",
+          "location": null
+        }
+      ],
+      "reviewed_on": "2026-12-08",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "intel-core-ultra-200v-security-engine-fw",
+      "category": "hardware",
+      "vendor": "Intel",
+      "product": "Core Ultra 200V series processors",
+      "release": "Core Ultra 200V",
+      "patch": null,
+      "available_from": "2024",
+      "date_basis": "retrospective",
+      "function": "signature",
+      "stack_depth": "format",
+      "interface": "Security engine firmware authentication",
+      "protocol": null,
+      "algorithms": [],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Intel does not name the algorithm. CNSA 2.0, which Intel cites for its firmware, allows LMS and XMSS for software and firmware signing, so a hash-based signature is likely; that is an inference, not Intel's statement. 'Quantum-resistant memory encryption' in the same sentence refers to symmetric encryption (AES-256 in Intel's report), which is not recorded here as PQC. The year is the one Intel's 2026 report gives, looking back; it is not a contemporaneous announcement or a launch date.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "intel-psr-2026",
+          "location": "PQC roadmap timeline, 2024: '... and security engine firmware (Intel Core Ultra 200v Series Processor)'"
+        },
+        {
+          "id": "intel-pqc-readiness",
+          "location": null
+        }
+      ],
+      "reviewed_on": "2026-12-08",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "intel-qat-pqc-role",
+      "category": "hardware",
+      "vendor": "Intel",
+      "product": "QuickAssist Technology (QAT), as integrated in the Xeon 6 SoC Intel tested",
+      "release": "QAT with QAT_engine v1.6.1",
+      "patch": null,
+      "available_from": null,
+      "date_basis": null,
+      "function": "key_establishment",
+      "stack_depth": "algorithm",
+      "interface": "QAT hardware via QAT_engine for OpenSSL",
+      "protocol": null,
+      "algorithms": [],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "unknown",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Intel describes QAT accelerating only the classical half of hybrid key exchange, with the PQC half in software. Intel does not say QAT cannot run PQC algorithms, so this is recorded as unknown rather than not supported.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "intel-pqc-whitepaper",
+          "location": "'While QAT_engine accelerates the traditional portion of hybrid PQC algorithms using underlying Intel QAT and/or Intel crypto software, oqs_provider accelerates the new quantum-resistant algorithms'"
+        },
+        {
+          "id": "intel-pqc-perf",
+          "location": "QAT described as a dedicated accelerator for encryption generally; not linked to PQC operations"
+        }
+      ],
+      "reviewed_on": "2026-12-08",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "intel-coral-rapids-vpmldsabflydq",
+      "category": "hardware",
+      "vendor": "Intel",
+      "product": "Xeon processors based on the Coral Rapids server microarchitecture (future)",
+      "release": "Coral Rapids",
+      "patch": null,
+      "available_from": "2026-11",
+      "date_basis": "announcement",
+      "function": "signature",
+      "stack_depth": "primitive",
+      "interface": "VPMLDSABFLYDQ instruction (CPUID feature flag AVX10_VPMLDSABFLYDQ)",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "planned",
+      "observed": null,
+      "execution_layer": "L3",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "Software has to use the instruction: compiler support was proposed for GCC in November 2026, and libraries would need code paths for it.",
+      "limitations": "An instruction for one step of ML-DSA (the NTT butterfly with ML-DSA's modulus), not the whole algorithm. It is specific to ML-DSA; ML-KEM uses a different modulus and is not mentioned. Intel's reference describes products 'in the design phase of development' and gives no launch date; press reports of 2028 are not Intel's statement. The date is this reference's publication (November 2026).",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "intel-ise-063",
+          "location": "VPMLDSABFLYDQ, 'Packed ML-DSA Butterfly Operations': 'performs packed butterfly operations used in Number Theoretic Transform (NTT) based polynomial multiplication for the algorithms defined in the NIST FIPS 204'; Table 1-2 lists it for Coral Rapids; Table 1-1: 'Future processors based on Coral Rapids server microarchitecture'"
+        },
+        {
+          "id": "gcc-patches-ise063",
+          "location": "'In ISE, we got one new ISA AVX10_VPMLDSABFLYDQ, and two new archs, Razor Lake and Coral Rapids'"
+        }
+      ],
+      "reviewed_on": "2026-12-08",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "amd-versal-prime-gen2-2vm3858-lms",
+      "category": "hardware",
+      "vendor": "AMD",
+      "product": "Versal Prime Series Gen 2 adaptive SoC 2VM3858",
+      "release": "production devices",
+      "patch": null,
+      "available_from": "2025",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "format",
+      "interface": "Asymmetric hardware root-of-trust (A-HWRoT) secure boot",
+      "protocol": null,
+      "algorithms": [
+        "LMS"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": "NIST CAVP A5805: LMS signature verification, first validated 2024-09-25, on 'Cadence protium x2', an emulation platform, before production silicon.",
+      "conditions": "The manual names three algorithms for this boot mode (RSA-4096, LMS or ECDSA P-384); which is used depends on how the device is provisioned, and no default is established.",
+      "limitations": "Signature verification at boot only. The date is AMD's 'late 2025' for the first production units of 2VM3858. AMD's blog of 2026-05-27 said 2VM3558 had since entered production (see amd-versal-prime-gen2-2vm3558-lms) and 2VM3358 was then sampling; later status of other devices is not recorded here. The same manual covers Versal AI Edge Series Gen 2, whose production status varies by device and is not recorded here. The manual mentions hardware-accelerated hashing, but how much of LMS verification it covers is not stated.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "amd-am026",
+          "location": "'The Versal adaptive SoC A-HWRoT boot mode is built upon the use of RSA-4096, LMS, or ECDSA P-384 asymmetric authentication algorithms along with hardware acceleration hashing'"
+        },
+        {
+          "id": "amd-prime-gen2-blog-2026",
+          "location": "'AMD began shipping the first production units of the AMD Versal Prime Series Gen 2 2VM3858 device in late 2025'"
+        },
+        {
+          "id": "nist-cavp-a5805",
+          "location": "'Versal Gen2 ROM cryptographic algorithms with hardware acceleration'; LMS SigVer; first validated 9/25/2024"
+        },
+        {
+          "id": "amd-design-security",
+          "location": "validation table: 'Versal Gen 2 BootROM (A5805)' lists LMS"
+        }
+      ],
+      "reviewed_on": "2026-12-08",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "amd-versal-prime-gen2-2vm3558-lms",
+      "category": "hardware",
+      "vendor": "AMD",
+      "product": "Versal Prime Series Gen 2 adaptive SoC 2VM3558",
+      "release": "production devices",
+      "patch": null,
+      "available_from": "2026-05-27",
+      "date_basis": "document",
+      "function": "signature",
+      "stack_depth": "format",
+      "interface": "Asymmetric hardware root-of-trust (A-HWRoT) secure boot",
+      "protocol": null,
+      "algorithms": [
+        "LMS"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": "NIST CAVP A5805: LMS signature verification, first validated 2024-09-25, on 'Cadence protium x2', an emulation platform, before production silicon.",
+      "conditions": "The manual names three algorithms for this boot mode (RSA-4096, LMS or ECDSA P-384); which is used depends on how the device is provisioned, and no default is established.",
+      "limitations": "Signature verification at boot only. The date is AMD's blog of 2026-05-27, by which 2VM3558 'has also entered full production'; when production began is not stated. The same manual covers Versal AI Edge Series Gen 2, whose production status varies by device and is not recorded here. The manual mentions hardware-accelerated hashing, but how much of LMS verification it covers is not stated.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "amd-am026",
+          "location": "'The Versal adaptive SoC A-HWRoT boot mode is built upon the use of RSA-4096, LMS, or ECDSA P-384 asymmetric authentication algorithms along with hardware acceleration hashing'"
+        },
+        {
+          "id": "amd-prime-gen2-blog-2026",
+          "location": "'Since then, the Versal 2VM3558 device has also entered full production'"
+        },
+        {
+          "id": "nist-cavp-a5805",
+          "location": "'Versal Gen2 ROM cryptographic algorithms with hardware acceleration'; LMS SigVer; first validated 9/25/2024"
+        },
+        {
+          "id": "amd-design-security",
+          "location": "validation table: 'Versal Gen 2 BootROM (A5805)' lists LMS"
+        }
+      ],
+      "reviewed_on": "2026-12-08",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "amd-versal-premium-gen2-asym-boot",
+      "category": "hardware",
+      "vendor": "AMD",
+      "product": "Versal Premium Series Gen 2 adaptive SoCs, standard devices (not memory-on-package)",
+      "release": "Premium Gen 2",
+      "patch": null,
+      "available_from": "2026-11-09",
+      "date_basis": "document",
+      "function": "signature",
+      "stack_depth": "format",
+      "interface": "Asymmetric hardware root-of-trust (A-HWRoT) secure boot",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA",
+        "SLH-DSA",
+        "LMS"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": "NIST CAVP A9236 (first validated 2026-11-16): LMS and SLH-DSA signature verification in ROM firmware 6.0, on 'Synopsys HAPS100-4F', a prototyping platform rather than production silicon. ML-DSA is not in that validation.",
+      "conditions": "AMD said on 2026-06-30 that standard Premium Gen 2 devices 'are now shipping'. Memory-on-package Premium Gen 2 devices were to begin sampling at the end of 2026, with production in the second half of 2027, so they are not covered by this record.",
+      "limitations": "Secure-boot signature verification. The date is the manual revision that was read (2.0, 2026-11-09); earlier revisions may have documented it. How the verification is executed is not stated. A press summary of AMD's Hot Chips 2026 talk lists more algorithms (ML-KEM, HQC, NTRU-based signatures, XMSS, hybrid with ECC); no AMD document for those was found, so they are not recorded as capabilities.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "amd-am011",
+          "location": "'Versal Premium Series Gen 2 also supports ML-DSA, SLH-DSA, and LMS' for the A-HWRoT boot mode, which otherwise uses RSA-4096 or ECDSA P-384"
+        },
+        {
+          "id": "amd-premium-gen2-mop-blog",
+          "location": "'standard AMD Versal Premium Series Gen 2 devices, which are now shipping'"
+        },
+        {
+          "id": "nist-cavp-a9236",
+          "location": "'Versal Premium Series Gen 2 ROM cryptographic algorithms with hardware acceleration', firmware 6.0: LMS SigVer and SLH-DSA SigVer among others; first validated 11/16/2026"
+        },
+        {
+          "id": "sth-versal-premium-gen2-hc2026",
+          "location": "conference summary: a PQC 'crypto agility layer' with ML-KEM, HQC-KEM, ML-DSA, NTRU lattice-based signatures, LMS and XMSS, and hybrid PQC plus ECC"
+        }
+      ],
+      "reviewed_on": "2026-12-08",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "amd-versal-tr-mldsa-slhdsa",
+      "category": "hardware",
+      "vendor": "AMD",
+      "product": "Versal AI Edge Series Gen 2 tamper-resistant devices (2VE3358TR, 2VE3558TR, 2VE3858TR)",
+      "release": "Versal AI Edge Gen 2 TR",
+      "patch": null,
+      "available_from": "2026-11-12",
+      "date_basis": "announcement",
+      "function": "signature",
+      "stack_depth": "format",
+      "interface": "Secure boot hardware accelerators",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA",
+        "SLH-DSA"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "planned",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "AMD expects sampling in the second half of 2027 and production in the first half of 2028. Designs can start now on footprint-equivalent standard Versal AI Edge Gen 2 devices. The announcement also mentions 'hybrid boot flow support that allows users to leverage multiple signature algorithms'.",
+      "limitations": "AMD calls these dedicated hardware accelerators. Whether they compute the complete algorithms (L4) or the arithmetic (L3) is not stated. The date is the announcement; the devices are not yet sampling.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "amd-versal-tr-news",
+          "location": "'Expanded hardware acceleration for post-quantum cryptography, including new support for ... (ML-DSA) and ... (SLH-DSA)'; 'The first Versal TR devices are expected to sample in the second half of 2027 and move to production in the first half of 2028'"
+        },
+        {
+          "id": "amd-versal-tr-brief",
+          "location": "features table: 'New ML-DSA and SLH-DSA post-quantum crypto (PQC) secure boot hardware accelerators'; 'CNSA 2.0 compliant with enhancements to post-quantum crypto secure boot'"
+        }
+      ],
+      "reviewed_on": "2026-12-08",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "amd-epyc-embedded-9006-lms",
+      "category": "hardware",
+      "vendor": "AMD",
+      "product": "EPYC Embedded 9006 Series (SP7)",
+      "release": "6th Gen EPYC Embedded",
+      "patch": null,
+      "available_from": "2026-11-10",
+      "date_basis": "announcement",
+      "function": "signature",
+      "stack_depth": "format",
+      "interface": "AMD root of trust (ART) firmware authentication",
+      "protocol": null,
+      "algorithms": [
+        "LMS"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "planned",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "Availability by SKU: AMD said the 128-core SKU would be available from 2026-11-15 and the remaining SKUs were expected to begin shipping by the end of 2026. Shipment was not confirmed here. Caliptra is used 'for device identity and attestation'; whether that uses PQC is not stated.",
+      "limitations": "Signature verification for firmware authentication. Recorded as announced, not shipped: the date is the launch announcement, and no shipment evidence was found. A later record should mark availability per SKU when shipment is established.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "amd-epyc-embedded-9006-brief",
+          "location": "'LMS post-quantum signature verification supports firmware authentication workflows'; 'ART also supports post-quantum cryptography for firmware signing'"
+        },
+        {
+          "id": "amd-epyc-embedded-9006",
+          "location": "launch announcement: 'support for post-quantum cryptography for firmware signing'; 'The 128-core SKU processor will be available starting Nov. 15', 'the remaining SKUs expected to begin shipping by end of year'"
+        }
+      ],
+      "reviewed_on": "2026-12-08",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "amd-epyc-9006-server-pqc",
+      "category": "hardware",
+      "vendor": "AMD",
+      "product": "EPYC 9006 Series server processors (6th Gen, 'Venice')",
+      "release": "6th Gen EPYC (server)",
+      "patch": null,
+      "available_from": "2026",
+      "date_basis": "document",
+      "function": "signature",
+      "stack_depth": "not_stated",
+      "interface": null,
+      "protocol": null,
+      "algorithms": [
+        "LMS"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": null,
+      "limitations": "AMD names LMS ('LMS only') but not the operation (signing or verification), what is signed, or where it runs; the embedded sibling's firmware-verification statement (amd-epyc-embedded-9006-lms) is not assumed to apply. The date is the white paper's year, not the launch date.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "amd-sev-page",
+          "location": "capabilities table, AMD EPYC 9006 row: 'Integrated Caliptra'; 'Post Quantum computing (PQC) support (LMS only)'"
+        },
+        {
+          "id": "amd-epyc-9006-server-wp",
+          "location": "'AMD EPYC 9006 server CPU security capabilities include enhanced Root of Trust, RSA 4K, post-quantum cryptography support, physical and side-channel mitigations, SEV, ...'"
+        },
+        {
+          "id": "storagereview-venice",
+          "location": "reports 'an enhanced root of trust with RSA-4K and post-quantum algorithms'"
+        }
+      ],
+      "reviewed_on": "2026-12-08",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "amd-aocl-crypto-6.0.0-no-mldsa",
+      "category": "library",
+      "vendor": "AMD",
+      "product": "AOCL-Cryptography",
+      "release": "6.0.0",
+      "patch": null,
+      "available_from": "2026-11-10",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "AOCL-Cryptography (ALCP) OpenSSL provider",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "not_supported",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Scoped to ML-DSA in release 6.0.0. The date is AMD's launch date for the binary packages; the GitHub release followed on 2026-11-11.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "amd-aocl-crypto-6.0.0-openssl-readme",
+          "location": "known OpenSSL test failures: 'test_ml_dsa | ML-DSA (post-quantum) not implemented in ALCP'"
+        },
+        {
+          "id": "amd-aocl-crypto-page",
+          "location": "downloads: AOCC and GCC Linux binary packages of 6.0.0, launch date 11/10/2026; listed routines include no PQC algorithm"
+        },
+        {
+          "id": "amd-aocl-crypto-releases",
+          "location": "6.0.0 GitHub release, published 2026-11-11"
+        }
+      ],
+      "reviewed_on": "2026-12-08",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "amd-aocl-crypto-other-pqc-unknown",
+      "category": "library",
+      "vendor": "AMD",
+      "product": "AOCL-Cryptography",
+      "release": "4.1 to 6.0.0",
+      "patch": null,
+      "available_from": null,
+      "date_basis": null,
+      "function": "not_stated",
+      "stack_depth": "algorithm",
+      "interface": "AOCL-Cryptography (ALCP) API",
+      "protocol": null,
+      "algorithms": [],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "unknown",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "The release notes from 4.1 to 6.0.0 do not mention ML-KEM, SLH-DSA, LMS or XMSS. No statement either way is recorded as unknown, not as unsupported. ML-DSA in 6.0.0 has its own record.",
+      "conflicts": null,
+      "evidence_type": "package_evidence",
+      "sources": [
+        {
+          "id": "amd-aocl-crypto-releases",
+          "location": "release notes 4.1 (2023-08-07) to 6.0.0 (2026-11-11)"
+        }
+      ],
+      "reviewed_on": "2026-12-08",
       "revision_status": "current",
       "supersedes": null
     }
