@@ -272,6 +272,28 @@
       "published": "2026-06-30",
       "updated": null
     },
+    "amd-sev-page": {
+      "publisher": "AMD",
+      "label": "AMD Secure Encrypted Virtualization (SEV): functionality and capabilities for each EPYC server CPU generation",
+      "url": "https://www.amd.com/en/developer/sev.html",
+      "published": null,
+      "updated": null,
+      "date_note": "Undated page; read 2026-12-08."
+    },
+    "nist-cavp-a9236": {
+      "publisher": "NIST",
+      "label": "NIST CAVP validation A9236: AMD Versal Premium Series Gen 2",
+      "url": "https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/details?product=22144",
+      "published": "2026-11-16",
+      "updated": null
+    },
+    "intel-ippcp-mlkem-keygen-doc": {
+      "publisher": "Intel",
+      "label": "Intel Cryptography Primitives Library documentation: ML-KEM key generation",
+      "url": "https://intel.github.io/cryptography-primitives/ml_kem/key-gen.html",
+      "published": null,
+      "updated": null
+    },
     "amd-aocl-crypto-6.0.0-openssl-readme": {
       "publisher": "AMD",
       "label": "AMD AOCL-Cryptography 6.0.0: OpenSSL compatibility README, known limitations",
@@ -2116,18 +2138,22 @@
       "execution_layer": "L1",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "AVX-512 optimization of ML-KEM since v1.4.0.",
+      "conditions": "AVX-512 optimization of ML-KEM since v1.4.0. Default randomness is RDSEED: Intel's API documentation says 'If rndFunc is NULL, the internal default random number generator based on RDSEED hardware instruction is used', the changelog for 2.3.0 says ML-KEM was 'Updated ... to use RDSEED as the internal randomness source', and the v2.4.0 source calls RDSEED.",
       "limitations": "General availability of a feature first shipped as a preview in v1.3.0 (intel-ippcp-1.3.0-mlkem).",
-      "conflicts": "Default randomness: the release notes say ippsMLKEM_KeyGen() and ippsMLKEM_Encaps() use an RDRAND-based PRNG by default, but the v2.4.0 source calls ippsTRNGenRDSEED when no random function is supplied (sources/ippcp/ml_kem/ml_kem_keygen.c). Intel's documentation would resolve it.",
+      "conflicts": "The v2.4.0 release notes still say ippsMLKEM_KeyGen() and ippsMLKEM_Encaps() use an RDRAND-based PRNG by default, which disagrees with Intel's API documentation, changelog and code (RDSEED).",
       "evidence_type": "vendor_statement",
       "sources": [
         {
           "id": "intel-ippcp-changelog",
-          "location": "2.4.0: 'XMSS, LMS, ML-KEM, ML-DSA are no longer preview features'"
+          "location": "2.4.0: 'XMSS, LMS, ML-KEM, ML-DSA are no longer preview features'; 2.3.0: 'Updated ML-KEM to use RDSEED as the internal randomness source'"
         },
         {
           "id": "intel-ippcp-releases",
           "location": "v2.4.0, published 2026-11-04"
+        },
+        {
+          "id": "intel-ippcp-mlkem-keygen-doc",
+          "location": "'If rndFunc is NULL, the internal default random number generator based on RDSEED hardware instruction is used'"
         }
       ],
       "reviewed_on": "2026-12-08",
@@ -2505,11 +2531,11 @@
       "supersedes": null
     },
     {
-      "id": "amd-versal-gen2-asym-boot-lms",
+      "id": "amd-versal-prime-gen2-asym-boot-lms",
       "category": "hardware",
       "vendor": "AMD",
-      "product": "Versal Prime Series Gen 2 and Versal AI Edge Series Gen 2 (adaptive SoCs)",
-      "release": "Gen 2 (first production: Prime Gen 2 2VM3858)",
+      "product": "Versal Prime Series Gen 2 adaptive SoCs in production (2VM3858 from late 2025; 2VM3558 by May 2026)",
+      "release": "Prime Gen 2",
       "patch": null,
       "available_from": "2025",
       "date_basis": "release",
@@ -2528,7 +2554,7 @@
       "key_protection": "unknown",
       "validation": "NIST CAVP A5805: LMS signature verification, first validated 2024-09-25, on 'Cadence protium x2', an emulation platform, before production silicon.",
       "conditions": "The manual names three algorithms for this boot mode (RSA-4096, LMS or ECDSA P-384); which is used depends on how the device is provisioned, and no default is established.",
-      "limitations": "Signature verification at boot only. The date is AMD's 'late 2025' for the first production Prime Gen 2 device; production status of other Gen 2 devices, including AI Edge Gen 2, is not established here. The manual mentions hardware-accelerated hashing, but how much of LMS verification it covers is not stated.",
+      "limitations": "Signature verification at boot only. The date is AMD's 'late 2025' for the first production Prime Gen 2 device (2VM3858); AMD's blog of 2026-05-27 says 2VM3558 had also entered full production and 2VM3358 was sampling. The same manual covers Versal AI Edge Series Gen 2, whose production status varies by device and is not recorded here. The manual mentions hardware-accelerated hashing, but how much of LMS verification it covers is not stated.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -2557,7 +2583,7 @@
       "id": "amd-versal-premium-gen2-asym-boot",
       "category": "hardware",
       "vendor": "AMD",
-      "product": "Versal Premium Series Gen 2 (adaptive SoCs)",
+      "product": "Versal Premium Series Gen 2 adaptive SoCs, standard devices (not memory-on-package)",
       "release": "Premium Gen 2",
       "patch": null,
       "available_from": "2026-11-09",
@@ -2577,8 +2603,8 @@
       "observed": null,
       "execution_layer": "unknown",
       "key_protection": "unknown",
-      "validation": null,
-      "conditions": "AMD said on 2026-06-30 that standard Premium Gen 2 devices are shipping.",
+      "validation": "NIST CAVP A9236 (first validated 2026-11-16): LMS and SLH-DSA signature verification in ROM firmware 6.0, on 'Synopsys HAPS100-4F', a prototyping platform rather than production silicon. ML-DSA is not in that validation.",
+      "conditions": "AMD said on 2026-06-30 that standard Premium Gen 2 devices 'are now shipping'. Memory-on-package Premium Gen 2 devices were to begin sampling at the end of 2026, with production in the second half of 2027, so they are not covered by this record.",
       "limitations": "Secure-boot signature verification. The date is the manual revision that was read (2.0, 2026-11-09); earlier revisions may have documented it. How the verification is executed is not stated. A press summary of AMD's Hot Chips 2026 talk lists more algorithms (ML-KEM, HQC, NTRU-based signatures, XMSS, hybrid with ECC); no AMD document for those was found, so they are not recorded as capabilities.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -2590,6 +2616,10 @@
         {
           "id": "amd-premium-gen2-mop-blog",
           "location": "'standard AMD Versal Premium Series Gen 2 devices, which are now shipping'"
+        },
+        {
+          "id": "nist-cavp-a9236",
+          "location": "'Versal Premium Series Gen 2 ROM cryptographic algorithms with hardware acceleration', firmware 6.0: LMS SigVer and SLH-DSA SigVer among others; first validated 11/16/2026"
         },
         {
           "id": "sth-versal-premium-gen2-hc2026",
@@ -2660,13 +2690,13 @@
       ],
       "mechanisms": [],
       "hybrid": null,
-      "documented_state": "available",
+      "documented_state": "planned",
       "observed": null,
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
       "conditions": "Availability by SKU: AMD said the 128-core SKU would be available from 2026-11-15 and the remaining SKUs were expected to begin shipping by the end of 2026. Shipment was not confirmed here. Caliptra is used 'for device identity and attestation'; whether that uses PQC is not stated.",
-      "limitations": "Signature verification for firmware authentication. The date is the launch announcement, not first shipment.",
+      "limitations": "Signature verification for firmware authentication. Recorded as announced, not shipped: the date is the launch announcement, and no shipment evidence was found. A later record should mark availability per SKU when shipment is established.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -2692,11 +2722,13 @@
       "patch": null,
       "available_from": "2026",
       "date_basis": "document",
-      "function": "not_stated",
+      "function": "signature",
       "stack_depth": "not_stated",
       "interface": null,
       "protocol": null,
-      "algorithms": [],
+      "algorithms": [
+        "LMS"
+      ],
       "mechanisms": [],
       "hybrid": null,
       "documented_state": "available",
@@ -2704,11 +2736,15 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "The embedded sibling (amd-epyc-embedded-9006-lms) names LMS verification for firmware authentication; whether the server parts do the same is not stated.",
-      "limitations": "AMD states 'post-quantum cryptography support' without naming the function, algorithm, stack depth or where it runs. The date is the white paper's year, not the launch date.",
+      "conditions": null,
+      "limitations": "AMD names LMS ('LMS only') but not the operation (signing or verification), what is signed, or where it runs; the embedded sibling's firmware-verification statement (amd-epyc-embedded-9006-lms) is not assumed to apply. The date is the white paper's year, not the launch date.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
+        {
+          "id": "amd-sev-page",
+          "location": "capabilities table, AMD EPYC 9006 row: 'Integrated Caliptra'; 'Post Quantum computing (PQC) support (LMS only)'"
+        },
         {
           "id": "amd-epyc-9006-server-wp",
           "location": "'AMD EPYC 9006 server CPU security capabilities include enhanced Root of Trust, RSA 4K, post-quantum cryptography support, physical and side-channel mitigations, SEV, ...'"

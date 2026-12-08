@@ -76,7 +76,7 @@ def date_range(s):
         return f"{s}-01-01", f"{s}-12-31"
     if len(s) == 7:
         y, m = int(s[:4]), int(s[5:])
-        last = (datetime.date(y + (m == 12), m % 12 + 1, 1) - datetime.timedelta(days=1)).day
+        last = 31 if m == 12 else (datetime.date(y, m + 1, 1) - datetime.timedelta(days=1)).day
         return f"{s}-01", f"{s}-{last:02d}"
     return s, s
 
@@ -200,6 +200,11 @@ def problems(doc):
     return bad
 
 
+def link(url):
+    """A link destination that Markdown cannot cut short."""
+    return url.replace("(", "%28").replace(")", "%29").replace(" ", "%20")
+
+
 def cell(s):
     return " ".join(str(s).replace("\\", "\\\\").replace("|", "\\|").split())
 
@@ -259,7 +264,7 @@ def firsts(recs):
     candidates. Returns {record id: number of candidates for its aspect}."""
     out, by_aspect = {}, {}
     for r in recs:
-        if r["documented_state"] in SUPPORTING and r["revision_status"] == "current":
+        if r["documented_state"] in SUPPORTING and r["revision_status"] == "current" and r["stack_depth"] != "not_stated":
             by_aspect.setdefault(aspect(r), []).append(r)
     for group in by_aspect.values():
         earliest_end = min(date_range(r["available_from"])[1] for r in group)
@@ -318,7 +323,7 @@ def table(doc, category):
             state += "; not tested"
         if r["revision_status"] == "superseded":
             state = "superseded: " + state
-        links = "; ".join(f"[{src[s['id']]['label']}]({src[s['id']]['url']})" + (f" ({s['location']})" if s["location"] else "")
+        links = "; ".join(f"[{src[s['id']]['label']}]({link(src[s['id']]['url'])})" + (f" ({s['location']})" if s["location"] else "")
                           for s in r["sources"])
         notes = [links]
         if r["evidence_type"] != "vendor_statement":
@@ -341,9 +346,10 @@ def table(doc, category):
 
 
 def main():
+    sys.stdout.reconfigure(errors="backslashreplace")  # a malformed ID must not crash the report
     try:
         doc = json.loads(DATA.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, ValueError) as e:  # ValueError covers JSON errors and oversized integers
+    except (OSError, UnicodeDecodeError, ValueError, RecursionError) as e:  # ValueError: JSON errors, oversized integers
         print(f"readiness.json cannot be read as JSON: {e}")
         sys.exit(1)
     bad = problems(doc)
