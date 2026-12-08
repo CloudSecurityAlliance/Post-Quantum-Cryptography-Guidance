@@ -31,79 +31,119 @@ FIELDS = ["id", "category", "vendor", "product", "release", "patch", "function",
           "validation", "conditions", "limitations", "conflicts", "evidence_type", "sources", "reviewed_on",
           "revision_status", "supersedes"]
 OBSERVED = ["state", "method", "date", "environment"]
+TESTED = {"independent_test", "local_test"}
+SOURCE_REQUIRED = ["publisher", "label", "url", "published", "updated"]
+SOURCE_OPTIONAL = ["date_note"]
 LABEL = {"key_establishment": "Key establishment", "signature": "Signature", "not_stated": "Not stated",
          "platform_api": "platform API", "pki": "PKI", "opt_in": "opt-in", "not_supported": "not supported"}
 
 
 def is_date(s):
+    """A full calendar date, YYYY-MM-DD."""
+    if not isinstance(s, str) or not re.fullmatch(r"\d{4}-\d\d-\d\d", s):
+        return False
     try:
         datetime.date.fromisoformat(s)
         return True
-    except (TypeError, ValueError):
+    except ValueError:
         return False
 
 
+def is_month_or_date(s):
+    return is_date(s) or (isinstance(s, str) and re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", s) is not None)
+
+
+def text(x):
+    return isinstance(x, str) and x.strip() != ""
+
+
 def problems(doc):
-    bad = []
-    sources, recs = doc.get("sources", {}), doc.get("records", [])
-    for k in ("schema_version", "as_of", "status", "description", "sources", "records"):
-        if k not in doc:
-            bad.append(f"top level: missing '{k}'")
+    """Everything wrong with the document. Types are checked before values, so malformed input is reported, not crashed on."""
+    if not isinstance(doc, dict):
+        return ["top level: must be a JSON object"]
+    bad = [f"top level: '{k}' must be {kind}" for k, ok, kind in (
+        ("schema_version", text, "non-empty text"), ("as_of", is_date, "a YYYY-MM-DD date"),
+        ("status", text, "non-empty text"), ("description", text, "non-empty text"),
+        ("sources", lambda x: isinstance(x, dict), "an object"), ("records", lambda x: isinstance(x, list), "a list"))
+        if not ok(doc.get(k))]
+    if bad:
+        return bad
+    sources, recs = doc["sources"], doc["records"]
     for sid, s in sources.items():
-        if not str(s.get("url", "")).startswith("https://"):
-            bad.append(f"source {sid}: needs an https url")
-        for k in ("published", "updated"):
-            if s.get(k) is not None and not re.fullmatch(r"\d{4}-\d\d(-\d\d)?", s[k]):
-                bad.append(f"source {sid}: {k} must be YYYY-MM or YYYY-MM-DD, or null")
-    ids = [r.get("id") for r in recs]
+        if not isinstance(s, dict) or not set(SOURCE_REQUIRED) <= set(s) or not set(s) <= set(SOURCE_REQUIRED + SOURCE_OPTIONAL):
+            bad.append(f"source {sid}: needs exactly {SOURCE_REQUIRED}, optionally {SOURCE_OPTIONAL}")
+            continue
+        bad += [f"source {sid}: {k} must be non-empty text" for k in ("publisher", "label") if not text(s[k])]
+        if not isinstance(s["url"], str) or not re.fullmatch(r"https://[A-Za-z0-9.-]+\.[A-Za-z]{2,}(/\S*)?", s["url"]):
+            bad.append(f"source {sid}: url must be a full https address")
+        bad += [f"source {sid}: {k} must be YYYY-MM or YYYY-MM-DD, or null" for k in ("published", "updated")
+                if s[k] is not None and not is_month_or_date(s[k])]
+        if "date_note" in s and not text(s["date_note"]):
+            bad.append(f"source {sid}: date_note must be non-empty text when present")
+    ids = [r.get("id") if isinstance(r, dict) else None for r in recs]
     used = set()
-    for r in recs:
-        i = r.get("id", "?")
+    for n, r in enumerate(recs):
+        if not isinstance(r, dict):
+            bad.append(f"record {n + 1}: must be a JSON object")
+            continue
+        i = r["id"] if text(r.get("id")) else f"record {n + 1}"
         if list(r) != FIELDS:
             missing, extra = set(FIELDS) - set(r), set(r) - set(FIELDS)
             bad.append(f"{i}: fields differ from the schema (missing {sorted(missing)}, extra {sorted(extra)}, or out of order)")
             continue
-        if ids.count(i) > 1 and ids.index(i) == recs.index(r):
-            bad.append(f"{i}: this ID is used {ids.count(i)} times")
-        if not re.fullmatch(r"[a-z0-9]+(?:[.-][a-z0-9]+)*", i):
+        if ids.count(r["id"]) > 1 and ids.index(r["id"]) == n:
+            bad.append(f"{i}: this ID is used {ids.count(r['id'])} times")
+        if not isinstance(r["id"], str) or not re.fullmatch(r"[a-z0-9]+(?:[.-][a-z0-9]+)*", r["id"]):
             bad.append(f"{i}: IDs are lower-case words joined by '-' or '.'")
         for k, allowed in ENUMS.items():
-            if r[k] not in allowed:
-                bad.append(f"{i}: {k} '{r[k]}' is not one of {sorted(allowed)}")
-        for k in REQUIRED_TEXT:
-            if not isinstance(r[k], str) or not r[k].strip():
-                bad.append(f"{i}: {k} must be non-empty text")
-        for k in TEXT_OR_NULL:
-            if r[k] is not None and (not isinstance(r[k], str) or not r[k].strip()):
-                bad.append(f"{i}: {k} must be non-empty text or null")
+            if not isinstance(r[k], str) or r[k] not in allowed:
+                bad.append(f"{i}: {k} {r[k]!r} is not one of {sorted(allowed)}")
+        bad += [f"{i}: {k} must be non-empty text" for k in REQUIRED_TEXT if not text(r[k])]
+        bad += [f"{i}: {k} must be non-empty text or null" for k in TEXT_OR_NULL if r[k] is not None and not text(r[k])]
         for k in ("algorithms", "mechanisms"):
-            if not isinstance(r[k], list) or not all(isinstance(x, str) and x for x in r[k]):
+            if not isinstance(r[k], list) or not all(text(x) for x in r[k]):
                 bad.append(f"{i}: {k} must be a list of names (empty means not stated)")
-        if r["hybrid"] not in (True, False, None):
+        if r["hybrid"] is not None and type(r["hybrid"]) is not bool:
             bad.append(f"{i}: hybrid must be true, false or null")
-        if r["observed"] is not None:
-            o = r["observed"]
-            if not isinstance(o, dict) or sorted(o) != sorted(OBSERVED) or o.get("state") not in ENUMS["documented_state"] or not is_date(o.get("date")):
-                bad.append(f"{i}: observed must be null or {{{', '.join(OBSERVED)}}} with a known state and a YYYY-MM-DD date")
-        if r["evidence_type"] in ("independent_test", "local_test") and r["observed"] is None:
-            bad.append(f"{i}: a tested record needs an 'observed' entry")
+        o = r["observed"]
+        if o is not None and not (isinstance(o, dict) and sorted(o) == sorted(OBSERVED) and o["state"] in ENUMS["documented_state"]
+                                  and is_date(o["date"]) and text(o["method"]) and text(o["environment"])):
+            bad.append(f"{i}: observed must be null or {{{', '.join(OBSERVED)}}} with a known state, a YYYY-MM-DD date, "
+                       "and the method and environment described")
+        if (r["evidence_type"] in TESTED) != (o is not None):
+            bad.append(f"{i}: an 'observed' entry goes with evidence_type {sorted(TESTED)}, and only with those")
         if not is_date(r["reviewed_on"]):
             bad.append(f"{i}: reviewed_on must be YYYY-MM-DD")
-        if not r["sources"]:
-            bad.append(f"{i}: needs at least one source")
-        for s in r["sources"]:
-            if not isinstance(s, dict) or sorted(s) != ["id", "location"]:
-                bad.append(f"{i}: each source is {{id, location}}")
-            elif s["id"] not in sources:
-                bad.append(f"{i}: source '{s['id']}' is not defined")
-            else:
-                used.add(s["id"])
-        if r["supersedes"] is not None and r["supersedes"] not in ids:
-            bad.append(f"{i}: supersedes '{r['supersedes']}', which does not exist")
-    replaced = {r["supersedes"] for r in recs if isinstance(r, dict) and r.get("supersedes")}
+        if not isinstance(r["sources"], list) or not r["sources"]:
+            bad.append(f"{i}: sources must be a non-empty list")
+        else:
+            for s in r["sources"]:
+                if not isinstance(s, dict) or sorted(s) != ["id", "location"] or not (s["location"] is None or text(s["location"])):
+                    bad.append(f"{i}: each source is {{id, location}}, with location text or null")
+                elif not isinstance(s["id"], str) or s["id"] not in sources:
+                    bad.append(f"{i}: source {s['id']!r} is not defined")
+                else:
+                    used.add(s["id"])
+        if r["supersedes"] == r["id"]:
+            bad.append(f"{i}: a record cannot supersede itself")
+        elif r["supersedes"] is not None and r["supersedes"] not in ids:
+            bad.append(f"{i}: supersedes {r['supersedes']!r}, which does not exist")
+    if bad:
+        return bad
+    by_id = {r["id"]: r for r in recs}
+    replaced = {r["supersedes"] for r in recs if r["supersedes"]}
     for r in recs:
-        if isinstance(r, dict) and r.get("id") in replaced and r.get("revision_status") != "superseded":
+        if r["id"] in replaced and r["revision_status"] != "superseded":
             bad.append(f"{r['id']}: a later record supersedes it, so its revision_status must be 'superseded'")
+        if r["revision_status"] == "superseded" and r["id"] not in replaced:
+            bad.append(f"{r['id']}: marked superseded, but no record supersedes it")
+        seen, cur = set(), r
+        while cur["supersedes"]:
+            if cur["id"] in seen:
+                bad.append(f"{r['id']}: its supersedes chain loops")
+                break
+            seen.add(cur["id"])
+            cur = by_id[cur["supersedes"]]
     bad += [f"source {s}: defined but not used" for s in sorted(set(sources) - used)]
     return bad
 
@@ -113,13 +153,17 @@ def cell(s):
 
 
 def mechanism(r):
-    named = r["mechanisms"] or r["algorithms"]
-    text = ", ".join(named) if named else "not stated"
+    if r["mechanisms"]:
+        out = ", ".join(r["mechanisms"])
+    elif r["algorithms"]:
+        out = ", ".join(r["algorithms"]) + " (parameters not stated)"
+    else:
+        out = "not stated"
     if r["hybrid"] is True:
-        text = "hybrid" if not named else f"hybrid {text}"
-    elif r["hybrid"] is False and named:
-        text += " (not hybrid)"
-    return text
+        out += " · hybrid"
+    elif r["hybrid"] is False:
+        out += " · pure PQC, not hybrid"
+    return out
 
 
 def where(r):
@@ -164,25 +208,33 @@ def table(doc, category):
 
 
 def main():
-    doc = json.loads(DATA.read_text())
+    try:
+        doc = json.loads(DATA.read_text())
+    except json.JSONDecodeError as e:
+        print(f"readiness.json is not valid JSON: {e}")
+        sys.exit(1)
     bad = problems(doc)
-    for category, path in VIEWS.items() if not bad else ():  # a table built from broken records would mislead
-        text = path.read_text()
-        if text.count(BEGIN) != 1 or text.count(END) != 1:
-            bad.append(f"{path.name}: needs exactly one {BEGIN} ... {END} block")
-            continue
-        new = re.sub(re.escape(BEGIN) + r".*?" + re.escape(END), lambda m: table(doc, category), text, flags=re.S)
-        if new != text:
+    if not bad:  # a table built from broken records would mislead
+        for category, path in VIEWS.items():
+            page = path.read_text()
+            if page.count(BEGIN) != 1 or page.count(END) != 1 or page.index(BEGIN) > page.index(END):
+                bad.append(f"{path.name}: needs exactly one {BEGIN} ... {END} block, in that order")
+                continue
+            new = re.sub(re.escape(BEGIN) + r".*?" + re.escape(END), lambda m: table(doc, category), page, flags=re.S)
+            if new == page:
+                continue
             if "--write" in sys.argv:
                 path.write_text(new)
                 print(f"{path.name}: table rewritten")
             else:
                 bad.append(f"{path.name}: table is out of date; run with --write")
+    recs = doc.get("records") if isinstance(doc, dict) and isinstance(doc.get("records"), list) else []
     counts = {}
-    for r in doc["records"]:
-        counts[r.get("category")] = counts.get(r.get("category"), 0) + 1
-    print(f"{len(doc['records'])} records ({', '.join(f'{k}: {v}' for k, v in sorted(counts.items(), key=str))}), "
-          f"{len(doc['sources'])} sources, {len(bad)} problems")
+    for r in recs:
+        c = r.get("category") if isinstance(r, dict) else None
+        counts[c] = counts.get(c, 0) + 1
+    nsrc = len(doc["sources"]) if isinstance(doc, dict) and isinstance(doc.get("sources"), dict) else 0
+    print(f"{len(recs)} records ({', '.join(f'{k}: {v}' for k, v in sorted(counts.items(), key=str))}), {nsrc} sources, {len(bad)} problems")
     for b in bad:
         print("  " + b)
     sys.exit(1 if bad else 0)

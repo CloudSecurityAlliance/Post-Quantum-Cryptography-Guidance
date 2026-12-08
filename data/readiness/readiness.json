@@ -1,15 +1,16 @@
 {
   "schema_version": "0.1.0",
   "as_of": "2026-12-08",
-  "status": "draft_vendor_documented_not_tested",
-  "description": "PQC capability records by product, release, function and stack depth. Vendor-documented capability, not proof of configuration, negotiated use or security. Unknown is not a negative finding.",
+  "status": "draft_not_tested",
+  "description": "PQC capability records by product, release, function and stack depth, from vendor statements, package evidence and labelled inferences. Not proof of configuration, negotiated use or security. Unknown is not a negative finding.",
   "sources": {
     "apple-pqc": {
       "publisher": "Apple",
       "label": "Apple Platform Security: quantum-secure cryptography in Apple devices",
       "url": "https://support.apple.com/guide/security/quantum-secure-cryptography-apple-devices-secc7c82e533/web",
       "published": null,
-      "updated": "2026-01-28"
+      "updated": null,
+      "date_note": "Dated January 28, 2026 in the 2026-12-03 snapshot; whether that is publication or update is not established."
     },
     "ms-windows-pqc": {
       "publisher": "Microsoft",
@@ -148,8 +149,9 @@
       "publisher": "Google",
       "label": "Android Developers Blog: Android 17",
       "url": "https://android-developers.googleblog.com/2026/06/Android-17.html",
-      "published": "2026-06",
-      "updated": null
+      "published": null,
+      "updated": null,
+      "date_note": "The URL path indicates June 2026; publication date not otherwise recorded."
     },
     "android-17-features": {
       "publisher": "Google",
@@ -181,20 +183,20 @@
       "product": "iOS, iPadOS, macOS, watchOS",
       "release": "iOS/iPadOS 17.4, macOS 14.4, watchOS 10.4",
       "patch": null,
-      "function": "key_establishment",
+      "function": "not_stated",
       "stack_depth": "protocol",
       "interface": null,
       "protocol": "iMessage PQ3",
       "algorithms": [],
       "mechanisms": [],
       "hybrid": null,
-      "documented_state": "default",
+      "documented_state": "available",
       "observed": null,
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": null,
-      "limitations": "Messaging-specific; says nothing about other apps or protocols on the device.",
+      "conditions": "The snapshot says PQ3 is deployed.",
+      "limitations": "Messaging-specific; says nothing about other apps or protocols on the device. Function and default state not recorded in the snapshot.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -247,7 +249,7 @@
       "product": "iOS, iPadOS, macOS, tvOS, watchOS",
       "release": "26",
       "patch": null,
-      "function": "key_establishment",
+      "function": "not_stated",
       "stack_depth": "protocol",
       "interface": "Native VPN",
       "protocol": "IKEv2",
@@ -383,12 +385,47 @@
       "supersedes": null
     },
     {
-      "id": "win11-2026-07-tls-hybrid",
+      "id": "win11-24h2-25h2-tls-hybrid",
       "category": "operating_system",
       "vendor": "Microsoft",
       "product": "Windows 11",
-      "release": "24H2/25H2; 26H1",
-      "patch": "KB5089573 (24H2/25H2); KB5095091 (26H1)",
+      "release": "24H2/25H2",
+      "patch": "KB5089573",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "Windows native TLS",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [],
+      "hybrid": true,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Verify exact cumulative build, policy and defaults; default state not established.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "ms-windows-pqc",
+          "location": "July 14, 2026 update"
+        }
+      ],
+      "reviewed_on": "2026-12-03",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "win11-26h1-tls-hybrid",
+      "category": "operating_system",
+      "vendor": "Microsoft",
+      "product": "Windows 11",
+      "release": "26H1",
+      "patch": "KB5095091",
       "function": "key_establishment",
       "stack_depth": "protocol",
       "interface": "Windows native TLS",
@@ -489,7 +526,7 @@
       "vendor": "Microsoft",
       "product": "Windows 11, Windows Server",
       "release": "October 2026 security update",
-      "patch": "exact per-SKU build mapping not verified",
+      "patch": null,
       "function": "key_establishment",
       "stack_depth": "protocol",
       "interface": "Schannel",
@@ -505,7 +542,7 @@
       "key_protection": "unknown",
       "validation": null,
       "conditions": null,
-      "limitations": "Pure (non-hybrid) ML-KEM per Microsoft's November 17, 2026 announcement; no universal default claim.",
+      "limitations": "Pure (non-hybrid) ML-KEM per Microsoft's November 17, 2026 announcement; exact per-SKU build mapping not verified; no universal default claim.",
       "conflicts": "Microsoft's Schannel supported-groups page still describes the newer groups as Insider-only and disabled by default in its note. Resolve the document/build scope discrepancy before prescribing configuration.",
       "evidence_type": "vendor_statement",
       "sources": [
@@ -528,7 +565,7 @@
       "vendor": "Microsoft",
       "product": "Windows 11, Windows Server",
       "release": "October 2026 security update",
-      "patch": "exact per-SKU build mapping not verified",
+      "patch": null,
       "function": "signature",
       "stack_depth": "protocol",
       "interface": "Schannel",
@@ -544,8 +581,8 @@
       "key_protection": "unknown",
       "validation": null,
       "conditions": null,
-      "limitations": "ML-DSA certificate authentication per Microsoft's November 17, 2026 announcement; no universal default claim.",
-      "conflicts": "Microsoft's Schannel supported-groups page still describes the newer groups as Insider-only and disabled by default in its note. Resolve the document/build scope discrepancy before prescribing configuration.",
+      "limitations": "ML-DSA certificate authentication per Microsoft's November 17, 2026 announcement; exact per-SKU build mapping not verified; no universal default claim. The Schannel supported-groups page concerns key-exchange groups; its conflicting note is recorded on win-2026-10-tls-mlkem.",
+      "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
         {
@@ -719,7 +756,7 @@
       "key_protection": "unknown",
       "validation": null,
       "conditions": null,
-      "limitations": "Algorithms not itemized here. FIPS provider and policy restrictions differ; check the exact build and validation. 10.2 adds further capabilities, not itemized here.",
+      "limitations": "The snapshot says 'supported OpenSSL 3.5 PQ primitives'; which algorithms RHEL's build ships is not itemized here. FIPS provider and policy restrictions differ; check the exact build and validation. 10.2 adds further capabilities, not itemized here.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -730,6 +767,10 @@
         {
           "id": "rh-kb-7119430",
           "location": null
+        },
+        {
+          "id": "openssl-35-notes",
+          "location": "upstream ML-KEM, ML-DSA and SLH-DSA"
         }
       ],
       "reviewed_on": "2026-12-03",
@@ -1051,30 +1092,68 @@
       "supersedes": null
     },
     {
-      "id": "debian-13-openssl",
+      "id": "debian-13-openssl-kem",
       "category": "operating_system",
       "vendor": "Debian",
       "product": "Debian",
       "release": "13 (trixie)",
       "patch": null,
-      "function": "not_stated",
+      "function": "key_establishment",
       "stack_depth": "algorithm",
       "interface": "OpenSSL 3.5",
       "protocol": null,
       "algorithms": [
-        "ML-KEM",
-        "ML-DSA",
-        "SLH-DSA"
+        "ML-KEM"
       ],
       "mechanisms": [],
       "hybrid": null,
-      "documented_state": "available",
+      "documented_state": "unknown",
       "observed": null,
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
       "conditions": null,
-      "limitations": "Inferred: Debian 13 lists OpenSSL 3.5, and OpenSSL 3.5 upstream adds these algorithms. Component/version evidence only; distribution build options, effective defaults and backports not verified.",
+      "limitations": "Debian 13 lists OpenSSL 3.5, and OpenSSL 3.5 upstream implements ML-KEM. Whether Debian's build ships and enables them is not verified. Component/version evidence only; distribution build options, effective defaults and backports not verified.",
+      "conflicts": null,
+      "evidence_type": "component_version_inference",
+      "sources": [
+        {
+          "id": "debian-13-notes",
+          "location": null
+        },
+        {
+          "id": "openssl-35-notes",
+          "location": null
+        }
+      ],
+      "reviewed_on": "2026-12-03",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "debian-13-openssl-sig",
+      "category": "operating_system",
+      "vendor": "Debian",
+      "product": "Debian",
+      "release": "13 (trixie)",
+      "patch": null,
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "OpenSSL 3.5",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA",
+        "SLH-DSA"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "unknown",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Debian 13 lists OpenSSL 3.5, and OpenSSL 3.5 upstream implements ML-DSA and SLH-DSA. Whether Debian's build ships and enables them is not verified. Component/version evidence only; distribution build options, effective defaults and backports not verified.",
       "conflicts": null,
       "evidence_type": "component_version_inference",
       "sources": [
@@ -1125,7 +1204,7 @@
       "supersedes": null
     },
     {
-      "id": "debian-12-baseline",
+      "id": "debian-12-openssl",
       "category": "operating_system",
       "vendor": "Debian",
       "product": "Debian",
@@ -1133,8 +1212,41 @@
       "patch": null,
       "function": "not_stated",
       "stack_depth": "algorithm",
-      "interface": "OpenSSL 3.0; OpenSSH 9.2p1",
+      "interface": "OpenSSL 3.0",
       "protocol": null,
+      "algorithms": [],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "unknown",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Comparison point. Not categorically PQ-incapable: earlier hybrid SSH and alternate stacks are possible. Component/version evidence only; distribution build options, effective defaults and backports not verified.",
+      "conflicts": null,
+      "evidence_type": "component_version_inference",
+      "sources": [
+        {
+          "id": "debian-13-notes",
+          "location": null
+        }
+      ],
+      "reviewed_on": "2026-12-03",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "debian-12-ssh",
+      "category": "operating_system",
+      "vendor": "Debian",
+      "product": "Debian",
+      "release": "12 (bookworm)",
+      "patch": null,
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "OpenSSH 9.2p1",
+      "protocol": "SSH",
       "algorithms": [],
       "mechanisms": [],
       "hybrid": null,
@@ -1177,13 +1289,17 @@
       "key_protection": "unknown",
       "validation": null,
       "conditions": null,
-      "limitations": "Native PQ primitives; algorithms not itemized here.",
+      "limitations": "The snapshot says 'native PQ primitives'; which algorithms SUSE's build ships is not itemized here.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
         {
           "id": "suse-sles16-blog",
           "location": null
+        },
+        {
+          "id": "openssl-35-notes",
+          "location": "upstream ML-KEM, ML-DSA and SLH-DSA"
         }
       ],
       "reviewed_on": "2026-12-03",
@@ -1209,8 +1325,8 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": null,
-      "limitations": "Exact package threshold not established.",
+      "conditions": "An updated default system policy enables hybrid SSH key exchange; it applies from the update that changed the policy.",
+      "limitations": "Exact package threshold not established, so not every 16.0 installation is covered.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -1266,7 +1382,7 @@
       "vendor": "Fedora Project",
       "product": "Fedora",
       "release": "43",
-      "patch": null,
+      "patch": "crypto-policies package changes listed in the Fedora 43 changelog (exact version not recorded)",
       "function": "key_establishment",
       "stack_depth": "protocol",
       "interface": "crypto-policies with OpenSSL 3.5",
@@ -1299,7 +1415,7 @@
       "vendor": "Fedora Project",
       "product": "Fedora",
       "release": "43",
-      "patch": null,
+      "patch": "crypto-policies package changes listed in the Fedora 43 changelog (exact version not recorded)",
       "function": "signature",
       "stack_depth": "algorithm",
       "interface": "GnuTLS (enabled through crypto-policies)",
@@ -1380,7 +1496,7 @@
       "documented_state": "available",
       "observed": null,
       "execution_layer": "unknown",
-      "key_protection": "hardware_backed",
+      "key_protection": "unknown",
       "validation": null,
       "conditions": "On supported hardware.",
       "limitations": "Actual OEM secure hardware varies. Older OS versions can remain classical.",
