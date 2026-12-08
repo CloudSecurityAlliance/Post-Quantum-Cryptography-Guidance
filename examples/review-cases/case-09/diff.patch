@@ -1,6 +1,6 @@
 diff --git a/docs/guidance.md b/docs/guidance.md
 --- a/docs/guidance.md
 +++ b/docs/guidance.md
-@@ -10,3 +10,3 @@
+@@ -10,1 +10,1 @@
 -Middlebox failures with hybrid key exchange are rare.
 +Middlebox failures with hybrid key exchange are rare: a 2026 study found 0.4% of hybrid handshakes fail (arXiv:2611.99999).

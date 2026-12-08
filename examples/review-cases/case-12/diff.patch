@@ -1,6 +1,6 @@
 diff --git a/docs/pqc-history.md b/docs/pqc-history.md
 --- a/docs/pqc-history.md
 +++ b/docs/pqc-history.md
-@@ -10,3 +10,3 @@
+@@ -10,1 +10,1 @@
 -NIST published FIPS 203, the ML-KEM standard.
 +NIST published FIPS 203, the ML-KEM standard, on August 13, 2024.
