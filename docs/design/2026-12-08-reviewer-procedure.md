@@ -55,7 +55,7 @@ What follows from this: the design concentrates on two things, the reviewer's sa
 
 - No GitHub Action or other automation (the maintainer's direction).
 - No bot account and no repository settings, such as a ruleset or per-contributor PR caps. Those are separate decisions for the maintainer.
-- No change to the review rules themselves. This design carries out the rules from #80.
+- No change to the review rules themselves, beyond the one decision the maintainer makes below ("Order of precedence", rule 4). Otherwise this design carries out the rules from #80.
 - Not a test of the end-user skill. That is [examples/evaluation.md](../../examples/evaluation.md).
 
 ## Anti-goals
