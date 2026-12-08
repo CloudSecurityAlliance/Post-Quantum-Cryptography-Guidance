@@ -201,8 +201,8 @@ def problems(doc):
 
 
 def link(url):
-    """A link destination that Markdown cannot cut short."""
-    return url.replace("(", "%28").replace(")", "%29").replace(" ", "%20")
+    """A link destination that Markdown cannot cut short: angle brackets allow parentheses unchanged."""
+    return "<" + url.replace("<", "%3C").replace(">", "%3E") + ">"
 
 
 def cell(s):
@@ -264,7 +264,9 @@ def firsts(recs):
     candidates. Returns {record id: number of candidates for its aspect}."""
     out, by_aspect = {}, {}
     for r in recs:
-        if r["documented_state"] in SUPPORTING and r["revision_status"] == "current" and r["stack_depth"] != "not_stated":
+        # A library's aspect comes from its category, so only a non-library record with no stated depth lacks one.
+        no_aspect = r["stack_depth"] == "not_stated" and r["category"] != "library"
+        if r["documented_state"] in SUPPORTING and r["revision_status"] == "current" and not no_aspect:
             by_aspect.setdefault(aspect(r), []).append(r)
     for group in by_aspect.values():
         earliest_end = min(date_range(r["available_from"])[1] for r in group)
@@ -346,7 +348,8 @@ def table(doc, category):
 
 
 def main():
-    sys.stdout.reconfigure(errors="backslashreplace")  # a malformed ID must not crash the report
+    if hasattr(sys.stdout, "reconfigure"):  # a malformed ID must not crash the report; StringIO has no reconfigure
+        sys.stdout.reconfigure(errors="backslashreplace")
     try:
         doc = json.loads(DATA.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, ValueError, RecursionError) as e:  # ValueError: JSON errors, oversized integers

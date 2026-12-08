@@ -11,11 +11,12 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 
 | Date | Date is | Aspect | Product and release | Function | Algorithms | Layer | Documented state | Record |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2025 | release | **Firmware or boot signing** (first) | AMD Versal Prime Series Gen 2 adaptive SoCs in production (2VM3858 from late 2025; 2VM3558 by May 2026) Prime Gen 2 | Signature | LMS | unknown | available | `amd-versal-prime-gen2-asym-boot-lms` |
+| 2025 | release | **Firmware or boot signing** (first) | AMD Versal Prime Series Gen 2 adaptive SoC 2VM3858 production devices | Signature | LMS | unknown | available | `amd-versal-prime-gen2-2vm3858-lms` |
 | 2026 | document | PQC, depth not stated (hardware) | AMD EPYC 9006 Series server processors (6th Gen, 'Venice') 6th Gen EPYC (server) | Signature | LMS | unknown | available | `amd-epyc-9006-server-pqc` |
+| 2026-05-27 | document | Firmware or boot signing | AMD Versal Prime Series Gen 2 adaptive SoC 2VM3558 production devices | Signature | LMS | unknown | available | `amd-versal-prime-gen2-2vm3558-lms` |
 | 2026-11-09 | document | Firmware or boot signing | AMD Versal Premium Series Gen 2 adaptive SoCs, standard devices (not memory-on-package) Premium Gen 2 | Signature | ML-DSA, SLH-DSA, LMS | unknown | available | `amd-versal-premium-gen2-asym-boot` |
+| 2026-11-10 | release | SDK or library | AMD AOCL-Cryptography 6.0.0 | Signature | ML-DSA | unknown | not supported | `amd-aocl-crypto-6.0.0-no-mldsa` |
 | 2026-11-10 | announcement | Firmware or boot signing | AMD EPYC Embedded 9006 Series (SP7) 6th Gen EPYC Embedded | Signature | LMS | unknown | planned | `amd-epyc-embedded-9006-lms` |
-| 2026-11-11 | release | SDK or library | AMD AOCL-Cryptography 6.0.0 | Signature | ML-DSA | unknown | not supported | `amd-aocl-crypto-6.0.0-no-mldsa` |
 | 2026-11-12 | announcement | Firmware or boot signing | AMD Versal AI Edge Series Gen 2 tamper-resistant devices (2VE3358TR, 2VE3558TR, 2VE3858TR) Versal AI Edge Gen 2 TR | Signature | ML-DSA, SLH-DSA | unknown | planned | `amd-versal-tr-mldsa-slhdsa` |
 
 ### Intel

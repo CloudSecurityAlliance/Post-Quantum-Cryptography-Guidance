@@ -294,6 +294,14 @@
       "published": null,
       "updated": null
     },
+    "amd-aocl-crypto-page": {
+      "publisher": "AMD",
+      "label": "AMD Developer: AOCL-Cryptography (downloads)",
+      "url": "https://www.amd.com/en/developer/aocl/cryptography.html",
+      "published": null,
+      "updated": null,
+      "date_note": "Undated page; read 2026-12-08. Its download table gives launch dates per binary package."
+    },
     "amd-aocl-crypto-6.0.0-openssl-readme": {
       "publisher": "AMD",
       "label": "AMD AOCL-Cryptography 6.0.0: OpenSSL compatibility README, known limitations",
@@ -2531,11 +2539,11 @@
       "supersedes": null
     },
     {
-      "id": "amd-versal-prime-gen2-asym-boot-lms",
+      "id": "amd-versal-prime-gen2-2vm3858-lms",
       "category": "hardware",
       "vendor": "AMD",
-      "product": "Versal Prime Series Gen 2 adaptive SoCs in production (2VM3858 from late 2025; 2VM3558 by May 2026)",
-      "release": "Prime Gen 2",
+      "product": "Versal Prime Series Gen 2 adaptive SoC 2VM3858",
+      "release": "production devices",
       "patch": null,
       "available_from": "2025",
       "date_basis": "release",
@@ -2554,7 +2562,7 @@
       "key_protection": "unknown",
       "validation": "NIST CAVP A5805: LMS signature verification, first validated 2024-09-25, on 'Cadence protium x2', an emulation platform, before production silicon.",
       "conditions": "The manual names three algorithms for this boot mode (RSA-4096, LMS or ECDSA P-384); which is used depends on how the device is provisioned, and no default is established.",
-      "limitations": "Signature verification at boot only. The date is AMD's 'late 2025' for the first production Prime Gen 2 device (2VM3858); AMD's blog of 2026-05-27 says 2VM3558 had also entered full production and 2VM3358 was sampling. The same manual covers Versal AI Edge Series Gen 2, whose production status varies by device and is not recorded here. The manual mentions hardware-accelerated hashing, but how much of LMS verification it covers is not stated.",
+      "limitations": "Signature verification at boot only. The date is AMD's 'late 2025' for the first production units of 2VM3858. Other Prime Gen 2 devices reached production later or are still sampling (see amd-versal-prime-gen2-2vm3558-lms). The same manual covers Versal AI Edge Series Gen 2, whose production status varies by device and is not recorded here. The manual mentions hardware-accelerated hashing, but how much of LMS verification it covers is not stated.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -2565,6 +2573,55 @@
         {
           "id": "amd-prime-gen2-blog-2026",
           "location": "'AMD began shipping the first production units of the AMD Versal Prime Series Gen 2 2VM3858 device in late 2025'"
+        },
+        {
+          "id": "nist-cavp-a5805",
+          "location": "'Versal Gen2 ROM cryptographic algorithms with hardware acceleration'; LMS SigVer; first validated 9/25/2024"
+        },
+        {
+          "id": "amd-design-security",
+          "location": "validation table: 'Versal Gen 2 BootROM (A5805)' lists LMS"
+        }
+      ],
+      "reviewed_on": "2026-12-08",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "amd-versal-prime-gen2-2vm3558-lms",
+      "category": "hardware",
+      "vendor": "AMD",
+      "product": "Versal Prime Series Gen 2 adaptive SoC 2VM3558",
+      "release": "production devices",
+      "patch": null,
+      "available_from": "2026-05-27",
+      "date_basis": "document",
+      "function": "signature",
+      "stack_depth": "format",
+      "interface": "Asymmetric hardware root-of-trust (A-HWRoT) secure boot",
+      "protocol": null,
+      "algorithms": [
+        "LMS"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": "NIST CAVP A5805: LMS signature verification, first validated 2024-09-25, on 'Cadence protium x2', an emulation platform, before production silicon.",
+      "conditions": "The manual names three algorithms for this boot mode (RSA-4096, LMS or ECDSA P-384); which is used depends on how the device is provisioned, and no default is established.",
+      "limitations": "Signature verification at boot only. The date is AMD's blog of 2026-05-27, by which 2VM3558 'has also entered full production'; when production began is not stated. The same manual covers Versal AI Edge Series Gen 2, whose production status varies by device and is not recorded here. The manual mentions hardware-accelerated hashing, but how much of LMS verification it covers is not stated.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "amd-am026",
+          "location": "'The Versal adaptive SoC A-HWRoT boot mode is built upon the use of RSA-4096, LMS, or ECDSA P-384 asymmetric authentication algorithms along with hardware acceleration hashing'"
+        },
+        {
+          "id": "amd-prime-gen2-blog-2026",
+          "location": "'Since then, the Versal 2VM3558 device has also entered full production'"
         },
         {
           "id": "nist-cavp-a5805",
@@ -2765,7 +2822,7 @@
       "product": "AOCL-Cryptography",
       "release": "6.0.0",
       "patch": null,
-      "available_from": "2026-11-11",
+      "available_from": "2026-11-10",
       "date_basis": "release",
       "function": "signature",
       "stack_depth": "algorithm",
@@ -2782,7 +2839,7 @@
       "key_protection": "not_applicable",
       "validation": null,
       "conditions": null,
-      "limitations": "Scoped to ML-DSA in release 6.0.0.",
+      "limitations": "Scoped to ML-DSA in release 6.0.0. The date is AMD's launch date for the binary packages; the GitHub release followed on 2026-11-11.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -2791,8 +2848,12 @@
           "location": "known OpenSSL test failures: 'test_ml_dsa | ML-DSA (post-quantum) not implemented in ALCP'"
         },
         {
+          "id": "amd-aocl-crypto-page",
+          "location": "downloads: AOCC and GCC Linux binary packages of 6.0.0, launch date 11/10/2026; listed routines include no PQC algorithm"
+        },
+        {
           "id": "amd-aocl-crypto-releases",
-          "location": "6.0.0, published 2026-11-11"
+          "location": "6.0.0 GitHub release, published 2026-11-11"
         }
       ],
       "reviewed_on": "2026-12-08",
