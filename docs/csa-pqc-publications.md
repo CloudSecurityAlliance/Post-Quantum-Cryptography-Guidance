@@ -62,7 +62,7 @@ This index includes 23 identified dated CSA artifact entries: migration guidance
 | 2026-06-12 | [Post-Quantum Readiness for AI Model Infrastructure](https://cloudsecurityalliance.org/artifacts/post-quantum-readiness-for-ai-model-infrastructure) | Related research | PQC for AI model pipelines. The page returned 404 on December 4, 2026; its text was read through the CSA MCP server. Not used as a source. |
 | 2026-06-17 | [Quantum Computing & Artificial Intelligence](https://cloudsecurityalliance.org/artifacts/quantum-computing--artificial-intelligence-harnessing-the-synergy-of-two-emerging-technologies) | Related research | Quantum/AI convergence; not a migration mandate. |
 | 2026-06-24 | [Enterprise Cryptographic Readiness After EO 14409](https://cloudsecurityalliance.org/artifacts/enterprise-cryptographic-readiness-after-eo-14409) | Policy analysis | Calls EO 14412 "EO 14409", in its title too. The page returned 404 on December 4, 2026; its text was read through the CSA MCP server. Not used as a source. |
-| 2026-08-19 | [Post-Quantum Cryptography Key Management](https://cloudsecurityalliance.org/artifacts/post-quantum-cryptography-key-management) | Practical guidance | Key lifecycle, KMS/HSM, interoperability, lock-in and phased transition. |
+| 2026-08-19 | [Post-Quantum Cryptography Key Management](https://cloudsecurityalliance.org/artifacts/post-quantum-cryptography-key-management) | Practical guidance | Key lifecycle, KMS/HSM, interoperability, lock-in and phased transition. Has errors; see the [review](reviews/2026-12-08-pqc-key-management-paper.md). |
 
 ### Related artifacts with some PQC content
 
