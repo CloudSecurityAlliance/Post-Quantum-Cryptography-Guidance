@@ -226,11 +226,57 @@
       "published": "2026-10-01",
       "updated": null
     },
-    "amd-caliptra-2024": {
+    "amd-epyc-embedded-9006-brief": {
       "publisher": "AMD",
-      "label": "AMD blog: Addressing Security: Integrating Project Caliptra into AMD's Product Lineup",
-      "url": "https://www.amd.com/en/blogs/2024/addressing-security-integrating-project-caliptra-.html",
-      "published": "2024-10-11",
+      "label": "AMD EPYC Embedded 9006 Series product brief",
+      "url": "https://www.amd.com/content/dam/amd/en/documents/products/embedded/epyc/epyc-embedded-9006-series-product-brief.pdf",
+      "published": null,
+      "updated": null,
+      "date_note": "No date printed; the PDF's creation date is 2026-11-09."
+    },
+    "amd-epyc-9006-server-wp": {
+      "publisher": "AMD",
+      "label": "AMD EPYC server CPU architecture and performance overview (white paper, 2026)",
+      "url": "https://www.amd.com/content/dam/amd/en/documents/epyc-business-docs/white-papers/amd-epyc-9006-server-cpus-architectural-leadership.pdf",
+      "published": null,
+      "updated": null,
+      "date_note": "The cover says 2026; the PDF's creation date is 2026-09-28."
+    },
+    "amd-am026": {
+      "publisher": "AMD",
+      "label": "AMD AM026: Versal AI Edge Series Gen 2 and Prime Series Gen 2 Technical Reference Manual, Asymmetric Hardware Root of Trust Secure Boot",
+      "url": "https://docs.amd.com/r/en-US/am026-versal-ai-edge-prime-gen2-trm/Asymmetric-Hardware-Root-of-Trust-Secure-Boot",
+      "published": "2026-05-29",
+      "updated": null,
+      "date_note": "Revision 1.4; earlier revisions were not checked."
+    },
+    "amd-am011": {
+      "publisher": "AMD",
+      "label": "AMD AM011: Versal Adaptive SoC Technical Reference Manual, Asymmetric Hardware Root of Trust Secure Boot",
+      "url": "https://docs.amd.com/r/en-US/am011-versal-acap-trm/Asymmetric-Hardware-Root-of-Trust-Secure-Boot",
+      "published": "2026-11-09",
+      "updated": null,
+      "date_note": "Revision 2.0; earlier revisions were not checked."
+    },
+    "amd-prime-gen2-blog-2026": {
+      "publisher": "AMD",
+      "label": "AMD blog: Announcing New AMD Versal Prime Series Gen 2 Devices",
+      "url": "https://www.amd.com/en/blogs/2026/announcing-new-amd-versal-prime-series-gen-2-devices.html",
+      "published": "2026-05-27",
+      "updated": null
+    },
+    "amd-premium-gen2-mop-blog": {
+      "publisher": "AMD",
+      "label": "AMD blog: AMD Packs More Memory Capacity, Performance in a Smaller Design with Versal Premium Gen 2 Memory on Package",
+      "url": "https://www.amd.com/en/blogs/2026/amd-packs-more-memory-capacity--performance-in-a-smalle.html",
+      "published": "2026-06-30",
+      "updated": null
+    },
+    "amd-aocl-crypto-6.0.0-openssl-readme": {
+      "publisher": "AMD",
+      "label": "AMD AOCL-Cryptography 6.0.0: OpenSSL compatibility README, known limitations",
+      "url": "https://github.com/amd/aocl-crypto/blob/6.0.0/lib/compat/openssl/README.md",
+      "published": null,
       "updated": null
     },
     "amd-epyc-embedded-9006": {
@@ -240,19 +286,11 @@
       "published": "2026-11-10",
       "updated": null
     },
-    "amd-epyc-9006-brief": {
-      "publisher": "AMD",
-      "label": "AMD: 5 Reasons the Industry Chooses AMD EPYC 9006 Series Server CPUs",
-      "url": "https://www.amd.com/content/dam/amd/en/documents/epyc-business-docs/other/amd-epyc-9006-series-server-cpus-listicle.pdf",
-      "published": null,
-      "updated": null,
-      "date_note": "Undated; its claims cite AMD data as of July 22-23, 2026."
-    },
     "storagereview-venice": {
       "publisher": "StorageReview",
       "label": "StorageReview: AMD 6th Gen EPYC Venice, 256 cores, 1.6 TB/s and the first PCIe Gen 6 server CPU",
       "url": "https://www.storagereview.com/news/amd-6th-gen-epyc-venice-256-cores-1-6tb-s-and-the-first-pcie-gen-6-server-cpu",
-      "published": null,
+      "published": "2026-07-23",
       "updated": null
     },
     "amd-versal-tr-brief": {
@@ -1814,7 +1852,7 @@
       "category": "library",
       "vendor": "Intel",
       "product": "Cryptography Primitives Library (formerly IPP Cryptography)",
-      "release": "2021.10",
+      "release": "2021.10 (XMSS verification only)",
       "patch": null,
       "available_from": "2023-12-14",
       "date_basis": "release",
@@ -1855,7 +1893,7 @@
       "category": "library",
       "vendor": "Intel",
       "product": "Cryptography Primitives Library (formerly IPP Cryptography)",
-      "release": "2021.12",
+      "release": "2021.12 (LMS verification only)",
       "patch": null,
       "available_from": "2024-05-31",
       "date_basis": "release",
@@ -1896,7 +1934,7 @@
       "category": "library",
       "vendor": "Intel",
       "product": "Cryptography Primitives Library (formerly IPP Cryptography)",
-      "release": "1.2.0",
+      "release": "1.2.0 (XMSS signing added)",
       "patch": null,
       "available_from": "2025-05-30",
       "date_basis": "release",
@@ -2019,7 +2057,7 @@
       "category": "library",
       "vendor": "Intel",
       "product": "Cryptography Primitives Library (formerly IPP Cryptography)",
-      "release": "1.4.0",
+      "release": "1.4.0 (LMS signing added)",
       "patch": null,
       "available_from": "2026-02-25",
       "date_basis": "release",
@@ -2078,9 +2116,9 @@
       "execution_layer": "L1",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "AVX-512 optimization of ML-KEM since v1.4.0; RDRAND or RDSEED used for randomness by default.",
+      "conditions": "AVX-512 optimization of ML-KEM since v1.4.0.",
       "limitations": "General availability of a feature first shipped as a preview in v1.3.0 (intel-ippcp-1.3.0-mlkem).",
-      "conflicts": null,
+      "conflicts": "Default randomness: the release notes say ippsMLKEM_KeyGen() and ippsMLKEM_Encaps() use an RDRAND-based PRNG by default, but the v2.4.0 source calls ippsTRNGenRDSEED when no random function is supplied (sources/ippcp/ml_kem/ml_kem_keygen.c). Intel's documentation would resolve it.",
       "evidence_type": "vendor_statement",
       "sources": [
         {
@@ -2097,7 +2135,7 @@
       "supersedes": null
     },
     {
-      "id": "intel-ippcp-2.4.0-sig-ga",
+      "id": "intel-ippcp-2.4.0-mldsa-ga",
       "category": "library",
       "vendor": "Intel",
       "product": "Cryptography Primitives Library (formerly IPP Cryptography)",
@@ -2110,9 +2148,7 @@
       "interface": "ippcp C API",
       "protocol": null,
       "algorithms": [
-        "ML-DSA",
-        "LMS",
-        "XMSS"
+        "ML-DSA"
       ],
       "mechanisms": [],
       "hybrid": null,
@@ -2122,13 +2158,55 @@
       "key_protection": "not_applicable",
       "validation": null,
       "conditions": null,
-      "limitations": "General availability of features first shipped as previews (see the 2021.10, 2021.12, 1.2.0 and 1.4.0 records). The XMSS signing caveat on constant-time testing still appears in the 2.4.0-era notes.",
+      "limitations": "General availability of a feature first shipped as a preview in v1.4.0 (intel-ippcp-1.4.0-mldsa).",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
         {
           "id": "intel-ippcp-changelog",
           "location": "2.4.0: 'XMSS, LMS, ML-KEM, ML-DSA are no longer preview features'; 'Added optimizations for the ML-DSA NTT, inverse NTT, and multiply NTT with Intel AVX2'"
+        },
+        {
+          "id": "intel-ippcp-releases",
+          "location": "v2.4.0, published 2026-11-04"
+        }
+      ],
+      "reviewed_on": "2026-12-08",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "intel-ippcp-2.4.0-hashsig-ga",
+      "category": "library",
+      "vendor": "Intel",
+      "product": "Cryptography Primitives Library (formerly IPP Cryptography)",
+      "release": "2.4.0",
+      "patch": null,
+      "available_from": "2026-11-04",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "ippcp C API",
+      "protocol": null,
+      "algorithms": [
+        "LMS",
+        "XMSS"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "General availability of features first shipped as previews (see the 2021.10, 2021.12, 1.2.0 and 1.4.0 records). How they are accelerated is not stated. The v2.4.0 release notes still say ippsXMSSSign() and ippsXMSSKeyGen() were not validated with Intel's constant-time execution tests.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "intel-ippcp-changelog",
+          "location": "2.4.0: 'XMSS, LMS, ML-KEM, ML-DSA are no longer preview features'"
         },
         {
           "id": "intel-ippcp-releases",
@@ -2237,7 +2315,7 @@
       "release": "Core Ultra Series 1",
       "patch": null,
       "available_from": "2023",
-      "date_basis": "document",
+      "date_basis": "retrospective",
       "function": "signature",
       "stack_depth": "format",
       "interface": "CPU microcode authentication",
@@ -2251,7 +2329,7 @@
       "key_protection": "unknown",
       "validation": null,
       "conditions": null,
-      "limitations": "Intel does not name the algorithm. CNSA 2.0, which Intel cites for its firmware, allows LMS and XMSS for software and firmware signing, so a hash-based signature is likely; that is an inference, not Intel's statement. 'Quantum-resistant memory encryption' in the same sentence refers to symmetric encryption (AES-256 in Intel's report), which is not recorded here as PQC. The year is the one Intel's report gives, not a product launch date.",
+      "limitations": "Intel does not name the algorithm. CNSA 2.0, which Intel cites for its firmware, allows LMS and XMSS for software and firmware signing, so a hash-based signature is likely; that is an inference, not Intel's statement. 'Quantum-resistant memory encryption' in the same sentence refers to symmetric encryption (AES-256 in Intel's report), which is not recorded here as PQC. The year is the one Intel's 2026 report gives, looking back; it is not a contemporaneous announcement or a product launch date. The report's text also says 'Intel began offering PQC capabilities in its platforms in 2023'.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -2276,7 +2354,7 @@
       "release": "Xeon 6 (P-core)",
       "patch": null,
       "available_from": "2024",
-      "date_basis": "document",
+      "date_basis": "retrospective",
       "function": "signature",
       "stack_depth": "format",
       "interface": "CPU microcode authentication",
@@ -2290,7 +2368,7 @@
       "key_protection": "unknown",
       "validation": null,
       "conditions": null,
-      "limitations": "Intel does not name the algorithm. CNSA 2.0, which Intel cites for its firmware, allows LMS and XMSS for software and firmware signing, so a hash-based signature is likely; that is an inference, not Intel's statement. 'Quantum-resistant memory encryption' in the same sentence refers to symmetric encryption (AES-256 in Intel's report), which is not recorded here as PQC. The year is the one Intel's report gives.",
+      "limitations": "Intel does not name the algorithm. CNSA 2.0, which Intel cites for its firmware, allows LMS and XMSS for software and firmware signing, so a hash-based signature is likely; that is an inference, not Intel's statement. 'Quantum-resistant memory encryption' in the same sentence refers to symmetric encryption (AES-256 in Intel's report), which is not recorded here as PQC. The year is the one Intel's 2026 report gives, looking back; it is not a contemporaneous announcement or a launch date.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -2315,7 +2393,7 @@
       "release": "Core Ultra 200V",
       "patch": null,
       "available_from": "2024",
-      "date_basis": "document",
+      "date_basis": "retrospective",
       "function": "signature",
       "stack_depth": "format",
       "interface": "Security engine firmware authentication",
@@ -2329,7 +2407,7 @@
       "key_protection": "unknown",
       "validation": null,
       "conditions": null,
-      "limitations": "Intel does not name the algorithm. CNSA 2.0, which Intel cites for its firmware, allows LMS and XMSS for software and firmware signing, so a hash-based signature is likely; that is an inference, not Intel's statement. 'Quantum-resistant memory encryption' in the same sentence refers to symmetric encryption (AES-256 in Intel's report), which is not recorded here as PQC. The year is the one Intel's report gives.",
+      "limitations": "Intel does not name the algorithm. CNSA 2.0, which Intel cites for its firmware, allows LMS and XMSS for software and firmware signing, so a hash-based signature is likely; that is an inference, not Intel's statement. 'Quantum-resistant memory encryption' in the same sentence refers to symmetric encryption (AES-256 in Intel's report), which is not recorded here as PQC. The year is the one Intel's 2026 report gives, looking back; it is not a contemporaneous announcement or a launch date.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -2409,7 +2487,7 @@
       "key_protection": "not_applicable",
       "validation": null,
       "conditions": "Software has to use the instruction: compiler support was proposed for GCC in November 2026, and libraries would need code paths for it.",
-      "limitations": "An instruction for one step of ML-DSA (the NTT butterfly with ML-DSA's modulus), not the whole algorithm. It is specific to ML-DSA; ML-KEM uses a different modulus and is not mentioned. Intel's reference describes products 'in the design phase of development' and gives no launch date; press reports of 2028 are not Intel's statement. The date is the reference's publication (November 2026), Intel's first public description.",
+      "limitations": "An instruction for one step of ML-DSA (the NTT butterfly with ML-DSA's modulus), not the whole algorithm. It is specific to ML-DSA; ML-KEM uses a different modulus and is not mentioned. Intel's reference describes products 'in the design phase of development' and gives no launch date; press reports of 2028 are not Intel's statement. The date is this reference's publication (November 2026).",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -2427,59 +2505,17 @@
       "supersedes": null
     },
     {
-      "id": "amd-versal-premium-gen2-pqc-agility",
+      "id": "amd-versal-gen2-asym-boot-lms",
       "category": "hardware",
       "vendor": "AMD",
-      "product": "Versal Premium Series Gen 2 (adaptive SoCs)",
-      "release": "Versal Premium Gen 2",
+      "product": "Versal Prime Series Gen 2 and Versal AI Edge Series Gen 2 (adaptive SoCs)",
+      "release": "Gen 2 (first production: Prime Gen 2 2VM3858)",
       "patch": null,
-      "available_from": "2026-08-25",
-      "date_basis": "document",
-      "function": "not_stated",
-      "stack_depth": "algorithm",
-      "interface": null,
-      "protocol": null,
-      "algorithms": [
-        "ML-KEM",
-        "HQC",
-        "ML-DSA",
-        "NTRU-based signatures (as reported)",
-        "LMS",
-        "XMSS"
-      ],
-      "mechanisms": [],
-      "hybrid": null,
-      "documented_state": "unknown",
-      "observed": null,
-      "execution_layer": "unknown",
-      "key_protection": "unknown",
-      "validation": null,
-      "conditions": null,
-      "limitations": "A reporter's summary of AMD's conference slides; AMD's own slides or documents were not found. Whether this is hardware, firmware or programmable logic, and whether it ships, is not stated. Recorded at algorithm depth only because algorithms are named. A lead to confirm, not a finding.",
-      "conflicts": null,
-      "evidence_type": "secondary_report",
-      "sources": [
-        {
-          "id": "sth-versal-premium-gen2-hc2026",
-          "location": "summarizing AMD's Hot Chips 2026 slides: 'This crypto agility layer spans ML-KEM and HQC-KEM key encapsulation, ML-DSA and NTRU lattice-based signatures, plus LMS and XMSS options, with hybrid PQC plus ECC as an intermediate transition path'"
-        }
-      ],
-      "reviewed_on": "2026-12-08",
-      "revision_status": "current",
-      "supersedes": null
-    },
-    {
-      "id": "amd-versal-gen2-bootrom-lms",
-      "category": "hardware",
-      "vendor": "AMD",
-      "product": "Versal AI Edge Series Gen 2 and Versal Prime Series Gen 2 (adaptive SoCs)",
-      "release": "Gen 2 BootROM (firmware 9.1 as validated)",
-      "patch": null,
-      "available_from": "2024-09-25",
-      "date_basis": "validation",
+      "available_from": "2025",
+      "date_basis": "release",
       "function": "signature",
       "stack_depth": "format",
-      "interface": "BootROM secure boot",
+      "interface": "Asymmetric hardware root-of-trust (A-HWRoT) secure boot",
       "protocol": null,
       "algorithms": [
         "LMS"
@@ -2490,12 +2526,20 @@
       "observed": null,
       "execution_layer": "unknown",
       "key_protection": "unknown",
-      "validation": "NIST CAVP A5805: LMS signature verification, first validated 2024-09-25. The operating environment listed is 'Cadence protium x2', an emulation platform, not production silicon.",
-      "conditions": null,
-      "limitations": "Signature verification only. Which secure-boot configurations use LMS, and whether the hardware acceleration covers LMS hashing, is not stated. The date is the validation date, not a product availability date.",
+      "validation": "NIST CAVP A5805: LMS signature verification, first validated 2024-09-25, on 'Cadence protium x2', an emulation platform, before production silicon.",
+      "conditions": "The manual names three algorithms for this boot mode (RSA-4096, LMS or ECDSA P-384); which is used depends on how the device is provisioned, and no default is established.",
+      "limitations": "Signature verification at boot only. The date is AMD's 'late 2025' for the first production Prime Gen 2 device; production status of other Gen 2 devices, including AI Edge Gen 2, is not established here. The manual mentions hardware-accelerated hashing, but how much of LMS verification it covers is not stated.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
+        {
+          "id": "amd-am026",
+          "location": "'The Versal adaptive SoC A-HWRoT boot mode is built upon the use of RSA-4096, LMS, or ECDSA P-384 asymmetric authentication algorithms along with hardware acceleration hashing'"
+        },
+        {
+          "id": "amd-prime-gen2-blog-2026",
+          "location": "'AMD began shipping the first production units of the AMD Versal Prime Series Gen 2 2VM3858 device in late 2025'"
+        },
         {
           "id": "nist-cavp-a5805",
           "location": "'Versal Gen2 ROM cryptographic algorithms with hardware acceleration'; LMS SigVer; first validated 9/25/2024"
@@ -2503,6 +2547,53 @@
         {
           "id": "amd-design-security",
           "location": "validation table: 'Versal Gen 2 BootROM (A5805)' lists LMS"
+        }
+      ],
+      "reviewed_on": "2026-12-08",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "amd-versal-premium-gen2-asym-boot",
+      "category": "hardware",
+      "vendor": "AMD",
+      "product": "Versal Premium Series Gen 2 (adaptive SoCs)",
+      "release": "Premium Gen 2",
+      "patch": null,
+      "available_from": "2026-11-09",
+      "date_basis": "document",
+      "function": "signature",
+      "stack_depth": "format",
+      "interface": "Asymmetric hardware root-of-trust (A-HWRoT) secure boot",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA",
+        "SLH-DSA",
+        "LMS"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "AMD said on 2026-06-30 that standard Premium Gen 2 devices are shipping.",
+      "limitations": "Secure-boot signature verification. The date is the manual revision that was read (2.0, 2026-11-09); earlier revisions may have documented it. How the verification is executed is not stated. A press summary of AMD's Hot Chips 2026 talk lists more algorithms (ML-KEM, HQC, NTRU-based signatures, XMSS, hybrid with ECC); no AMD document for those was found, so they are not recorded as capabilities.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "amd-am011",
+          "location": "'Versal Premium Series Gen 2 also supports ML-DSA, SLH-DSA, and LMS' for the A-HWRoT boot mode, which otherwise uses RSA-4096 or ECDSA P-384"
+        },
+        {
+          "id": "amd-premium-gen2-mop-blog",
+          "location": "'standard AMD Versal Premium Series Gen 2 devices, which are now shipping'"
+        },
+        {
+          "id": "sth-versal-premium-gen2-hc2026",
+          "location": "conference summary: a PQC 'crypto agility layer' with ML-KEM, HQC-KEM, ML-DSA, NTRU lattice-based signatures, LMS and XMSS, and hybrid PQC plus ECC"
         }
       ],
       "reviewed_on": "2026-12-08",
@@ -2552,7 +2643,7 @@
       "supersedes": null
     },
     {
-      "id": "amd-epyc-embedded-9006-fw-signing",
+      "id": "amd-epyc-embedded-9006-lms",
       "category": "hardware",
       "vendor": "AMD",
       "product": "EPYC Embedded 9006 Series (SP7)",
@@ -2562,7 +2653,48 @@
       "date_basis": "announcement",
       "function": "signature",
       "stack_depth": "format",
-      "interface": "AMD root of trust (ART) firmware signing",
+      "interface": "AMD root of trust (ART) firmware authentication",
+      "protocol": null,
+      "algorithms": [
+        "LMS"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "Availability by SKU: AMD said the 128-core SKU would be available from 2026-11-15 and the remaining SKUs were expected to begin shipping by the end of 2026. Shipment was not confirmed here. Caliptra is used 'for device identity and attestation'; whether that uses PQC is not stated.",
+      "limitations": "Signature verification for firmware authentication. The date is the launch announcement, not first shipment.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "amd-epyc-embedded-9006-brief",
+          "location": "'LMS post-quantum signature verification supports firmware authentication workflows'; 'ART also supports post-quantum cryptography for firmware signing'"
+        },
+        {
+          "id": "amd-epyc-embedded-9006",
+          "location": "launch announcement: 'support for post-quantum cryptography for firmware signing'; 'The 128-core SKU processor will be available starting Nov. 15', 'the remaining SKUs expected to begin shipping by end of year'"
+        }
+      ],
+      "reviewed_on": "2026-12-08",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "amd-epyc-9006-server-pqc",
+      "category": "hardware",
+      "vendor": "AMD",
+      "product": "EPYC 9006 Series server processors (6th Gen, 'Venice')",
+      "release": "6th Gen EPYC (server)",
+      "patch": null,
+      "available_from": "2026",
+      "date_basis": "document",
+      "function": "not_stated",
+      "stack_depth": "not_stated",
+      "interface": null,
       "protocol": null,
       "algorithms": [],
       "mechanisms": [],
@@ -2572,53 +2704,18 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "Caliptra is used 'for device identity and attestation'; whether that uses PQC is not stated.",
-      "limitations": "AMD does not name the algorithm. The press release's 'post-cryptography' is read as 'post-quantum cryptography', matching its other sentence. The date is the launch announcement.",
+      "conditions": "The embedded sibling (amd-epyc-embedded-9006-lms) names LMS verification for firmware authentication; whether the server parts do the same is not stated.",
+      "limitations": "AMD states 'post-quantum cryptography support' without naming the function, algorithm, stack depth or where it runs. The date is the white paper's year, not the launch date.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
         {
-          "id": "amd-epyc-embedded-9006",
-          "location": "'support for post-quantum cryptography for firmware signing'; 'ART also supports post-cryptography for firmware signing'"
-        }
-      ],
-      "reviewed_on": "2026-12-08",
-      "revision_status": "current",
-      "supersedes": null
-    },
-    {
-      "id": "amd-epyc-9006-server-rot-pqc",
-      "category": "hardware",
-      "vendor": "AMD",
-      "product": "EPYC 9006 Series server processors (6th Gen, 'Venice')",
-      "release": "6th Gen EPYC (server)",
-      "patch": null,
-      "available_from": null,
-      "date_basis": null,
-      "function": "not_stated",
-      "stack_depth": "format",
-      "interface": "Root of trust",
-      "protocol": null,
-      "algorithms": [],
-      "mechanisms": [],
-      "hybrid": null,
-      "documented_state": "unknown",
-      "observed": null,
-      "execution_layer": "unknown",
-      "key_protection": "unknown",
-      "validation": null,
-      "conditions": null,
-      "limitations": "Press coverage reports PQC in the root of trust; no AMD statement found. AMD's server brief and its July 2026 launch page do not mention PQC. A lead to confirm, not a finding.",
-      "conflicts": null,
-      "evidence_type": "secondary_report",
-      "sources": [
+          "id": "amd-epyc-9006-server-wp",
+          "location": "'AMD EPYC 9006 server CPU security capabilities include enhanced Root of Trust, RSA 4K, post-quantum cryptography support, physical and side-channel mitigations, SEV, ...'"
+        },
         {
           "id": "storagereview-venice",
           "location": "reports 'an enhanced root of trust with RSA-4K and post-quantum algorithms'"
-        },
-        {
-          "id": "amd-epyc-9006-brief",
-          "location": "mentions a 'hardware root of trust'; no PQC statement"
         }
       ],
       "reviewed_on": "2026-12-08",
@@ -2626,7 +2723,48 @@
       "supersedes": null
     },
     {
-      "id": "amd-aocl-crypto-no-pqc-found",
+      "id": "amd-aocl-crypto-6.0.0-no-mldsa",
+      "category": "library",
+      "vendor": "AMD",
+      "product": "AOCL-Cryptography",
+      "release": "6.0.0",
+      "patch": null,
+      "available_from": "2026-11-11",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "AOCL-Cryptography (ALCP) OpenSSL provider",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "not_supported",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Scoped to ML-DSA in release 6.0.0.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "amd-aocl-crypto-6.0.0-openssl-readme",
+          "location": "known OpenSSL test failures: 'test_ml_dsa | ML-DSA (post-quantum) not implemented in ALCP'"
+        },
+        {
+          "id": "amd-aocl-crypto-releases",
+          "location": "6.0.0, published 2026-11-11"
+        }
+      ],
+      "reviewed_on": "2026-12-08",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "amd-aocl-crypto-other-pqc-unknown",
       "category": "library",
       "vendor": "AMD",
       "product": "AOCL-Cryptography",
@@ -2647,48 +2785,13 @@
       "key_protection": "not_applicable",
       "validation": null,
       "conditions": null,
-      "limitations": "No PQC algorithm appears in the release notes from 4.1 to 6.0.0, or in a search of the public repository's code on 2026-12-08 (no matches for ML-KEM, ML-DSA, Kyber, Dilithium or XMSS). The absence of a statement is recorded as unknown, not as unsupported.",
+      "limitations": "The release notes from 4.1 to 6.0.0 do not mention ML-KEM, SLH-DSA, LMS or XMSS. No statement either way is recorded as unknown, not as unsupported. ML-DSA in 6.0.0 has its own record.",
       "conflicts": null,
       "evidence_type": "package_evidence",
       "sources": [
         {
           "id": "amd-aocl-crypto-releases",
           "location": "release notes 4.1 (2023-08-07) to 6.0.0 (2026-11-11)"
-        }
-      ],
-      "reviewed_on": "2026-12-08",
-      "revision_status": "current",
-      "supersedes": null
-    },
-    {
-      "id": "amd-caliptra-plan",
-      "category": "hardware",
-      "vendor": "AMD",
-      "product": "Products integrating Caliptra (not named)",
-      "release": "2026 and later product lineup",
-      "patch": null,
-      "available_from": "2024-10-11",
-      "date_basis": "announcement",
-      "function": "not_stated",
-      "stack_depth": "format",
-      "interface": "Caliptra root of trust",
-      "protocol": null,
-      "algorithms": [],
-      "mechanisms": [],
-      "hybrid": null,
-      "documented_state": "planned",
-      "observed": null,
-      "execution_layer": "unknown",
-      "key_protection": "unknown",
-      "validation": null,
-      "conditions": null,
-      "limitations": "A plan, naming no product and no PQC algorithm. Caliptra 2.x specifies ML-DSA and ML-KEM hardware (Adams Bridge); whether AMD products enable it is not stated. Caliptra itself is surveyed with roots of trust (group 4).",
-      "conflicts": null,
-      "evidence_type": "vendor_statement",
-      "sources": [
-        {
-          "id": "amd-caliptra-2024",
-          "location": "'AMD has strategic plans to integrate Project Caliptra into its 2026+ product lineup'"
         }
       ],
       "reviewed_on": "2026-12-08",

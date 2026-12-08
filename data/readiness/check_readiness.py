@@ -20,7 +20,7 @@ BEGIN, END = "<!-- BEGIN GENERATED: check_readiness.py -->", "<!-- END GENERATED
 ENUMS = {
     "category": {"operating_system", "library", "hardware", "service", "application", "appliance"},
     "function": {"key_establishment", "signature", "not_stated"},
-    "stack_depth": {"primitive", "algorithm", "platform_api", "protocol", "format", "pki"},
+    "stack_depth": {"primitive", "algorithm", "platform_api", "protocol", "format", "pki", "not_stated"},
     "documented_state": {"planned", "preview", "available", "opt_in", "default", "required", "retired", "not_supported", "unknown"},
     "execution_layer": {"L0", "L1", "L2", "L3", "L4", "unknown"},
     "key_protection": {"hardware_backed", "software", "unknown", "not_applicable"},
@@ -29,7 +29,7 @@ ENUMS = {
 }
 TEXT_OR_NULL = ["patch", "interface", "protocol", "validation", "conditions", "limitations", "conflicts", "supersedes"]
 REQUIRED_TEXT = ["id", "vendor", "product", "release"]
-DATE_BASIS = {"release", "announcement", "validation", "document"}
+DATE_BASIS = {"release", "announcement", "validation", "retrospective", "document"}
 FIELDS = ["id", "category", "vendor", "product", "release", "patch", "available_from", "date_basis", "function", "stack_depth", "interface", "protocol",
           "algorithms", "mechanisms", "hybrid", "documented_state", "observed", "execution_layer", "key_protection",
           "validation", "conditions", "limitations", "conflicts", "evidence_type", "sources", "reviewed_on",
@@ -44,7 +44,7 @@ LABEL = {"key_establishment": "Key establishment", "signature": "Signature", "no
 
 def is_date(s):
     """A full calendar date, YYYY-MM-DD."""
-    if not isinstance(s, str) or not re.fullmatch(r"\d{4}-\d\d-\d\d", s):
+    if not isinstance(s, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", s):
         return False
     try:
         datetime.date.fromisoformat(s)
@@ -56,7 +56,7 @@ def is_date(s):
 def is_month_or_date(s):
     if is_date(s):
         return True
-    if not isinstance(s, str) or not re.fullmatch(r"\d{4}-\d\d", s):
+    if not isinstance(s, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}", s):
         return False
     try:
         datetime.date(int(s[:4]), int(s[5:]), 1)
@@ -67,7 +67,18 @@ def is_month_or_date(s):
 
 def is_partial_date(s):
     """YYYY, YYYY-MM or YYYY-MM-DD, each a real calendar value."""
-    return is_month_or_date(s) or (isinstance(s, str) and re.fullmatch(r"\d{4}", s) is not None and int(s) >= 1)
+    return is_month_or_date(s) or (isinstance(s, str) and re.fullmatch(r"[0-9]{4}", s) is not None and int(s) >= 1)
+
+
+def date_range(s):
+    """First and last full date a YYYY, YYYY-MM or YYYY-MM-DD value could mean."""
+    if len(s) == 4:
+        return f"{s}-01-01", f"{s}-12-31"
+    if len(s) == 7:
+        y, m = int(s[:4]), int(s[5:])
+        last = (datetime.date(y + (m == 12), m % 12 + 1, 1) - datetime.timedelta(days=1)).day
+        return f"{s}-01", f"{s}-{last:02d}"
+    return s, s
 
 
 def is_https_url(s):
@@ -138,6 +149,10 @@ def problems(doc):
             bad.append(f"{i}: date_basis {r['date_basis']!r} is not one of {sorted(DATE_BASIS)}, or null")
         if (r["available_from"] is None) != (r["date_basis"] is None):
             bad.append(f"{i}: available_from and date_basis go together: both set or both null")
+        if is_partial_date(r["available_from"]) and is_date(doc.get("as_of")) and date_range(r["available_from"])[0] > doc["as_of"]:
+            bad.append(f"{i}: available_from {r['available_from']} is after as_of {doc['as_of']}; a planned date belongs in conditions")
+        if r["evidence_type"] == "secondary_report" and r["documented_state"] != "unknown":
+            bad.append(f"{i}: a secondary_report record must have documented_state unknown")
         if r["hybrid"] is not None and type(r["hybrid"]) is not bool:
             bad.append(f"{i}: hybrid must be true, false or null")
         o = r["observed"]
@@ -186,7 +201,7 @@ def problems(doc):
 
 
 def cell(s):
-    return str(s).replace("|", "\\|").replace("\n", " ")
+    return " ".join(str(s).replace("\\", "\\\\").replace("|", "\\|").split())
 
 
 def mechanism(r):
@@ -218,7 +233,7 @@ def product(r):
 
 
 ASPECT = {"primitive": "Math primitives", "algorithm": "Full algorithm", "platform_api": "Platform API",
-          "protocol": "Protocol", "format": "Signed formats", "pki": "PKI"}
+          "protocol": "Protocol", "format": "Signed formats", "pki": "PKI", "not_stated": "PQC, depth not stated"}
 SUPPORTING = {"preview", "available", "opt_in", "default", "required"}
 
 
@@ -230,6 +245,27 @@ def aspect(r):
         return "Firmware or boot signing"
     where_ = {"hardware": " (hardware)", "operating_system": " (OS)"}.get(r["category"], "")
     return ASPECT[r["stack_depth"]] + where_
+
+
+def state_label(r):
+    s = LABEL.get(r["documented_state"], r["documented_state"])
+    return "superseded: " + s if r["revision_status"] == "superseded" else s
+
+
+def firsts(recs):
+    """Per aspect, the current supporting records that could be the earliest, given each date's precision.
+
+    A year-only date could fall anywhere in that year, so a record dated 2023 and one dated 2023-01-01 are both
+    candidates. Returns {record id: number of candidates for its aspect}."""
+    out, by_aspect = {}, {}
+    for r in recs:
+        if r["documented_state"] in SUPPORTING and r["revision_status"] == "current":
+            by_aspect.setdefault(aspect(r), []).append(r)
+    for group in by_aspect.values():
+        earliest_end = min(date_range(r["available_from"])[1] for r in group)
+        cands = [r for r in group if date_range(r["available_from"])[0] <= earliest_end]
+        out.update({r["id"]: len(cands) for r in cands})
+    return out
 
 
 def timelines(doc):
@@ -244,25 +280,24 @@ def timelines(doc):
         undated += [r for r in doc["records"] if r["vendor"] == v and not r["available_from"]]
         if not recs:
             continue
-        seen = set()
-        out += [f"### {v}", "", "| Date | Date is | Aspect | Product and release | Function | Algorithms | Documented state | Record |",
-                "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+        first = firsts(recs)
+        out += [f"### {cell(v)}", "", "| Date | Date is | Aspect | Product and release | Function | Algorithms | Layer | Documented state | Record |",
+                "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
         for r in recs:
             a = aspect(r)
-            first = r["documented_state"] in SUPPORTING and a not in seen
-            if first:
-                seen.add(a)
+            n = first.get(r["id"])
+            a = a if not n else f"**{a}** (first)" if n == 1 else f"**{a}** (one of {n} possible firsts; dates too coarse to order)"
             out.append("| " + " | ".join(cell(x) for x in (
-                r["available_from"], r["date_basis"], f"**{a}** (first)" if first else a, f"{product(r)} {r['release']}",
+                r["available_from"], r["date_basis"], a, f"{product(r)} {r['release']}",
                 LABEL[r["function"]], ", ".join(r["mechanisms"] or r["algorithms"]) or "not stated",
-                LABEL.get(r["documented_state"], r["documented_state"]), f"`{r['id']}`")) + " |")
+                r["execution_layer"], state_label(r), f"`{r['id']}`")) + " |")
         out.append("")
     if undated:
         by_vendor = {}
         for r in undated:
             by_vendor.setdefault(r["vendor"], []).append(r["id"])
         out += ["### Not yet dated", "", f"{len(undated)} records have no `available_from` yet, so they are not placed on a timeline:", ""]
-        out += [f"- {v}: " + ", ".join(f"`{i}`" for i in ids) for v, ids in sorted(by_vendor.items(), key=lambda kv: kv[0].lower())]
+        out += [f"- {cell(v)}: " + ", ".join(f"`{i}`" for i in ids) for v, ids in sorted(by_vendor.items(), key=lambda kv: kv[0].lower())]
     while out[-1] == "":
         out.pop()
     return "\n".join(out + [END])
@@ -270,8 +305,8 @@ def timelines(doc):
 
 def table(doc, category):
     src = doc["sources"]
-    rows = ["| Product | Release / patch | Since | Function | Stack depth | Where | Mechanism | Documented state | Sources, conditions and limits |",
-            "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    rows = ["| Product | Release / patch | Since | Function | Stack depth | Where | Mechanism | Layer | Documented state | Sources, conditions and limits |",
+            "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for r in doc["records"]:
         if r["category"] != category:
             continue
@@ -289,13 +324,15 @@ def table(doc, category):
         if r["evidence_type"] != "vendor_statement":
             notes.append(f"Evidence: {r['evidence_type'].replace('_', ' ')}.")
         notes += [x for x in (r["conditions"], r["limitations"]) if x]
+        if r["validation"]:
+            notes.append(f"Validation: {r['validation']}")
         if r["key_protection"] not in ("unknown", "not_applicable"):
             notes.append(f"Key protection: {r['key_protection'].replace('_', ' ')}.")
         if r["conflicts"]:
             notes.append(f"**Conflict:** {r['conflicts']}")
         rows.append("| " + " | ".join(cell(x) for x in (
             product(r), release, since(r),
-            LABEL[r["function"]], LABEL.get(r["stack_depth"], r["stack_depth"]), where(r), mechanism(r), state,
+            LABEL[r["function"]], LABEL.get(r["stack_depth"], r["stack_depth"]), where(r), mechanism(r), r["execution_layer"], state,
             " · ".join(notes))) + " |")
     n = len(rows) - 2
     lead = (f"*Generated from [readiness.json](readiness.json) by `check_readiness.py`: {n} records, as of {doc['as_of']}. "
@@ -305,15 +342,19 @@ def table(doc, category):
 
 def main():
     try:
-        doc = json.loads(DATA.read_text())
-    except json.JSONDecodeError as e:
-        print(f"readiness.json is not valid JSON: {e}")
+        doc = json.loads(DATA.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError) as e:  # ValueError covers JSON errors and oversized integers
+        print(f"readiness.json cannot be read as JSON: {e}")
         sys.exit(1)
     bad = problems(doc)
     if not bad:  # a table built from broken records would mislead
         for name, render in VIEWS.items():
             path = HERE / name
-            page = path.read_text()
+            try:
+                page = path.read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError) as e:
+                bad.append(f"{name}: cannot be read: {e}")
+                continue
             if page.count(BEGIN) != 1 or page.count(END) != 1 or page.index(BEGIN) > page.index(END):
                 bad.append(f"{path.name}: needs exactly one {BEGIN} ... {END} block, in that order")
                 continue
@@ -321,7 +362,7 @@ def main():
             if new == page:
                 continue
             if "--write" in sys.argv:
-                path.write_text(new)
+                path.write_text(new, encoding="utf-8")
                 print(f"{path.name}: rewritten")
             else:
                 bad.append(f"{path.name}: out of date; run with --write")

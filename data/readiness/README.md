@@ -23,6 +23,7 @@ A record covers one product release or build range, one function, and one point 
 | `protocol` | Negotiated within a protocol | Hybrid key exchange in TLS 1.3, SSH, IKEv2 |
 | `format` | Used in a signed or encrypted format | App signing, secure-boot image verification |
 | `pki` | Certificates can be issued with it | A certificate authority issuing ML-DSA certificates |
+| `not_stated` | The source says PQC is supported but not at what depth. Use only when nothing narrower is established | "Post-quantum cryptography support" in a processor's feature list |
 
 **Documented state**, as the sources describe it:
 
@@ -50,7 +51,7 @@ Every record has every field, in this order. `null` means not recorded or not es
 | `category` | `operating_system`, `library`, `hardware`, `service`, `application` or `appliance` |
 | `vendor`, `product`, `release` | Who, what, and which release or build range the record covers |
 | `patch` | Exact update, build or package threshold, if any |
-| `available_from`, `date_basis` | When the capability first appeared, as YYYY, YYYY-MM or YYYY-MM-DD, and what that date is: `release` (shipped), `announcement` (vendor announced it), `validation` (date of a certification or validation) or `document` (only the date of the source that mentions it). Both set or both `null`. Use the precision the source gives; never round a year up to a day |
+| `available_from`, `date_basis` | When the capability first appeared, as YYYY, YYYY-MM or YYYY-MM-DD, and what that date is: `release` (shipped), `announcement` (vendor announced it), `validation` (date of a certification or validation), `retrospective` (a date a later vendor document gives for an earlier event) or `document` (only the date of the source that mentions it). It is never later than `as_of`; a planned future date goes in `conditions`. Both set or both `null`. Use the precision the source gives; never round a year up to a day |
 | `function`, `stack_depth` | As above |
 | `interface` | The library, provider, API or component that does the work, such as Schannel or OpenSSL 3.5 |
 | `protocol` | For protocol records: TLS, SSH, IKEv2, a messaging protocol |
@@ -73,7 +74,7 @@ Every record has every field, in this order. `null` means not recorded or not es
 
 - **Don't fill gaps from memory.** If the source doesn't name the mechanism, leave it empty. A visible gap is more useful than a confident guess.
 - **Keep inference labelled.** A capability inferred from a component version is `component_version_inference`, not a vendor statement.
-- **Announced is not shipped.** Date a record by what the source supports and say which kind of date it is. An announcement of future products is `planned`. Press coverage with no vendor statement behind it is `secondary_report`, state `unknown`: a lead to confirm.
+- **Announced is not shipped.** Date a record by what the source supports and say which kind of date it is. An announcement of future products is `planned`. Press coverage with no vendor statement behind it is `secondary_report`, and the checker requires state `unknown`: a lead to confirm. A validation date is not a ship date: a validation on pre-production silicon or an emulator goes in `validation`, and the record is dated from availability.
 - **Documented is not observed.** A test goes in `observed`, with method, date and environment, and its evidence type becomes `independent_test` or `local_test`.
 - **Preserve history.** When a source changes, add a new record that supersedes the old one; don't edit the old claim away.
 - **Who reviewed it** is recorded in the pull request that adds or changes a record, in its change report's Accountability section, not in the record.
@@ -86,4 +87,4 @@ python3 data/readiness/check_readiness.py          # validate; exit 1 if anythin
 python3 data/readiness/check_readiness.py --write  # also regenerate the views
 ```
 
-The checker uses only the Python standard library and no network. It checks shape and consistency: types and allowed values, unique IDs, calendar dates, defined and used sources, supersession links without loops, observations only and always on tested records, dates and date bases set together, and that every generated view matches the JSON. It stops before rendering if a record is malformed. It cannot tell whether a source says what a record claims; a reader has to check that.
+The checker uses only the Python standard library and no network. It checks shape and consistency: types and allowed values, unique IDs, calendar dates, defined and used sources, supersession links without loops, observations only and always on tested records, dates and date bases set together and not after `as_of`, secondary reports kept at `unknown`, and that every generated view matches the JSON. It stops before rendering if a record is malformed. It cannot tell whether a source says what a record claims; a reader has to check that.
