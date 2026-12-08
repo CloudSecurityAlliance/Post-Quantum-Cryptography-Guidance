@@ -63,7 +63,7 @@ See the [source-linked records](migration-timelines.md) for source URLs and dist
 
 ## Product capability knowledge
 
-Complement migration targets with the [operating-system readiness directory](readiness/operating-systems.md): version-, function- and configuration-specific vendor evidence. A roadmap and a shipped capability are different records. Maintain this as a growing information product; preserve explicit gaps and reference upstream rather than re-researching the same facts for every assessment.
+Complement migration targets with the [operating-system readiness directory](readiness/operating-systems.md): version-, function- and configuration-specific vendor evidence, kept as [structured records](readiness/readiness.json) that say how far up the stack support reaches (algorithm, platform API, protocol, format or PKI) and whether it is on by default ([field definitions](readiness/README.md)). A roadmap and a shipped capability are different records. Maintain this as a growing information product; preserve explicit gaps and reference upstream rather than re-researching the same facts for every assessment.
 
 ## How to use this evidence
 
@@ -85,6 +85,7 @@ Current snapshot (December 7, 2026): **46 selected milestones, 32 source referen
 
 | File | Purpose |
 |---|---|
+| [readiness/readiness.json](readiness/readiness.json) | Product capability records: one release, function and stack depth per record, with documented state, evidence type and sources. The [OS directory](readiness/operating-systems.md) table is generated from it. |
 | [migration-timelines.json](migration-timelines.json) | Canonical evidence: source metadata and normalized milestones with scope, authority, dates and evidence status. |
 | [migration-timelines.md](migration-timelines.md) | Human-readable view with links to original publications. |
 | [guidance/README.md](guidance/README.md) | Synthesis, interpretation, system profiles and decision methodology. |

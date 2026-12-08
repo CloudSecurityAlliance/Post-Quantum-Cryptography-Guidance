@@ -4,7 +4,7 @@
 
 The repository's original guidance, documentation, prompts, skills, original structured data, mappings and examples are licensed under **Creative Commons Attribution 4.0 International (CC BY 4.0)**, as set out in [LICENSE](../LICENSE). Commercial use, redistribution and adaptation are permitted under that license, with its attribution and change-notice requirements. There is no noncommercial or share-alike condition.
 
-Original software is licensed under the MIT license in [LICENSE-CODE](LICENSE-CODE): currently `data/evidence/check_quotes.py`, `data/history/check_events.py` and `data/graphics/pqc-reasons-to-wait.py`, each marked with an `SPDX-License-Identifier: MIT` line, and future scripts marked the same way. Textual prompts and instructions remain CC BY 4.0 unless specifically marked otherwise. File-specific notices take precedence for separately licensed content. A configuration manifest is not a claim to any third-party platform rights.
+Original software is licensed under the MIT license in [LICENSE-CODE](LICENSE-CODE): currently `data/evidence/check_quotes.py`, `data/history/check_events.py`, `data/readiness/check_readiness.py` and `data/graphics/pqc-reasons-to-wait.py`, each marked with an `SPDX-License-Identifier: MIT` line, and future scripts marked the same way. Textual prompts and instructions remain CC BY 4.0 unless specifically marked otherwise. File-specific notices take precedence for separately licensed content. A configuration manifest is not a claim to any third-party platform rights.
 
 CSA authorized these grants for release 0.1.0. No license is granted on rights the contributors or CSA do not control. Creative Commons licenses, once granted, are irrevocable subject to their terms.
 

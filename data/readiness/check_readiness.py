@@ -1,0 +1,266 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""Check readiness.json, and keep the generated table in operating-systems.md in step with it.
+
+Usage: python3 data/readiness/check_readiness.py [--write]
+Without --write it reports problems and whether the table is out of date. With --write it also rewrites the table.
+Standard library only, no network. Exit code 1 means something needs fixing.
+It checks shape and consistency, not whether a source says what a record claims. A reader has to do that.
+"""
+import datetime, json, pathlib, re, sys, urllib.parse
+
+HERE = pathlib.Path(__file__).resolve().parent
+DATA = HERE / "readiness.json"
+VIEWS = {"operating_system": HERE / "operating-systems.md"}
+BEGIN, END = "<!-- BEGIN GENERATED: check_readiness.py -->", "<!-- END GENERATED -->"
+
+ENUMS = {
+    "category": {"operating_system", "library", "hardware", "service", "application", "appliance"},
+    "function": {"key_establishment", "signature", "not_stated"},
+    "stack_depth": {"primitive", "algorithm", "platform_api", "protocol", "format", "pki"},
+    "documented_state": {"planned", "preview", "available", "opt_in", "default", "required", "retired", "not_supported", "unknown"},
+    "execution_layer": {"L0", "L1", "L2", "L3", "L4", "unknown"},
+    "key_protection": {"hardware_backed", "software", "unknown", "not_applicable"},
+    "evidence_type": {"vendor_statement", "package_evidence", "component_version_inference", "independent_test", "local_test"},
+    "revision_status": {"current", "superseded"},
+}
+TEXT_OR_NULL = ["patch", "interface", "protocol", "validation", "conditions", "limitations", "conflicts", "supersedes"]
+REQUIRED_TEXT = ["id", "vendor", "product", "release"]
+FIELDS = ["id", "category", "vendor", "product", "release", "patch", "function", "stack_depth", "interface", "protocol",
+          "algorithms", "mechanisms", "hybrid", "documented_state", "observed", "execution_layer", "key_protection",
+          "validation", "conditions", "limitations", "conflicts", "evidence_type", "sources", "reviewed_on",
+          "revision_status", "supersedes"]
+OBSERVED = ["state", "method", "date", "environment"]
+TESTED = {"independent_test", "local_test"}
+SOURCE_REQUIRED = ["publisher", "label", "url", "published", "updated"]
+SOURCE_OPTIONAL = ["date_note"]
+LABEL = {"key_establishment": "Key establishment", "signature": "Signature", "not_stated": "Not stated",
+         "platform_api": "platform API", "pki": "PKI", "opt_in": "opt-in", "not_supported": "not supported"}
+
+
+def is_date(s):
+    """A full calendar date, YYYY-MM-DD."""
+    if not isinstance(s, str) or not re.fullmatch(r"\d{4}-\d\d-\d\d", s):
+        return False
+    try:
+        datetime.date.fromisoformat(s)
+        return True
+    except ValueError:
+        return False
+
+
+def is_month_or_date(s):
+    if is_date(s):
+        return True
+    if not isinstance(s, str) or not re.fullmatch(r"\d{4}-\d\d", s):
+        return False
+    try:
+        datetime.date(int(s[:4]), int(s[5:]), 1)
+        return True
+    except ValueError:
+        return False
+
+
+def is_https_url(s):
+    """https, a real host name (dotted labels of letters, digits and inner hyphens), optional port, path and query."""
+    try:
+        u = urllib.parse.urlsplit(s)
+        u.port  # raises on a malformed port
+    except (TypeError, ValueError, AttributeError):
+        return False
+    labels = (u.hostname or "").split(".")
+    return (u.scheme == "https" and len(labels) >= 2 and re.fullmatch(r"[a-z]{2,}", labels[-1]) is not None
+            and all(re.fullmatch(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?", x) for x in labels) and not re.search(r"\s", s))
+
+
+def text(x):
+    return isinstance(x, str) and x.strip() != ""
+
+
+def problems(doc):
+    """Everything wrong with the document. Types are checked before values, so malformed input is reported, not crashed on."""
+    if not isinstance(doc, dict):
+        return ["top level: must be a JSON object"]
+    bad = [f"top level: '{k}' must be {kind}" for k, ok, kind in (
+        ("schema_version", text, "non-empty text"), ("as_of", is_date, "a YYYY-MM-DD date"),
+        ("status", text, "non-empty text"), ("description", text, "non-empty text"),
+        ("sources", lambda x: isinstance(x, dict), "an object"), ("records", lambda x: isinstance(x, list), "a list"))
+        if not ok(doc.get(k))]
+    if bad:
+        return bad
+    sources, recs = doc["sources"], doc["records"]
+    for sid, s in sources.items():
+        if not isinstance(s, dict) or not set(SOURCE_REQUIRED) <= set(s) or not set(s) <= set(SOURCE_REQUIRED + SOURCE_OPTIONAL):
+            bad.append(f"source {sid}: needs exactly {SOURCE_REQUIRED}, optionally {SOURCE_OPTIONAL}")
+            continue
+        bad += [f"source {sid}: {k} must be non-empty text" for k in ("publisher", "label") if not text(s[k])]
+        if not is_https_url(s["url"]):
+            bad.append(f"source {sid}: url must be a full https address")
+        bad += [f"source {sid}: {k} must be YYYY-MM or YYYY-MM-DD, or null" for k in ("published", "updated")
+                if s[k] is not None and not is_month_or_date(s[k])]
+        if "date_note" in s and not text(s["date_note"]):
+            bad.append(f"source {sid}: date_note must be non-empty text when present")
+    ids = [r.get("id") if isinstance(r, dict) else None for r in recs]
+    used = set()
+    for n, r in enumerate(recs):
+        if not isinstance(r, dict):
+            bad.append(f"record {n + 1}: must be a JSON object")
+            continue
+        i = r["id"] if text(r.get("id")) else f"record {n + 1}"
+        if list(r) != FIELDS:
+            missing, extra = set(FIELDS) - set(r), set(r) - set(FIELDS)
+            bad.append(f"{i}: fields differ from the schema (missing {sorted(missing)}, extra {sorted(extra)}, or out of order)")
+            continue
+        if ids.count(r["id"]) > 1 and ids.index(r["id"]) == n:
+            bad.append(f"{i}: this ID is used {ids.count(r['id'])} times")
+        if not isinstance(r["id"], str) or not re.fullmatch(r"[a-z0-9]+(?:[.-][a-z0-9]+)*", r["id"]):
+            bad.append(f"{i}: IDs are lower-case words joined by '-' or '.'")
+        for k, allowed in ENUMS.items():
+            if not isinstance(r[k], str) or r[k] not in allowed:
+                bad.append(f"{i}: {k} {r[k]!r} is not one of {sorted(allowed)}")
+        bad += [f"{i}: {k} must be non-empty text" for k in REQUIRED_TEXT if not text(r[k])]
+        bad += [f"{i}: {k} must be non-empty text or null" for k in TEXT_OR_NULL if r[k] is not None and not text(r[k])]
+        for k in ("algorithms", "mechanisms"):
+            if not isinstance(r[k], list) or not all(text(x) for x in r[k]):
+                bad.append(f"{i}: {k} must be a list of names (empty means not stated)")
+        if r["hybrid"] is not None and type(r["hybrid"]) is not bool:
+            bad.append(f"{i}: hybrid must be true, false or null")
+        o = r["observed"]
+        if o is not None and not (isinstance(o, dict) and sorted(o) == sorted(OBSERVED) and isinstance(o["state"], str) and o["state"] in ENUMS["documented_state"]
+                                  and is_date(o["date"]) and text(o["method"]) and text(o["environment"])):
+            bad.append(f"{i}: observed must be null or {{{', '.join(OBSERVED)}}} with a known state, a YYYY-MM-DD date, "
+                       "and the method and environment described")
+        if isinstance(r["evidence_type"], str) and (r["evidence_type"] in TESTED) != (o is not None):
+            bad.append(f"{i}: an 'observed' entry goes with evidence_type {sorted(TESTED)}, and only with those")
+        if not is_date(r["reviewed_on"]):
+            bad.append(f"{i}: reviewed_on must be YYYY-MM-DD")
+        if not isinstance(r["sources"], list) or not r["sources"]:
+            bad.append(f"{i}: sources must be a non-empty list")
+        else:
+            for s in r["sources"]:
+                if not isinstance(s, dict) or sorted(s) != ["id", "location"] or not (s["location"] is None or text(s["location"])):
+                    bad.append(f"{i}: each source is {{id, location}}, with location text or null")
+                elif not isinstance(s["id"], str) or s["id"] not in sources:
+                    bad.append(f"{i}: source {s['id']!r} is not defined")
+                else:
+                    used.add(s["id"])
+        if r["supersedes"] == r["id"]:
+            bad.append(f"{i}: a record cannot supersede itself")
+        elif r["supersedes"] is not None and r["supersedes"] not in ids:
+            bad.append(f"{i}: supersedes {r['supersedes']!r}, which does not exist")
+    if "not_tested" in doc["status"] and any(isinstance(r, dict) and r.get("observed") for r in recs):
+        bad.append("top level: status says not tested, but a record has an observation; update the status")
+    if bad:
+        return bad
+    by_id = {r["id"]: r for r in recs}
+    replaced = {r["supersedes"] for r in recs if r["supersedes"]}
+    for r in recs:
+        if r["id"] in replaced and r["revision_status"] != "superseded":
+            bad.append(f"{r['id']}: a later record supersedes it, so its revision_status must be 'superseded'")
+        if r["revision_status"] == "superseded" and r["id"] not in replaced:
+            bad.append(f"{r['id']}: marked superseded, but no record supersedes it")
+        seen, cur = set(), r
+        while cur["supersedes"]:
+            if cur["id"] in seen:
+                bad.append(f"{r['id']}: its supersedes chain loops")
+                break
+            seen.add(cur["id"])
+            cur = by_id[cur["supersedes"]]
+    bad += [f"source {s}: defined but not used" for s in sorted(set(sources) - used)]
+    return bad
+
+
+def cell(s):
+    return str(s).replace("|", "\\|").replace("\n", " ")
+
+
+def mechanism(r):
+    if r["mechanisms"]:
+        out = ", ".join(r["mechanisms"])
+    elif r["algorithms"]:
+        out = ", ".join(r["algorithms"]) + " (parameters not stated)"
+    else:
+        out = "not stated"
+    if r["hybrid"] is True:
+        out += " · hybrid"
+    elif r["hybrid"] is False:
+        out += " · pure PQC, not hybrid"
+    return out
+
+
+def where(r):
+    parts = [p for p in (r["protocol"], r["interface"]) if p]
+    return " via ".join(parts) if len(parts) == 2 else (parts[0] if parts else "not stated")
+
+
+def table(doc, category):
+    src = doc["sources"]
+    rows = ["| Product | Release / patch | Function | Stack depth | Where | Mechanism | Documented state | Sources, conditions and limits |",
+            "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for r in doc["records"]:
+        if r["category"] != category:
+            continue
+        release = r["release"] + (f"; {r['patch']}" if r["patch"] else "")
+        state = LABEL.get(r["documented_state"], r["documented_state"])
+        if r["observed"]:
+            state += f"; observed {LABEL.get(r['observed']['state'], r['observed']['state'])} ({r['observed']['date']})"
+        else:
+            state += "; not tested"
+        if r["revision_status"] == "superseded":
+            state = "superseded: " + state
+        links = "; ".join(f"[{src[s['id']]['label']}]({src[s['id']]['url']})" + (f" ({s['location']})" if s["location"] else "")
+                          for s in r["sources"])
+        notes = [links]
+        if r["evidence_type"] != "vendor_statement":
+            notes.append(f"Evidence: {r['evidence_type'].replace('_', ' ')}.")
+        notes += [x for x in (r["conditions"], r["limitations"]) if x]
+        if r["key_protection"] not in ("unknown", "not_applicable"):
+            notes.append(f"Key protection: {r['key_protection'].replace('_', ' ')}.")
+        if r["conflicts"]:
+            notes.append(f"**Conflict:** {r['conflicts']}")
+        rows.append("| " + " | ".join(cell(x) for x in (
+            r["product"] if r["product"].startswith(r["vendor"]) or r["vendor"].startswith(r["product"]) else f"{r['vendor']} {r['product']}",
+            release,
+            LABEL[r["function"]], LABEL.get(r["stack_depth"], r["stack_depth"]), where(r), mechanism(r), state,
+            " · ".join(notes))) + " |")
+    n = len(rows) - 2
+    lead = (f"*Generated from [readiness.json](readiness.json) by `check_readiness.py`: {n} records, as of {doc['as_of']}. "
+            "Edit the JSON, not this table.*")
+    return "\n".join([BEGIN, lead, "", *rows, END])
+
+
+def main():
+    try:
+        doc = json.loads(DATA.read_text())
+    except json.JSONDecodeError as e:
+        print(f"readiness.json is not valid JSON: {e}")
+        sys.exit(1)
+    bad = problems(doc)
+    if not bad:  # a table built from broken records would mislead
+        for category, path in VIEWS.items():
+            page = path.read_text()
+            if page.count(BEGIN) != 1 or page.count(END) != 1 or page.index(BEGIN) > page.index(END):
+                bad.append(f"{path.name}: needs exactly one {BEGIN} ... {END} block, in that order")
+                continue
+            new = re.sub(re.escape(BEGIN) + r".*?" + re.escape(END), lambda m: table(doc, category), page, flags=re.S)
+            if new == page:
+                continue
+            if "--write" in sys.argv:
+                path.write_text(new)
+                print(f"{path.name}: table rewritten")
+            else:
+                bad.append(f"{path.name}: table is out of date; run with --write")
+    recs = doc.get("records") if isinstance(doc, dict) and isinstance(doc.get("records"), list) else []
+    counts = {}
+    for r in recs:
+        c = r.get("category") if isinstance(r, dict) and isinstance(r.get("category"), str) else "invalid"
+        counts[c] = counts.get(c, 0) + 1
+    nsrc = len(doc["sources"]) if isinstance(doc, dict) and isinstance(doc.get("sources"), dict) else 0
+    print(f"{len(recs)} records ({', '.join(f'{k}: {v}' for k, v in sorted(counts.items(), key=str))}), {nsrc} sources, {len(bad)} problems")
+    for b in bad:
+        print("  " + b)
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == "__main__":
+    main()
