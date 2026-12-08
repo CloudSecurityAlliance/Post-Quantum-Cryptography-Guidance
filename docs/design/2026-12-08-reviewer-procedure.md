@@ -1,6 +1,6 @@
 # Design: the AI reviewer's procedure
 
-**Status:** draft for the maintainer's approval · **Date:** December 8, 2026 · **Issue:** #69 · **Related:** #80 (review rules), #79 (change report)
+**Status:** approved by the maintainer, December 8, 2026, with option C for failed checks · **Date:** December 8, 2026 · **Issue:** #69 · **Related:** #80 (review rules), #79 (change report)
 
 Quotations marked "maintainer" are the project maintainer's words, verbatim, from the conversation on December 7 and 8, 2026. Everything else is the design author's proposal unless it says otherwise.
 
@@ -55,7 +55,7 @@ What follows from this: the design concentrates on two things, the reviewer's sa
 
 - No GitHub Action or other automation (the maintainer's direction).
 - No bot account and no repository settings, such as a ruleset or per-contributor PR caps. Those are separate decisions for the maintainer.
-- No change to the review rules themselves, beyond the one decision the maintainer makes below ("Order of precedence", rule 4). Otherwise this design carries out the rules from #80.
+- No change to the review rules themselves, beyond the maintainer's decision on failed checks ("Order of precedence", rule 4, option C). Otherwise this design carries out the rules from #80.
 - Not a test of the end-user skill. That is [examples/evaluation.md](../../examples/evaluation.md).
 
 ## Anti-goals
@@ -176,7 +176,7 @@ When more than one rule applies, the first match wins.
 2. **Change to how the project works.** Escalate. A person decides, with the AI's analysis.
 3. **The review isn't confident, or lacks the expertise the change needs.** Escalate.
 4. **A claim the change depends on can't be verified.** Either a cited source doesn't exist, or a check fails, can't run, or doesn't support the claim as stated. Examples: a mistyped command, a moved page, a paywalled source, a claim broader than its source. A genuine source that contradicts the claim is a failed check, not proof of fabrication.
-   - What happens next is the maintainer's decision below. Whichever option is chosen, the reviewer never merges a claim it couldn't verify, and its record names each failed check.
+   - Request changes once, naming each failed check. If they aren't fixed, close the PR. Escalate instead if the claim matters and may be true. This is option C, the maintainer's decision below. The reviewer never merges a claim it couldn't verify.
 5. Otherwise, **apply the disposition table**.
 
 **Decision for the maintainer: what happens when a claim the change depends on can't be verified.** Two texts already speak to this, and they differ.
@@ -193,7 +193,9 @@ The options:
 
 In all three options, a non-existent source can't be repaired by rewording, but it can be replaced. The record names the source that failed.
 
-The design author recommends C. Most failed checks in a change report will be fixable slips, and one request costs less than a reopen or a person's time.
+The design author recommended C. Most failed checks in a change report will be fixable slips, and one request costs less than a reopen or a person's time.
+
+**Decided:** the maintainer chose **option C** on December 8, 2026. CONTRIBUTING.md is amended to match.
 
 ### Dispositions
 
@@ -205,8 +207,8 @@ These come from the evidence primer's "Review and acceptance", mapped to GitHub 
 | Accept a correction | A specific error, with evidence the review reproduced, and a fix limited to that error | Merge; the record names the error, the fix and the evidence |
 | Accept a scoped observation | Real evidence that only holds in one environment | Merge with the scope stated in the text |
 | Keep as a research lead | Worth investigating but not established (an idea, an unsourced question, a hypothesis) | Keep or convert to an issue labelled `research`; never merge it as fact |
-| Request changes or clarification | Fixable gaps, such as missing scope or a claim stated more broadly than its source. Failed checks follow the maintainer's decision in rule 4 | Request changes, listing each fix |
-| Decline | A duplicate, promotion without new value, or, under the maintainer's decision in rule 4, unverifiable claims | Close, with the reason and what would change it |
+| Request changes or clarification | Fixable gaps, such as missing scope or a claim stated more broadly than its source, and failed checks the first time (rule 4) | Request changes, listing each fix |
+| Decline | A duplicate, promotion without new value, or failed checks not fixed after one request (rule 4) | Close, with the reason and what would change it |
 | Escalate to a person | The order of precedence or the review rules send it to people | Comment with the analysis and label `review`. For safety escalations, give no details |
 
 **Reconsideration**, from CONTRIBUTING.md: a contributor may ask for any decision to be reconsidered. A new reviewer session reviews it again from scratch. If the dispute raises a governance or management question, or the second review is still not confident, it goes to a person, and that person's decision stands.
