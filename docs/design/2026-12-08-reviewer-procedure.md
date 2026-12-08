@@ -197,7 +197,7 @@ These come from the evidence primer's "Review and acceptance", mapped to GitHub 
 | Accept a scoped observation | Real evidence that only holds in one environment | Merge with the scope stated in the text |
 | Keep as a research lead | Worth investigating but not established (an idea, an unsourced question, a hypothesis) | Keep or convert to an issue labelled `research`; never merge it as fact |
 | Request changes or clarification | Fixable gaps, such as a weaker source than claimed, missing scope, or a check that won't run | Request changes, listing each fix |
-| Decline | Fabricated or non-existent sources, a duplicate, or promotion without new value | Close, with the reason and what would change it |
+| Decline | A cited source that doesn't exist, a duplicate, or promotion without new value | Close, with the reason and what would change it |
 | Escalate to a person | The order of precedence or the review rules send it to people | Comment with the analysis; label `review` |
 
 **Reconsideration**, from CONTRIBUTING.md: a contributor may ask for any decision to be reconsidered. A new reviewer session reviews it again from scratch. If the dispute raises a governance or management question, or the second review is still not confident, it goes to a person, and that person's decision stands.
