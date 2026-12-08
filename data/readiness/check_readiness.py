@@ -7,7 +7,7 @@ Without --write it reports problems and whether the table is out of date. With -
 Standard library only, no network. Exit code 1 means something needs fixing.
 It checks shape and consistency, not whether a source says what a record claims. A reader has to do that.
 """
-import datetime, json, pathlib, re, sys
+import datetime, json, pathlib, re, sys, urllib.parse
 
 HERE = pathlib.Path(__file__).resolve().parent
 DATA = HERE / "readiness.json"
@@ -50,7 +50,27 @@ def is_date(s):
 
 
 def is_month_or_date(s):
-    return is_date(s) or (isinstance(s, str) and re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", s) is not None)
+    if is_date(s):
+        return True
+    if not isinstance(s, str) or not re.fullmatch(r"\d{4}-\d\d", s):
+        return False
+    try:
+        datetime.date(int(s[:4]), int(s[5:]), 1)
+        return True
+    except ValueError:
+        return False
+
+
+def is_https_url(s):
+    """https, a real host name (dotted labels of letters, digits and inner hyphens), optional port, path and query."""
+    try:
+        u = urllib.parse.urlsplit(s)
+        u.port  # raises on a malformed port
+    except (TypeError, ValueError, AttributeError):
+        return False
+    labels = (u.hostname or "").split(".")
+    return (u.scheme == "https" and len(labels) >= 2 and re.fullmatch(r"[a-z]{2,}", labels[-1]) is not None
+            and all(re.fullmatch(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?", x) for x in labels) and not re.search(r"\s", s))
 
 
 def text(x):
@@ -74,7 +94,7 @@ def problems(doc):
             bad.append(f"source {sid}: needs exactly {SOURCE_REQUIRED}, optionally {SOURCE_OPTIONAL}")
             continue
         bad += [f"source {sid}: {k} must be non-empty text" for k in ("publisher", "label") if not text(s[k])]
-        if not isinstance(s["url"], str) or not re.fullmatch(r"https://[A-Za-z0-9.-]+\.[A-Za-z]{2,}(/\S*)?", s["url"]):
+        if not is_https_url(s["url"]):
             bad.append(f"source {sid}: url must be a full https address")
         bad += [f"source {sid}: {k} must be YYYY-MM or YYYY-MM-DD, or null" for k in ("published", "updated")
                 if s[k] is not None and not is_month_or_date(s[k])]
@@ -106,11 +126,11 @@ def problems(doc):
         if r["hybrid"] is not None and type(r["hybrid"]) is not bool:
             bad.append(f"{i}: hybrid must be true, false or null")
         o = r["observed"]
-        if o is not None and not (isinstance(o, dict) and sorted(o) == sorted(OBSERVED) and o["state"] in ENUMS["documented_state"]
+        if o is not None and not (isinstance(o, dict) and sorted(o) == sorted(OBSERVED) and isinstance(o["state"], str) and o["state"] in ENUMS["documented_state"]
                                   and is_date(o["date"]) and text(o["method"]) and text(o["environment"])):
             bad.append(f"{i}: observed must be null or {{{', '.join(OBSERVED)}}} with a known state, a YYYY-MM-DD date, "
                        "and the method and environment described")
-        if (r["evidence_type"] in TESTED) != (o is not None):
+        if isinstance(r["evidence_type"], str) and (r["evidence_type"] in TESTED) != (o is not None):
             bad.append(f"{i}: an 'observed' entry goes with evidence_type {sorted(TESTED)}, and only with those")
         if not is_date(r["reviewed_on"]):
             bad.append(f"{i}: reviewed_on must be YYYY-MM-DD")
@@ -128,6 +148,8 @@ def problems(doc):
             bad.append(f"{i}: a record cannot supersede itself")
         elif r["supersedes"] is not None and r["supersedes"] not in ids:
             bad.append(f"{i}: supersedes {r['supersedes']!r}, which does not exist")
+    if "not_tested" in doc["status"] and any(isinstance(r, dict) and r.get("observed") for r in recs):
+        bad.append("top level: status says not tested, but a record has an observation; update the status")
     if bad:
         return bad
     by_id = {r["id"]: r for r in recs}
@@ -231,7 +253,7 @@ def main():
     recs = doc.get("records") if isinstance(doc, dict) and isinstance(doc.get("records"), list) else []
     counts = {}
     for r in recs:
-        c = r.get("category") if isinstance(r, dict) else None
+        c = r.get("category") if isinstance(r, dict) and isinstance(r.get("category"), str) else "invalid"
         counts[c] = counts.get(c, 0) + 1
     nsrc = len(doc["sources"]) if isinstance(doc, dict) and isinstance(doc.get("sources"), dict) else 0
     print(f"{len(recs)} records ({', '.join(f'{k}: {v}' for k, v in sorted(counts.items(), key=str))}), {nsrc} sources, {len(bad)} problems")

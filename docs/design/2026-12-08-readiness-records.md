@@ -35,7 +35,7 @@ What was documented and what was observed are kept apart. `documented_state` is 
 
 ## Converting the existing rows
 
-The 18 table rows became 40 records. The conversion splits rows; it does not add new evidence. Where a row did not name a mechanism or a function, the record says "not stated" rather than filling it in from memory, so the gap stays visible for #11. Function and stack depth were assigned from each row's wording, and states were never made stronger than the row: "deployed" stays `available` with the wording kept, and a capability inferred from a package version stays `unknown`. Superseded and conflicting evidence stays visible: the Windows October 2026 records carry the conflict with the Schannel documentation in a `conflicts` field. Sources were not rechecked for this change; every record keeps 2026-12-03, the date its claims were taken from the sources.
+The 18 table rows became 40 records. The conversion splits rows; it does not add new evidence. Where a row did not name a mechanism or a function, the record says "not stated" rather than filling it in from memory, so the gap stays visible for #11. Function and stack depth were assigned from each row's wording, and states were never made stronger than the row: "deployed" stays `available` with the wording kept, and a capability inferred from a package version stays `unknown`. Superseded and conflicting evidence stays visible: the Windows October 2026 ML-KEM key-exchange record (`win-2026-10-tls-mlkem`) carries the conflict with the Schannel supported-groups documentation in a `conflicts` field. Sources were not rechecked for this change; every record keeps 2026-12-03, the date its claims were taken from the sources.
 
 ## Non-goals
 
