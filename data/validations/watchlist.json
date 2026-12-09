@@ -1,0 +1,86 @@
+{
+ "about": "Vendors this project surveys, and how NIST names them. pull_nist.py views uses it to write coverage.md. `nist` is a regular expression matched against NIST's vendor names (and, where given, `implementation` against implementation or module names). `readiness` is the vendor's name in data/readiness/readiness.json, if it has records there. Add a vendor when a survey group starts on it; a vendor with no match is unknown, not unsupported.",
+ "groups": [
+  {"group": "Operating systems and platforms", "vendors": [
+   {"vendor": "Apple", "nist": "^Apple\\b", "readiness": "Apple"},
+   {"vendor": "Canonical (Ubuntu)", "nist": "^Canonical\\b", "readiness": "Canonical"},
+   {"vendor": "Debian", "nist": "Debian", "readiness": "Debian"},
+   {"vendor": "Fedora Project", "nist": "Fedora", "readiness": "Fedora Project"},
+   {"vendor": "Google", "nist": "^Google\\b", "readiness": "Google"},
+   {"vendor": "IBM", "nist": "^IBM\\b"},
+   {"vendor": "Microsoft", "nist": "^Microsoft\\b", "readiness": "Microsoft"},
+   {"vendor": "Oracle", "nist": "^Oracle\\b"},
+   {"vendor": "Red Hat", "nist": "^Red Hat\\b", "readiness": "Red Hat"},
+   {"vendor": "SUSE", "nist": "^SUSE\\b", "readiness": "SUSE"}
+  ]},
+  {"group": "CPUs and SoCs", "vendors": [
+   {"vendor": "Alibaba", "nist": "^Alibaba\\b"},
+   {"vendor": "AMD", "nist": "^Advanced Micro Devices|^AMD\\b", "readiness": "AMD"},
+   {"vendor": "Ampere Computing", "nist": "^Ampere\\b"},
+   {"vendor": "Arm", "nist": "^(Arm|ARM)( Limited| Ltd|,|$)"},
+   {"vendor": "AWS (Graviton, Nitro, AWS-LC)", "nist": "^Amazon Web Services|^AWS$"},
+   {"vendor": "Fujitsu", "nist": "^Fujitsu\\b"},
+   {"vendor": "Huawei", "nist": "^Huawei\\b"},
+   {"vendor": "Intel", "nist": "^Intel\\b", "readiness": "Intel"},
+   {"vendor": "MediaTek", "nist": "^MediaTek\\b"},
+   {"vendor": "NVIDIA", "nist": "^NVIDIA\\b"},
+   {"vendor": "Qualcomm", "nist": "^Qualcomm\\b"},
+   {"vendor": "Samsung", "nist": "^Samsung\\b"}
+  ]},
+  {"group": "Network silicon and equipment", "vendors": [
+   {"vendor": "Arista", "nist": "^Arista\\b"},
+   {"vendor": "Broadcom", "nist": "^Broadcom\\b"},
+   {"vendor": "Ciena", "nist": "^Ciena\\b"},
+   {"vendor": "Cisco", "nist": "^Cisco\\b"},
+   {"vendor": "Fortinet", "nist": "^Fortinet\\b"},
+   {"vendor": "Juniper (HPE)", "nist": "Juniper"},
+   {"vendor": "Marvell", "nist": "^Marvell\\b"},
+   {"vendor": "Nokia", "nist": "^Nokia\\b"},
+   {"vendor": "Palo Alto Networks", "nist": "^Palo Alto\\b"}
+  ]},
+  {"group": "Secure elements, TPMs and roots of trust", "vendors": [
+   {"vendor": "Infineon", "nist": "^Infineon\\b"},
+   {"vendor": "Lattice Semiconductor", "nist": "^Lattice\\b"},
+   {"vendor": "Microchip", "nist": "^Microchip\\b"},
+   {"vendor": "Nuvoton", "nist": "^Nuvoton\\b"},
+   {"vendor": "NXP", "nist": "^NXP\\b"},
+   {"vendor": "Rambus", "nist": "^Rambus\\b"},
+   {"vendor": "Renesas", "nist": "^Renesas\\b"},
+   {"vendor": "STMicroelectronics", "nist": "^STMicroelectronics\\b"},
+   {"vendor": "Synopsys", "nist": "^Synopsys\\b"},
+   {"vendor": "Thales", "nist": "^Thales\\b"}
+  ]},
+  {"group": "Storage", "vendors": [
+   {"vendor": "KIOXIA", "nist": "^KIOXIA\\b"},
+   {"vendor": "Micron", "nist": "^Micron\\b"},
+   {"vendor": "Phison", "nist": "^Phison\\b"},
+   {"vendor": "SK hynix", "nist": "^SK hynix\\b"},
+   {"vendor": "Solidigm", "nist": "^Solidigm\\b"},
+   {"vendor": "Western Digital", "nist": "^Western Digital\\b"}
+  ]},
+  {"group": "Cryptographic libraries", "vendors": [
+   {"vendor": "Bouncy Castle", "nist": "Bouncy Castle"},
+   {"vendor": "Go cryptography (Geomys)", "nist": "^Geomys\\b"},
+   {"vendor": "leancrypto (filed by atsec)", "nist": "^atsec\\b", "implementation": "leancrypto"},
+   {"vendor": "liboqs (Open Quantum Safe)", "nist": ".", "implementation": "liboqs"},
+   {"vendor": "OpenSSL", "nist": "^The OpenSSL Corporation"},
+   {"vendor": "wolfSSL", "nist": "^wolfSSL\\b"}
+  ]}
+ ],
+ "processors": [
+  {"family": "Intel Xeon", "pattern": "Xeon"},
+  {"family": "Intel Core and other Intel client", "pattern": "Intel(\\(R\\)|®)? ?Core|Core\\(TM\\)|Core Ultra|\\bAtom\\b"},
+  {"family": "AMD EPYC", "pattern": "EPYC"},
+  {"family": "AMD Ryzen", "pattern": "Ryzen"},
+  {"family": "AWS Graviton", "pattern": "Graviton"},
+  {"family": "Apple silicon", "pattern": "Apple (M\\d|M[- ]?series|A\\d{2})|Apple silicon|\\(M\\d, 20\\d\\d\\)"},
+  {"family": "Ampere", "pattern": "Ampere|Altra"},
+  {"family": "NVIDIA Grace", "pattern": "Grace"},
+  {"family": "Qualcomm Snapdragon", "pattern": "Snapdragon|Qualcomm"},
+  {"family": "Arm Cortex-M (microcontrollers)", "pattern": "Cortex[- ]?M\\d"},
+  {"family": "Arm Cortex-A", "pattern": "Cortex[- ]?A\\d"},
+  {"family": "IBM Power and Z", "pattern": "POWER\\d|Power ?\\d+|IBM z\\d+|z1\\d\\b"},
+  {"family": "RISC-V", "pattern": "RISC-?V|RV64"},
+  {"family": "Emulator, FPGA or prototyping platform", "pattern": "Protium|Palladium|HAPS|Veloce|Zebu|FPGA|emulat"}
+ ]
+}

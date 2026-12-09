@@ -63,7 +63,7 @@ See the [source-linked records](migration-timelines.md) for source URLs and dist
 
 ## Product capability knowledge
 
-Complement migration targets with the readiness directories for [operating systems](readiness/operating-systems.md) and [hardware](readiness/hardware.md), and the per-vendor [timelines](readiness/timelines.md) of when each kind of support appeared: version-, function- and configuration-specific vendor evidence, kept as [structured records](readiness/readiness.json) that say how far up the stack support reaches (algorithm, platform API, protocol, format or PKI) and whether it is on by default ([field definitions](readiness/README.md)). A roadmap and a shipped capability are different records. Maintain this as a growing information product; preserve explicit gaps and reference upstream rather than re-researching the same facts for every assessment.
+Complement migration targets with the readiness directories for [operating systems](readiness/operating-systems.md) and [hardware](readiness/hardware.md), and the per-vendor [timelines](readiness/timelines.md) of when each kind of support appeared: version-, function- and configuration-specific vendor evidence, kept as [structured records](readiness/readiness.json) that say how far up the stack support reaches (algorithm, platform API, protocol, format or PKI) and whether it is on by default ([field definitions](readiness/README.md)). A roadmap and a shipped capability are different records. NIST's [validation data](validations/README.md) shows which implementations have passed algorithm or FIPS 140-3 module testing; it is a lead and a `validation` field for those records, not evidence that a product ships the capability. Maintain this as a growing information product; preserve explicit gaps and reference upstream rather than re-researching the same facts for every assessment.
 
 ## How to use this evidence
 
@@ -86,6 +86,7 @@ Current snapshot (December 7, 2026): **46 selected milestones, 32 source referen
 | File | Purpose |
 |---|---|
 | [readiness/readiness.json](readiness/readiness.json) | Product capability records: one release, function and stack depth per record, with documented state, a dated first appearance, evidence type and sources. Generated from it: tables for [operating systems](readiness/operating-systems.md), [hardware](readiness/hardware.md) and [libraries and SDKs](readiness/libraries.md), and per-vendor [timelines](readiness/timelines.md). |
+| [validations/](validations/README.md) | NIST validations of post-quantum implementations: CAVP algorithm certificates and FIPS 140-3 module certificates that list ML-KEM, ML-DSA, SLH-DSA or LMS, plus NIST's queue of modules named as post-quantum. Rebuilt from NIST's pages by a script, with notes on refreshing it and on spotting recent changes. A validation is not availability. |
 | [migration-timelines.json](migration-timelines.json) | Canonical evidence: source metadata and normalized milestones with scope, authority, dates and evidence status. |
 | [migration-timelines.md](migration-timelines.md) | Human-readable view with links to original publications. |
 | [guidance/README.md](guidance/README.md) | Synthesis, interpretation, system profiles and decision methodology. |

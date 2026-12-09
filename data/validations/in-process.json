@@ -1,0 +1,51 @@
+{
+ "schema": "1.0.0",
+ "pulled_on": "2026-12-09",
+ "generator": "data/validations/pull_nist.py",
+ "lists": {
+  "modules_in_process": {
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/modules-in-process/modules-in-process-list",
+   "last_updated": "2026-12-08",
+   "entries": 174,
+   "pqc_named": [
+    {
+     "module": "Code Siren Post-Quantum Cryptographic (PQC) Library for Desktop",
+     "vendor": "Code Siren, LLC",
+     "standard": "FIPS 140-3",
+     "status": "Pending Resubmission (7/7/2026)"
+    },
+    {
+     "module": "Code Siren Post-Quantum Cryptographic (PQC) Library for Mobile",
+     "vendor": "Code Siren, LLC",
+     "standard": "FIPS 140-3",
+     "status": "Comment Resolution - Lab (7/9/2026)"
+    },
+    {
+     "module": "CryptoComply 140-3 FIPS Provider with PQC",
+     "vendor": "SafeLogic, Inc.",
+     "standard": "FIPS 140-3",
+     "status": "Comment Resolution - CMVP (11/18/2026)"
+    }
+   ]
+  },
+  "implementations_under_test": {
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/modules-in-process/iut-list",
+   "last_updated": "2026-12-08",
+   "entries": 226,
+   "pqc_named": [
+    {
+     "module": "Code Siren Polynom Post-Quantum Cryptographic Module I",
+     "vendor": "Code Siren, LLC",
+     "standard": "FIPS 140-3",
+     "status": "3/9/2024"
+    },
+    {
+     "module": "wolfCrypt Post Quantum",
+     "vendor": "wolfSSL Inc.",
+     "standard": "FIPS 140-3",
+     "status": "1/6/2026"
+    }
+   ]
+  }
+ }
+}
