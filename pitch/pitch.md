@@ -2,7 +2,9 @@
 
 *Because cryptography is everyone's responsibility now.*
 
-Based on release 0.1.0 · December 2026. Adapt to your audience; retain evidence, caveats and attribution. The HTML counterpart uses the proprietary CSA Component Library; see [README](README.md) for permissions and presentation instructions. Slide breaks are `---`.
+Based on release 0.1.0 · December 2026. Adapt to your audience; retain evidence, caveats and attribution.
+
+Credit when you reuse it: "CSA Post-Quantum Cryptography Guidance — project contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance, modified if applicable." Don't suggest that CSA endorses your adaptation. The HTML counterpart uses the proprietary CSA Component Library; see [README](README.md) for permissions and presentation instructions. Slide breaks are `---`.
 
 ## 01 — CSA Post-Quantum Cryptography Guidance
 
@@ -30,13 +32,13 @@ Technical and security foundations, integrated with business expertise and adapt
 - **2030–2031:** Priority milestones in US, European, Canadian and UK guidance; Australia targets broader migration by 2030.
 - **2035:** Broader migration targets in several government roadmaps.
 
-**Microsoft advanced its 2033 target in June; Cloudflare advanced its 2029 target in December. Different dates and stated drivers; not proof of a universal break.**
+**In June 2026 Microsoft moved its target from 2033 to 2029; in December Cloudflare moved its target from 2029 to the end of 2027. Different dates and stated drivers; not proof of a universal break.**
 
 Use existing budgets, renewal cycles and validated capabilities where risk permits. Prioritize by data lifetime, business value, exposure and foundational trust; not every system needs the same timetable.
 
 Sources / next steps: [NIST selection and standards chronology](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/main/docs/csa-pqc-publications.md#from-research-to-operational-adoption) · [CSA research since 2015](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/main/docs/csa-pqc-publications.md) · [Current migration timeline and evidence](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/main/data/README.md) · [US EO 14412](https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/)
 
-> **Speaker notes:** Microsoft announced its revision June 30; Google August 11; Tencent November 18; ONCD/NSA/CISA and AWS December 2; Cloudflare December 3. AWS gives no completion date. Distinguish vendor roadmaps, standards transitions and jurisdiction-specific obligations. No implication of foreknowledge of particular discoveries, identical scope, achieved deployment or safety until the deadline. See the full chart with announcement dates and original sources. NIST encouraged preparation in 2022, not production adoption of unfinished specifications. Final standards do not establish vendor availability or customer deployment. Different implementation timelines are not evidence of negligence. The message is action without panic, not a promise of low costs or permission to delay urgent work.
+> **Speaker notes:** Microsoft announced its revision June 30; Google Cloud published its roadmap August 11 and Tencent Cloud November 18; ONCD/NSA/CISA and AWS December 2; Cloudflare December 3. AWS gives no completion date. Distinguish vendor roadmaps, standards transitions and jurisdiction-specific obligations. No implication of foreknowledge of particular discoveries, identical scope, achieved deployment or safety until the deadline. See the full chart with announcement dates and original sources. NIST encouraged preparation in 2022, not production adoption of unfinished specifications. Final standards do not establish vendor availability or customer deployment. Different implementation timelines are not evidence of negligence. The message is action without panic, not a promise of low costs or permission to delay urgent work.
 
 ---
 
@@ -48,7 +50,7 @@ Sources / next steps: [NIST selection and standards chronology](https://github.c
 
 - **Integrated expertise:** Business, financial, procurement and operational reasoning through AI prompts and skills
 
-- **Outcomes:** Practical decisions, and actions the team validates, appropriate to the user's needs and organizational maturity
+- **Outcomes:** Help the team choose its next step and test it, at a depth that fits its needs and maturity
 
 **Build readiness. Strengthen your decision-making.** Complement reports with AI-powered tools and assistance that help people accomplish the work.
 
@@ -78,9 +80,9 @@ Sources / next steps: [CSA quantum-safe research since 2015](https://github.com/
 
 *Both hypothetical environments have 100,000 monthly handshakes; 50% use classical-only key establishment.*
 
-- **1 partner:** 0.01% of 10,000 accounts; $200,000 monthly associated revenue; expected upgrade in three months.
+- **1 partner:** Accounts for all 50,000 classical-only handshakes and is known to be incompatible. 0.01% of 10,000 accounts; $200,000 monthly associated revenue; expected upgrade in three months.
 
-- **5,000 consumers:** 50% of 10,000 accounts; older devices and varied upgrade options. Revenue impact needs investigation.
+- **5,000 consumers:** Account for the same 50,000 handshakes and are known to be incompatible. 50% of 10,000 accounts; older devices and varied upgrade options. Revenue impact needs investigation.
 
 **Compare the cost of action, inaction and delay. Associated revenue is not revenue lost.**
 
@@ -118,7 +120,7 @@ Use planned IT renewals and make appropriate PQC and agility part of new purchas
 
 - **Contribute:** GitHub issues and pull requests; AI helps prepare public evidence and ideas.
 
-- **Review & publish:** Independent evidence checks, AI review first with escalation to people, and rapid prompt improvement; zero-install first.
+- **Review & publish:** Every contribution gets independent evidence checks and an AI review; people decide what that review escalates to them.
 
 **Use what already exists: paste the standalone skill into an AI assistant and contribute on GitHub. No separate service or scanner.**
 
@@ -128,18 +130,18 @@ Sources / next steps: [NCSC-NL precedent](https://github.com/NCSC-NL/log4shell) 
 
 ---
 
-## 08 — Start a pilot. Bring the evidence back.
+## 08 — Start a pilot. Bring the evidence to your sponsor.
 
 *A small, real assessment is more useful than another speculative roadmap.*
 
-- **Internal champion:** Select one service, an owner and an authorized AI environment.
+- **Internal champion:** Propose one critical service, an owner and an authorized AI environment.
 
 - **Security + business team:** Use the skill with existing tools; validate the evidence, costs and migration options.
 
-- **Sponsor:** Approve a pilot on one critical service; name an owner and set a date to review the test and rollback plan.
+- **Sponsor:** Confirm the service and owner, and set a date to test the migration, including interoperability and rollback.
 
 **CSA's joint statement asks organizations to start with one critical service within 30 days. A pilot like this is one way to take that step.**
 
 Sources / next steps: [CSA's joint statement](https://cloudsecurityalliance.org/accelerating-pqc) · [Copy the skill](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/main/SKILLS.md) · [Project charter](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/main/docs/PROJECT.md) · [Contribute](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/main/.github/CONTRIBUTING.md)
 
-> **Speaker notes:** For other organizations the ask is a small pilot, not new infrastructure or a blanket upgrade mandate. Measure time and quality of decisions, review effort, useful findings and outcomes. The joint statement was published December 4, 2026 and signed by 47 organizations; it also asks technology providers for a migration plan customers can use.
+> **Speaker notes:** For other organizations the ask is a small pilot, not new infrastructure or a blanket upgrade mandate. Measure time and quality of decisions, review effort, useful findings and outcomes, and report them to the sponsor. Publishing anything is optional and separate: only approved, publicly verifiable facts or a synthetic example, since a single partner's traffic share or revenue can identify it. The joint statement was published December 4, 2026 and signed by 47 organizations; it also asks technology providers for a migration plan customers can use.
