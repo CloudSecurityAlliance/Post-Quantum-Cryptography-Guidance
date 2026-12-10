@@ -120,7 +120,7 @@ Use planned IT renewals and make appropriate PQC and agility part of new purchas
 
 - **Contribute:** GitHub issues and pull requests; AI helps prepare public evidence and ideas.
 
-- **Review & publish:** Every contribution gets independent evidence checks and an AI review; people decide what that review escalates to them.
+- **Review & publish:** Every contribution gets independent evidence checks and an AI review; people decide the cases the AI review refers to them.
 
 **Use what already exists: paste the standalone skill into an AI assistant and contribute on GitHub. No separate service or scanner.**
 

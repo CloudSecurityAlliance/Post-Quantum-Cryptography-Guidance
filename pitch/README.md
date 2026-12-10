@@ -23,7 +23,7 @@ The slide text and speaker notes in both files are original project content unde
 
 The HTML deck's look comes from the [CSA Component Library](https://github.com/CloudSecurityAlliance/CSA-Component-Library/tree/6ee60c57474807f5bb5abd5fb8b5f2293a510c7b), linked at a pinned commit through jsDelivr. No library code, logos, icons or illustrations are copied into this repository. The library is proprietary to CSA. Its [license](https://github.com/CloudSecurityAlliance/CSA-Component-Library/blob/6ee60c57474807f5bb5abd5fb8b5f2293a510c7b/LICENSE) allows its use by CSA staff, contractors and volunteers acting for CSA, and by others CSA has authorized in writing, and only for materials for CSA or uses CSA has approved in writing. So:
 
-- **Presenting for CSA**, or with CSA's written approval for your use: you can use the HTML deck as it is.
+- **Presenting for CSA** as staff, a contractor or a volunteer acting for CSA, or with CSA's written approval for your use: you can use the HTML deck as it is.
 - **Presenting for your own organization**, even if you're a CSA volunteer, without that approval: use `pitch.md` with your own branding, under CC BY 4.0. Don't reuse the CSA styling or present the deck as CSA's.
 
 The fonts come from Adobe Fonts and Google Fonts (Red Hat Text) and stay under their providers' terms; no font files are copied here either.
