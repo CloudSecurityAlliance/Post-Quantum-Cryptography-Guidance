@@ -119,6 +119,7 @@ Report problems through [GitHub issues](https://github.com/CloudSecurityAlliance
 | [Maturity and decision economics](docs/maturity.md) | Adapt assistance and compare options using evidence |
 | [Procurement](docs/procurement.md) | Renewal opportunities and verifiable supplier requirements |
 | [CSA publication history](docs/csa-pqc-publications.md) · [Source guide](docs/sources.md) | Research since 2015 and upstream references |
+| [Pitch kit](pitch/README.md) | An eight-slide deck for proposing a one-service pilot in your organization |
 | [Project charter](docs/PROJECT.md) · [Scope](docs/SCOPE.md) · [Interaction model](docs/INTERACTION.md) | Product philosophy, capabilities and assistance |
 | [Roadmap](docs/ROADMAP.md) · [Issues](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues) · [Change history](CHANGELOG.md) | Priorities, current work and release preparation |
 | [AI resource index](llms.txt) · [Repository agent instructions](AGENTS.md) | Resource discovery and contribution work |
