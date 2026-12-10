@@ -2,7 +2,7 @@
 
 *Because cryptography is everyone's responsibility now.*
 
-Release 0.1.0 · December 2026. Adapt to your audience; retain evidence, caveats and attribution. The HTML counterpart uses the proprietary CSA Component Library; see [README](README.md) for permissions and presentation instructions. Slide breaks are `---`.
+Based on release 0.1.0 · December 2026. Adapt to your audience; retain evidence, caveats and attribution. The HTML counterpart uses the proprietary CSA Component Library; see [README](README.md) for permissions and presentation instructions. Slide breaks are `---`.
 
 ## 01 — CSA Post-Quantum Cryptography Guidance
 
@@ -48,7 +48,7 @@ Sources / next steps: [NIST selection and standards chronology](https://github.c
 
 - **Integrated expertise:** Business, financial, procurement and operational reasoning through AI prompts and skills
 
-- **Outcomes:** Practical decisions and validated actions appropriate to the user's needs and organizational maturity
+- **Outcomes:** Practical decisions, and actions the team validates, appropriate to the user's needs and organizational maturity
 
 **Build readiness. Strengthen your decision-making.** Complement reports with AI-powered tools and assistance that help people accomplish the work.
 
@@ -86,7 +86,7 @@ Sources / next steps: [CSA quantum-safe research since 2015](https://github.com/
 
 Sources / next steps: [Run the live demo](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/main/examples/business-impact.md) · [Evaluation checklist](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/main/examples/evaluation.md)
 
-> **Speaker notes:** Run the example with and without the skill. Show how it asks for the missing context, discovers telemetry, and explores staged enforcement and alternatives. All numbers are fictional. The partner's timeline is not guaranteed; classical negotiation alone is not proof of incompatibility. No measured AI cost savings are claimed.
+> **Speaker notes:** Run the example with and without the skill. Give the assistant the fictional counts and check whether it asks what was measured, identifies telemetry the team could verify, and explores staged enforcement and alternatives. All numbers are fictional. The partner's timeline is not guaranteed; classical negotiation alone is not proof of incompatibility. No measured AI cost savings are claimed.
 
 ---
 
@@ -102,7 +102,7 @@ Sources / next steps: [Run the live demo](https://github.com/CloudSecurityAllian
 
 - **Years:** Modernize trust infrastructure, retire legacy dependencies and maintain agility.
 
-**Watch PKI, root keys, signing, recovery and standards—PQC key exchange alone is not complete authentication.**
+**Watch PKI, root keys, signing, recovery and standards. PQC key exchange is not PQC authentication; test them separately.**
 
 Use planned IT renewals and make appropriate PQC and agility part of new purchases. [Procurement guidance](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/main/docs/procurement.md).
 
@@ -114,13 +114,13 @@ Use planned IT renewals and make appropriate PQC and agility part of new purchas
 
 *Every organization applying the guidance can help improve it.*
 
-- **Reference:** Reuse existing research and datasets; register reusable knowledge in SecID.
+- **Reference:** Reuse existing research and datasets; find or propose reusable source descriptions in SecID.
 
 - **Contribute:** GitHub issues and pull requests; AI helps prepare public evidence and ideas.
 
 - **Review & publish:** Independent evidence checks, AI review first with escalation to people, and rapid prompt improvement; zero-install first.
 
-**Later: extend the existing CSA MCP server and official marketplace. No separate service or scanner.**
+**Use what already exists: paste the standalone skill into an AI assistant and contribute on GitHub. No separate service or scanner.**
 
 Sources / next steps: [NCSC-NL precedent](https://github.com/NCSC-NL/log4shell) · [SecID](https://secid.cloudsecurityalliance.org/)
 
@@ -136,9 +136,9 @@ Sources / next steps: [NCSC-NL precedent](https://github.com/NCSC-NL/log4shell) 
 
 - **Security + business team:** Use the skill with existing tools; validate the evidence, costs and migration options.
 
-- **Sponsor:** Approve a bounded pilot and review its results; contribute useful public findings.
+- **Sponsor:** Approve a pilot on one critical service; name an owner and set a date to review the test and rollback plan.
 
-**CSA's joint statement asks for the same first step: start with one critical service within 30 days.**
+**CSA's joint statement asks organizations to start with one critical service within 30 days. A pilot like this is one way to take that step.**
 
 Sources / next steps: [CSA's joint statement](https://cloudsecurityalliance.org/accelerating-pqc) · [Copy the skill](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/main/SKILLS.md) · [Project charter](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/main/docs/PROJECT.md) · [Contribute](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/main/.github/CONTRIBUTING.md)
 
