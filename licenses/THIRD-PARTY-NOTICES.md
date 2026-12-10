@@ -6,6 +6,13 @@ No third-party logo or trademark license is implied. If material is later reprod
 
 The standard CC BY 4.0 and MIT license texts are included as license instruments, not relicensed project content.
 
+## CSA Component Library (linked, not copied)
+
+- **Where:** `pitch/pitch.html`.
+- **What:** stylesheets from the [CSA Component Library](https://github.com/CloudSecurityAlliance/CSA-Component-Library/tree/6ee60c57474807f5bb5abd5fb8b5f2293a510c7b), loaded through jsDelivr at a pinned commit, and fonts from Adobe Fonts (CSA's font kit) and Google Fonts (Red Hat Text). The page uses the library's class names. No library code, logos, icons, illustrations or font files are copied into this repository.
+- **Rights holder:** Cloud Security Alliance. The library is proprietary and excluded from this repository's CC BY 4.0 and MIT grants. Its [license](https://github.com/CloudSecurityAlliance/CSA-Component-Library/blob/6ee60c57474807f5bb5abd5fb8b5f2293a510c7b/LICENSE) allows use only for CSA's own work or with CSA's written authorization.
+- **Basis:** the HTML deck is CSA's own presentation of this project. Others can reuse the slide text in `pitch/pitch.md` under CC BY 4.0 with their own branding; see [pitch/README.md](../pitch/README.md).
+
 ## Short quotations from CSA papers
 
 - **Where:** `docs/csa-guidance-still-current.md`.
