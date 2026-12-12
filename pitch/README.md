@@ -2,11 +2,11 @@
 
 Based on release 0.1.0 · December 2026. The kit was added after that release, so it isn't in the `v0.1.0` tag.
 
-An eight-slide deck for making the case, inside your organization, for a small post-quantum pilot on one service. [CSA's joint statement](https://cloudsecurityalliance.org/accelerating-pqc) asks organizations to start with one critical service within 30 days, and a pilot like this is one way to take that step.
+An eight-slide deck for making the case, inside your organization, for a small post-quantum pilot on one service. It argues for ideas, not for CSA or this project: start now without panic, decide from evidence, and test one service. Present it as your own proposal. A December 2026 [joint statement](https://cloudsecurityalliance.org/accelerating-pqc), published by CSA and signed by dozens of organizations, calls for starting with one critical service within 30 days, and a pilot like this is one way to take that step.
 
 - [Markdown deck](pitch.md): eight slides with speaker notes. This is the editable source. For your organization's own presentation, copy it into your own branding.
 - [HTML deck](pitch.html): the same slides in CSA's styling, for CSA presentations only (see [Branding and rights](#branding-and-rights)). Download the raw file and open it in a browser; GitHub's file viewer shows the source, not the slides. Use Previous/Next, the arrow keys, Page Up/Down or Home/End. "All slides" shows every slide on one page, and speaker notes expand under each slide. It needs no build, account or installation. The styles and fonts need a network connection; the text is readable without them or without JavaScript.
-- [Live demonstration](../examples/business-impact.md) and [evaluation checklist](../examples/evaluation.md): show the skill working, not just the slides. Don't claim runtime validation or measured savings you haven't tested.
+- [Live demonstration](../examples/business-impact.md) and [evaluation checklist](../examples/evaluation.md): optionally show an AI assistant working through the example, not just the slides. Don't claim runtime validation or measured savings you haven't tested.
 - [CSA publication history](../docs/csa-pqc-publications.md), [source guide](../docs/sources.md) and [current intelligence](../docs/intelligence.md): check claims and dates again before you present. The slides reflect December 2026.
 
 ## How to use the deck
