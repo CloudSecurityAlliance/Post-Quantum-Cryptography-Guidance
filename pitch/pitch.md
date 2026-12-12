@@ -6,9 +6,11 @@ Based on release 0.1.0 · December 2026. Adapt to your audience; retain evidence
 
 The deck argues for ideas, not for any organization: start now without panic, decide from evidence, and test one service. Present it as your own proposal.
 
-Credit when you reuse it: "CSA Post-Quantum Cryptography Guidance — project contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance, modified if applicable." Don't suggest that CSA endorses your adaptation. The HTML counterpart uses the proprietary CSA Component Library; see [README](README.md) for permissions and presentation instructions. Slide breaks are `---`.
+Credit when you reuse it: "CSA Post-Quantum Cryptography Guidance — project contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance, modified if applicable." Don't suggest that CSA endorses your adaptation. The HTML counterpart uses the proprietary CSA Component Library; see [README](README.md) for permissions and presentation instructions. Slide breaks are `---`. The `<!-- slide: ... -->` comment under each heading sets the HTML deck's label and background; `build_pitch.py` generates `pitch.html` from this file.
 
 ## 01 — Post-quantum readiness
+
+<!-- slide: label="The idea" surface="dark" -->
 
 *Because cryptography is everyone's responsibility now.*
 
@@ -23,6 +25,8 @@ Decisions grounded in technical and security evidence, weighed against business 
 ---
 
 ## 02 — Start now. Don't panic.
+
+<!-- slide: label="Why now" surface="light" cards="figures" -->
 
 *NIST algorithm selection in July 2022. First final standards in August 2024. The direction is known; deployment takes time.*
 
@@ -42,6 +46,8 @@ Sources / next steps: [NIST selection and standards chronology](https://github.c
 
 ## 03 — From reading guidance to applying it.
 
+<!-- slide: label="The approach" surface="gradient" -->
+
 *Standards, government guidance and research describe the changes needed; how binding each is depends on the service and its obligations. AI assistance can help apply that knowledge to your own services, budget and maturity.*
 
 - **Foundations:** Published standards, government guidance, vendor evidence and research
@@ -60,6 +66,8 @@ Sources / next steps: [Source guide](https://github.com/CloudSecurityAlliance/Po
 
 ## 04 — Help organizations climb the maturity ladder.
 
+<!-- slide: label="The practical value" surface="light" -->
+
 *Adapt to individual expertise and organizational maturity separately; find the evidence that changes the decision.*
 
 - **Know:** Assets, versions, patches, documentation and configured capabilities
@@ -76,6 +84,8 @@ Sources / next steps: [Source guide](https://github.com/CloudSecurityAlliance/Po
 
 ## 05 — Same traffic statistic. Different business decision.
 
+<!-- slide: label="Demo / business case" surface="gradient" -->
+
 *Both hypothetical environments have 100,000 monthly handshakes; 50% use classical-only key establishment.*
 
 - **1 partner:** Accounts for all 50,000 classical-only handshakes and is known to be incompatible. 0.01% of 10,000 accounts; $200,000 monthly associated revenue; expected upgrade in three months.
@@ -91,6 +101,8 @@ Sources / next steps: [Run the live demo](https://github.com/CloudSecurityAllian
 ---
 
 ## 06 — Act now. Prepare next. Watch continuously.
+
+<!-- slide: label="The response" surface="light" -->
 
 *Enable stronger mechanisms where practical; enforce them where evidence and compatibility justify it.*
 
@@ -112,6 +124,8 @@ Use planned IT renewals and make appropriate PQC and agility part of new purchas
 
 ## 07 — Coordinate rather than duplicate.
 
+<!-- slide: label="Working together" surface="light" -->
+
 *Start the pilot with the guidance, tools and evidence that already exist; identify gaps as you assess the service. Share what you learn.*
 
 - **Reference:** Reuse existing research, datasets and tools before building your own.
@@ -129,6 +143,8 @@ Sources / next steps: [NCSC-NL precedent](https://github.com/NCSC-NL/log4shell) 
 ---
 
 ## 08 — Start a pilot. Bring the evidence to your sponsor.
+
+<!-- slide: label="The ask" surface="dark" -->
 
 *A small, real assessment is more useful than another speculative roadmap.*
 
