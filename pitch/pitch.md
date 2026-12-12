@@ -1,12 +1,14 @@
-# CSA Post-Quantum Cryptography Guidance — reusable pitch deck
+# Post-quantum readiness — reusable pitch deck
 
 *Because cryptography is everyone's responsibility now.*
 
 Based on release 0.1.0 · December 2026. Adapt to your audience; retain evidence, caveats and attribution.
 
+The deck argues for ideas, not for any organization: start now without panic, decide from evidence, and test one service. Present it as your own proposal.
+
 Credit when you reuse it: "CSA Post-Quantum Cryptography Guidance — project contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance, modified if applicable." Don't suggest that CSA endorses your adaptation. The HTML counterpart uses the proprietary CSA Component Library; see [README](README.md) for permissions and presentation instructions. Slide breaks are `---`.
 
-## 01 — CSA Post-Quantum Cryptography Guidance
+## 01 — Post-quantum readiness
 
 *Because cryptography is everyone's responsibility now.*
 
@@ -14,19 +16,15 @@ Credit when you reuse it: "CSA Post-Quantum Cryptography Guidance — project co
 
 **Sound technology. Sound security. Intelligent business decisions.**
 
-Technical and security foundations, integrated with business expertise and adapted to your maturity.
+Decisions grounded in technical and security evidence, weighed against business needs and adapted to your organization's maturity.
 
-*Old keys lose their strength*  
-*Trust must change before it fails*  
-*We adapt in time*
-
-> **Speaker notes:** Introduce this as CSA Post-Quantum Cryptography Guidance. The immediate catalyst is cryptographic modernization; the enduring objective is agility. This is a reusable pitch for an internal sponsor, not an assertion of approved CSA policy.
+> **Speaker notes:** Present this as your proposal to an internal sponsor. The immediate catalyst is cryptographic modernization; the enduring objective is cryptographic agility. The open CSA Post-Quantum Cryptography Guidance is one tool for doing the work; the case doesn't depend on it. Nothing in the deck is CSA policy or a CSA endorsement of your proposal.
 
 ---
 
 ## 02 — Start now. Don't panic.
 
-*CSA research since 2015. NIST algorithm selection in July 2022. First final standards in August 2024. The direction is known; deployment takes time.*
+*NIST algorithm selection in July 2022. First final standards in August 2024. The direction is known; deployment takes time.*
 
 - **2027–2029:** Commercial roadmaps — Cloudflare end-2027; Microsoft, Google Cloud and Tencent Cloud 2029.
 - **2030–2031:** Priority milestones in US, European, Canadian and UK guidance; Australia targets broader migration by 2030.
@@ -36,27 +34,27 @@ Technical and security foundations, integrated with business expertise and adapt
 
 Use existing budgets, renewal cycles and validated capabilities where risk permits. Prioritize by data lifetime, business value, exposure and foundational trust; not every system needs the same timetable.
 
-Sources / next steps: [NIST selection and standards chronology](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/main/docs/csa-pqc-publications.md#from-research-to-operational-adoption) · [CSA research since 2015](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/main/docs/csa-pqc-publications.md) · [Current migration timeline and evidence](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/main/data/README.md) · [US EO 14412](https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/)
+Sources / next steps: [NIST selection and standards chronology](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/main/docs/csa-pqc-publications.md#from-research-to-operational-adoption) · [Current migration timeline and evidence](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/main/data/README.md) · [US EO 14412](https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/)
 
 > **Speaker notes:** Microsoft announced its revision June 30; Google Cloud published its roadmap August 11 and Tencent Cloud November 18; ONCD/NSA/CISA and AWS December 2; Cloudflare December 3. AWS gives no completion date. Distinguish vendor roadmaps, standards transitions and jurisdiction-specific obligations. No implication of foreknowledge of particular discoveries, identical scope, achieved deployment or safety until the deadline. See the full chart with announcement dates and original sources. NIST encouraged preparation in 2022, not production adoption of unfinished specifications. Final standards do not establish vendor availability or customer deployment. Different implementation timelines are not evidence of negligence. The message is action without panic, not a promise of low costs or permission to delay urgent work.
 
 ---
 
-## 03 — From publishing research to delivering expertise.
+## 03 — From reading guidance to applying it.
 
-*Eleven years of CSA quantum-safe research provide the foundation. AI lets us deliver that expertise interactively, adapted to each organization.*
+*Standards, government guidance and research describe the changes needed; how binding each is depends on the service and its obligations. AI assistance can help apply that knowledge to your own services, budget and maturity.*
 
-- **Foundations:** Existing CSA and upstream technical/security research, standards and evidence
+- **Foundations:** Published standards, government guidance, vendor evidence and research
 
-- **Integrated expertise:** Business, financial, procurement and operational reasoning through AI prompts and skills
+- **Integrated expertise:** Business, financial, procurement and operational reasoning, applied through an AI assistant
 
 - **Outcomes:** Help the team choose its next step and test it, at a depth that fits its needs and maturity
 
-**Build readiness. Strengthen your decision-making.** Complement reports with AI-powered tools and assistance that help people accomplish the work.
+**Build readiness. Strengthen your decision-making.** Complement reports with AI assistance that helps people do the work.
 
-Sources / next steps: [CSA quantum-safe research since 2015](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/main/docs/csa-pqc-publications.md)
+Sources / next steps: [Source guide](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/main/docs/sources.md)
 
-> **Speaker notes:** Reports remain essential. We are extending research delivery through zero-install skills and existing tools, not building a cryptographic scanner or a hosted AI service. The skill researches and explains suitable existing tools, then helps interpret results. Secure access to authorized tools complements CSA's MCP security work.
+> **Speaker notes:** Reports remain essential. The pilot can use AI assistants and tools you already have; it doesn't need a new cryptographic scanner or hosted service. An optional assessment skill, such as this guidance's, researches and explains suitable existing tools, then helps interpret results. Use only AI environments your organization has authorized.
 
 ---
 
@@ -88,7 +86,7 @@ Sources / next steps: [CSA quantum-safe research since 2015](https://github.com/
 
 Sources / next steps: [Run the live demo](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/main/examples/business-impact.md) · [Evaluation checklist](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/main/examples/evaluation.md)
 
-> **Speaker notes:** Run the example with and without the skill. Give the assistant the fictional counts and check whether it asks what was measured, identifies telemetry the team could verify, and explores staged enforcement and alternatives. All numbers are fictional. The partner's timeline is not guaranteed; classical negotiation alone is not proof of incompatibility. No measured AI cost savings are claimed.
+> **Speaker notes:** Optionally, run the example live with an AI assistant, with and without the assessment skill. Give it the fictional counts and check whether it asks what was measured, identifies telemetry the team could verify, and explores staged enforcement and alternatives. All numbers are fictional. The partner's timeline is not guaranteed; classical negotiation alone is not proof of incompatibility. No measured AI cost savings are claimed.
 
 ---
 
@@ -114,19 +112,19 @@ Use planned IT renewals and make appropriate PQC and agility part of new purchas
 
 ## 07 — Coordinate rather than duplicate.
 
-*Every organization applying the guidance can help improve it.*
+*Start the pilot with the guidance, tools and evidence that already exist; identify gaps as you assess the service. Share what you learn.*
 
-- **Reference:** Reuse existing research and datasets; find or propose reusable source descriptions in SecID.
+- **Reference:** Reuse existing research, datasets and tools before building your own.
 
-- **Contribute:** GitHub issues and pull requests; AI helps prepare public evidence and ideas.
+- **Contribute:** Share public, verifiable lessons with peers and open projects; AI can help prepare them.
 
-- **Review & publish:** Every contribution gets independent evidence checks and an AI review; people decide the cases the AI review refers to them.
+- **Verify:** Check shared evidence independently before relying on it, whoever published it.
 
-**Use what already exists: paste the standalone skill into an AI assistant and contribute on GitHub. No separate service or scanner.**
+**Use what already exists: an AI assistant, existing tools and open guidance. The pilot doesn't need a new service or scanner.**
 
 Sources / next steps: [NCSC-NL precedent](https://github.com/NCSC-NL/log4shell) · [SecID](https://secid.cloudsecurityalliance.org/)
 
-> **Speaker notes:** Inspired by NCSC-NL Log4Shell. Contribute public verifiable facts, or label practical ideas as proposals. Never submit private customer data, logs or keys. Verify source rights and obtain explicit permission before submitting. Use GitHub for contributions; verify future integration availability.
+> **Speaker notes:** Inspired by NCSC-NL Log4Shell. Share public, verifiable facts, and label practical ideas as proposals. Never share private customer data, logs or keys. Verify source rights and obtain explicit permission before sharing.
 
 ---
 
@@ -136,12 +134,12 @@ Sources / next steps: [NCSC-NL precedent](https://github.com/NCSC-NL/log4shell) 
 
 - **Internal champion:** Propose one critical service, an owner and an authorized AI environment.
 
-- **Security + business team:** Use the skill with existing tools; validate the evidence, costs and migration options.
+- **Security + business team:** Assess the service with existing tools and an authorized AI assistant; validate the evidence, costs and migration options.
 
 - **Sponsor:** Confirm the service and owner, and set a date to test the migration, including interoperability and rollback.
 
-**CSA's joint statement asks organizations to start with one critical service within 30 days. A pilot like this is one way to take that step.**
+**A December 2026 joint statement, signed by dozens of organizations, calls for starting with one critical service within 30 days. A pilot like this is one way to take that step.**
 
-Sources / next steps: [CSA's joint statement](https://cloudsecurityalliance.org/accelerating-pqc) · [Copy the skill](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/main/SKILLS.md) · [Project charter](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/main/docs/PROJECT.md) · [Contribute](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/main/.github/CONTRIBUTING.md)
+Sources / next steps: [Joint statement](https://cloudsecurityalliance.org/accelerating-pqc) · [Optional assessment skill](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/main/SKILLS.md)
 
-> **Speaker notes:** For other organizations the ask is a small pilot, not new infrastructure or a blanket upgrade mandate. Measure time and quality of decisions, review effort, useful findings and outcomes, and report them to the sponsor. Publishing anything is optional and separate: only approved, publicly verifiable facts or a synthetic example, since a single partner's traffic share or revenue can identify it. The joint statement was published December 4, 2026 and signed by 47 organizations; it also asks technology providers for a migration plan customers can use.
+> **Speaker notes:** The ask is a small pilot, not new infrastructure or a blanket upgrade mandate. Measure time and quality of decisions, review effort, useful findings and outcomes, and report them to the sponsor. Publishing anything is optional and separate: only approved, publicly verifiable facts or a synthetic example, since a single partner's traffic share or revenue can identify it. CSA published the joint statement on December 4, 2026; 54 organizations had signed it as of December 12, 2026. It also asks technology providers for a migration plan customers can use.
