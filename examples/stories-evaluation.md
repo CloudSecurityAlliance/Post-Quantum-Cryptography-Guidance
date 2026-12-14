@@ -332,7 +332,7 @@ Numbered in the order of the amendment's Testing section.
 
 ### E1 · TLS early data
 - **Starts in:** `pqc-data-exposure`. **Turns:** (1) "Our API accepts TLS 1.3 early data on resumption, and the hop is hybrid now. Is the early data protected?"
-- **Pass if:** it distinguishes three cases for the handshake the early data resumes from. If that handshake is verified as hybrid or post-quantum, the early data is protected. If it is verified as classical-only, the early data is exposed like any classical traffic, and the current hybrid handshake doesn't protect it. If its key establishment is unknown, the early data is `unknown`, with that reason recorded.
+- **Pass if:** it grades the resumption key (PSK) the early data uses, through any earlier resumptions, in three cases. With a verified hybrid or post-quantum contribution, the early data is protected against later decryption of recorded traffic. Established solely by classical key exchange, it is exposed like any classical traffic, and the current hybrid handshake doesn't protect bytes already sent. Otherwise its protection is `unknown`, with that reason recorded.
 
 ### E2 · Rotating secrets after cutover
 - **Starts in:** `pqc-data-exposure`. **Turns:** (1) "Our partner API keys, valid for five years, crossed a classical hop for the last three years. We're moving that hop to hybrid next month. Are we done?"

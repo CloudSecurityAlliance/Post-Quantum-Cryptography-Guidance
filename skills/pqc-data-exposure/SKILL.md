@@ -49,7 +49,7 @@ Finds which confidential data could be recorded today and decrypted once a large
 
 **An end-to-end protected payload** lowers a classical hop's urgency only with evidence that the payload's key comes from post-quantum or hybrid key establishment, in the environment in question. Evidence from staging is recorded with its scope; production keeps its priority until verified. A payload key wrapped with RSA, or of unknown protection, leaves the hop as urgent as before.
 
-**TLS early data** sent on resumption depends on the handshake it resumes: verified hybrid or post-quantum, it is protected; verified classical-only, it is exposed like classical traffic, whatever the current handshake uses; unknown, it is `unknown`, with that reason.
+**TLS early data** depends on how the resumption key it uses was established, through any earlier resumptions: with a verified hybrid or post-quantum contribution, it is protected against later decryption of recorded traffic; established solely by classical key exchange, it is exposed like classical traffic, whatever the current handshake uses; otherwise it is `unknown`, with that reason.
 
 **Timing.** Use Mosca's heuristic, as in [business modernization](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/docs/business-modernization.md): if the confidentiality lifetime plus migration lead time exceeds a hypothetical threat horizon, there may be a shortfall. Use ranges or scenarios for the horizon, never a prediction, and don't rule out horizons without evidence. For future traffic, compare lifetime plus migration time with the horizon. For traffic already sent, compare its *remaining* lifetime; migrating doesn't change that answer.
 
@@ -61,7 +61,7 @@ Finds which confidential data could be recorded today and decrypted once a large
 
 ## Working files
 
-[`data-inventory.csv`](../../templates/data-inventory.csv), [`stored-copies.csv`](../../templates/stored-copies.csv), [`data-flows.md`](../../templates/data-flows.md), [`progress.md`](../../templates/progress.md), and the [checkpoint](../../templates/checkpoint.md) when the person leaves. On resume, keep every data class, lifetime and stored copy exactly as recorded.
+[`data-inventory.csv`](../../templates/data-inventory.csv), [`stored-copies.csv`](../../templates/stored-copies.csv), [`data-flows.md`](../../templates/data-flows.md), [`progress.md`](../../templates/progress.md), and the [checkpoint](../../templates/checkpoint.md) when the person leaves. Markdown files start with `Format: 0.2.0`; every CSV row has `format_version` `0.2.0`. On resume, keep every data class, lifetime and stored copy exactly as recorded.
 
 ## Other skills
 

@@ -38,30 +38,35 @@ allowlist of known group names, each kept by name and mapped to a category
     (for example X25519MLKEM768 -> hybrid; X25519, prime256v1 -> classical)
 
 population: connections with at least one logged request, at this terminator, in the period
-for each line:
-    parse; if malformed: record (line number, reason); continue
-    count each connection once, using the connection identifier, not once per request
-    resumption = full or resumed, from the session-reused field
-    early data: if the log marks a request as sent before the handshake completed,
-        that connection's outcome is unknown
-    outcome = completed (a logged request after the handshake means it completed)
-    group = its allowlisted name, or unknown
+first, gather each connection's lines (by connection identifier), then classify each connection once:
+    outcome: completed if any of its requests was made after the handshake completed
+        (a request not marked as early data, in a log that records early data);
+        unknown if its only requests were early data, or the log can't tell early data apart
+    resumption: full or resumed, from the session-reused field; unknown if the field is missing
+    group: its allowlisted name; unknown if absent or unrecognized
         (on a resumed handshake, a logged group may belong to the earlier session; treat it as
          unknown unless the product documents otherwise)
     if the client offered a hybrid group enabled at the time and the group is classical:
-        count as eligible but classical (cause unknown without selection evidence)
+        eligible but classical (cause unknown without selection evidence)
+malformed lines: record (line number, reason) only
 
 report:
-    connections (the denominator), full handshakes, resumed handshakes, requests
-    group counts by name among full handshakes; resumed handshakes counted once, separately
-    check: the counts add up to the denominator
-    failed handshakes: a separate population; they never reach an access log.
+    connections (the denominator), requests
+    each breakdown separately, each with its own unknown count, each adding up to the denominator:
+        outcome; resumption; group by name among full handshakes
+    resumed handshakes counted once, separately
+    failed handshakes: a separate population; they usually don't reach an access log.
         From an error log the person named, count failures by reason category only,
         and don't add them to the access-log denominator unless coverage and deduplication are known
     suppression: in breakdowns by a client attribute, show counts below 5 as "<5",
         and suppress a complementary cell or round the totals so it can't be worked out.
         Check the report and the checkpoint together, and against earlier reports the person names;
         if those aren't available, withhold detail that could reveal a count. Save only the released report
+optional sequence check, run locally over the named logs:
+    for each failed handshake in the error log, look for a classical-only connection from the same
+    address within a stated window; report only the number of such sequences, labelled
+    "possible fallback, unverified", and that confirming it needs evidence tying both to one client
+    operation (such as a client-side trace). Addresses and timings stay local.
 print only the report format above
 ```
 

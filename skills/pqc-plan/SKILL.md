@@ -41,7 +41,7 @@ Label each period as an assumption with its source. The earliest start-by date a
 
 **Long-lived data goes through exposure triage.** Ask whether the organization holds confidential data that must stay secret for years. If so, use `pqc-data-exposure`; exposed flows set what moves first. Don't change an approved priority order yourself: propose the change with its rationale, and record the decision as pending until whoever owns the order decides. Signatures that must stay trusted for years (firmware, code, documents) are plan items, with their authenticity lifetime. So is rotating long-lived secrets that crossed a classical hop, after it is upgraded.
 
-**Workstreams** in [`plan.md`](../../templates/plan.md), one row each: owner (a role), dependencies, supplier questions, start and due dates, definition of done, rollback, unknowns and status. Every working file starts with `Format: 0.2.0` (CSV files: a `format_version` column).
+**Workstreams** in [`plan.md`](../../templates/plan.md), one row each: owner (a role), dependencies, supplier questions, start and due dates, definition of done, rollback, unknowns and status. Markdown files start with `Format: 0.2.0`; every CSV row has `format_version` `0.2.0`.
 
 **Done is per cryptographic function** (key establishment, signature, encryption, trust anchor), each with an acceptance test. A function is done only when the test has passed across its stated scope, the remaining unknowns are listed, and every applicable exception has been accepted by its accountable owner, with that acceptance recorded. A pending acceptance means not done. Agility means it recurs.
 
@@ -54,11 +54,11 @@ Label each period as an assumption with its source. The earliest start-by date a
 ## Trials and changes
 
 A trial changes a live system, so plan it as a runbook, using the [hybrid key-exchange canary runbook](../../prompt-scripts/hybrid-kex-canary-runbook.md). Write it in the working files; make no live change. The runbook has at least:
-- a baseline before any change: handshake failures (including those that never reach access logs) and latency;
+- a baseline before any change: handshake failures (including those that don't reach access logs) and latency;
 - the exact proposed change;
 - staging, applied and observed under its own approval;
 - a rollback test of that change in staging, with a success criterion stated in advance, pending until a dated passing result is recorded;
-- each production step under its own approval, only after that passing result;
+- each production step under its own approval, only after a passing staged-change result and that passing rollback result;
 - client-side and path checks, and stop conditions that include any client-side failure;
 - untested paths, listed.
 

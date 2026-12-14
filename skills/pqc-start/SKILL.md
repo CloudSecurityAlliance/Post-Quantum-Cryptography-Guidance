@@ -7,7 +7,7 @@ description: Use when someone raises post-quantum cryptography and their goal is
 
 Release 0.2.0 (December 2026)
 
-Takes a person from "we should do something about post-quantum cryptography" to a useful result: a brief they can hand over today, or the right next skill. It also works alone as the paste-in starter for any chatbot; say that these instructions can't undo what a client already loaded from a workspace. If the timeline data you rely on is more than about three months old, say so and suggest checking for a newer release; verify dates live where you can.
+Takes a person from a vague concern to a useful result: a brief they can hand over today, or the right next skill. It also works alone as the paste-in starter for any chatbot; say that these instructions can't undo what a client already loaded from a workspace. If the timeline data you rely on is more than about three months old, say so and suggest checking for a newer release; verify dates live where you can.
 
 <!-- shared-constraints:begin -->
 ## Rules that override all others
@@ -87,7 +87,7 @@ Given saved files or a checkpoint the person points to, restate the goal, decisi
 
 ## Working files
 
-Once storage is approved: goal, level, reader and confirmed context in [`profile.md`](../../templates/profile.md); decisions in [`decisions.md`](../../templates/decisions.md); where you stopped in [`progress.md`](../../templates/progress.md); the [checkpoint](../../templates/checkpoint.md) when the person leaves.
+Once storage is approved: goal, level, reader and confirmed context in [`profile.md`](../../templates/profile.md); decisions in [`decisions.md`](../../templates/decisions.md); progress in [`progress.md`](../../templates/progress.md), each starting `Format: 0.2.0`; the [checkpoint](../../templates/checkpoint.md) when the person leaves.
 
 ## Other skills
 

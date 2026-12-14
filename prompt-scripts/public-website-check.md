@@ -31,18 +31,19 @@ It must never:
 ## Steps
 
 ```
-check the client before trusting it:
-    browser: a current release (verify for your browser)
-    openssl: version 3.5 or later; offer the hybrid group explicitly, so the offer is known
-    curl: built against OpenSSL 3.5 or later, not LibreSSL or an older OpenSSL
-    if the client can't offer a hybrid group: stop, and report "this tool can't detect ML-KEM";
+check the client before trusting it, whatever its library:
+    it must actually offer a hybrid group (set the offered groups explicitly where the tool allows)
+    and it must show which group was selected
+    if either can't be established: stop, and report "this tool can't detect ML-KEM";
         record nothing as classical
 
-for each approved hostname, one connection at a time, no redirects followed:
+for each approved hostname, one fresh TLS connection at a time, to that name only,
+no redirects followed, no other URLs or configuration files loaded:
     modern client: offer the hybrid group and classical groups; record protocol and negotiated group
     classical-only client: offer only a classical group (for example X25519); record the result
     TLS 1.2 client: allow only TLS 1.2 (minimum and maximum); record the result
-    keep these apart: negotiated; refused by the server; local tool error; timeout
+    keep these apart: negotiated; refused by the server (an evidenced refusal, such as a
+        protocol-version or handshake-failure alert); local tool error; timeout; failed verification
     certificate: verify the chain and that it matches the hostname; record the verification result,
                  subject key algorithm and size, signature algorithm, issuer, expiry;
                  list other names on the certificate, but don't connect to them
@@ -55,9 +56,9 @@ for each approved hostname, one connection at a time, no redirects followed:
 
 ## Platform notes
 
-- **Browser.** The developer tools' security or connection details show the key exchange; `X25519MLKEM768` means hybrid post-quantum. This is the easiest route for most people. A page also loads resources from other hosts, as any visit does: record only the approved hostname's connection, and don't open other names. Verify for your browser.
+- **Browser.** The developer tools' security or connection details show the key exchange; `X25519MLKEM768` means hybrid post-quantum. A classical result in a browser doesn't show what the browser offered. Loading a page also connects to the other hosts it uses, as any visit does, so say so before the person approves a browser check; if they want only the approved name contacted, use a single-connection tool instead. Verify for your browser.
 - **OpenSSL.** `openssl s_client -connect <host>:443 -servername <host> -brief` gives a short summary of the connection. `-groups` limits the groups offered (for example `-groups X25519` for a classical-only client), and `-tls1_2` limits the protocol to TLS 1.2. `-verify_hostname <host>` with `-verify_return_error` makes a failed chain or hostname check stop the connection. See the [s_client manual](https://docs.openssl.org/3.5/man1/openssl-s_client/) and, for group names, [SSL_CONF_cmd](https://docs.openssl.org/3.5/man3/SSL_CONF_cmd/). How the negotiated group is printed varies by version; verify for your version.
-- **curl.** `curl -v` shows the TLS connection details and doesn't follow redirects unless asked. `--curves` limits the groups offered; `--tlsv1.2 --tls-max 1.2` allows only TLS 1.2. See the [curl manual](https://curl.se/docs/manpage.html). Output varies by version and TLS backend; verify for your version. A trial run on December 7, 2026 found a system curl built on LibreSSL that couldn't detect ML-KEM.
+- **curl.** `curl -q -v` shows the TLS connection details; `-q`, given first, stops curl reading a default configuration file, and curl doesn't follow redirects unless asked. Check for proxy settings in the environment: a TLS-inspecting proxy shows its own handshake, not the site's. `--curves` limits the groups offered; `--tlsv1.2 --tls-max 1.2` allows only TLS 1.2. See the [curl manual](https://curl.se/docs/manpage.html). Output varies by version and TLS backend; verify for your version. A trial run on December 7, 2026 found one system curl, built on LibreSSL, that couldn't detect ML-KEM; check the client you have rather than relying on its library name.
 - **DNS and registry:** `dig` or `nslookup`, and `whois`.
 - **Provider positions:** [migration timeline data](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/data/migration-timelines.json). Verify the provider's current statement live.
 - **Certificates.** As of December 2026, post-quantum certificates aren't yet part of the public web PKI, so a classical certificate is expected, not a failure.
@@ -66,7 +67,7 @@ for each approved hostname, one connection at a time, no redirects followed:
 
 Rows for [`inventory.csv`](../templates/inventory.csv), one per hostname and client type:
 - `crypto_function`: `key establishment`;
-- `observed_status`: the negotiated group, or `refused`;
+- `observed_status`: the negotiated group; `refused` only for an evidenced server refusal; otherwise `unknown`, with the reason (tool error, timeout, failed verification, group not shown);
 - `observation_scope`: endpoint, client tool and version, date;
 - `configured_status`: `unknown`, unless the person has the configuration or documentation.
 

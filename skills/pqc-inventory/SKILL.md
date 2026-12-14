@@ -63,7 +63,7 @@ Results go in [`measurements/`](../../templates/measurements/README.md) as aggre
 
 ## Working files
 
-[`inventory.csv`](../../templates/inventory.csv), [`measurements/`](../../templates/measurements/README.md), [`cross-team-summary.md`](../../templates/cross-team-summary.md), [`progress.md`](../../templates/progress.md), and the [checkpoint](../../templates/checkpoint.md) when the person leaves.
+[`inventory.csv`](../../templates/inventory.csv), [`measurements/`](../../templates/measurements/README.md), [`cross-team-summary.md`](../../templates/cross-team-summary.md), [`progress.md`](../../templates/progress.md), and the [checkpoint](../../templates/checkpoint.md) when the person leaves. Markdown files start with `Format: 0.2.0`; every CSV row has `format_version` `0.2.0`.
 
 ## Other skills
 

@@ -30,23 +30,25 @@ prerequisites:
     product, version and TLS library support the hybrid group (from documentation; verify for your version)
     save the exact current configuration, for rollback
 baseline, before any change, over a stated period:
-    handshake failures at the terminator (failures never reach access logs; use error logs or terminator metrics)
+    handshake failures at the terminator (failures usually don't reach access logs; use error logs or terminator metrics)
     latency and negotiated groups (observed handshake negotiation)
     client-side or representative path checks
 proposed change:
     the exact configuration change, and which groups and clients it affects
 staging (its own approval):
     apply the proposed change; test modern, classical-only and older clients; compare with the baseline
+    staged-change result: passes only if the intended hybrid negotiation is observed, every representative
+        client check passes, and failures and latency stay within the stated thresholds
 rollback test, in staging, as part of the approved staging procedure:
     restore the exact saved configuration; confirm behavior matches the baseline
     success criterion stated in advance; the test is pending until a dated passing result is recorded
     re-apply the change in staging only if the staging approval covers it
-production canary (its own approval; only after a dated passing rollback result):
+production canary (its own approval; only after a passing staged-change result and a dated passing rollback result):
     a small share of traffic; watch handshake failures, latency, and breakage from larger handshakes
     run client-side and path checks; list paths with no observation as untested
 stop conditions (any one):
     handshake failures or latency beyond the stated threshold
-    any client-side failure the server never saw (its cause left open)
+    any client-side test failure, whether or not the server saw it (its cause left open)
     an unexpected classical-only population
 on stop: roll back to the exact saved configuration; record what happened
 widen: only with a new approval, after the checks pass; repeat for each step
@@ -77,7 +79,7 @@ Results go in [`measurements/`](../templates/measurements/README.md). Decisions 
 ## How to validate
 
 - The baseline is recorded before any change.
-- The rollback test exercises the proposed change in staging, and stays pending until a dated passing result exists; production is blocked until then.
+- The staged change has a passing result, and the rollback test exercises it in staging and stays pending until a dated passing result exists; production is blocked until both pass.
 - Each stage has its own approval.
 - The stop conditions include client-side failures.
 - Paths with no observation are listed as untested.

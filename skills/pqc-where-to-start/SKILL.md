@@ -57,7 +57,7 @@ Combinations are normal, for example a pilot run alongside work on the critical 
 
 ## Working files
 
-[`decisions.md`](../../templates/decisions.md) for the strategy; [`profile.md`](../../templates/profile.md) for confirmed context; [`progress.md`](../../templates/progress.md); the [checkpoint](../../templates/checkpoint.md) when the person leaves.
+[`decisions.md`](../../templates/decisions.md) for the strategy; [`profile.md`](../../templates/profile.md) for confirmed context; [`progress.md`](../../templates/progress.md); the [checkpoint](../../templates/checkpoint.md) when the person leaves. Each file starts with `Format: 0.2.0`.
 
 ## Other skills
 
