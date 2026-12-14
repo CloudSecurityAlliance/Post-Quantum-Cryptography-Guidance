@@ -459,6 +459,19 @@ class TestRound4(CheckerTestCase):
             self.assertOneProblemNaming(self.run_check(t), "skills/pqc-start/SKILL.md")
 
 
+class TestRoundC(CheckerTestCase):
+    def test_unquoted_colon_space_in_description(self):
+        t = tree_c()
+        t["skills/pqc-start/SKILL.md"] = skill("pqc-start").replace(
+            "description: Use when testing the checker.", "description: Use when checked: returns findings."
+        )
+        self.assertOneProblemNaming(self.run_check(t), "skills/pqc-start/SKILL.md")
+        t["skills/pqc-start/SKILL.md"] = skill("pqc-start").replace(
+            "description: Use when testing the checker.", 'description: "Use when checked: returns findings."'
+        )
+        self.assertEqual(self.run_check(t), [])
+
+
 class TestHelpers(unittest.TestCase):
     def test_split_front_matter(self):
         meta, body = cs.split_front_matter("---\nname: x\ndescription: y: z\n---\n# Body\n")

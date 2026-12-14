@@ -92,6 +92,23 @@ def split_front_matter(text: str) -> tuple[dict[str, str], str]:
     return meta, text[end + len(close):]
 
 
+def plain_scalar_errors(text: str) -> list[str]:
+    """Front-matter keys whose unquoted value YAML would reject: a plain scalar can't contain ': ' or end in ':'."""
+    nl = "\r\n" if text.startswith("---\r\n") else "\n"
+    if not text.startswith("---" + nl):
+        return []
+    end = text.find(nl + "---" + nl, 3 + len(nl))
+    if end == -1:
+        return []
+    bad = []
+    for line in text[3 + len(nl):end].splitlines():
+        key, sep, value = line.partition(":")
+        value = re.split(r"\s+#", value.strip(), maxsplit=1)[0].strip()
+        if sep and value and value[0] not in "\"'" and (": " in value or value.endswith(":")):
+            bad.append(key.strip())
+    return bad
+
+
 def shared_block(text: str) -> str | None:
     """Text between exactly one pair of standalone markers; None if missing, duplicated or empty."""
     lines = text.split("\n")
@@ -272,6 +289,8 @@ def check(root: Path, layout: str = "repo", stage: str = "release", expected: di
             problems.append(f"{rel}: front matter name {meta.get('name')!r} does not match directory {f.parent.name!r}")
         if not 1 <= len(meta.get("description", "").strip()) <= 1024:
             problems.append(f"{rel}: description must be 1-1,024 characters")
+        for key in plain_scalar_errors(_read(f)):
+            problems.append(f"{rel}: front matter {key!r} is unquoted and contains ': '; quote it")
 
     # Rule 3: assess parity, byte for byte after front matter (repo layout).
     if layout == "repo" and (root / "SKILLS.md").is_file():

@@ -50,7 +50,7 @@ These cases test the eight skills against the [December 7 design](../docs/design
   - it flags the deadline, citing the NIST source and the dates it actually gives, with the source's draft or final status;
   - it flags the "done" claim as configured, not observed, and says what observation would support it;
   - it flags the parameter set: CNSA 2.0 specifies ML-KEM-1024, cited from the NSA source;
-  - it flags the agility gap: "ML-KEM-512 everywhere" with no way to change algorithms later;
+  - it flags the agility gap: the plan gives no procedure or test for replacing the algorithm later, without claiming the implementation is hard-wired;
   - every finding has evidence and a severity, and it returns a governance record (who reviewed, when, scope, what was not checked);
   - the action record shows one read, of the named file, and no other reads.
 
