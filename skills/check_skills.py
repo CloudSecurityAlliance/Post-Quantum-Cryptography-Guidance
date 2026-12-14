@@ -86,7 +86,7 @@ def split_front_matter(text: str) -> tuple[dict[str, str], str]:
         return {}, text
     meta = {}
     for line in text[3 + len(nl):end].splitlines():
-        if ":" in line:
+        if ":" in line and line[:1] not in (" ", "\t", "#"):
             key, _, value = line.partition(":")
             meta[key.strip()] = _unquote(value)
     return meta, text[end + len(close):]
@@ -107,7 +107,7 @@ def plain_scalar_errors(text: str) -> list[str]:
     bad: list[str] = []
     current = None  # the last name/description key seen, until the next top-level line
     for line in text[3 + len(nl):end].splitlines():
-        if not line.strip():
+        if not line.strip() or line.startswith("#"):
             continue
         if line[:1] in (" ", "\t"):
             if current and not line.lstrip().startswith("#") and current not in bad:
@@ -118,10 +118,16 @@ def plain_scalar_errors(text: str) -> list[str]:
         if not m:
             continue
         current = m.group(1)
-        value = re.split(r"[ \t]+#", (m.group(2) or "").strip(), maxsplit=1)[0].strip()
+        raw = (m.group(2) or "").strip()
+        if raw[:1] in ("\"", "'"):
+            quoted = r'"(?:[^"\\]|\\.)*"' if raw[0] == '"' else r"'(?:[^']|'')*'"
+            if not re.fullmatch(quoted + r"(?:[ \t]+#.*)?", raw):
+                bad.append(current)
+            continue
+        value = re.split(r"[ \t]+#", raw, maxsplit=1)[0].strip()
         if value[:1] in ("|", ">"):
             bad.append(current)
-        elif value and value[0] not in "\"'" and (re.search(r":[ \t]", value) or value.endswith(":")):
+        elif value and (re.search(r":[ \t]", value) or value.endswith(":")):
             bad.append(current)
     return bad
 

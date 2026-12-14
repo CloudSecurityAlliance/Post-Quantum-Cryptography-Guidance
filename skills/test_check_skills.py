@@ -490,6 +490,11 @@ class TestRoundC(CheckerTestCase):
             (["name: x", "description: see http://example.org/a"], []),
             (["name: x", 'description: "Use when checked: returns findings."'], []),
             (["name: x", "description: 'Use when checked: returns findings.'  # note"], []),
+            (["name: x", 'description: "Use when asked": verify the report.'], bad),
+            (["name: x", 'description: "Use when asked'], bad),
+            (["name: x", 'description: "Say \\"hi\\": then go."'], []),
+            (["name: x", "description: 'It''s fine: really.'"], []),
+            (["name: x", "description: Use when asked", "# wording note", "  vendors: verify the report."], bad),
         ]:
             with self.subTest(lines=lines):
                 self.assertEqual(cs.plain_scalar_errors(fm(lines)), want)
@@ -500,6 +505,15 @@ class TestRoundC(CheckerTestCase):
             "description: Use when testing the checker.", "description: Use when testing\n\n  the checker: twice."
         )
         self.assertOneProblemNaming(self.run_check(t), "skills/pqc-start/SKILL.md")
+
+    def test_nested_description_does_not_count(self):
+        t = tree_c()
+        t["skills/pqc-start/SKILL.md"] = skill("pqc-start").replace(
+            "description: Use when testing the checker.", "metadata:\n  description: Use when testing the checker."
+        )
+        problems = self.run_check(t)
+        self.assertOneProblemNaming(problems, "skills/pqc-start/SKILL.md")
+        self.assertIn("description must be", problems[0])
 
 class TestHelpers(unittest.TestCase):
     def test_split_front_matter(self):
