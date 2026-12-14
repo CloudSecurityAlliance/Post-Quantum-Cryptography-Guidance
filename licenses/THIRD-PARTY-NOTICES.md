@@ -1,6 +1,6 @@
 # Third-party material and references
 
-The project uses hyperlinks, attributed source leads and original synthesis. It does not import the full text of external reports or datasets. Existing CSA publications retain their own terms, as do NIST, national agencies, IETF, CycloneDX, vendor resources and other linked sources. See [sources.md](../docs/sources.md).
+The project uses hyperlinks, attributed source leads and original synthesis. It does not import the full text of external reports or datasets, except the openly licensed questionnaire transcriptions recorded below. Existing CSA publications retain their own terms, as do NIST, national agencies, IETF, CycloneDX, vendor resources and other linked sources. See [sources.md](../docs/sources.md).
 
 No third-party logo or trademark license is implied. If material is later reproduced, record file/path, source URL, rights holder, license/permission, and modification details here. Do not assume public accessibility confers redistribution rights.
 
@@ -27,3 +27,10 @@ The standard CC BY 4.0 and MIT license texts are included as license instruments
 - **What:** short excerpts (usually one sentence or less) from the cited sources, including government agencies, standards bodies, vendors, researchers and CSA, reproduced so that each claim can be checked against its source. The scripts in those folders check that the words still appear in the source.
 - **Source attribution:** each source is named and linked as described above. The project has not verified who holds the rights in each case; rights remain with their holders. These excerpts are excluded from this repository's CC BY 4.0 grant.
 - **Basis:** short quotation for verification and commentary, with attribution, relying on applicable quotation and fair-use exceptions. No separate written permission is recorded. If you are a rights holder and object to an excerpt, open an issue and it will be removed or paraphrased.
+
+## CC BY 4.0 transcriptions of published questionnaires
+
+- **Where:** `data/questionnaires/asd-cisa-nsa-vendor-questions.md`, `data/questionnaires/asd-cisa-nsa-vendor-questions-quick-reference.md` and `data/questionnaires/singapore-quantum-readiness-index.md`.
+- **What:** Markdown transcriptions of *Post-quantum questions to ask your vendors* and its quick-reference list (ASD's ACSC with CISA and NSA, November 2026), and of selected sections and Annex A of the *Quantum Readiness Index* version 1.1 (Cyber Security Agency of Singapore, November 2026). Each file links its source PDF and gives the PDF's SHA-256.
+- **Rights holders and licenses:** © Commonwealth of Australia 2026, licensed under CC BY 4.0, with the Coat of Arms excluded and not reproduced. The *Quantum Readiness Index* is published by the Cyber Security Agency of Singapore under CC BY 4.0. These files keep their publishers' licenses and attribution. Publication on a government website alone was not relied on; each license is stated in the publication itself.
+- **Modifications:** converted to Markdown, layout restructured, page furniture omitted, and the QRI trimmed to the sections listed; two slips in the ASD PDF corrected to the publisher's web wording. Each file lists its own changes. The publishers have not reviewed or endorsed the transcriptions or this project.

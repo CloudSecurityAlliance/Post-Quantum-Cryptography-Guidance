@@ -115,6 +115,7 @@ Report problems through [GitHub issues](https://github.com/CloudSecurityAlliance
 | [Migration evidence](data/README.md) · [Research watchlist](docs/research-watchlist.md) | Timeline, open questions and research opportunities |
 | [OS readiness directory](data/readiness/operating-systems.md) | Reusable vendor evidence for specific OS versions, cryptographic capabilities, defaults and limitations |
 | [Questions the news is prompting](docs/questions-from-the-news.md) | Questions the December 2026 news may prompt from leaders, boards, customers, insurers and vendors |
+| [Published questionnaires](data/questionnaires/README.md) | Published post-quantum question sets: the ASD, CISA and NSA vendor questions and Singapore's Quantum Readiness Index in full, board guides by reference |
 | [Practical guidance](docs/guidance.md) | Technical modernization, capabilities and validation |
 | [Business-aware modernization](docs/business-modernization.md) | Data lifetimes, client populations, timing and investment |
 | [Maturity and decision economics](docs/maturity.md) | Adapt assistance and compare options using evidence |

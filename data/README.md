@@ -91,8 +91,9 @@ Current snapshot (December 7, 2026): **46 selected milestones, 32 source referen
 | [guidance/README.md](guidance/README.md) | Synthesis, interpretation, system profiles and decision methodology. |
 | [guidance/pace-bands.json](guidance/pace-bands.json) | Separate, machine-readable project interpretation of timing bands. |
 | [graphics/migration-pace.svg](graphics/migration-pace.svg) | Selected milestone visualization reused by the main README. |
+| [questionnaires/README.md](questionnaires/README.md) | Published post-quantum questionnaires: vendor questions and readiness self-assessments, transcribed where the license allows. |
 
-Maintain source records separately from interpretive labels. Link to original documents rather than copying their contents; original sources retain their own rights. See [licensing](../licenses/LICENSING.md).
+Maintain source records separately from interpretive labels. Link to original documents rather than copying their contents; original sources retain their own rights. The exception is the openly licensed questionnaire transcriptions in [questionnaires/](questionnaires/README.md), recorded in the [third-party notices](../licenses/THIRD-PARTY-NOTICES.md). See [licensing](../licenses/LICENSING.md).
 
 ## Fields and maintenance
 
