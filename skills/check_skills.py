@@ -93,23 +93,39 @@ def split_front_matter(text: str) -> tuple[dict[str, str], str]:
 
 
 def plain_scalar_errors(text: str) -> list[str]:
-    """Top-level `name`/`description` plain scalars YAML would reject: no ': ' or ':<tab>' inside, no trailing ':'."""
+    """Top-level `name`/`description` plain scalars YAML would reject.
+
+    A plain scalar, including its indented continuation lines, can't contain ':' followed by a space or tab,
+    or end a line with ':'. Quoted, block, flow and anchor/tag values are skipped.
+    """
     nl = "\r\n" if text.startswith("---\r\n") else "\n"
     if not text.startswith("---" + nl):
         return []
     end = text.find(nl + "---" + nl, 3 + len(nl))
     if end == -1:
         return []
-    bad = []
+
+    def broken(value: str) -> bool:
+        value = re.split(r"[ \t]+#", value, maxsplit=1)[0].strip()
+        return bool(re.search(r":[ \t]", value)) or value.endswith(":")
+
+    bad: list[str] = []
+    current = None  # key whose plain scalar may continue on indented lines
     for line in text[3 + len(nl):end].splitlines():
-        m = re.match(r"(name|description):[ \t]+(.*)$", line)
+        if current and line[:1] in (" ", "\t"):
+            if line.strip() and not line.lstrip().startswith("#") and broken(line) and current not in bad:
+                bad.append(current)
+            continue
+        current = None
+        m = re.match(r"(name|description)[ \t]*:(?:[ \t]+(.*))?$", line)
         if not m:
             continue
-        value = re.split(r"[ \t]+#", m.group(2), maxsplit=1)[0].strip()
-        if not value or value[0] in "\"'[{|>&*!#":
+        value = (m.group(2) or "").strip()
+        if value[:1] and value[0] in "\"'[{|>&*!#":
             continue
-        if re.search(r":[ \t]", value) or value.endswith(":"):
-            bad.append(m.group(1))
+        current = m.group(1)
+        if value and broken(value):
+            bad.append(current)
     return bad
 
 

@@ -480,6 +480,11 @@ class TestRoundC(CheckerTestCase):
         self.assertEqual(cs.plain_scalar_errors(fm(["name: x", "metadata: {owner: CSA}", "description: ok"])), [])
         self.assertEqual(cs.plain_scalar_errors(fm(["name: x", 'description: "first line:', '  second: part"'])), [])
         self.assertEqual(cs.plain_scalar_errors(fm(["name: x", "description: see http://example.org/a"])), [])
+        self.assertEqual(cs.plain_scalar_errors(fm(["name: x", "description : Use when checked: returns findings."])), ["description"])
+        self.assertEqual(cs.plain_scalar_errors(fm(["name: x", "description: Use when asked", "  vendors: verify the report."])), ["description"])
+        self.assertEqual(cs.plain_scalar_errors(fm(["name: x", "description:", "  Use when asked", "  vendors: verify."])), ["description"])
+        self.assertEqual(cs.plain_scalar_errors(fm(["name: x", "description: Use when asked", "  about vendors and reports."])), [])
+        self.assertEqual(cs.plain_scalar_errors(fm(["name: x", "description: >", "  Use when checked: returns findings."])), [])
 
 
 class TestHelpers(unittest.TestCase):

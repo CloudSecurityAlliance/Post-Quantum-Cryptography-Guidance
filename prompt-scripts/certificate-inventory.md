@@ -39,7 +39,8 @@ Raw printed certificate details include names and extensions, so keep them local
 
 ```
 for each item in the named input:
-    if it might hold a private key or its type is uncertain: skip it unopened; record (item number, "skipped")
+    if it might hold a private key or its type is uncertain:
+        skip it unopened; record (item number, "skipped"); continue
     if it is an inventory record (a row of a manager's export):
         take its fields as documented, with the export as source; don't parse it as a certificate
     else parse it as a certificate; if it can't be parsed: record (item number, reason) only, and continue
@@ -47,7 +48,8 @@ for each item in the named input:
         permitted operations: from key usage and extended key usage, as present
             (for example digitalSignature, keyEncipherment, keyAgreement, dataEncipherment,
             keyCertSign, serverAuth, codeSigning)
-        self-signed: only if its signature verifies with its own subject key
+        self-signed: only if it is self-issued (issuer and subject names match) and its signature
+            verifies with its own subject key
         subject key: algorithm and size (for example RSA 2048, ECDSA P-256, ML-DSA-65)
         issuer's signature on this certificate: its algorithm (for example sha256WithRSAEncryption)
         issuer; not-after date and days to expiry
@@ -59,7 +61,8 @@ classify each:
         for the stated purpose; being in a store isn't enough; otherwise unknown
     crypto_function from the permitted operations and the actual use:
         certificate signing only if keyCertSign is permitted (or key usage is absent) and it is a CA
-        signature, key establishment (key agreement or key or data encipherment), or both
+        signature; key establishment (key agreement or key transport: keyAgreement, keyEncipherment);
+            data encipherment (dataEncipherment: direct encryption of data); or a combination
         unknown if the input can't establish it
     quantum-vulnerable if the subject key or the issuer's signature uses RSA, ECDSA, EdDSA
         or another classical public-key scheme
@@ -81,7 +84,7 @@ summarize locally:
 ## Output
 
 Rows for [`inventory.csv`](../templates/inventory.csv), one per certificate and use:
-- `crypto_function`: certificate signing, signature, key establishment, trust anchor or `unknown`, as classified above.
+- `crypto_function`: certificate signing, signature, key establishment, data encipherment, trust anchor or `unknown`, as classified above.
 - `protocol`: the use, for example `TLS server certificate` or `code signing`.
 - `product_version`: the product or library the certificate is used with, if known; otherwise `unknown`. Certificate attributes don't go here.
 - `evidence`: labelled certificate attributes (role, subject key, issuer signature algorithm, issuer, not-after), and the source (the export or store, read on a date).
@@ -92,6 +95,8 @@ Rows for [`inventory.csv`](../templates/inventory.csv), one per certificate and 
   - `assumed` for a use the person reported, until confirmed.
 
   Where a row mixes them, record the weakest basis that applies to the row's claim, and name each in `evidence`.
+
+  Where the use is unknown (for example an export row with only an algorithm and expiry), the row's use claim is `unknown` with low confidence. Keep the basis of the exported attributes in `evidence`, and set `next_step` to what would establish the use, such as asking the certificate's owner.
 - `authenticity_lifetime`: from the use case, for example how long signed software must stay verifiable, or `unknown`. The not-after date is not that lifetime.
 - `next_step`: for example "renew with the next certificate cycle" or "ask the CA about its post-quantum roadmap".
 
