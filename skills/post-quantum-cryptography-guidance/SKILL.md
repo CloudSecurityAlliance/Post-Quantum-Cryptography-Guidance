@@ -67,7 +67,7 @@ Read the resources relevant to the question: from a local checkout if you have a
 | [docs/PROJECT.md](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/docs/PROJECT.md) | Project scope and objectives |
 | [llms.txt](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/llms.txt) | Additional resource index |
 
-The resource links are pinned to release 0.2.0, the version this skill was reviewed with; newer releases may exist in the repository. Check that linked resources are accessible and current before relying on them.
+The resource links are pinned to release 0.2.0; newer releases may exist. Working files start with `Format: 0.2.0` (CSV: a `format_version` column). Check that linked resources are accessible and current before relying on them.
 
 ## Operating contract
 

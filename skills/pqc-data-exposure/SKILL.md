@@ -43,7 +43,7 @@ Finds which confidential data could be recorded today and decrypted once a large
 | Fix now | Confidential data in plaintext on an observable hop: an immediate confidentiality issue that comes before any post-quantum work |
 | Move now | Long lifetime, an observable hop, and evidence of quantum-vulnerable key establishment: hybrid key exchange there first |
 | Protect another way | As above, but the hop can't be upgraded soon: a post-quantum tunnel, another path, or less data sent |
-| Already protected | Every hop uses post-quantum or hybrid key establishment, observed with scope and date; record a review date |
+| Already protected | A hop: post-quantum or hybrid key establishment observed with scope and date. A flow: every hop is. Record a review date |
 | Unknown | The hop's protection or the data's lifetime isn't known: finding out is the next step, not a finding |
 | Accept for now | Short lifetime or public data: record the reason and a review date; acceptance is pending until the accountable person decides |
 

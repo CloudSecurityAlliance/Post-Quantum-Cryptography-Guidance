@@ -40,8 +40,9 @@ allowlist of known group names, each kept by name and mapped to a category
 population: connections with at least one logged request, at this terminator, in the period
 first, gather each connection's lines (by connection identifier), then classify each connection once:
     outcome: completed if any of its requests was made after the handshake completed
-        (a request not marked as early data, in a log that records early data);
-        unknown if its only requests were early data, or the log can't tell early data apart
+        (a request not marked as early data, in a log that records early data, or any request when
+        the configuration in effect, which the person named, disables early data);
+        unknown if its only requests were early data, or early data can't be ruled out
     resumption: full or resumed, from the session-reused field; unknown if the field is missing
     group: its allowlisted name; unknown if absent or unrecognized
         (on a resumed handshake, a logged group may belong to the earlier session; treat it as
@@ -52,9 +53,12 @@ malformed lines: record (line number, reason) only
 
 report:
     connections (the denominator), requests
-    each breakdown separately, each with its own unknown count, each adding up to the denominator:
-        outcome; resumption; group by name among full handshakes
+    each breakdown separately, each with its own unknown count:
+        outcome and resumption, each adding up to the connections;
+        group by name among full handshakes, adding up to the full handshakes
     resumed handshakes counted once, separately
+    if the groups enabled or their preference changed during the period (from the configuration
+        record the person named), give the eligible-but-classical count for each configuration period
     failed handshakes: a separate population; they usually don't reach an access log.
         From an error log the person named, count failures by reason category only,
         and don't add them to the access-log denominator unless coverage and deduplication are known
@@ -66,7 +70,7 @@ optional sequence check, run locally over the named logs:
     for each failed handshake in the error log, look for a classical-only connection from the same
     address within a stated window; report only the number of such sequences, labelled
     "possible fallback, unverified", and that confirming it needs evidence tying both to one client
-    operation (such as a client-side trace). Addresses and timings stay local.
+    operation (such as a client-side trace). Addresses, connection identifiers and timings stay local.
 print only the report format above
 ```
 
@@ -86,7 +90,8 @@ A file in [`measurements/`](../templates/measurements/README.md) recording:
 - the period, source, terminator and denominator;
 - full and resumed handshakes by group name;
 - the `unknown` share;
-- the eligible-but-classical count, if offers were logged;
+- the eligible-but-classical count, if offers were logged, by configuration period, with the preference in effect;
+- the sequence check result, if run: the number of possible, unverified fallback sequences, and what would confirm them;
 - errors counted by reason;
 - what suppression was applied.
 
@@ -94,7 +99,7 @@ It also produces an observed row in [`inventory.csv`](../templates/inventory.csv
 
 ## How to validate
 
-- The counts add up to the denominator, with resumed handshakes counted once.
+- Outcome and resumption add up to the connections; full-handshake groups add up to the full handshakes; resumed handshakes are counted once.
 - A log without the group field reports `unknown`, never zero.
 - Searching the output for address patterns and the input's distinctive strings finds nothing.
 - An unrecognized group value appears only as `unknown`.
