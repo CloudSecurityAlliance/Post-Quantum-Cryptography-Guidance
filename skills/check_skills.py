@@ -52,19 +52,27 @@ REF_DEF_RE = re.compile(r"^ {0,3}\[([^\]]+)\]:\s*(<[^>\n]*>|\S+)", re.MULTILINE)
 REF_USE_RE = re.compile(r"\[([^\]]+)\]\[([^\]]*)\]")
 INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
 COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
+PRE_RE = re.compile(r"<pre\b.*?</pre>", re.DOTALL | re.IGNORECASE)
 LINK_OPEN_RE = re.compile(r"\]\(")
 H2_RE = re.compile(r"^## +(.+?)\s*#*\s*$", re.MULTILINE)
 HEADING_RE = re.compile(r"^#{1,6} +(.+?)\s*#*\s*$", re.MULTILINE)
 
 
 def _unquote(value: str) -> str:
-    """Strip quotes from a quoted scalar; drop a trailing YAML comment from an unquoted one."""
+    """Decode a simple YAML string scalar: quoted, or plain with an optional trailing comment.
+
+    Null and flow collections ([], {}) decode to an empty string, so they fail the description check.
+    """
     value = value.strip()
-    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
-        return value[1:-1]
+    if value[:1] in ("\"", "'"):
+        end = value.find(value[0], 1)
+        return value[1:end] if end != -1 else value
     if value.startswith("#"):
         return ""
-    return re.split(r"\s+#", value, maxsplit=1)[0].strip()
+    value = re.split(r"\s+#", value, maxsplit=1)[0].strip()
+    if value in ("null", "~", "Null", "NULL") or value.startswith(("[", "{")):
+        return ""
+    return value
 
 
 def split_front_matter(text: str) -> tuple[dict[str, str], str]:
@@ -117,27 +125,27 @@ def strip_fences(text: str) -> str:
 
 def strip_code(text: str) -> str:
     """Remove fenced code blocks, HTML comments and inline code spans."""
-    return INLINE_CODE_RE.sub("", COMMENT_RE.sub("", strip_fences(text)))
+    return INLINE_CODE_RE.sub("", strip_fences(PRE_RE.sub("", COMMENT_RE.sub("", text))))
 
 
 def has_release_line(text: str) -> bool:
     body = strip_code(split_front_matter(text)[1])
     return any(
-        len(line) - len(line.lstrip(" ")) < 4 and line.strip().strip("*_ ") == RELEASE_LINE
+        len(line.expandtabs(4)) - len(line.expandtabs(4).lstrip(" ")) < 4 and line.strip().strip("*_ ") == RELEASE_LINE
         for line in body.split("\n")
     )
 
 
 def _slug(heading: str) -> str:
     """GitHub-style anchor for a heading."""
-    s = re.sub(r"[`*_]", "", heading.strip().lower())
+    s = re.sub(r"[`*]", "", heading.strip().lower())
     s = re.sub(r"[^\w\- ]", "", s)
     return s.replace(" ", "-")
 
 
 def _anchors(path: Path) -> set[str]:
     """GitHub-style anchors, keeping inline code text and adding -1, -2 suffixes for duplicates."""
-    visible = COMMENT_RE.sub("", strip_fences(_read(path)))
+    visible = strip_fences(PRE_RE.sub("", COMMENT_RE.sub("", _read(path))))
     seen: dict[str, int] = {}
     out = set()
     for h in HEADING_RE.findall(visible):

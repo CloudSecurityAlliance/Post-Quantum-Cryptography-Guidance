@@ -430,6 +430,35 @@ class TestRound3(CheckerTestCase):
         self.assertEqual(self.run_check(t), [])
 
 
+class TestRound4(CheckerTestCase):
+    def test_tab_pre_and_comment_ordering(self):
+        t = tree_c()
+        t["skills/pqc-vendors/SKILL.md"] = skill("pqc-vendors").replace(f"{cs.RELEASE_LINE}\n", f"\t{cs.RELEASE_LINE}\n")
+        self.assertOneProblemNaming(self.run_check(t), "skills/pqc-vendors/SKILL.md")
+        t = tree_c()
+        t["skills/pqc-vendors/SKILL.md"] = skill("pqc-vendors").replace(f"{cs.RELEASE_LINE}\n", f"<pre>\n{cs.RELEASE_LINE}\n</pre>\n")
+        self.assertOneProblemNaming(self.run_check(t), "skills/pqc-vendors/SKILL.md")
+        t = tree_c()
+        t["skills/pqc-start/SKILL.md"] = skill("pqc-start", "<!-- ~~~ -->\n[x](../../templates/nope.md)\n")
+        self.assertOneProblemNaming(self.run_check(t), "skills/pqc-start/SKILL.md")
+
+    def test_underscore_anchor(self):
+        t = tree_c()
+        t["templates/README.md"] = "# Templates\n\n## service_id\n"
+        t["skills/pqc-start/SKILL.md"] = skill("pqc-start", "[a](../../templates/README.md#service_id)")
+        self.assertEqual(self.run_check(t), [])
+        t["skills/pqc-start/SKILL.md"] = skill("pqc-start", "[a](../../templates/README.md#serviceid)")
+        self.assertOneProblemNaming(self.run_check(t), "skills/pqc-start/SKILL.md")
+
+    def test_empty_or_null_descriptions(self):
+        for bad in ('"" # pending', "null", "[]"):
+            t = tree_c()
+            t["skills/pqc-start/SKILL.md"] = skill("pqc-start").replace(
+                "description: Use when testing the checker.", f"description: {bad}"
+            )
+            self.assertOneProblemNaming(self.run_check(t), "skills/pqc-start/SKILL.md")
+
+
 class TestHelpers(unittest.TestCase):
     def test_split_front_matter(self):
         meta, body = cs.split_front_matter("---\nname: x\ndescription: y: z\n---\n# Body\n")
