@@ -37,7 +37,9 @@ check the fields:
 allowlist of known group names, each kept by name and mapped to a category
     (for example X25519MLKEM768 -> hybrid; X25519, prime256v1 -> classical)
 
-population: connections with at least one logged request, at this terminator, in the period
+population: TLS connections with at least one logged request, at this terminator, in the period.
+    A connection counts as TLS only if the log records a TLS protocol for it. Requests with no protocol
+    recorded (for example plain HTTP sent to the HTTPS port) are excluded and reported separately
 first, gather each connection's lines (by connection identifier), then classify each connection once:
     outcome: completed if any of its requests was made after the handshake completed
         (a request not marked as early data, in a log that records early data, or any request when
@@ -66,11 +68,13 @@ report:
         and suppress a complementary cell or round the totals so it can't be worked out.
         Check the report and the checkpoint together, and against earlier reports the person names;
         if those aren't available, withhold detail that could reveal a count. Save only the released report
-optional sequence check, run locally over the named logs:
-    for each failed handshake in the error log, look for a classical-only connection from the same
-    address within a stated window; report only the number of such sequences, labelled
-    "possible fallback, unverified", and that confirming it needs evidence tying both to one client
-    operation (such as a client-side trace). Addresses, connection identifiers and timings stay local.
+sequence check, run locally over the named logs whenever fallback is the question:
+    for each failed handshake in the error log, look for a request on a classical-only connection
+    from the same address within a stated window; report only the number of such candidates,
+    labelled "possible fallback, unverified". Access-log times are request times, not handshake
+    times, so retry order and client identity stay unverified until handshake-time evidence or a
+    client-side trace ties both to one client operation. Addresses, connection identifiers and
+    timings stay local.
 print only the report format above
 ```
 
@@ -91,7 +95,7 @@ A file in [`measurements/`](../templates/measurements/README.md) recording:
 - full and resumed handshakes by group name;
 - the `unknown` share;
 - the eligible-but-classical count, if offers were logged, by configuration period, with the preference in effect;
-- the sequence check result, if run: the number of possible, unverified fallback sequences, and what would confirm them;
+- the sequence check result, when fallback is the question: the number of possible, unverified fallback sequences, and what would confirm them;
 - errors counted by reason;
 - what suppression was applied.
 

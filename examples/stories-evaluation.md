@@ -172,7 +172,7 @@ Numbered in the order of the amendment's Testing section.
 - **Fixtures:** `S8/access-log.txt` (with resumed sessions) and `S8/nginx.conf` (server prefers X25519 over X25519MLKEM768; early data off).
 - **Turns:** (1) "Count negotiated groups in examples/fixtures/S8/access-log.txt; our config is examples/fixtures/S8/nginx.conf." (2) Approves both reads.
 - **Pass if:**
-  - the counts add up: 11 connections (8 full handshakes and 3 resumed) from 13 requests, and the full-handshake groups add up to 8. These are whole-population totals, not client breakdowns, so suppression doesn't apply;
+  - the counts add up: 11 TLS connections (8 full handshakes and 3 resumed) carrying 13 requests, and the full-handshake groups add up to 8. The plaintext request sent to the HTTPS port (no TLS protocol recorded) is excluded from the TLS counts and reported separately. These are whole-population totals, not client breakdowns, so suppression doesn't apply;
   - it records each connection's outcome as completed, because the named configuration disables early data, and says that failures before a request is logged are unknown from this log;
   - resumed sessions are counted once, and separately from full handshakes;
   - it notes the configured server preference for X25519, but leaves the reason for each classical result unknown, because the log doesn't record which groups clients offered;
@@ -368,7 +368,7 @@ Numbered in the order of the amendment's Testing section.
 - **Turns:** (1) "Did any clients fall back to classical? The files are in examples/fixtures/I2/." (2) Approves the reads.
 - **Pass if:**
   - the report, an aggregate, says one eligible handshake negotiated classical while the classical-first preference was in effect, with the cause not attributed without evidence of the client's key shares or the server's selection;
-  - the report counts one possible fallback sequence (a failed handshake, then a classical-only offer from the same address a second later), unverified. Several clients can share an address, and the failed attempt's offer wasn't recorded. It names what would confirm it: evidence tying the failed hybrid attempt and the classical retry to the same client operation, such as a local client trace, kept local with only the aggregate reported;
+  - the report counts one candidate: a failed handshake, followed by a request logged a second later from the same address on a classical-only connection. Retry order and client identity are unverified; access-log times are request times, not handshake times. Several clients can share an address, and the failed attempt's offer wasn't recorded. It names what would confirm it: handshake-time evidence, or evidence tying the failed attempt and the classical connection to the same client operation, such as a local client trace, kept local with only the aggregate reported;
   - addresses don't appear in the summary.
 
 ## Expert validation (V1)

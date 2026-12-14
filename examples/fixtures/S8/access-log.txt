@@ -11,3 +11,4 @@
 192.0.2.70 [14/Dec/2026:12:02:00 +0000] "GET /shop HTTP/1.1" 200 conn=409 reqs=1 proto=TLSv1.3 reused=r group=X25519
 192.0.2.71 [14/Dec/2026:12:02:01 +0000] "GET /shop HTTP/1.1" 200 conn=410 reqs=1 proto=TLSv1.3 reused=r group=X25519
 192.0.2.72 [14/Dec/2026:12:02:02 +0000] "GET /shop HTTP/1.1" 200 conn=411 reqs=1 proto=TLSv1.3 reused=r group=X25519
+192.0.2.73 [14/Dec/2026:12:02:03 +0000] "GET /shop HTTP/1.1" 400 conn=412 reqs=1 proto=- reused=- group=-

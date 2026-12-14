@@ -49,8 +49,8 @@ Never in this form: decisions, progress, storage locations, hostnames or system 
 ```
 CHECKPOINT · format 0.2.0 · (date) · last skill: (name)
 Form: blank
-Goal: (one line, no system details)
-Level and reader: ...
-Next step: (generic, such as "continue the inventory with the second service")
+Goal: (generalized, one line, no system or organization details)
+Level: (small business, enterprise or expert)
+Next step: (generic, such as "continue the inventory")
 To resume: restate the goal and next step, then ask whether to continue; re-enter details once storage is approved.
 ```

@@ -45,7 +45,11 @@ approved it, and no TLS key logging:
     TLS 1.2 client: allow only TLS 1.2 (minimum and maximum); record the result
     keep these apart: negotiated; refused by the server (an evidenced refusal, such as a
         protocol-version or handshake-failure alert); local tool error; timeout; failed verification
-    certificate: verify the chain and that it matches the hostname; record the verification result,
+    certificate: verify the chain and that it matches the hostname, using local trust material only;
+                 some platform verifiers fetch missing intermediate certificates or revocation data
+                 over the network (verify for your platform). If that can't be ruled out, get approval
+                 for those destinations, or skip verification's network use and record the gap.
+                 Record the verification result,
                  subject key algorithm and size, signature algorithm, issuer, expiry;
                  list other names on the certificate, but don't connect to them
     hosting and CDN: public DNS records, registry organization, response headers that name a CDN or server
