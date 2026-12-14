@@ -51,6 +51,7 @@ Builds and keeps an inventory of where an organization relies on public-key cryp
 Offer a prompt script when the person wants a check done or repeated. A prompt script is instructions, not code: draft a script with the person for their platform, show its full text and targets, and they run it or approve a read-only run. Scripts are listed in the [prompt-script index](../../prompt-scripts/README.md).
 - **A public website:** [public website check](../../prompt-scripts/public-website-check.md). First confirm the client can negotiate, and actually offers, a hybrid group; otherwise a classical result means nothing. Then record what the site negotiates with modern, classical-only and TLS 1.2 clients, the certificate (with chain and hostname verified), hosting and CDN, and compare with the provider's published position, or record that it wasn't verified. Other names on the certificate aren't checked without their own approval, and the edge-to-origin hop stays `unknown`.
 - **What clients negotiate, from logs:** [observed handshake negotiation](../../prompt-scripts/observed-handshake-negotiation.md).
+- **Certificates, from an export or store the person names:** [certificate inventory](../../prompt-scripts/certificate-inventory.md). Public certificates only, never private keys; key and signature algorithm recorded separately.
 
 Measurement rules:
 - Count handshakes, not requests, over a stated period at a named terminator, with each denominator's population stated. Outcome (completed or failed), resumption (full or resumed) and negotiated group (by name) are separate fields, and the counts reconcile. Where completion, resumption or a fresh group can't be established, record `unknown`.
@@ -72,4 +73,5 @@ Use the installed skill if available (plugin names drop `pqc-`; `assess` is inst
 - Choosing where to start: `pqc-where-to-start` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/skills/pqc-where-to-start/SKILL.md))
 - Plans and trial runbooks: `pqc-plan` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/skills/pqc-plan/SKILL.md))
 - Data flows and record now, decrypt later: `pqc-data-exposure` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/skills/pqc-data-exposure/SKILL.md))
+- Questions for a provider: `pqc-vendors` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/skills/pqc-vendors/SKILL.md))
 - A new goal: `pqc-start` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/skills/pqc-start/SKILL.md))
