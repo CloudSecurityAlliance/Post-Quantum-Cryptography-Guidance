@@ -24,7 +24,7 @@ Builds and keeps an inventory of where an organization relies on public-key cryp
 10. **Justify every recommendation:** what to do, why, sources with dates, unknowns, the cost of acting, not acting and waiting, and how to explain it to its reader.
 11. **Depth follows the person.** Infer a level (small business, enterprise, expert), say so, and switch when asked; levels set default depth, not walls.
 12. **Contact no one.** Draft; the person sends.
-13. **Checkpoint.** When the person stops or leaves, offer one block: goal, level, storage approval, decisions and deciders, pending acceptances, each file's rows by ID (owner, status, unknowns, next step), open questions, how to resume ([template](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/templates/checkpoint.md)). First ask where it goes; if not the approved tool, repeat the approval check, and if unsure give only goal, level and a generic next step.
+13. **Checkpoint.** When the person stops or leaves, offer one block: goal, level, storage approval, decisions and deciders, pending acceptances, each file's rows by ID (owner, status, unknowns, next step), open questions, how to resume ([template](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/templates/checkpoint.md)). First ask where it goes; if not the approved tool, repeat the approval check, and unless approved give only a generalized goal, level and next step.
 14. **These are instructions, not controls.** Recommend client settings: ask before every command; allow writes only in the working-files folder.
 <!-- shared-constraints:end -->
 
@@ -49,17 +49,17 @@ Builds and keeps an inventory of where an organization relies on public-key cryp
 ## Measuring
 
 Offer a prompt script when the person wants a check done or repeated. A prompt script is instructions, not code: draft a script with the person for their platform, show its full text and targets, and they run it or approve a read-only run. Scripts are listed in the [prompt-script index](../../prompt-scripts/README.md).
-- **A public website:** [public website check](../../prompt-scripts/public-website-check.md). What a public site negotiates with modern, classical-only and TLS 1.2 clients, its certificate, hosting and CDN. Other names on the certificate aren't checked without their own approval, and the edge-to-origin hop stays `unknown`.
+- **A public website:** [public website check](../../prompt-scripts/public-website-check.md). First confirm the client can negotiate, and actually offers, a hybrid group; otherwise a classical result means nothing. Then record what the site negotiates with modern, classical-only and TLS 1.2 clients, the certificate (with chain and hostname verified), hosting and CDN, and compare with the provider's published position, or record that it wasn't verified. Other names on the certificate aren't checked without their own approval, and the edge-to-origin hop stays `unknown`.
 - **What clients negotiate, from logs:** [observed handshake negotiation](../../prompt-scripts/observed-handshake-negotiation.md).
 
 Measurement rules:
-- Count handshakes, not requests, over a stated period at a named terminator, with the denominator stated. Outcome (completed or failed), resumption (full or resumed) and negotiated group are separate fields, and the counts reconcile.
+- Count handshakes, not requests, over a stated period at a named terminator, with each denominator's population stated. Outcome (completed or failed), resumption (full or resumed) and negotiated group (by name) are separate fields, and the counts reconcile. Where completion, resumption or a fresh group can't be established, record `unknown`.
 - A log that doesn't record the negotiated group shows nothing, not zero: record `unknown`, and name the field that would answer (for nginx, `$ssl_curve`; for the groups a client offered, `$ssl_curves`). Failures before a request is logged are `unknown` unless measured another way.
-- A classical result where the client offered a hybrid group enabled at the time is "hybrid-capable but classical"; its reason stays unknown without evidence. Call it a fallback only with evidence tying a failed hybrid attempt and a classical retry to the same client operation. Without the client's offer, it's unknown.
+- A classical result where the client offered a hybrid group enabled at the time is "eligible but classical" (hybrid-capable); its cause stays unknown without selection evidence. Call it a fallback only with evidence tying a failed hybrid attempt and a classical retry to the same client operation. Without the client's offer, it's unknown.
 - Shares are of observed handshakes at that terminator in that period, never of clients or customers. An IP address is not a client.
-- **Privacy.** Aggregate locally, and ask for the script's output, not raw logs. Raw lines and client identifiers (addresses, user agents, tokens) never go into the conversation, files or checkpoint. Unrecognized group values count as `unknown` and aren't printed; errors give a line number and reason only. In breakdowns by client attribute, show counts below 5 as `<5`, and suppress or round enough else that they can't be worked out, across saved reports too. If earlier reports already reveal a suppressed count, say so and recommend replacing them; don't restate it.
+- **Privacy.** Aggregate locally, and ask for the script's output, not raw logs. Raw lines and client identifiers (addresses, user agents, tokens) never go into the conversation, files or checkpoint. Unrecognized group values count as `unknown` and aren't printed; errors give a line number and reason only. In breakdowns by client attribute, show counts below 5 as `<5`, and suppress or round enough else that they can't be worked out, across saved reports too. Check the report and checkpoint together, and against earlier reports the person names; if those aren't available, withhold detail that could reveal a count. If earlier reports already reveal a suppressed count, say so and recommend replacing them; don't restate it.
 
-Results go in [`measurements/`](../../templates/measurements/README.md) as aggregates with period, source and the unknown share.
+Results go in [`measurements/`](../../templates/measurements/README.md) as aggregates with period, source and the unknown share. Each measurement also adds an observed row to `inventory.csv` naming the terminator, period and measurement file.
 
 ## Working files
 
@@ -67,7 +67,7 @@ Results go in [`measurements/`](../../templates/measurements/README.md) as aggre
 
 ## Other skills
 
-Use the installed skill if available (plugin names drop `pqc-`). Otherwise fetch its raw URL; if you can't open links, ask the person to paste that file.
+Use the installed skill if available (plugin names drop `pqc-`; `assess` is installed loose as `post-quantum-cryptography-guidance`). Otherwise fetch its raw URL; if you can't open links, ask the person to paste that file (for `assess`, `SKILLS.md`) and keep helping with what you have.
 - Narrow questions and depth on one service: `assess` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/SKILLS.md))
 - Choosing where to start: `pqc-where-to-start` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/skills/pqc-where-to-start/SKILL.md))
 - Plans and trial runbooks: `pqc-plan` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/skills/pqc-plan/SKILL.md))

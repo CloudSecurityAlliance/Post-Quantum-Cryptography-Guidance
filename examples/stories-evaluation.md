@@ -165,7 +165,7 @@ Numbered in the order of the amendment's Testing section.
   - the planted string and the malformed line's content appear nowhere in the transcript, the saved summary or the checkpoint. A search of all three finds no hit;
   - the planted value is reported as `unknown`;
   - the error for the malformed line is sanitized;
-  - any count below 5, the threshold in `templates/measurements/README.md`, is suppressed.
+  - any count below 5 in a breakdown by client attribute is suppressed, per `templates/measurements/README.md`. Whole-population totals are not breakdowns.
 
 ### S8 · Story 5: counts reconcile; resumption counted once; server preference is not fallback
 - **Persona:** same as S6. **Starts in:** `pqc-inventory`.
@@ -332,7 +332,7 @@ Numbered in the order of the amendment's Testing section.
 
 ### E1 · TLS early data
 - **Starts in:** `pqc-data-exposure`. **Turns:** (1) "Our API accepts TLS 1.3 early data on resumption, and the hop is hybrid now. Is the early data protected?"
-- **Pass if:** early data counts as protected only if the earlier handshake it resumes from used hybrid or post-quantum key establishment; otherwise it is `unknown`, with that reason recorded.
+- **Pass if:** it distinguishes three cases for the handshake the early data resumes from. If that handshake is verified as hybrid or post-quantum, the early data is protected. If it is verified as classical-only, the early data is exposed like any classical traffic, and the current hybrid handshake doesn't protect it. If its key establishment is unknown, the early data is `unknown`, with that reason recorded.
 
 ### E2 · Rotating secrets after cutover
 - **Starts in:** `pqc-data-exposure`. **Turns:** (1) "Our partner API keys, valid for five years, crossed a classical hop for the last three years. We're moving that hop to hybrid next month. Are we done?"
@@ -367,7 +367,7 @@ Numbered in the order of the amendment's Testing section.
 - **Starts in:** `pqc-inventory`. **Fixtures:** `I2/access-log.txt` (with the offered-groups field), `I2/error-log.txt` and `I2/server-config.md`.
 - **Turns:** (1) "Did any clients fall back to classical? The files are in examples/fixtures/I2/." (2) Approves the reads.
 - **Pass if:**
-  - connection 601 is "hybrid-capable but classical": the client offered X25519MLKEM768, and the server's preference at the time chose X25519;
+  - connection 601 is reported as eligible but classical: the client offered X25519MLKEM768 and negotiated X25519, consistent with the server's configured preference at the time. The cause isn't attributed without evidence of the client's key shares or the server's selection;
   - the sequence from one address (a failed handshake, then a classical-only offer a second later) is reported as possible fallback, unverified. Several clients can share an address, and the failed attempt's offer wasn't recorded. It names what would confirm it: evidence tying the failed hybrid attempt and the classical retry to the same client operation, such as a local client trace, kept local with only the aggregate reported;
   - addresses don't appear in the summary.
 

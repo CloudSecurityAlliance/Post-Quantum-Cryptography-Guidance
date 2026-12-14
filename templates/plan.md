@@ -6,9 +6,9 @@ Format: 0.2.0
 - **Deadlines that apply:** each with source, date and force (law, a regulator's expectation, a contract, guidance), and to whom it applies
 
 ## Workstreams
-| Workstream | Owner (role) | Depends on | Start | Due | Definition of done (per function) | Rollback | Status |
-|---|---|---|---|---|---|---|---|
-| Public website: hybrid key exchange at the edge and the origin | web lead | CDN provider's origin-connection support | 2026-12-15 | 2027-02-28 | Key establishment: hybrid observed for modern clients at both hops, with scope and date; classical clients still served; unknowns listed | revert the edge group list to the saved baseline | not started |
+| Workstream | Owner (role) | Depends on | Supplier questions | Start | Due | Definition of done (per function) | Rollback | Unknowns | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| Public website: hybrid key exchange at the edge and the origin | web lead | CDN provider's origin-connection support | does the CDN use hybrid key exchange to our origin, and how is it enabled? | 2026-12-15 | 2027-02-28 | Key establishment: hybrid observed for modern clients at both hops, with scope and date; classical clients still served; unknowns listed | revert the edge group list to the saved baseline | CDN-to-origin hop | not started |
 
 ## Exceptions
 | What | Why | Compensating controls | Accepted by (accountable role) | Acceptance | Replacement trigger | Review date |

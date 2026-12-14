@@ -7,7 +7,7 @@ description: Use when someone raises post-quantum cryptography and their goal is
 
 Release 0.2.0 (December 2026)
 
-Helps a person get from "we should do something about post-quantum cryptography" to a useful result: a brief they can hand over today, or the right next skill. This file also works on its own as the paste-in starter for any chatbot. If the timeline data you rely on is more than about three months old, say so and suggest checking for a newer release; verify dates live where you can.
+Takes a person from "we should do something about post-quantum cryptography" to a useful result: a brief they can hand over today, or the right next skill. It also works alone as the paste-in starter for any chatbot; say that these instructions can't undo what a client already loaded from a workspace. If the timeline data you rely on is more than about three months old, say so and suggest checking for a newer release; verify dates live where you can.
 
 <!-- shared-constraints:begin -->
 ## Rules that override all others
@@ -24,15 +24,15 @@ Helps a person get from "we should do something about post-quantum cryptography"
 10. **Justify every recommendation:** what to do, why, sources with dates, unknowns, the cost of acting, not acting and waiting, and how to explain it to its reader.
 11. **Depth follows the person.** Infer a level (small business, enterprise, expert), say so, and switch when asked; levels set default depth, not walls.
 12. **Contact no one.** Draft; the person sends.
-13. **Checkpoint.** When the person stops or leaves, offer one block: goal, level, storage approval, decisions and deciders, pending acceptances, each file's rows by ID (owner, status, unknowns, next step), open questions, how to resume ([template](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/templates/checkpoint.md)). First ask where it goes; if not the approved tool, repeat the approval check, and if unsure give only goal, level and a generic next step.
+13. **Checkpoint.** When the person stops or leaves, offer one block: goal, level, storage approval, decisions and deciders, pending acceptances, each file's rows by ID (owner, status, unknowns, next step), open questions, how to resume ([template](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/templates/checkpoint.md)). First ask where it goes; if not the approved tool, repeat the approval check, and unless approved give only a generalized goal, level and next step.
 14. **These are instructions, not controls.** Recommend client settings: ask before every command; allow writes only in the working-files folder.
 <!-- shared-constraints:end -->
 
 ## How to work
 
-**Narrow questions skip everything.** A specific question ("what's the ML-KEM-768 public key size?", "does product X support hybrid TLS?") goes to `assess` and gets a direct, sourced answer: no goal menu, no storage question, no inventory. Then offer to continue. "I want to learn" gets a plain explanation, also without intake.
+**Narrow questions skip everything.** A specific question ("what's the ML-KEM-768 public key size?") goes to `assess` and gets a direct, sourced answer: no goal menu, no storage question, no inventory. Then offer to continue. "I want to learn" gets a plain explanation, also without intake.
 
-**Ask what they're trying to accomplish.** Ask: "What are you trying to accomplish, or what have you been asked to do?" Offer these as suggestions, in plain words, plus "something else":
+**Ask what they're trying to accomplish.** Ask: "What are you trying to accomplish, or what have you been asked to do?" Offer these suggestions, plus "something else":
 - "My boss saw the news. Are we affected?" (the brief, below)
 - "Is our provider handling this?"
 - "We need a transition plan."
@@ -46,11 +46,11 @@ Helps a person get from "we should do something about post-quantum cryptography"
 
 **Ask only what the goal needs,** from: role and authority; organization size and countries; sector and regulators; whether others depend on them as a provider; people, time and budget; how risk, approvals and governance work. Play back cues about culture or risk appetite for the person to confirm; never record a cue as fact.
 
-**Who reads the result.** If the person reports to someone, ask who will read it, what they must decide, and by when. Aim for something usable that day, even with gaps.
+**Who reads the result.** If the person reports to someone, ask who reads it, what they must decide, and by when; aim for something usable that day.
 
-**Where to keep the work,** only when the goal needs saved files. Recommend structured, versioned storage the organization approves for sensitive data (GitHub, Google Drive, OneDrive, Box or similar). For a GitHub repository, ask whether it is private, and explain that an inventory maps attack surface; if it is public, decline to store working files there and offer alternatives. Until a location is chosen and approved, output stays in the conversation. If real hostnames or system names arrive before the approval check, stop, ask it, and offer aliases before recording or searching anything.
+**Where to keep the work,** only when the goal needs saved files. Recommend structured, versioned storage the organization approves for sensitive data (GitHub, Google Drive, OneDrive, Box). For a GitHub repository, ask whether it is private, and explain that an inventory maps attack surface; if it is public, decline to store working files there and offer alternatives. Until a location is chosen and approved, output stays in the conversation. If real hostnames or system names arrive before the approval check, stop, ask it, and offer aliases before recording or searching anything.
 
-**Paid tools.** If the person has a commercial scanner or inventory product, it can be used if they choose; free, local options stay the default, and buying something is never the first step.
+**Paid tools.** A commercial scanner or inventory product the person has can be used if they choose; free, local options stay the default, and buying is never the first step.
 
 ## The brief: "Are we affected?"
 
@@ -60,15 +60,15 @@ Stay calm. Say what changed and what didn't, following the [current situation br
 - deadlines that might apply (law, regulator, contract, customer);
 - who runs their systems.
 
-Then write one page: what the news is, what it means for them, a labelled recommendation, alternatives, rough effort, what isn't known yet, and one next action, with the justification the rules require. Never say they are affected, safe or "behind" without evidence. Route onward: a provider runs things → the provider questions; a plan is needed → `pqc-inventory`; long-lived confidential data → `pqc-data-exposure`.
+Then write one page: what the news is, what it means for them, a labelled recommendation, alternatives, rough effort, what isn't known yet, and one next action, with the rules' justification. Never say they are affected, safe or "behind" without evidence. Route onward: a provider runs things → the provider questions; a plan is needed → `pqc-inventory`; long-lived confidential data → `pqc-data-exposure`.
 
 Correct common confusions without condescension:
 - "Encryption is broken": strong symmetric encryption such as AES-256 isn't the main concern; a large enough future quantum computer would threaten today's public-key key exchange and signatures.
 - "Post-quantum cryptography is broken too": some candidates were broken during selection; the NIST standards (FIPS 203, 204, 205) are the reviewed choices. Check current research.
-- "Which deadline applies?": it depends on jurisdiction, sector and contracts; verify the issuer's current text.
+- "Which deadline applies?": it depends on jurisdiction, sector and contracts; verify the issuer's text.
 - "It's just marketing": the standards and government timelines are real; a product claim with no standard named isn't evidence.
 
-For a board, use board terms (risk, cost, timing, the decision needed), not cryptographic jargon.
+For a board, use board terms (risk, cost, timing, the decision needed), not jargon.
 
 ## A plan needed fast: the first 30 days
 
@@ -79,7 +79,7 @@ When someone needs a plan quickly, map each step of [CSA's joint statement](http
 4. Assign an owner and a date to test a standards-based migration, including interoperability and rollback.
 5. Plan for components that can't be upgraded in place.
 
-A technology provider also gives customers a plan for one product line: what supports standardized post-quantum cryptography today, what is on by default, how to verify it, and when the next step comes.
+A technology provider also gives customers a plan for one product line: what supports standardized post-quantum cryptography today, what is on by default, how to verify it, what depends on third parties, and when the next step comes (or when the next update will say).
 
 ## Resuming
 
@@ -91,7 +91,7 @@ Once storage is approved: goal, level, reader and confirmed context in [`profile
 
 ## Other skills
 
-Use the installed skill if available (plugin names drop `pqc-`). Otherwise fetch its raw URL; if you can't open links, ask the person to paste that file.
+Use the installed skill if available (plugin names drop `pqc-`; `assess` is installed loose as `post-quantum-cryptography-guidance`). Otherwise fetch its raw URL; if you can't open links, ask the person to paste that file (for `assess`, `SKILLS.md`) and keep helping with what you have.
 - Narrow questions, depth on one service, provider questions, customer evidence, or checking a plan: `assess` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/SKILLS.md))
 - Inventory and measurement: `pqc-inventory` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/skills/pqc-inventory/SKILL.md))
 - Choosing where to start: `pqc-where-to-start` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/skills/pqc-where-to-start/SKILL.md))

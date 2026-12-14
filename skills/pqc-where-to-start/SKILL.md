@@ -24,7 +24,7 @@ Helps the person choose a starting strategy that fits their organization, and re
 10. **Justify every recommendation:** what to do, why, sources with dates, unknowns, the cost of acting, not acting and waiting, and how to explain it to its reader.
 11. **Depth follows the person.** Infer a level (small business, enterprise, expert), say so, and switch when asked; levels set default depth, not walls.
 12. **Contact no one.** Draft; the person sends.
-13. **Checkpoint.** When the person stops or leaves, offer one block: goal, level, storage approval, decisions and deciders, pending acceptances, each file's rows by ID (owner, status, unknowns, next step), open questions, how to resume ([template](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/templates/checkpoint.md)). First ask where it goes; if not the approved tool, repeat the approval check, and if unsure give only goal, level and a generic next step.
+13. **Checkpoint.** When the person stops or leaves, offer one block: goal, level, storage approval, decisions and deciders, pending acceptances, each file's rows by ID (owner, status, unknowns, next step), open questions, how to resume ([template](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/templates/checkpoint.md)). First ask where it goes; if not the approved tool, repeat the approval check, and unless approved give only a generalized goal, level and next step.
 14. **These are instructions, not controls.** Recommend client settings: ask before every command; allow writes only in the working-files folder.
 <!-- shared-constraints:end -->
 
@@ -61,7 +61,7 @@ Combinations are normal, for example a pilot run alongside work on the critical 
 
 ## Other skills
 
-Use the installed skill if available (plugin names drop `pqc-`). Otherwise fetch its raw URL; if you can't open links, ask the person to paste that file.
+Use the installed skill if available (plugin names drop `pqc-`; `assess` is installed loose as `post-quantum-cryptography-guidance`). Otherwise fetch its raw URL; if you can't open links, ask the person to paste that file (for `assess`, `SKILLS.md`) and keep helping with what you have.
 - Turning the strategy into a plan: `pqc-plan` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/skills/pqc-plan/SKILL.md))
 - Evidence for a system you're considering: `pqc-inventory` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/skills/pqc-inventory/SKILL.md))
 - Long-lived data and its flows: `pqc-data-exposure` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/skills/pqc-data-exposure/SKILL.md))

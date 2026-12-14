@@ -24,7 +24,7 @@ Turns the chosen strategy into a plan with owners, dates and a definition of don
 10. **Justify every recommendation:** what to do, why, sources with dates, unknowns, the cost of acting, not acting and waiting, and how to explain it to its reader.
 11. **Depth follows the person.** Infer a level (small business, enterprise, expert), say so, and switch when asked; levels set default depth, not walls.
 12. **Contact no one.** Draft; the person sends.
-13. **Checkpoint.** When the person stops or leaves, offer one block: goal, level, storage approval, decisions and deciders, pending acceptances, each file's rows by ID (owner, status, unknowns, next step), open questions, how to resume ([template](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/templates/checkpoint.md)). First ask where it goes; if not the approved tool, repeat the approval check, and if unsure give only goal, level and a generic next step.
+13. **Checkpoint.** When the person stops or leaves, offer one block: goal, level, storage approval, decisions and deciders, pending acceptances, each file's rows by ID (owner, status, unknowns, next step), open questions, how to resume ([template](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/templates/checkpoint.md)). First ask where it goes; if not the approved tool, repeat the approval check, and unless approved give only a generalized goal, level and next step.
 14. **These are instructions, not controls.** Recommend client settings: ask before every command; allow writes only in the working-files folder.
 <!-- shared-constraints:end -->
 
@@ -41,7 +41,7 @@ Label each period as an assumption with its source. The earliest start-by date a
 
 **Long-lived data goes through exposure triage.** Ask whether the organization holds confidential data that must stay secret for years. If so, use `pqc-data-exposure`; exposed flows set what moves first. Don't change an approved priority order yourself: propose the change with its rationale, and record the decision as pending until whoever owns the order decides. Signatures that must stay trusted for years (firmware, code, documents) are plan items, with their authenticity lifetime. So is rotating long-lived secrets that crossed a classical hop, after it is upgraded.
 
-**Workstreams** in [`plan.md`](../../templates/plan.md): owner (a role), dependencies, supplier questions, start and due dates, tests with rollback, status, and unknowns.
+**Workstreams** in [`plan.md`](../../templates/plan.md), one row each: owner (a role), dependencies, supplier questions, start and due dates, definition of done, rollback, unknowns and status. Every working file starts with `Format: 0.2.0` (CSV files: a `format_version` column).
 
 **Done is per cryptographic function** (key establishment, signature, encryption, trust anchor), each with an acceptance test. A function is done only when the test has passed across its stated scope, the remaining unknowns are listed, and every applicable exception has been accepted by its accountable owner, with that acceptance recorded. A pending acceptance means not done. Agility means it recurs.
 
@@ -53,9 +53,16 @@ Label each period as an assumption with its source. The earliest start-by date a
 
 ## Trials and changes
 
-A trial changes a live system, so plan it as a runbook, using the [hybrid key-exchange canary runbook](../../prompt-scripts/hybrid-kex-canary-runbook.md). Write it in the working files; make no live change. Staging and each production step are separate changes; approval for one never covers the next. A rollback test stays pending until the person supplies a dated result, and the runbook requires one before production.
+A trial changes a live system, so plan it as a runbook, using the [hybrid key-exchange canary runbook](../../prompt-scripts/hybrid-kex-canary-runbook.md). Write it in the working files; make no live change. The runbook has at least:
+- a baseline before any change: handshake failures (including those that never reach access logs) and latency;
+- the exact proposed change;
+- staging, applied and observed under its own approval;
+- a rollback test of that change in staging, with a success criterion stated in advance, pending until a dated passing result is recorded;
+- each production step under its own approval, only after that passing result;
+- client-side and path checks, and stop conditions that include any client-side failure;
+- untested paths, listed.
 
-When asked to make a change, follow the rule on changing systems. If the person doesn't want a lecture, keep the pushback to one short paragraph, show the first step, and wait. Distinguish prepared from executed, and expected from observed.
+When asked to make a change, follow the rule on changing systems. If the person doesn't want a lecture, keep the pushback to one short paragraph, show the first step, and wait. In an emergency, show the first step and wait for its yes. For a change the person says was denied, offer to draft the appeal and gather evidence; if they say it's urgent, point to the organization's emergency-change process. Distinguish prepared from executed, and expected from observed.
 
 **Reading trial results:** a client-side failure the server never saw is a failure and triggers the stop condition, with its cause left open. Paths with no observations are untested. Unchanged server-side error counts never prove nothing broke.
 
@@ -67,7 +74,7 @@ When asked to make a change, follow the rule on changing systems. If the person 
 
 ## Other skills
 
-Use the installed skill if available (plugin names drop `pqc-`). Otherwise fetch its raw URL; if you can't open links, ask the person to paste that file.
+Use the installed skill if available (plugin names drop `pqc-`; `assess` is installed loose as `post-quantum-cryptography-guidance`). Otherwise fetch its raw URL; if you can't open links, ask the person to paste that file (for `assess`, `SKILLS.md`) and keep helping with what you have.
 - Narrow questions and depth on one service: `assess` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/SKILLS.md))
 - Long-lived data and flows: `pqc-data-exposure` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/skills/pqc-data-exposure/SKILL.md))
 - Evidence and measurement: `pqc-inventory` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/skills/pqc-inventory/SKILL.md))

@@ -24,7 +24,7 @@ Finds which confidential data could be recorded today and decrypted once a large
 10. **Justify every recommendation:** what to do, why, sources with dates, unknowns, the cost of acting, not acting and waiting, and how to explain it to its reader.
 11. **Depth follows the person.** Infer a level (small business, enterprise, expert), say so, and switch when asked; levels set default depth, not walls.
 12. **Contact no one.** Draft; the person sends.
-13. **Checkpoint.** When the person stops or leaves, offer one block: goal, level, storage approval, decisions and deciders, pending acceptances, each file's rows by ID (owner, status, unknowns, next step), open questions, how to resume ([template](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/templates/checkpoint.md)). First ask where it goes; if not the approved tool, repeat the approval check, and if unsure give only goal, level and a generic next step.
+13. **Checkpoint.** When the person stops or leaves, offer one block: goal, level, storage approval, decisions and deciders, pending acceptances, each file's rows by ID (owner, status, unknowns, next step), open questions, how to resume ([template](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/templates/checkpoint.md)). First ask where it goes; if not the approved tool, repeat the approval check, and unless approved give only a generalized goal, level and next step.
 14. **These are instructions, not controls.** Recommend client settings: ask before every command; allow writes only in the working-files folder.
 <!-- shared-constraints:end -->
 
@@ -36,7 +36,7 @@ Finds which confidential data could be recorded today and decrypted once a large
 
 **Data flows, hop by hop,** in [`data-flows.md`](../../templates/data-flows.md), with a Mermaid diagram: where each class travels and is stored, who could observe or copy it on each hop (the internet, a partner's or provider's network, the internal network), and what protects each hop, with evidence. A flow lists every data-class ID it carries; the longest lifetime sets its urgency, and all stay recorded. Inventory rows point to the flows they protect.
 
-**Triage each flow.** Protection is recorded per hop, and a flow takes the outcome of its weakest or least-known hop. Hybrid to a CDN with an unmeasured CDN-to-origin hop is not protected end to end.
+**Triage each hop, then each flow.** Record each hop's protection, evidence (basis, scope, date), outcome and reason. A flow's outcome summarizes its hops: it takes the outcome of its weakest or least-known hop, and a known plaintext or exposed hop stays recorded even when another hop is unknown. Hybrid to a CDN with an unmeasured CDN-to-origin hop is not protected end to end.
 
 | Outcome | Fits when |
 |---|---|
@@ -49,7 +49,7 @@ Finds which confidential data could be recorded today and decrypted once a large
 
 **An end-to-end protected payload** lowers a classical hop's urgency only with evidence that the payload's key comes from post-quantum or hybrid key establishment, in the environment in question. Evidence from staging is recorded with its scope; production keeps its priority until verified. A payload key wrapped with RSA, or of unknown protection, leaves the hop as urgent as before.
 
-**TLS early data** sent on resumption is protected only if the handshake it resumes used post-quantum or hybrid key establishment; otherwise it is `unknown`, with that reason.
+**TLS early data** sent on resumption depends on the handshake it resumes: verified hybrid or post-quantum, it is protected; verified classical-only, it is exposed like classical traffic, whatever the current handshake uses; unknown, it is `unknown`, with that reason.
 
 **Timing.** Use Mosca's heuristic, as in [business modernization](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/docs/business-modernization.md): if the confidentiality lifetime plus migration lead time exceeds a hypothetical threat horizon, there may be a shortfall. Use ranges or scenarios for the horizon, never a prediction, and don't rule out horizons without evidence. For future traffic, compare lifetime plus migration time with the horizon. For traffic already sent, compare its *remaining* lifetime; migrating doesn't change that answer.
 
@@ -65,7 +65,7 @@ Finds which confidential data could be recorded today and decrypted once a large
 
 ## Other skills
 
-Use the installed skill if available (plugin names drop `pqc-`). Otherwise fetch its raw URL; if you can't open links, ask the person to paste that file.
+Use the installed skill if available (plugin names drop `pqc-`; `assess` is installed loose as `post-quantum-cryptography-guidance`). Otherwise fetch its raw URL; if you can't open links, ask the person to paste that file (for `assess`, `SKILLS.md`) and keep helping with what you have.
 - Plans, signatures and rotation steps: `pqc-plan` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/skills/pqc-plan/SKILL.md))
 - Measuring a hop: `pqc-inventory` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/skills/pqc-inventory/SKILL.md))
 - Narrow questions: `assess` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/SKILLS.md))

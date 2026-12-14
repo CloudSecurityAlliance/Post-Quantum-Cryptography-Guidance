@@ -31,39 +31,47 @@ Ask the person for the script's output, not for raw logs.
 check the fields:
     no negotiated-group field -> every handshake's group is unknown (never zero);
         say which field would answer, and stop the group count there
-    no offered-groups field -> "hybrid-capable but classical" can't be determined
+    no offered-groups field -> "eligible but classical" can't be determined
+    no connection identifier -> connections can't be counted; report requests only, labelled as such
 
-allowlist of known group names, each mapped to hybrid or classical
+allowlist of known group names, each kept by name and mapped to a category
     (for example X25519MLKEM768 -> hybrid; X25519, prime256v1 -> classical)
 
+population: connections with at least one logged request, at this terminator, in the period
 for each line:
     parse; if malformed: record (line number, reason); continue
     count each connection once, using the connection identifier, not once per request
     resumption = full or resumed, from the session-reused field
-    outcome = completed (a logged request means the handshake completed)
-    group = its allowlist category, or unknown
+    early data: if the log marks a request as sent before the handshake completed,
+        that connection's outcome is unknown
+    outcome = completed (a logged request after the handshake means it completed)
+    group = its allowlisted name, or unknown
+        (on a resumed handshake, a logged group may belong to the earlier session; treat it as
+         unknown unless the product documents otherwise)
     if the client offered a hybrid group enabled at the time and the group is classical:
-        count as hybrid-capable but classical (reason unknown)
+        count as eligible but classical (cause unknown without selection evidence)
 
 report:
     connections (the denominator), full handshakes, resumed handshakes, requests
-    group counts among full handshakes; resumed handshakes counted once, separately
+    group counts by name among full handshakes; resumed handshakes counted once, separately
     check: the counts add up to the denominator
-    failed handshakes: unknown, because they never reach an access log;
-        from an error log the person named, count failures by reason category only
+    failed handshakes: a separate population; they never reach an access log.
+        From an error log the person named, count failures by reason category only,
+        and don't add them to the access-log denominator unless coverage and deduplication are known
     suppression: in breakdowns by a client attribute, show counts below 5 as "<5",
-        and suppress a complementary cell or round the totals so it can't be worked out;
-        compare with saved reports so that overlapping periods don't reveal it either
+        and suppress a complementary cell or round the totals so it can't be worked out.
+        Check the report and the checkpoint together, and against earlier reports the person names;
+        if those aren't available, withhold detail that could reveal a count. Save only the released report
 print only the report format above
 ```
 
-A resumed handshake's protection depends on the handshake it resumes and on the resumption mode. Record its group if the log has it; otherwise it is `unknown`.
+A resumed handshake's protection depends on the handshake it resumes and on the resumption mode, so its group is `unknown` unless the log reliably records a fresh key exchange.
 
 Call a classical result a fallback only with evidence tying a failed hybrid attempt and a classical retry to the same client operation, such as a client-side trace. A failure followed by a classical connection from the same address is not enough: several clients can share an address.
 
 ## Platform notes
 
-- **nginx.** In the [SSL module](https://nginx.org/en/docs/http/ngx_http_ssl_module.html), `$ssl_curve` is the negotiated group (nginx 1.21.5 or later; the manual states which OpenSSL versions support it), and `$ssl_curves` is the list of groups the client offered (1.11.7 or later). Unknown groups appear in hexadecimal. `$ssl_session_reused` is `r` for a reused session and `.` otherwise, and `$ssl_protocol` is the protocol. The core module's `$connection` and `$connection_requests` identify the connection and count its requests; verify for your version. The [F5 NGINX post-quantum documentation](https://docs.f5.com/app-delivery/aws/quickstart/pqc/) gives a worked example; check it against your release.
+- **nginx.** In the [SSL module](https://nginx.org/en/docs/http/ngx_http_ssl_module.html), `$ssl_curve` is the negotiated group (nginx 1.21.5 or later, with OpenSSL 3.0 or later; otherwise it is empty), and `$ssl_curves` is the list of groups the client offered (1.11.7 or later, with OpenSSL 1.0.2 or later, and only for new sessions). `$ssl_early_data` marks TLS 1.3 early data sent before the handshake completed. Unknown groups appear in hexadecimal. `$ssl_session_reused` is `r` for a reused session and `.` otherwise, and `$ssl_protocol` is the protocol. The core module's `$connection` and `$connection_requests` identify the connection and count its requests; verify for your version. The [F5 NGINX post-quantum documentation](https://docs.f5.com/app-delivery/aws/quickstart/pqc/) gives a worked example; check it against your release.
 - **Other terminators** (cloud load balancers, CDNs, HAProxy, Envoy). Find out from the product's documentation whether it logs the negotiated group per handshake. If it doesn't, say so: the question can't be answered from its logs. Verify for your product and version.
 - Access logs count requests. Group requests into connections before counting handshakes.
 
@@ -71,9 +79,9 @@ Call a classical result a fallback only with evidence tying a failed hybrid atte
 
 A file in [`measurements/`](../templates/measurements/README.md) recording:
 - the period, source, terminator and denominator;
-- full and resumed handshakes by group;
+- full and resumed handshakes by group name;
 - the `unknown` share;
-- the hybrid-capable-but-classical count, if offers were logged;
+- the eligible-but-classical count, if offers were logged;
 - errors counted by reason;
 - what suppression was applied.
 

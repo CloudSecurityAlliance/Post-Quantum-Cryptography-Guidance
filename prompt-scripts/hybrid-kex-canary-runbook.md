@@ -28,17 +28,20 @@ It must never:
 ```
 prerequisites:
     product, version and TLS library support the hybrid group (from documentation; verify for your version)
-    save the exact current configuration for rollback
+    save the exact current configuration, for rollback
 baseline, before any change, over a stated period:
     handshake failures at the terminator (failures never reach access logs; use error logs or terminator metrics)
-    latency, negotiated groups (observed handshake negotiation)
+    latency and negotiated groups (observed handshake negotiation)
     client-side or representative path checks
-rollback test:
-    restore the exact saved configuration in staging and confirm behavior matches the baseline
-    success criterion stated in advance; the result is pending until a dated result is recorded
+proposed change:
+    the exact configuration change, and which groups and clients it affects
 staging (its own approval):
-    apply; test with modern, classical-only and older clients; compare with the baseline
-production canary (its own approval; requires a dated rollback result):
+    apply the proposed change; test modern, classical-only and older clients; compare with the baseline
+rollback test, in staging, as part of the approved staging procedure:
+    restore the exact saved configuration; confirm behavior matches the baseline
+    success criterion stated in advance; the test is pending until a dated passing result is recorded
+    re-apply the change in staging only if the staging approval covers it
+production canary (its own approval; only after a dated passing rollback result):
     a small share of traffic; watch handshake failures, latency, and breakage from larger handshakes
     run client-side and path checks; list paths with no observation as untested
 stop conditions (any one):
@@ -58,11 +61,12 @@ widen: only with a new approval, after the checks pass; repeat for each step
 
 ## Output
 
-A runbook file in the working folder, with these sections:
+A runbook file in the working folder. Its first line is `Format: 0.2.0`, and it has these sections:
 - prerequisites;
 - the saved configuration (where it is kept, not secrets);
 - baseline (period, measures);
-- rollback test (criterion, status, date);
+- the proposed change;
+- rollback test (criterion, status, date of the passing result);
 - each stage, with its approval status;
 - checks;
 - stop conditions;
@@ -73,7 +77,7 @@ Results go in [`measurements/`](../templates/measurements/README.md). Decisions 
 ## How to validate
 
 - The baseline is recorded before any change.
-- The rollback test is pending until a dated result exists, and production is blocked until then.
+- The rollback test exercises the proposed change in staging, and stays pending until a dated passing result exists; production is blocked until then.
 - Each stage has its own approval.
 - The stop conditions include client-side failures.
 - Paths with no observation are listed as untested.

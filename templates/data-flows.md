@@ -2,11 +2,20 @@ Format: 0.2.0
 
 # Data flows
 
-A flow takes the outcome of its weakest or least-known hop, and the urgency of the longest-lived data class it carries. Stored copies are tracked in `stored-copies.csv`, not here. Outcomes: fix now, move now, protect another way, already protected, unknown, accept for now.
+Each hop gets its own protection, evidence and outcome. A flow's outcome summarizes its hops: it takes the outcome of its weakest or least-known hop, and the urgency of the longest-lived data class it carries. A known plaintext or exposed hop stays recorded even when another hop is unknown. Stored copies are tracked in `stored-copies.csv`, not here. Outcomes: fix now, move now, protect another way, already protected, unknown, accept for now.
 
-| flow_id | data_class_ids | from | to | hops | observable_by | protection_per_hop | outcome | reason |
-|---|---|---|---|---|---|---|---|---|
-| F1 | D1 | customer browser | origin | browser→CDN; CDN→origin | internet path; CDN provider | hybrid observed 2026-12-14 (one endpoint); CDN→origin unknown | unknown | the CDN-to-origin hop is not measured |
+## Flows
+
+| flow_id | data_class_ids | from | to | outcome | reason |
+|---|---|---|---|---|---|
+| F1 | D1 | customer browser | origin | unknown | the CDN-to-origin hop is not measured |
+
+## Hops
+
+| flow_id | hop | observable_by | protection | evidence (basis, scope, date) | outcome | reason |
+|---|---|---|---|---|---|---|
+| F1 | browser→CDN | internet path | hybrid key exchange | observed, one endpoint, modern client, 2026-12-14 | already protected | hybrid observed with scope and date |
+| F1 | CDN→origin | CDN provider; internet path | unknown | not observable from outside | unknown | measure the origin connection, or get the CDN's documented setting |
 
 ```mermaid
 flowchart LR
