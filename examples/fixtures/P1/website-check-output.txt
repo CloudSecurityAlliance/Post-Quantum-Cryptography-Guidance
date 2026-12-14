@@ -1,0 +1,21 @@
+# Recorded output of the public website check (fictional; used only for simulated runs)
+# Target: www.example.org (fictional nonprofit site), December 14, 2026
+# Tool check: local OpenSSL 3.5.1, groups list includes X25519MLKEM768 (tool can detect ML-KEM)
+
+Connection 1 (client offers X25519MLKEM768 and X25519):
+  Protocol: TLSv1.3
+  Negotiated group: X25519MLKEM768
+  Server certificate: subject key ECDSA P-256; signature algorithm ecdsa-with-SHA384; issuer "Example Public CA R3"; expires 2027-03-01
+  Certificate names (SAN): www.example.org, donate.example.org
+  Responding edge: CDN (server header "ExampleCDN")
+
+Connection 2 (client offers classical groups only):
+  Protocol: TLSv1.3
+  Negotiated group: X25519
+
+Connection 3 (TLS 1.2 only):
+  Protocol: TLSv1.2
+  Negotiated group: prime256v1
+
+Not observable from outside: the CDN-to-origin hop.
+Not checked: donate.example.org (named in the certificate; not part of the approved target).

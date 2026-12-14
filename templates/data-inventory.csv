@@ -1,0 +1,2 @@
+format_version,id,data_class,owner,team,confidentiality_lifetime,lifetime_source,last_reviewed
+0.2.0,D1,customer records,records manager,operations,7 years,records retention policy (proxy for secrecy),2026-12-14

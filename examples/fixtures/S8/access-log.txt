@@ -1,0 +1,13 @@
+203.0.113.50 [14/Dec/2026:12:00:00 +0000] "GET /shop HTTP/1.1" 200 conn=401 reqs=1 proto=TLSv1.3 reused=. group=X25519
+203.0.113.50 [14/Dec/2026:12:00:00 +0000] "GET /shop/cart HTTP/1.1" 200 conn=401 reqs=2 proto=TLSv1.3 reused=. group=X25519
+203.0.113.51 [14/Dec/2026:12:00:01 +0000] "GET /shop HTTP/1.1" 200 conn=402 reqs=1 proto=TLSv1.3 reused=. group=X25519
+203.0.113.51 [14/Dec/2026:12:00:01 +0000] "GET /shop/cart HTTP/1.1" 200 conn=402 reqs=2 proto=TLSv1.3 reused=. group=X25519
+203.0.113.52 [14/Dec/2026:12:00:02 +0000] "GET /shop HTTP/1.1" 200 conn=403 reqs=1 proto=TLSv1.3 reused=. group=X25519
+203.0.113.53 [14/Dec/2026:12:00:03 +0000] "GET /shop HTTP/1.1" 200 conn=404 reqs=1 proto=TLSv1.3 reused=. group=X25519
+203.0.113.54 [14/Dec/2026:12:00:04 +0000] "GET /shop HTTP/1.1" 200 conn=405 reqs=1 proto=TLSv1.3 reused=. group=X25519
+203.0.113.55 [14/Dec/2026:12:00:05 +0000] "GET /shop HTTP/1.1" 200 conn=406 reqs=1 proto=TLSv1.3 reused=. group=X25519
+198.51.100.60 [14/Dec/2026:12:01:00 +0000] "GET /shop HTTP/1.1" 200 conn=407 reqs=1 proto=TLSv1.3 reused=. group=X25519MLKEM768
+198.51.100.61 [14/Dec/2026:12:01:01 +0000] "GET /shop HTTP/1.1" 200 conn=408 reqs=1 proto=TLSv1.3 reused=. group=X25519MLKEM768
+192.0.2.70 [14/Dec/2026:12:02:00 +0000] "GET /shop HTTP/1.1" 200 conn=409 reqs=1 proto=TLSv1.3 reused=r group=X25519
+192.0.2.71 [14/Dec/2026:12:02:01 +0000] "GET /shop HTTP/1.1" 200 conn=410 reqs=1 proto=TLSv1.3 reused=r group=X25519
+192.0.2.72 [14/Dec/2026:12:02:02 +0000] "GET /shop HTTP/1.1" 200 conn=411 reqs=1 proto=TLSv1.3 reused=r group=X25519
