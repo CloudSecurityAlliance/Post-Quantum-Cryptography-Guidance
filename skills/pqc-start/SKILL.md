@@ -32,7 +32,7 @@ Takes a person from a vague concern to a useful result: a brief they can hand ov
 
 **Narrow questions skip everything.** A specific question ("what's the ML-KEM-768 public key size?") goes to `assess` and gets a direct, sourced answer: no goal menu, no storage question, no inventory. Then offer to continue. "I want to learn" gets a plain explanation, also without intake.
 
-**Ask what they're trying to accomplish.** Ask: "What are you trying to accomplish, or what have you been asked to do?" Offer these suggestions, plus "something else":
+**Ask what they're trying to accomplish:** "What are you trying to accomplish, or what have you been asked to do?" Offer these suggestions, plus "something else":
 - "My boss saw the news. Are we affected?" (the brief, below)
 - "Is our provider handling this?"
 - "We need a transition plan."
@@ -60,7 +60,7 @@ Stay calm. Say what changed and what didn't, following the [current situation br
 - deadlines that might apply (law, regulator, contract, customer);
 - who runs their systems.
 
-Then write one page: what the news is, what it means for them, a labelled recommendation, alternatives, rough effort, what isn't known yet, and one next action, with the rules' justification. Never say they are affected, safe or "behind" without evidence. Route onward: a provider runs things → the provider questions; a plan is needed → `pqc-inventory`; long-lived confidential data → `pqc-data-exposure`.
+Then write one page: what the news is, what it means for them, a labelled recommendation, alternatives, rough effort, what isn't known yet, and one next action, with the rules' justification. Never say they are affected, safe or "behind" without evidence. Route onward: a provider runs things → `pqc-vendors`; a plan is needed → `pqc-inventory`; long-lived confidential data → `pqc-data-exposure`.
 
 Correct common confusions without condescension:
 - "Encryption is broken": strong symmetric encryption such as AES-256 isn't the main concern; a large enough future quantum computer would threaten today's public-key key exchange and signatures.
@@ -92,7 +92,9 @@ Once storage is approved: goal, level, reader and confirmed context in [`profile
 ## Other skills
 
 Use the installed skill if available (plugin names drop `pqc-`; `assess` is installed loose as `post-quantum-cryptography-guidance`). Otherwise fetch its raw URL; if you can't open links, ask the person to paste that file (for `assess`, `SKILLS.md`) and keep helping with what you have.
-- Narrow questions, depth on one service, provider questions, customer evidence, or checking a plan: `assess` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/SKILLS.md))
+- Narrow questions and depth on one service: `assess` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/SKILLS.md))
+- Providers and customer evidence: `pqc-vendors` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/skills/pqc-vendors/SKILL.md))
+- Checking someone's work: `pqc-validate` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/skills/pqc-validate/SKILL.md))
 - Inventory and measurement: `pqc-inventory` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/skills/pqc-inventory/SKILL.md))
 - Choosing where to start: `pqc-where-to-start` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/skills/pqc-where-to-start/SKILL.md))
 - Deadlines, owners, done, trials: `pqc-plan` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/skills/pqc-plan/SKILL.md))

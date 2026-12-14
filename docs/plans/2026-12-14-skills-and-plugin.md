@@ -29,6 +29,7 @@
   So PRs that implement those designs merge after Codex review (pending the maintainer's answer to the question below), and each PR says which design sections it implements. Anything a PR does that the designs don't cover goes to the maintainer as a specific question before that PR merges.
 - **The release and the marketplace listing.** The maintainer's standing rule is that the AI drives releases. But the charter records that "CSA authorized release 0.1.0", and a first marketplace listing for this plugin is hard to undo once public. So each goes to the maintainer as one specific question, with the gate status attached, before it happens (Task 15 Step 1; Task 16 Step 4). Codex reviews every PR, including the release PR.
 - **Codex disagreed with this reading** in its December 14 plan review: it wants a human decision on each reviewed skill change. The design author kept the reading above. The maintainer has said he does not review diffs, and his design decisions are on record. It has been put to the maintainer as a specific question, and it must be answered before PR B, the first PR that changes what the skill does, merges. Until then PRs A and D, which change no skill behavior, proceed.
+- **Answered (December 14, 2026).** The maintainer chose the reading above: the design approvals cover merging the PRs that change skill behavior, each after a read-only Codex review. The release and the first marketplace listing still each need their own yes.
 
 ## Global constraints
 

@@ -86,10 +86,50 @@ def split_front_matter(text: str) -> tuple[dict[str, str], str]:
         return {}, text
     meta = {}
     for line in text[3 + len(nl):end].splitlines():
-        if ":" in line:
+        if ":" in line and line[:1] not in (" ", "\t", "#"):
             key, _, value = line.partition(":")
             meta[key.strip()] = _unquote(value)
     return meta, text[end + len(close):]
+
+
+def plain_scalar_errors(text: str) -> list[str]:
+    """Top-level `name`/`description` keys that break the one-line convention.
+
+    Each must be a one-line value: no continuation lines (even after blank lines),
+    no block style, and, unless quoted, no ':' followed by a space or tab and no trailing ':'.
+    """
+    nl = "\r\n" if text.startswith("---\r\n") else "\n"
+    if not text.startswith("---" + nl):
+        return []
+    end = text.find(nl + "---" + nl, 3 + len(nl))
+    if end == -1:
+        return []
+    bad: list[str] = []
+    current = None  # the last name/description key seen, until the next top-level line
+    for line in text[3 + len(nl):end].splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        if line[:1] in (" ", "\t"):
+            if current and not line.lstrip().startswith("#") and current not in bad:
+                bad.append(current)
+            continue
+        current = None
+        m = re.match(r"(name|description)[ \t]*:(?:[ \t]+(.*))?$", line)
+        if not m:
+            continue
+        current = m.group(1)
+        raw = (m.group(2) or "").strip()
+        if raw[:1] in ("\"", "'"):
+            quoted = r'"(?:[^"\\]|\\.)*"' if raw[0] == '"' else r"'(?:[^']|'')*'"
+            if not re.fullmatch(quoted + r"(?:[ \t]+#.*)?", raw):
+                bad.append(current)
+            continue
+        value = re.split(r"[ \t]+#", raw, maxsplit=1)[0].strip()
+        if value[:1] in ("|", ">"):
+            bad.append(current)
+        elif value and (re.search(r":[ \t]", value) or value.endswith(":")):
+            bad.append(current)
+    return bad
 
 
 def shared_block(text: str) -> str | None:
@@ -272,6 +312,8 @@ def check(root: Path, layout: str = "repo", stage: str = "release", expected: di
             problems.append(f"{rel}: front matter name {meta.get('name')!r} does not match directory {f.parent.name!r}")
         if not 1 <= len(meta.get("description", "").strip()) <= 1024:
             problems.append(f"{rel}: description must be 1-1,024 characters")
+        for key in plain_scalar_errors(_read(f)):
+            problems.append(f"{rel}: front matter {key!r} must be one line, with ': ' only inside quotes")
 
     # Rule 3: assess parity, byte for byte after front matter (repo layout).
     if layout == "repo" and (root / "SKILLS.md").is_file():

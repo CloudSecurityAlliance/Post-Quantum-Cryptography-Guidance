@@ -13,6 +13,7 @@ Every prompt script states its purpose, what it reads and must never do, its inp
 | [public-website-check.md](public-website-check.md) | See what a public website negotiates, and record its certificate, hosting and CDN | `pqc-inventory` |
 | [observed-handshake-negotiation.md](observed-handshake-negotiation.md) | Count what clients negotiate, from logs the person points to | `pqc-inventory` |
 | [hybrid-kex-canary-runbook.md](hybrid-kex-canary-runbook.md) | Write a staged trial runbook for hybrid key exchange, with baseline, stop conditions and rollback | `pqc-plan` |
+| [certificate-inventory.md](certificate-inventory.md) | Turn a certificate export or store into inventory rows | `pqc-inventory` |
 
 Rules every generated script follows:
 - read-only;
