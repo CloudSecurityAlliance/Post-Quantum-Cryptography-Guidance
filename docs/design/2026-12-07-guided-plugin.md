@@ -2,6 +2,8 @@
 
 **Status:** approved by the maintainer, December 7, 2026 · **Date:** December 7, 2026 · **Issue:** #75 · **Related:** #66 (plugin release), #3 and #4 (skill behavior)
 
+**Amendment proposed** on December 14, 2026: [seven stories for three goals and three audiences](2026-12-14-stories-for-three-audiences.md) (#104). The maintainer approved the seven stories; the amendment's eight-skill split, new working files, new prompt scripts and build sequence are the design author's calls. Once it is merged, it takes precedence where the two differ. This design's first-release path, the public website check, is unchanged.
+
 Quotations marked "maintainer" are the project maintainer's words, verbatim, from the design conversation on December 7, 2026. Everything else is the design author's proposal unless it says otherwise.
 
 ## Why
