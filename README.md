@@ -114,6 +114,7 @@ Report problems through [GitHub issues](https://github.com/CloudSecurityAlliance
 |---|---|
 | [Migration evidence](data/README.md) · [Research watchlist](docs/research-watchlist.md) | Timeline, open questions and research opportunities |
 | [OS readiness directory](data/readiness/operating-systems.md) | Reusable vendor evidence for specific OS versions, cryptographic capabilities, defaults and limitations |
+| [Questions people are being asked](docs/questions-people-are-asked.md) | What leaders, boards, customers, insurers and vendors are asking after the December 2026 news |
 | [Practical guidance](docs/guidance.md) | Technical modernization, capabilities and validation |
 | [Business-aware modernization](docs/business-modernization.md) | Data lifetimes, client populations, timing and investment |
 | [Maturity and decision economics](docs/maturity.md) | Adapt assistance and compare options using evidence |
