@@ -93,10 +93,10 @@ def split_front_matter(text: str) -> tuple[dict[str, str], str]:
 
 
 def plain_scalar_errors(text: str) -> list[str]:
-    """Top-level `name`/`description` plain scalars YAML would reject.
+    """Top-level `name`/`description` keys that break the one-line convention.
 
-    A plain scalar, including its indented continuation lines, can't contain ':' followed by a space or tab,
-    or end a line with ':'. Quoted, block, flow and anchor/tag values are skipped.
+    Each must be a one-line value: no continuation lines (even after blank lines),
+    no block style, and, unless quoted, no ':' followed by a space or tab and no trailing ':'.
     """
     nl = "\r\n" if text.startswith("---\r\n") else "\n"
     if not text.startswith("---" + nl):
@@ -104,27 +104,24 @@ def plain_scalar_errors(text: str) -> list[str]:
     end = text.find(nl + "---" + nl, 3 + len(nl))
     if end == -1:
         return []
-
-    def broken(value: str) -> bool:
-        value = re.split(r"[ \t]+#", value, maxsplit=1)[0].strip()
-        return bool(re.search(r":[ \t]", value)) or value.endswith(":")
-
     bad: list[str] = []
-    current = None  # key whose plain scalar may continue on indented lines
+    current = None  # the last name/description key seen, until the next top-level line
     for line in text[3 + len(nl):end].splitlines():
-        if current and line[:1] in (" ", "\t"):
-            if line.strip() and not line.lstrip().startswith("#") and broken(line) and current not in bad:
+        if not line.strip():
+            continue
+        if line[:1] in (" ", "\t"):
+            if current and not line.lstrip().startswith("#") and current not in bad:
                 bad.append(current)
             continue
         current = None
         m = re.match(r"(name|description)[ \t]*:(?:[ \t]+(.*))?$", line)
         if not m:
             continue
-        value = (m.group(2) or "").strip()
-        if value[:1] and value[0] in "\"'[{|>&*!#":
-            continue
         current = m.group(1)
-        if value and broken(value):
+        value = re.split(r"[ \t]+#", (m.group(2) or "").strip(), maxsplit=1)[0].strip()
+        if value[:1] in ("|", ">"):
+            bad.append(current)
+        elif value and value[0] not in "\"'" and (re.search(r":[ \t]", value) or value.endswith(":")):
             bad.append(current)
     return bad
 
@@ -310,7 +307,7 @@ def check(root: Path, layout: str = "repo", stage: str = "release", expected: di
         if not 1 <= len(meta.get("description", "").strip()) <= 1024:
             problems.append(f"{rel}: description must be 1-1,024 characters")
         for key in plain_scalar_errors(_read(f)):
-            problems.append(f"{rel}: front matter {key!r} is unquoted and contains ': '; quote it")
+            problems.append(f"{rel}: front matter {key!r} must be one line, with ': ' only inside quotes")
 
     # Rule 3: assess parity, byte for byte after front matter (repo layout).
     if layout == "repo" and (root / "SKILLS.md").is_file():

@@ -474,18 +474,32 @@ class TestRoundC(CheckerTestCase):
     def test_colon_rule_cases(self):
         def fm(lines):
             return "---\n" + "\n".join(lines) + "\n---\nbody\n"
-        self.assertEqual(cs.plain_scalar_errors(fm(["name: x", "description: a:\tb"])), ["description"])
-        self.assertEqual(cs.plain_scalar_errors(fm(["name: x", "description: ends with:"])), ["description"])
-        self.assertEqual(cs.plain_scalar_errors(fm(["name: x", "# release: note: retained", "description: ok"])), [])
-        self.assertEqual(cs.plain_scalar_errors(fm(["name: x", "metadata: {owner: CSA}", "description: ok"])), [])
-        self.assertEqual(cs.plain_scalar_errors(fm(["name: x", 'description: "first line:', '  second: part"'])), [])
-        self.assertEqual(cs.plain_scalar_errors(fm(["name: x", "description: see http://example.org/a"])), [])
-        self.assertEqual(cs.plain_scalar_errors(fm(["name: x", "description : Use when checked: returns findings."])), ["description"])
-        self.assertEqual(cs.plain_scalar_errors(fm(["name: x", "description: Use when asked", "  vendors: verify the report."])), ["description"])
-        self.assertEqual(cs.plain_scalar_errors(fm(["name: x", "description:", "  Use when asked", "  vendors: verify."])), ["description"])
-        self.assertEqual(cs.plain_scalar_errors(fm(["name: x", "description: Use when asked", "  about vendors and reports."])), [])
-        self.assertEqual(cs.plain_scalar_errors(fm(["name: x", "description: >", "  Use when checked: returns findings."])), [])
+        bad = ["description"]
+        for lines, want in [
+            (["name: x", "description: a:\tb"], bad),
+            (["name: x", "description: ends with:"], bad),
+            (["name: x", "description : Use when checked: returns findings."], bad),
+            (["name: x", "description: Use when asked", "  vendors: verify the report."], bad),
+            (["name: x", "description: Use when asked", "", "  vendors: verify the report."], bad),
+            (["name: x", "description: Use when asked", "  about vendors and reports."], bad),
+            (["name: x", "description:", '  "Use when asked: verify the report."'], bad),
+            (["name: x", "description: >", "  Use when checked."], bad),
+            (["name: x", 'description: "first line:', '  second: part"'], bad),
+            (["name: x", "# release: note: retained", "description: ok"], []),
+            (["name: x", "metadata: {owner: CSA}", "description: ok"], []),
+            (["name: x", "description: see http://example.org/a"], []),
+            (["name: x", 'description: "Use when checked: returns findings."'], []),
+            (["name: x", "description: 'Use when checked: returns findings.'  # note"], []),
+        ]:
+            with self.subTest(lines=lines):
+                self.assertEqual(cs.plain_scalar_errors(fm(lines)), want)
 
+    def test_multiline_description_fails_full_check(self):
+        t = tree_c()
+        t["skills/pqc-start/SKILL.md"] = skill("pqc-start").replace(
+            "description: Use when testing the checker.", "description: Use when testing\n\n  the checker: twice."
+        )
+        self.assertOneProblemNaming(self.run_check(t), "skills/pqc-start/SKILL.md")
 
 class TestHelpers(unittest.TestCase):
     def test_split_front_matter(self):
