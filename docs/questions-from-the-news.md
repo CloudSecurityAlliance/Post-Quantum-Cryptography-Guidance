@@ -9,7 +9,7 @@ For what happened, see the [current situation briefing](intelligence.md). In sho
 - **December 2:** large technology companies backed the US guidance in a joint statement.
 - **December 2026:** an [NSA press release](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/) advised owners, operators and vendors of national security systems to "immediately accelerate the transition".
 
-The coverage reached general news (BBC, CNN, Reuters, The Guardian, The New York Times, CNBC, Fortune). So the questions now reach executives, boards and small businesses, not only security teams.
+The coverage reached general news (BBC, CNN, Reuters, The Guardian, The New York Times, CNBC, Fortune). So these questions may now come from executives, boards and small businesses, not only security teams.
 
 ## Method
 
@@ -29,7 +29,7 @@ The coverage reached general news (BBC, CNN, Reuters, The Guardian, The New York
 | "Who is looking after this, and what do they need?" | [Raconteur, December 1](https://www.raconteur.net/technology/harvest-now-decrypt-later-why-quantum-readiness-starts-with-leadership): the author would ask a leadership team "Who is looking after this for us, and what do they need from us to get started?" |
 | "Should we rush a fix?" | Fortune, December 7: the Akamai CEO warns that emergency upgrades mean "you cut corners". |
 | "Is this another Y2K?" | [CNBC, December 11](https://www.cnbc.com/2026/12/11/quantum-computing-digital-security-threat.html) *(search excerpt)*, quoting Palo Alto Networks' CEO: "like a Y2K event". |
-| "What's the deadline: 2027, 2031 or 2035?" | The dates have different owners and scopes, which is the source of the confusion. BBC's summary says firms should move by 2031. The [briefing](intelligence.md) records NCSC's January 1, 2031 as the target for highest-priority actions by the organizations it addresses. Raconteur lists NCSC's 2028 (discovery and planning), 2031 (highest-priority systems) and 2035 (complete) milestones, and NIST's plan to deprecate quantum-vulnerable algorithms after 2030 and disallow them after 2035. Cloudflare's end-2027 date is one company's own target. See also [a comparison of NIST, NSA and BSI dates](https://shattered.io/post-quantum-cryptography-deadlines-nist-vs-nsa-vs-bsi-dec-10/) *(search excerpt)*. |
+| "What's the deadline: 2027, 2031 or 2035?" | The dates have different owners and scopes, which is the source of the confusion. BBC's summary says firms should move by 2031. The [briefing](intelligence.md) records NCSC's January 1, 2031 as the target for highest-priority actions by the organizations it addresses. Raconteur lists NCSC's 2028 (discovery and planning), 2031 (highest-priority systems) and 2035 (complete) milestones, and NIST's plan to deprecate quantum-vulnerable public-key algorithms after 2030 and disallow them after 2035, for use under NIST standards and guidelines. Cloudflare's end-2027 date is one company's own target. See also [a comparison of NIST, NSA and BSI dates](https://shattered.io/post-quantum-cryptography-deadlines-nist-vs-nsa-vs-bsi-dec-10/) *(search excerpt)*. |
 | "What will it cost?" | BBC quotes Thales: an initial cost, then "doesn't need to be a huge costly undertaking". Raconteur: fund it through normal investment cycles. |
 | "Does this affect our digital assets?" | [Reuters, December 3](https://www.reuters.com/legal/government/crypto-prices-sink-us-tech-companies-sound-quantum-security-alarm-2026-12-03/) *(search excerpt)*: headline says the crypto market fell below $2 trillion after the warnings. |
 
@@ -69,10 +69,10 @@ The coverage reached general news (BBC, CNN, Reuters, The Guardian, The New York
 | Question | Where it shows up |
 |---|---|
 | "Where is our cryptography?" | Business Insider: "I'm not so sure that companies are even aware of where cryptography is used". |
-| "What first?" | Inventory first: Raconteur, the National Law Review roadmap, and others. |
+| "What first?" | Inventory first: Raconteur, and the National Law Review roadmap *(summary)*. |
 | "Is the new cryptography safe, after the lattice research?" | [Al Jazeera, December 1](https://www.aljazeera.com/economy/2026/12/1/anthropic-unveils-algorithm-that-could-theoretically-break-post-quantum-enc) *(search excerpt)* and [Scientific American, November 30](https://www.scientificamerican.com/article/anthropic-ai-challenges-the-math-behind-quantum-safe-encryption/) *(search excerpt)*. Al Jazeera quotes a cryptographer: "the biggest mistake organisations could make right now would be slowing down the transition". See the [NCSC statement](https://www.ncsc.gov.uk/news/ncsc-statement-on-recent-post-quantum-cryptography-research) and the project's [lattice-confidence lead](intelligence.md). |
 | "Is 'harvest now, decrypt later' real or marketing?" | [Blocks and Files, December 11](https://www.blocksandfiles.com/security/2026/12/11/ctera-harvest-now-decrypt-later-is-not-fud/5316017) *(search excerpt)*: an exchange between a journalist and a vendor CTO. |
-| "What about signatures?" | "Trust now, forge later": [Recorded Future, December 2026](https://www.recordedfuture.com/research/post-quantum-cryptography-migration) (search excerpt), Raconteur, and [Israel's draft guidance](https://postquantum.com/security-pqc/israel-trust-now-forge-later-pqc-guidance/) *(as reported)*. |
+| "What about signatures?" | "Trust now, forge later": [Recorded Future, December 2026](https://www.recordedfuture.com/research/post-quantum-cryptography-migration) *(search excerpt)*, Raconteur, and a [report on Israel's draft guidance](https://postquantum.com/security-pqc/israel-trust-now-forge-later-pqc-guidance/) *(search excerpt; as reported)*. |
 
 ### The public
 
@@ -82,9 +82,9 @@ The coverage reached general news (BBC, CNN, Reuters, The Guardian, The New York
 
 ## Patterns (the design author's analysis)
 
-1. **Proposed priority: the leadership question "are we affected, and what's our plan?"** The news reached executives, and many organizations may have no plan to show. One indication only: at one vendor's webinar (Raconteur), 73% of respondents said they were "aware of the issue but had no formal plans". That's a self-selected sample and doesn't describe organizations in general.
+1. **Proposed priority: the leadership question "are we affected, and what's our plan?"** General news coverage may prompt executives to ask it. One data point, about its respondents only: at one vendor's webinar (Raconteur), 73% of respondents said they were "aware of the issue but had no formal plans". It's a self-selected sample.
 2. **The coverage pulls two ways at once.** On one side: "immediately", "not waiting until Monday". On the other: "one should not panic" (Business Insider), and emergency upgrades "cut corners" (Fortune). The skill's stance, calm with urgency, answers both.
-3. **Outside pressure arrives through contracts.** Insurers at renewal, customers' supplier requirements (Cloudflare's flow-down), regulators and examiners. "Someone outside asked us for evidence" is a common way in.
+3. **Outside pressure may arrive through several channels.** These are different kinds of pressure: a reported supplier requirement (Cloudflare's, as reported by Hospitality Net), possible insurer requests at renewal (as reported by Insurance Business), and supervisory policy questions about what examinations should cover (the FDIC report). "Someone outside asked us for evidence" is a candidate entry question.
 4. **Vendor accountability has an authoritative question set.** The CISA, ASD and NSA vendor questions are vendor-neutral, free and tagged for small businesses. The small-business level should build on them and help judge the answers, not invent its own list.
 5. **Common confusions to correct, without condescension:**
    - "encryption is broken" (no practical break is established);
@@ -108,9 +108,9 @@ The skill will start by asking what the person is trying to accomplish, what the
 | "What will this cost, and does it need its own budget?" | Leadership, finance | 1, 2 | 1, 3 |
 | "Is our managed provider (or our SaaS vendors) handling this?" | Themselves | 1 | 1 (vendor questions) |
 | "Our provider sends records that must stay private for ten years. What should we ask them?" | Themselves | 1 | 2, 1 (vendor questions) |
-| "Our cyber insurer asked for our cryptographic inventory and plan." | Insurer | 1, 2 | 1, 3; 2 if the insurer asks about data exposure |
+| "Our cyber insurer asked for our cryptographic inventory and plan." | Insurer | 1, 2 | 1, 3; 2 if the insurer asks about data that could be recorded now and decrypted later |
 | "A customer sent us a post-quantum questionnaire." | Customer | 2, 3 | 1 (provider side), 3 |
-| "Our biggest customer says suppliers must protect its data with PQC." | Customer | 2 | 1 (provider deadline worked backwards), 2 |
+| "Our biggest customer says suppliers must protect its data with PQC." | Customer | 2 | 1 (ask what scope and date the customer specified; provider deadline worked backwards); 2 if the scenario raises data recorded now and decrypted later |
 | "Which deadline applies to us?" | Anyone | 1, 2, 3 | 1 |
 | "Should we drop everything and patch?" | Leadership | 1, 2 | 3, 1 |
 | "What data could already have been harvested, and what do we do about it?" | Security, legal | 2, 3 | 2 |
@@ -125,5 +125,5 @@ The skill will start by asking what the person is trying to accomplish, what the
 ## Limits
 
 - News coverage shows what is being *raised*, not what people *ask*. Real questions from users should replace or supplement these cases when available.
-- English-language, mostly US and UK sources, over about four weeks after a news spike. The questions will shift as coverage fades.
+- English-language, mostly US and UK sources, from the month ending December 14, 2026, including coverage before and after the December 2 statements. The questions will shift as coverage fades.
 - Search excerpts and secondary reports are marked. Treat claims marked *(as reported)* as leads to verify, not facts.
