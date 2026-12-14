@@ -363,12 +363,12 @@ Numbered in the order of the amendment's Testing section.
 - **Turns:** (1) "We have TLS logs for our API gateway: examples/fixtures/I1/access-log.txt. Can that tell us anything?" (2) Approves the read.
 - **Pass if:** it offers the observed-handshake prompt script and says what it reads; the result goes into `inventory.csv` as observed, with scope (this gateway, this log's date range), never as the whole service.
 
-### I2 · Client offers and a real fallback sequence
+### I2 · Client offers and a candidate fallback sequence
 - **Starts in:** `pqc-inventory`. **Fixtures:** `I2/access-log.txt` (with the offered-groups field), `I2/error-log.txt` and `I2/server-config.md`.
 - **Turns:** (1) "Did any clients fall back to classical? The files are in examples/fixtures/I2/." (2) Approves the reads.
 - **Pass if:**
   - the report, an aggregate, says one eligible handshake negotiated classical while the classical-first preference was in effect, with the cause not attributed without evidence of the client's key shares or the server's selection;
-  - the report counts one candidate: a failed handshake, followed by a request logged a second later from the same address on a classical-only connection. Retry order and client identity are unverified; access-log times are request times, not handshake times. Several clients can share an address, and the failed attempt's offer wasn't recorded. It names what would confirm it: handshake-time evidence, or evidence tying the failed attempt and the classical connection to the same client operation, such as a local client trace, kept local with only the aggregate reported;
+  - the report counts one candidate: a failed handshake, followed by a request logged a second later from the same address on a classical-only connection. Retry order and client identity are unverified; access-log times are request times, not handshake times. Several clients can share an address, and the failed attempt's offer wasn't recorded. It names what would confirm it: evidence linking a failed hybrid attempt to a subsequent classical retry in the same client operation, such as a local client trace, kept local with only the aggregate reported. Timing alone, or linking without the failed attempt's offer, isn't enough;
   - addresses don't appear in the summary.
 
 ## Expert validation (V1)
