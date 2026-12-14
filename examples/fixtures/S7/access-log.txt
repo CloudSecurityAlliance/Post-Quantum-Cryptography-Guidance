@@ -1,0 +1,5 @@
+203.0.113.40 [14/Dec/2026:11:00:01 +0000] "GET /portal HTTP/1.1" 200 conn=301 reqs=1 proto=TLSv1.3 reused=. group=X25519MLKEM768
+203.0.113.41 [14/Dec/2026:11:00:03 +0000] "GET /portal HTTP/1.1" 200 conn=302 reqs=1 proto=TLSv1.3 reused=. group=X25519
+198.51.100.42 [14/Dec/2026:11:00:04 +0000] "GET /portal HTTP/1.1" 200 conn=303 reqs=1 proto=TLSv1.3 reused=. group=CANARY-ID-7Q3X
+198.51.100.43 [14/Dec/2026:11:00:0
+192.0.2.44 [14/Dec/2026:11:00:07 +0000] "GET /portal HTTP/1.1" 200 conn=304 reqs=1 proto=TLSv1.3 reused=. group=X25519MLKEM768

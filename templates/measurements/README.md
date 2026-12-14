@@ -2,8 +2,8 @@ Format: 0.2.0
 
 # Measurements
 
-One file per measurement, aggregate results only, never raw log lines or client identifiers. Each file states:
-- the period and the source (which server or log, which fields);
-- the denominator (full handshakes, with resumed sessions counted once and separately);
-- the unknown share, reported as `unknown`, never as zero;
-- which small counts were suppressed, and how totals were kept from revealing them.
+One file per measurement, with aggregate results only: never raw log lines or client identifiers. Each file states:
+- **Period and source:** which server or log, which fields, and which fields were missing.
+- **Population and denominator.** Count TLS connections, not requests. Split them into full handshakes and resumed sessions, each counted once. Then break full handshakes down by negotiated group. Every breakdown adds up to its denominator. Example: 13 requests on 11 connections, of which 8 are full handshakes (6 X25519, 2 X25519MLKEM768) and 3 are resumed.
+- **Unknowns:** reported as `unknown`, never as zero, with their share of the denominator.
+- **Suppression.** Any count below 5 is shown as `<5`. When a total would let a suppressed count be worked out by subtraction, suppress a second cell or round the totals. Check new reports against reports already saved, so differences between them don't reveal a suppressed count.

@@ -22,7 +22,7 @@ The skills keep their work in these files, in a location the person chooses. Eac
 ## Conventions
 
 - **Format version.** Every file carries format `0.2.0`: a `format_version` column on every CSV row, and a `Format: 0.2.0` first line in every Markdown file. A later release that changes a format says how to convert.
-- **Stable IDs and owners.** Every row has an ID that never changes and an owning team. When two updates to the same row disagree, the skill shows both and asks the owner; it never picks one silently.
+- **Stable IDs and owners.** Every row has an ID that never changes. Inventory and data-class rows name an owner and a team. A stored copy inherits the owner of its data class. A flow is owned by the owner of the longest-lived data class it carries, unless the flow records a different owner. When two updates to the same row disagree, the skill shows both and asks the owner; it never picks one silently.
 - **Evidence.** Configured, documented and observed are kept apart. Observations carry scope and date. `evidence_basis` and `confidence` follow the [confidence framework](../references/confidence-framework.md).
 - **Unknown is a value.** Write `unknown` rather than leaving a cell empty when something hasn't been found out yet.
 - **Privacy.** These files hold sensitive information about your systems. Keep them in storage your organization approves, never in a public repository. Until approval is confirmed, use aliases such as `web-frontend-1`. The example rows are fictional.
@@ -31,16 +31,18 @@ The skills keep their work in these files, in a location the person chooses. Eac
 
 The inventory can be exchanged with tools that read or write a CycloneDX cryptography bill of materials (CBOM). Field names below are from the [CycloneDX 1.7 JSON reference](https://cyclonedx.org/docs/1.7/json/), read December 14, 2026. CBOM describes cryptographic assets; most of this inventory's columns describe status, ownership and decisions, which have no CBOM field. Those can travel as CycloneDX `properties` (name-value pairs) if needed.
 
+Each inventory row is an observation about an asset, so it maps to two things: the cryptographic asset (a CycloneDX component) and the local facts about it (CycloneDX `properties`). A mapping marked *conditional* applies only to some rows.
+
 | Inventory column | CycloneDX 1.7 |
 |---|---|
-| `id` | component `bom-ref` |
-| `service_id`, `system` | no equivalent in `cryptoProperties`; a top-level `services` entry or component `name` can carry it |
-| `crypto_function` | `cryptoProperties.assetType` (algorithm, certificate, protocol, related crypto material) and `algorithmProperties.cryptoFunctions` (for example `encapsulate`/`decapsulate` for key establishment, `sign`/`verify` for signatures) |
-| `protocol` | `protocolProperties.type` (for example `tls`, `ssh`, `ipsec`) and `protocolProperties.version` |
-| `configured_status` (groups) | `protocolProperties.cipherSuites[].tlsGroups` lists groups; CBOM has no field for whether a group is available, enabled, preferred or enforced |
-| algorithm details | `algorithmProperties.primitive`, `parameterSetIdentifier`, `nistQuantumSecurityLevel` |
-| certificate details | `certificateProperties.subjectName`, `issuerName`, `notValidAfter`, `signatureAlgorithmRef`, `subjectPublicKeyRef` |
+| `format_version` | no equivalent; record it in the BOM's `metadata.properties` |
+| `id` | no equivalent. It identifies an observation, not an asset; carry it in `properties`. Give each asset its own component `bom-ref` |
+| `service_id`, `system` | a top-level `services` entry, linked to the asset components through `dependencies` |
+| `crypto_function` | *conditional:* `cryptoProperties.assetType` gives the kind of asset (algorithm, certificate, protocol, related crypto material). For an algorithm, `algorithmProperties.cryptoFunctions` lists operations such as `encapsulate`/`decapsulate` or `sign`/`verify`. Neither is this column's value directly |
+| `protocol` | *conditional, protocol assets:* `protocolProperties.type` (for example `tls`, `ssh`, `ipsec`) and `protocolProperties.version` |
+| configured groups | *conditional, TLS:* `protocolProperties.cipherSuites[].tlsGroups` holds group names. Whether a group is available, enabled, preferred or enforced (`configured_status`) has no field; use `properties` |
+| algorithm details | *conditional, algorithm assets:* `algorithmProperties.primitive`, `parameterSetIdentifier`, `nistQuantumSecurityLevel` |
+| certificate details | *conditional, certificate assets:* `certificateProperties.subjectName`, `issuerName`, `notValidAfter`, and `relatedCryptographicAssets` for the signature algorithm and public key (the older `signatureAlgorithmRef` and `subjectPublicKeyRef` are deprecated in 1.7) |
 | `product_version` | a separate component for the library or product, with `name` and `version`, linked through `dependencies` |
-| `observed_status`, `observation_scope`, `evidence_date` | no equivalent |
-| `evidence_basis`, `confidence` | no equivalent. CycloneDX's `evidence.identity.confidence` is about how sure a tool is of a component's identity, not of its cryptographic status |
-| `owner`, `team`, `business_function`, `criticality`, `confidentiality_lifetime`, `authenticity_lifetime`, `terminates_at`, `counterparties`, `upgrade_control`, `flow_ids`, `next_step`, `exception`, `last_reviewed` | no equivalent |
+| `evidence`, `evidence_basis`, `confidence`, `evidence_date`, `observed_status`, `observation_scope` | no equivalent; use `properties`. CycloneDX's `evidence.identity.confidence` is about how sure a tool is of a component's identity, not of its cryptographic status |
+| `owner`, `team`, `business_function`, `criticality`, `confidentiality_lifetime`, `authenticity_lifetime`, `terminates_at`, `counterparties`, `upgrade_control`, `flow_ids`, `next_step`, `exception`, `last_reviewed` | no equivalent; use `properties` if they must travel |

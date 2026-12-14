@@ -161,7 +161,7 @@ class TestRules(CheckerTestCase):
         self.assertOneProblemNaming(self.run_check(t), "skills/pqc-vendors/SKILL.md")
 
     def test_relative_links_resolve(self):
-        ok = "[t](../../templates/README.md) [a](#anchor) [u](https://example.org/x)"
+        ok = "## Anchor\n\n[t](../../templates/README.md) [a](#anchor) [u](https://example.org/x)"
         t = tree_c()
         t["skills/pqc-start/SKILL.md"] = skill("pqc-start", ok)
         self.assertEqual(self.run_check(t), [])
@@ -211,6 +211,122 @@ class TestRules(CheckerTestCase):
         self.assertOneProblemNaming(
             self.run_check(bad, stage="release", layout="plugin"), "skills/start/SKILL.md"
         )
+
+
+class TestHardening(CheckerTestCase):
+    def test_crlf_drift_in_packaged_copy(self):
+        t = tree_c()
+        t[PACKAGED] = front("post-quantum-cryptography-guidance") + LEGACY_B.replace("\n", "\r\n")
+        self.assertTrue(any(PACKAGED in p for p in self.run_check(t)))
+
+    def test_duplicate_or_empty_block(self):
+        t = tree_c()
+        t["skills/pqc-start/SKILL.md"] = skill("pqc-start", SHARED)
+        self.assertOneProblemNaming(self.run_check(t), "skills/pqc-start/SKILL.md")
+        self.assertIsNone(cs.shared_block(f"{cs.MARK_BEGIN}\n\n{cs.MARK_END}\n"))
+        self.assertIsNone(cs.shared_block(f"text {cs.MARK_BEGIN} inline\nx\n{cs.MARK_END}\n"))
+
+    def test_release_line_must_stand_alone(self):
+        t = tree_c()
+        body = skill("pqc-vendors").replace(f"{cs.RELEASE_LINE}\n", f"See {cs.RELEASE_LINE} notes.\n")
+        t["skills/pqc-vendors/SKILL.md"] = body
+        self.assertOneProblemNaming(self.run_check(t), "skills/pqc-vendors/SKILL.md")
+        t["skills/pqc-vendors/SKILL.md"] = skill("pqc-vendors").replace(
+            f"{cs.RELEASE_LINE}\n", f"*{cs.RELEASE_LINE}*\n"
+        )
+        self.assertEqual(self.run_check(t), [])
+        fm_only = front("pqc-vendors").replace("---\n", f"---\nrelease: {cs.RELEASE_LINE}\n", 1)
+        t["skills/pqc-vendors/SKILL.md"] = fm_only + f"# x\n\n{SHARED}\n"
+        self.assertOneProblemNaming(self.run_check(t), "skills/pqc-vendors/SKILL.md")
+
+    def test_fenced_or_reordered_headings_fail(self):
+        good = "".join(f"## {h}\n\nText.\n\n" for h in cs.REQUIRED_HEADINGS)
+        t = tree_c()
+        t["prompt-scripts/check.md"] = "# Check\n\n```\n" + good + "```\n"
+        self.assertOneProblemNaming(self.run_check(t), "prompt-scripts/check.md")
+        rev = "".join(f"## {h}\n\nText.\n\n" for h in reversed(cs.REQUIRED_HEADINGS))
+        t["prompt-scripts/check.md"] = "# Check\n\n" + rev
+        self.assertOneProblemNaming(self.run_check(t), "prompt-scripts/check.md")
+
+    def test_link_forms(self):
+        t = tree_c()
+        t["templates/file (draft).md"] = "# Draft\n"
+        t["skills/pqc-start/SKILL.md"] = skill(
+            "pqc-start",
+            "[a](<../../templates/README.md>) [b](../../templates/file (draft).md) "
+            "[c](../../templates/README.md 'title') `[d](../../templates/nope.md)`\n"
+            "```\n[e](../../templates/nope.md)\n```\n",
+        )
+        self.assertEqual(self.run_check(t), [])
+        for bad in (
+            "[x](../../templates/nope.md 'title')",
+            "[x][missing]",
+            "[x](../../templates/README.md#no-such-heading)",
+        ):
+            t["skills/pqc-start/SKILL.md"] = skill("pqc-start", bad)
+            self.assertOneProblemNaming(self.run_check(t), "skills/pqc-start/SKILL.md")
+
+    def test_reference_definition_checked(self):
+        t = tree_c()
+        t["skills/pqc-start/SKILL.md"] = skill("pqc-start", "[x][tpl]\n\n[tpl]: ../../templates/nope.md\n")
+        self.assertOneProblemNaming(self.run_check(t), "skills/pqc-start/SKILL.md")
+
+    def test_relative_link_must_stay_in_bundled_dirs(self):
+        t = tree_c()
+        t["docs/guide.md"] = "# Guide\n"
+        t["skills/pqc-start/SKILL.md"] = skill("pqc-start", "[g](../../docs/guide.md)")
+        self.assertOneProblemNaming(self.run_check(t), "skills/pqc-start/SKILL.md")
+
+    def test_legacy_exception_only_for_v010_at_stage_a(self):
+        t = tree_a()
+        t["SKILLS.md"] = LEGACY_A + f"[m]({PIN}/main/missing.md)\n"
+        t[PACKAGED] = front("post-quantum-cryptography-guidance") + t["SKILLS.md"]
+        problems = self.run_check(t, stage="A")
+        self.assertTrue(problems and all("main" in p for p in problems), problems)
+
+    def test_pin_traversal_and_blob_links_fail(self):
+        t = tree_c()
+        t["skills/pqc-start/SKILL.md"] = skill("pqc-start", f"[r]({PIN}/v0.2.0/../../etc/hosts)")
+        self.assertOneProblemNaming(self.run_check(t), "skills/pqc-start/SKILL.md")
+        blob = "https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/v0.2.0/templates/README.md"
+        t["skills/pqc-start/SKILL.md"] = skill("pqc-start", f"[b]({blob})")
+        self.assertOneProblemNaming(self.run_check(t), "skills/pqc-start/SKILL.md")
+
+    def test_quoted_empty_description_fails(self):
+        t = tree_c()
+        t["skills/pqc-start/SKILL.md"] = skill("pqc-start").replace(
+            "description: Use when testing the checker.", 'description: ""'
+        )
+        self.assertOneProblemNaming(self.run_check(t), "skills/pqc-start/SKILL.md")
+        t["skills/pqc-start/SKILL.md"] = skill("pqc-start").replace("name: pqc-start", 'name: "pqc-start"')
+        self.assertEqual(self.run_check(t), [])
+
+    def test_budget_boundaries(self):
+        t = tree_c()
+        base = cs.word_count(skill("pqc-start"))
+        t["skills/pqc-start/SKILL.md"] = skill("pqc-start", "w " * (cs.BUDGETS["skill"] - base))
+        self.assertEqual(self.run_check(t), [])
+        t["skills/pqc-start/SKILL.md"] = skill("pqc-start", "w " * (cs.BUDGETS["skill"] - base + 1))
+        self.assertOneProblemNaming(self.run_check(t), "skills/pqc-start/SKILL.md")
+        t = tree_c()
+        t["SKILLS.md"] = LEGACY_B + "w " * cs.BUDGETS["assess"]
+        t[PACKAGED] = front("post-quantum-cryptography-guidance") + t["SKILLS.md"]
+        problems = self.run_check(t)
+        self.assertTrue(any("SKILLS.md" in p and "budget" in p for p in problems), problems)
+
+    def test_plugin_only_release_and_missing_root(self):
+        with self.assertRaises(ValueError):
+            cs.check(Path("."), layout="plugin", stage="A", expected=EXPECTED)
+        self.assertTrue(cs.check(Path("/nonexistent-root-for-test"), expected=EXPECTED))
+
+    def test_shipped_manifest_c_fails_release(self):
+        shipped = cs.json.loads((Path(cs.__file__).parent / "expected_files.json").read_text())
+        t = tree_c()
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            write(root, t)
+            problems = cs.check(root, stage="release", expected=shipped)
+        self.assertTrue(any("skills/build_plugin.py" in p for p in problems))
 
 
 class TestHelpers(unittest.TestCase):

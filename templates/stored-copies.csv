@@ -1,3 +1,3 @@
 format_version,id,data_class_id,location,kind,key_protection_evidence,evidence_basis,next_step,last_reviewed
-0.2.0,SC1,D1,primary database (region A),primary,KMS key policy reviewed 2026-12-10,documented,none until the review date,2026-12-14
+0.2.0,SC1,D1,primary database (region A),primary,KMS key metadata: data key wrapped by an ML-KEM-1024 key-encryption key (checked 2026-12-10),documented,re-check key metadata on 2027-06-10,2026-12-14
 0.2.0,SC2,D1,nightly backup (backup provider),backup,unknown,unknown,ask the backup provider how backup keys are wrapped,2026-12-14

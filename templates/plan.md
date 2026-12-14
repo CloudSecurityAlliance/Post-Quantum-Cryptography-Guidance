@@ -3,17 +3,22 @@ Format: 0.2.0
 # Plan
 
 - **Strategy:** (from decisions.md)
-- **Deadlines that apply:** each with source, date and force (law, regulator's expectation, contract, guidance)
+- **Deadlines that apply:** each with source, date and force (law, a regulator's expectation, a contract, guidance), and to whom it applies
 
 ## Workstreams
-| Workstream | Owner (role) | Start | Due | Definition of done (per function) | Status |
-|---|---|---|---|---|---|
-| Public website: hybrid key exchange observed at the edge and the origin | web lead | 2026-12-15 | 2027-02-28 | Key establishment: hybrid observed for modern clients at both hops, with scope and date; classical clients still served | not started |
+| Workstream | Owner (role) | Depends on | Start | Due | Definition of done (per function) | Rollback | Status |
+|---|---|---|---|---|---|---|---|
+| Public website: hybrid key exchange at the edge and the origin | web lead | CDN provider's origin-connection support | 2026-12-15 | 2027-02-28 | Key establishment: hybrid observed for modern clients at both hops, with scope and date; classical clients still served; unknowns listed | revert the edge group list to the saved baseline | not started |
 
 ## Exceptions
-| What | Why | Accepted by (role) | Review date |
-|---|---|---|---|
+| What | Why | Compensating controls | Accepted by (accountable role) | Acceptance | Replacement trigger | Review date |
+|---|---|---|---|---|---|---|
+| (system) | (constraint) | (what reduces the risk meanwhile) | (role) | pending / accepted (date) | (event that ends the exception) | (date) |
+
+## Review triggers
+- a deadline source changes; a vendor answers; a measurement shows a new unknown; an exception's trigger occurs
 
 ## Provider dates (providers only)
-| Customer deadline | Customer-availability date | Provider start-by date | Source |
-|---|---|---|---|
+| Customer cohort | Customer deadline (source, force) | Customer rollout period (source) | Customer-availability date | Provider rollout period | Provider start-by date |
+|---|---|---|---|---|---|
+| (cohort A) | (date) (source) | (months) (source) | deadline minus customer rollout | (months) | availability minus provider rollout |

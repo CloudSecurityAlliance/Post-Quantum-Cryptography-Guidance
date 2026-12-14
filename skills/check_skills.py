@@ -17,6 +17,7 @@ from pathlib import Path
 
 RELEASE_LINE = "Release 0.2.0 (December 2026)"
 PIN_REF = "v0.2.0"
+LEGACY_PIN_REF = "v0.1.0"
 MARK_BEGIN = "<!-- shared-constraints:begin -->"
 MARK_END = "<!-- shared-constraints:end -->"
 STAGES = ("A", "B", "C", "release")
@@ -33,20 +34,36 @@ REQUIRED_HEADINGS = (
 PACKAGED = "skills/post-quantum-cryptography-guidance/SKILL.md"
 DEMO = "demo-plugin/skills/assess/SKILL.md"
 LEGACY = ("SKILLS.md", PACKAGED, DEMO)
+BUNDLED_DIRS = ("templates", "prompt-scripts", "references")
 
-_REPO = "CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance"
-_STOP = r"[^/\s)>\]\"'`]"
-PIN_RE = re.compile(
-    r"https://(?:raw\.githubusercontent\.com/" + re.escape(_REPO) + r"/(?P<ref1>" + _STOP + r"+)"
-    r"|github\.com/" + re.escape(_REPO) + r"/(?:blob|tree)/(?P<ref2>" + _STOP + r"+))"
-    r"/(?P<path>[^\s)>\]\"'`#]+)"
+_REPO = re.escape("CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance")
+_SEG = r"[^/\s)>\]\"'`]+"
+RAW_PIN_RE = re.compile(
+    r"https://raw\.githubusercontent\.com/" + _REPO + r"/(?P<ref>" + _SEG + r")/(?P<path>[^\s)>\]\"'`#]+)"
 )
-LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
-H2_RE = re.compile(r"^## +(.+?)\s*$", re.MULTILINE)
+BLOB_RE = re.compile(r"https://github\.com/" + _REPO + r"/(?:blob|tree)/" + _SEG + r"/[^\s)>\]\"'`]*")
+# Inline link: [text](dest "title"); dest may be <...> or contain one level of balanced parentheses.
+INLINE_LINK_RE = re.compile(
+    r"\[(?:[^\[\]]|\[[^\]]*\])*\]\(\s*(<[^>\n]*>|(?:[^()\s]|\([^()\s]*\))+)"
+    r"(?:\s+(?:\"[^\"]*\"|'[^']*'|\([^)]*\)))?\s*\)"
+)
+REF_DEF_RE = re.compile(r"^ {0,3}\[([^\]]+)\]:\s*(<[^>\n]*>|\S+)", re.MULTILINE)
+REF_USE_RE = re.compile(r"\[([^\]]+)\]\[([^\]]*)\]")
+FENCE_RE = re.compile(r"^ {0,3}(```|~~~)[^\n]*\n.*?^ {0,3}\1[^\n]*$", re.MULTILINE | re.DOTALL)
+INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
+H2_RE = re.compile(r"^## +(.+?)\s*#*\s*$", re.MULTILINE)
+HEADING_RE = re.compile(r"^#{1,6} +(.+?)\s*#*\s*$", re.MULTILINE)
+
+
+def _unquote(value: str) -> str:
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+        return value[1:-1]
+    return value
 
 
 def split_front_matter(text: str) -> tuple[dict[str, str], str]:
-    """Parse simple `key: value` front matter between leading `---` lines."""
+    """Parse simple `key: value` front matter between leading `---` lines; values may be quoted."""
     if not text.startswith("---\n"):
         return {}, text
     end = text.find("\n---\n", 4)
@@ -56,17 +73,19 @@ def split_front_matter(text: str) -> tuple[dict[str, str], str]:
     for line in text[4:end].splitlines():
         if ":" in line:
             key, _, value = line.partition(":")
-            meta[key.strip()] = value.strip()
+            meta[key.strip()] = _unquote(value)
     return meta, text[end + 5:]
 
 
 def shared_block(text: str) -> str | None:
-    """Return the text between the shared-constraints markers, stripped, or None."""
-    start = text.find(MARK_BEGIN)
-    end = text.find(MARK_END)
-    if start == -1 or end == -1 or end < start:
+    """Text between exactly one pair of standalone markers; None if missing, duplicated or empty."""
+    lines = text.split("\n")
+    begins = [i for i, line in enumerate(lines) if line.strip() == MARK_BEGIN]
+    ends = [i for i, line in enumerate(lines) if line.strip() == MARK_END]
+    if len(begins) != 1 or len(ends) != 1 or ends[0] <= begins[0]:
         return None
-    return text[start + len(MARK_BEGIN):end].strip()
+    content = "\n".join(lines[begins[0] + 1:ends[0]])
+    return content if content.strip() else None
 
 
 def word_count(text: str) -> int:
@@ -74,56 +93,101 @@ def word_count(text: str) -> int:
     return len(split_front_matter(text)[1].split())
 
 
+def strip_code(text: str) -> str:
+    """Remove fenced code blocks and inline code spans."""
+    return INLINE_CODE_RE.sub("", FENCE_RE.sub("", text))
+
+
+def has_release_line(text: str) -> bool:
+    body = strip_code(split_front_matter(text)[1])
+    return any(line.strip().strip("*_ ") == RELEASE_LINE for line in body.split("\n"))
+
+
+def _slug(heading: str) -> str:
+    """GitHub-style anchor for a heading."""
+    s = re.sub(r"[`*_]", "", heading.strip().lower())
+    s = re.sub(r"[^\w\- ]", "", s)
+    return s.replace(" ", "-")
+
+
+def _anchors(path: Path) -> set[str]:
+    return {_slug(h) for h in HEADING_RE.findall(strip_code(_read(path)))}
+
+
 def _rel(root: Path, path: Path) -> str:
     return path.relative_to(root).as_posix()
 
 
 def _read(path: Path) -> str:
-    return path.read_text(encoding="utf-8")
+    return path.read_bytes().decode("utf-8")
 
 
 def _scanned_files(root: Path, layout: str) -> list[Path]:
-    globs = ["skills/*/SKILL.md", "templates/**/*.md", "references/**/*.md", "prompt-scripts/**/*.md"]
+    globs = ["skills/*/SKILL.md"] + [f"{d}/**/*.md" for d in BUNDLED_DIRS]
     if layout == "repo":
         globs += ["SKILLS.md", "skills/shared/*.md", "demo-plugin/skills/*/SKILL.md"]
     else:
         globs += ["shared/*.md"]
-    found = {p for g in globs for p in root.glob(g) if p.is_file()}
-    return sorted(found)
+    return sorted({p for g in globs for p in root.glob(g) if p.is_file()})
+
+
+def _relative_allowed(root: Path, f: Path, dest: Path) -> bool:
+    """Relative links may point only into the bundled directories (or within them)."""
+    rel = _rel(root, f)
+    if rel in ("SKILLS.md", DEMO) or rel.startswith(("skills/shared/", "shared/")):
+        return False
+    top = _rel(root, dest).split("/", 1)[0]
+    return top in BUNDLED_DIRS
 
 
 def check_links(root: Path, files: list[Path], layout: str = "repo", legacy_pins_ok: bool = False) -> list[str]:
-    """Rule 7: relative links resolve; project pins use PIN_REF and (repo layout) name existing paths."""
+    """Rule 7: relative links resolve inside bundled directories; project pins use PIN_REF."""
     problems = []
     root_resolved = root.resolve()
     for f in files:
         rel = _rel(root, f)
-        text = _read(f)
-        for target in LINK_RE.findall(text):
-            if target.startswith(("http://", "https://", "mailto:", "#")):
+        raw_text = _read(f)
+        text = strip_code(raw_text)
+        defs = {k.strip().lower(): v for k, v in REF_DEF_RE.findall(text)}
+        targets = INLINE_LINK_RE.findall(text) + list(defs.values())
+        for text_part, ref in REF_USE_RE.findall(text):
+            key = (ref or text_part).strip().lower()
+            if key not in defs:
+                problems.append(f"{rel}: reference-style link has no definition: [{ref or text_part}]")
+        for target in targets:
+            target = target[1:-1] if target.startswith("<") and target.endswith(">") else target
+            if target.startswith(("http://", "https://", "mailto:")):
                 continue
-            target = target.split("#", 1)[0]
-            if not target:
-                continue
-            dest = (f.parent / target).resolve()
-            if not dest.is_relative_to(root_resolved) or not dest.exists():
-                problems.append(f"{rel}: relative link does not resolve: {target}")
-        for m in PIN_RE.finditer(text):
-            ref = m.group("ref1") or m.group("ref2")
+            path_part, _, fragment = target.partition("#")
+            dest = f if not path_part else (f.parent / path_part).resolve()
+            if path_part:
+                if not dest.is_relative_to(root_resolved) or not dest.exists():
+                    problems.append(f"{rel}: relative link does not resolve: {target}")
+                    continue
+                if not _relative_allowed(root_resolved, f.resolve(), dest):
+                    problems.append(f"{rel}: relative link leaves the bundled directories: {target}")
+                    continue
+            if fragment and dest.is_file() and dest.suffix == ".md" and fragment not in _anchors(dest):
+                problems.append(f"{rel}: link fragment not found: {target}")
+        for m in RAW_PIN_RE.finditer(text):
+            ref = m.group("ref")
             path = m.group("path").rstrip(".,;:")
             if ref != PIN_REF:
-                if legacy_pins_ok and rel in LEGACY:
+                if legacy_pins_ok and rel in LEGACY and ref == LEGACY_PIN_REF:
                     continue
                 problems.append(f"{rel}: project link pinned to {ref}, expected {PIN_REF}: {path}")
-            elif layout == "repo" and not (root / path).exists():
-                problems.append(f"{rel}: pinned path not in the source tree: {path}")
+            elif layout == "repo":
+                target = (root / path).resolve()
+                if not target.is_relative_to(root_resolved) or not target.is_file():
+                    problems.append(f"{rel}: pinned path not in the source tree: {path}")
+        for m in BLOB_RE.finditer(text):
+            problems.append(f"{rel}: use a release-pinned raw URL, not a GitHub page link: {m.group(0)}")
     return problems
 
 
 def _expected_files(expected: dict, layout: str, stage: str) -> list[str]:
-    stages = STAGES[: STAGES.index(stage) + 1]
     out = []
-    for s in stages:
+    for s in STAGES[: STAGES.index(stage) + 1]:
         out += expected.get(layout, {}).get(s, [])
     return out
 
@@ -134,9 +198,13 @@ def check(root: Path, layout: str = "repo", stage: str = "release", expected: di
         raise ValueError(f"unknown layout: {layout}")
     if stage not in STAGES:
         raise ValueError(f"unknown stage: {stage}")
+    if layout == "plugin" and stage != "release":
+        raise ValueError("the plugin layout has only the release stage")
+    root = Path(root)
+    if not root.is_dir():
+        return [f"{root}: root directory does not exist"]
     if expected is None:
         expected = json.loads(_read(Path(__file__).resolve().parent / "expected_files.json"))
-    root = Path(root)
     problems: list[str] = []
     stage_a = stage == "A"
 
@@ -153,10 +221,10 @@ def check(root: Path, layout: str = "repo", stage: str = "release", expected: di
         rel = _rel(root, f)
         if meta.get("name") != f.parent.name:
             problems.append(f"{rel}: front matter name {meta.get('name')!r} does not match directory {f.parent.name!r}")
-        if not 1 <= len(meta.get("description", "")) <= 1024:
+        if not 1 <= len(meta.get("description", "").strip()) <= 1024:
             problems.append(f"{rel}: description must be 1-1,024 characters")
 
-    # Rule 3: assess parity (repo layout).
+    # Rule 3: assess parity, byte for byte after front matter (repo layout).
     if layout == "repo" and (root / "SKILLS.md").is_file():
         canonical = _read(root / "SKILLS.md")
         for rel in (PACKAGED, DEMO):
@@ -174,10 +242,11 @@ def check(root: Path, layout: str = "repo", stage: str = "release", expected: di
         carriers = skill_files
         canonical_block_file = root / "shared/constraints.md"
 
-    canonical_block = shared_block(_read(canonical_block_file)) if canonical_block_file.is_file() else None
+    canonical_block = None
     if canonical_block_file.is_file():
+        canonical_block = shared_block(_read(canonical_block_file))
         if canonical_block is None:
-            problems.append(f"{_rel(root, canonical_block_file)}: shared-constraints markers missing")
+            problems.append(f"{_rel(root, canonical_block_file)}: needs exactly one non-empty shared-constraints block")
         elif len(canonical_block.split()) > BUDGETS["shared"]:
             problems.append(
                 f"{_rel(root, canonical_block_file)}: shared block is {len(canonical_block.split())} words, "
@@ -188,27 +257,26 @@ def check(root: Path, layout: str = "repo", stage: str = "release", expected: di
         rel = _rel(root, f)
         text = _read(f)
         # Rule 4: shared block identical.
-        if canonical_block is not None and shared_block(text) != canonical_block:
-            problems.append(f"{rel}: shared block missing or differs from {_rel(root, canonical_block_file)}")
+        if canonical_block is not None and shared_block(split_front_matter(text)[1]) != canonical_block:
+            problems.append(f"{rel}: shared block missing, duplicated or different from {_rel(root, canonical_block_file)}")
         # Rule 5: budgets.
         is_assess = rel in LEGACY or (layout == "plugin" and f.parent.name == "assess")
         budget = BUDGETS["assess"] if is_assess else BUDGETS["skill"]
         words = word_count(text)
         if words > budget:
             problems.append(f"{rel}: {words} words, budget {budget}")
-        # Rule 6: release line.
-        if RELEASE_LINE not in text:
-            problems.append(f"{rel}: release line {RELEASE_LINE!r} missing")
+        # Rule 6: release line on a line of its own.
+        if not has_release_line(text):
+            problems.append(f"{rel}: release line {RELEASE_LINE!r} missing from the body")
 
     # Rule 7: links.
     problems += check_links(root, _scanned_files(root, layout), layout=layout, legacy_pins_ok=stage_a)
 
-    # Rule 8: prompt-script headings.
+    # Rule 8: prompt-script headings, outside code.
     for f in sorted(root.glob("prompt-scripts/*.md")):
         if f.name == "README.md":
             continue
-        headings = H2_RE.findall(_read(f))
-        it = iter(headings)
+        it = iter(H2_RE.findall(strip_code(_read(f))))
         if not all(any(h == want for h in it) for want in REQUIRED_HEADINGS):
             problems.append(f"{_rel(root, f)}: level-2 headings must include, in order: {', '.join(REQUIRED_HEADINGS)}")
 
@@ -221,7 +289,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--stage", choices=STAGES, default="release")
     parser.add_argument("root", nargs="?", default=".")
     args = parser.parse_args(argv)
-    problems = check(Path(args.root), layout=args.layout, stage=args.stage)
+    try:
+        problems = check(Path(args.root), layout=args.layout, stage=args.stage)
+    except ValueError as e:
+        print(e)
+        return 2
     for p in problems:
         print(p)
     return 1 if problems else 0

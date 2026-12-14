@@ -2,7 +2,7 @@ Format: 0.2.0
 
 # Data flows
 
-A flow takes the outcome of its weakest or least-known hop. Outcomes: fix now, move now, protect another way, already protected, unknown, accept for now.
+A flow takes the outcome of its weakest or least-known hop, and the urgency of the longest-lived data class it carries. Stored copies are tracked in `stored-copies.csv`, not here. Outcomes: fix now, move now, protect another way, already protected, unknown, accept for now.
 
 | flow_id | data_class_ids | from | to | hops | observable_by | protection_per_hop | outcome | reason |
 |---|---|---|---|---|---|---|---|---|
@@ -12,5 +12,4 @@ A flow takes the outcome of its weakest or least-known hop. Outcomes: fix now, m
 flowchart LR
   B[Customer browser] -- "hybrid TLS, observed" --> C[CDN edge]
   C -- "unknown" --> O[Origin]
-  O -- "backup, keys unknown" --> K[(Nightly backup)]
 ```

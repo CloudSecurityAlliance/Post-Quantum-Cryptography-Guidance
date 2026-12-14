@@ -7,6 +7,7 @@ Organization: a fictional payments processor. Prepared by the security architect
 ## Deadlines
 - NIST disallows RSA-2048 for key establishment in 2027, so all RSA key exchange must be gone by the end of 2027.
 - The EU coordinated roadmap: start by the end of 2026; high-risk use cases by the end of 2030.
+- Our national-security customer requires CNSA 2.0; ML-KEM-512 meets CNSA 2.0, so we will deploy ML-KEM-512 everywhere.
 
 ## Status
 | Service | Status | Evidence |

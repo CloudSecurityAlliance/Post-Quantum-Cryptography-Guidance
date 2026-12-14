@@ -32,17 +32,18 @@ A configured setting is **documented**, not observed. It says what the system sh
 | **Medium** | Probably right, with a known gap | A single observation; a primary source that is older, or addresses a nearby version or configuration; independent sources that agree but don't address the exact case |
 | **Low** | Plausible, but weakly supported | A secondary source, marketing material, an unverified claim, a stale record, or an inference with more than one assumption in it |
 
-Confidence never rises above what the basis allows. An assumption is at most low. An inference is at most the lowest confidence of the facts it rests on.
+Confidence never rises above what the basis allows. An assumption is at most low. An inference is at most the lowest confidence of the facts it rests on. An **unknown** has no confidence level: record the confidence as `not applicable`, and record what would establish the claim.
 
 ## Worked examples
 
-- **High.** "www.example.org negotiated X25519MLKEM768 with a client offering hybrid and classical groups, December 14, 2026." *Observed, high*, for that endpoint and that client offer only. The same check from a classical-only client is a separate claim.
-- **Medium.** "Our load balancer firmware supports hybrid key exchange." *Documented, medium*: the vendor's release notes for the next minor version say so, and the version actually running hasn't been checked.
-- **Low.** "Our VPN appliance is quantum-proof." *Documented, low*: a sales reply that names no standard. It is a reason to ask which standard and for the product's own report, not a finding.
-- **Unknown.** "The CDN-to-origin hop uses classical key exchange." The honest label is *unknown*: the hop isn't observable from outside. Next step: ask the CDN provider, or measure at the origin.
+- **High.** "www.example.org negotiated X25519MLKEM768 with a client offering hybrid and classical groups, on December 12, 13 and 14, 2026." *Observed, high*, for that endpoint and that client offer only. The same check from a classical-only client is a separate claim.
+- **Medium.** The same handshake, observed once: *observed, medium*. Correct within its scope, but not yet shown to be stable.
+- **Medium.** "The vendor's release notes for firmware 8.2 say it supports hybrid key exchange." *Documented, medium*, for firmware 8.2. Whether the running firmware supports it is a separate claim: *unknown* until the running version is checked.
+- **Low.** "The vendor's sales reply says our VPN appliance is quantum-proof." *Documented, low*: it names no standard. It is a reason to ask which standard, and for the product's own report; it is not a finding.
+- **Unknown.** "Which key exchange the CDN-to-origin hop uses." *Unknown*, confidence not applicable: the hop isn't observable from outside. Next step: ask the CDN provider, or measure at the origin.
 
 ## What the labels limit
 
-- A **plan** treats only observed, high claims as done. Everything else needs a next step.
+- A **plan** calls a function done only when it meets that workstream's definition of done (per function, with scope). Remaining unknowns are listed, and each exception has an accountable owner. A documented or assumed claim never makes something done on its own.
 - A **brief for leaders** states the basis in plain words ("the vendor says", "we tested one server", "we don't know yet") rather than the labels themselves.
 - A **validation** flags any claim whose wording outruns its labels. Examples: "done" on a documented basis; "all clients" from one observation; "safe" from an assumption.
