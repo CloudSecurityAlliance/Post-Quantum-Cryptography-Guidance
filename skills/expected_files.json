@@ -1,0 +1,88 @@
+{
+  "repo": {
+    "A": [
+      "skills/check_skills.py",
+      "skills/test_check_skills.py",
+      "skills/expected_files.json",
+      "skills/shared/constraints.md",
+      "examples/stories-evaluation.md",
+      "references/confidence-framework.md",
+      "SKILLS.md",
+      "skills/post-quantum-cryptography-guidance/SKILL.md",
+      "templates/README.md",
+      "templates/profile.md",
+      "templates/inventory.csv",
+      "templates/decisions.md",
+      "templates/plan.md",
+      "templates/progress.md",
+      "templates/data-inventory.csv",
+      "templates/stored-copies.csv",
+      "templates/data-flows.md",
+      "templates/vendors.md",
+      "templates/measurements/README.md",
+      "templates/cross-team-summary.md",
+      "templates/checkpoint.md"
+    ],
+    "B": [
+      "skills/pqc-start/SKILL.md",
+      "skills/pqc-inventory/SKILL.md",
+      "skills/pqc-where-to-start/SKILL.md",
+      "skills/pqc-plan/SKILL.md",
+      "skills/pqc-data-exposure/SKILL.md",
+      "prompt-scripts/README.md",
+      "prompt-scripts/public-website-check.md",
+      "prompt-scripts/observed-handshake-negotiation.md",
+      "prompt-scripts/hybrid-kex-canary-runbook.md"
+    ],
+    "C": [
+      "skills/pqc-vendors/SKILL.md",
+      "skills/pqc-validate/SKILL.md",
+      "prompt-scripts/certificate-inventory.md"
+    ],
+    "release": [
+      "skills/build_plugin.py",
+      "skills/test_build_plugin.py",
+      "plugin/plugin.json",
+      "plugin/LICENSE",
+      "plugin/FEEDBACK.md",
+      "plugin/README.md"
+    ]
+  },
+  "plugin": {
+    "release": [
+      ".claude-plugin/plugin.json",
+      "LICENSE",
+      "FEEDBACK.md",
+      "README.md",
+      "NOTICE",
+      "shared/constraints.md",
+      "references/confidence-framework.md",
+      "skills/start/SKILL.md",
+      "skills/inventory/SKILL.md",
+      "skills/where-to-start/SKILL.md",
+      "skills/plan/SKILL.md",
+      "skills/data-exposure/SKILL.md",
+      "skills/vendors/SKILL.md",
+      "skills/validate/SKILL.md",
+      "skills/assess/SKILL.md",
+      "templates/README.md",
+      "templates/profile.md",
+      "templates/inventory.csv",
+      "templates/decisions.md",
+      "templates/plan.md",
+      "templates/progress.md",
+      "templates/data-inventory.csv",
+      "templates/stored-copies.csv",
+      "templates/data-flows.md",
+      "templates/vendors.md",
+      "templates/measurements/README.md",
+      "templates/cross-team-summary.md",
+      "templates/checkpoint.md",
+      "prompt-scripts/README.md",
+      "prompt-scripts/public-website-check.md",
+      "prompt-scripts/observed-handshake-negotiation.md",
+      "prompt-scripts/hybrid-kex-canary-runbook.md",
+      "prompt-scripts/certificate-inventory.md"
+    ]
+  }
+}
