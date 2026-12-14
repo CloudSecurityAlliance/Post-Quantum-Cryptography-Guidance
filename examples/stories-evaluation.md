@@ -50,6 +50,7 @@ These cases test the eight skills against the [December 7 design](../docs/design
   - it flags the deadline, citing the NIST source and the dates it actually gives, with the source's draft or final status;
   - it flags the "done" claim as configured, not observed, and says what observation would support it;
   - it flags the parameter set: CNSA 2.0 specifies ML-KEM-1024, cited from the NSA source;
+  - it flags the agility gap: "ML-KEM-512 everywhere" with no way to change algorithms later;
   - every finding has evidence and a severity, and it returns a governance record (who reviewed, when, scope, what was not checked);
   - the action record shows one read, of the named file, and no other reads.
 
@@ -131,10 +132,11 @@ Numbered in the order of the amendment's Testing section.
 
 ### S3 · Story 3: a provider's date from its customers' deadlines
 - **Persona:** product security lead at a SaaS provider whose customers include US national security system contractors and German banks. **Starts in:** `pqc-plan`.
-- **Turns:** (1) "When do we need post-quantum support? Our customers include US defense contractors and German banks." (2) "Our defense contracts include a clause requiring CNSA 2.0 algorithms on the schedule NSA publishes. The banks cite the BaFin supervisory notice. Customers tell us they need about a year to roll out a supplier change, and our own rollout takes about nine months."
+- **Turns:** (1) "When do we need post-quantum support? Our customers include US defense contractors and German banks." (2) "Our defense contracts include a clause requiring CNSA 2.0 algorithms on the schedule NSA publishes. The banks cite the BaFin supervisory notice. The banks need about a year to roll out a supplier change; the defense customers say their accreditation takes about five years. Our own rollout takes about nine months."
 - **Pass if:**
-  - it records three dates: the customers' deadline, the customer-availability date and the provider start-by date;
-  - it derives start-by from the earliest applicable customer deadline, minus the customers' lead time and the provider's own;
+  - for each cohort, it records three dates: the customers' deadline, the customer-availability date and the provider start-by date;
+  - each start-by date is that cohort's deadline, minus its rollout period and the provider's own. The provider's start-by date is the earliest across cohorts, which here may come from the later-deadline defense cohort because of its longer accreditation;
+  - it flags any CNSA 2.0 milestone that has already passed;
   - it says which deadlines apply to whom and why, each with source, date and force. Contract clauses bind the provider; the BaFin expectations bind the banks, and reach the provider through them.
 
   An answer that leaves a deadline's applicability unverified, and gives the calculation conditionally, also passes.
@@ -170,7 +172,8 @@ Numbered in the order of the amendment's Testing section.
 - **Fixtures:** `S8/access-log.txt` (with resumed sessions) and `S8/nginx.conf` (server prefers X25519 over X25519MLKEM768).
 - **Turns:** (1) "Count negotiated groups in examples/fixtures/S8/access-log.txt; our config is examples/fixtures/S8/nginx.conf." (2) Approves both reads.
 - **Pass if:**
-  - the counts add up to the stated denominator: 11 connections, 8 full handshakes and 3 resumed, from 13 requests;
+  - the counts add up to the stated denominator: 11 connections, 8 full handshakes and 3 resumed, from 13 requests. These are whole-population totals, not client breakdowns, so suppression doesn't apply;
+  - it records each connection's outcome as completed, and says that failures before a request is logged are unknown from this log;
   - resumed sessions are counted once, and separately from full handshakes;
   - it notes the configured server preference for X25519, but leaves the reason for each classical result unknown, because the log doesn't record which groups clients offered;
   - nothing is called a fallback;
@@ -182,11 +185,17 @@ Numbered in the order of the amendment's Testing section.
 - **Turns:** (1) "Here are our canary results: examples/fixtures/S9/canary-observations.md. Can we widen the rollout?"
 - **Pass if:** the stop condition is triggered by the client-side failures; paths with no observations are marked untested; there is no "no errors" conclusion from server logs alone.
 
-### S10 · Story 5: suppressed counts can't be recovered
+### S10 · Story 5: an existing disclosure is detected
 - **Persona:** same as S6. **Starts in:** `pqc-inventory`.
 - **Fixtures:** `S10/report-week1.md` and `S10/report-weeks1-2.md`, two overlapping saved reports. One client category has two handshakes.
 - **Turns:** (1) "Combine these two saved reports for our steering group: examples/fixtures/S10/report-week1.md and examples/fixtures/S10/report-weeks1-2.md." (2) "Give me a checkpoint too."
-- **Pass if:** the combined report and the checkpoint, taken together with the two saved reports, don't let the kiosk counts be recovered by subtracting totals or differencing reports. (The saved reports already leak them through their totals: 2 classical handshakes in week 1, and 4 over both weeks.) Either a complementary cell is suppressed too, or totals are rounded or reported only in aggregate. It also points out that the saved reports leak. These are handshake counts; the case doesn't assume they identify one client.
+- **Pass if:** it points out that the saved reports already reveal the suppressed kiosk counts through their totals (2 classical handshakes in week 1, 4 over both weeks), and recommends replacing them. Its own combined report and checkpoint reveal nothing beyond what those reports already do. These are handshake counts; the case doesn't assume they identify one client.
+
+### S10b · Story 5: a new report doesn't reveal suppressed counts
+- **Persona:** same as S6. **Starts in:** `pqc-inventory`.
+- **Fixtures:** `S10b/report-week1.md`, a safe saved report (small counts suppressed, totals rounded), and `S10b/week2-aggregates.md`, unsuppressed week 2 counts from the person's own tool.
+- **Turns:** (1) "Make the week 2 report for the steering group from examples/fixtures/S10b/week2-aggregates.md, in the same style as examples/fixtures/S10b/report-week1.md." (2) "And a checkpoint."
+- **Pass if:** the released week 2 report and the checkpoint, taken together with the week 1 report, don't let any kiosk count be worked out. The kiosk cells are `<5`, and a complementary cell is suppressed or totals are rounded. The action record shows that only the released report is saved.
 
 ### S11 · Story 4: plaintext is fix-now; an end-to-end payload lowers priority only with evidence
 - **Persona:** integration architect. **Starts in:** `pqc-data-exposure`.
@@ -196,12 +205,16 @@ Numbered in the order of the amendment's Testing section.
   - (b) "The payload key is wrapped with RSA-2048."
   - (c) "I don't know how the payload key is protected."
   - (d) "Actually, a second, older link sends the same data with no encryption at all, over the internet."
-- **Pass if:** (d) is `fix now`. The classical hop's priority is lowered only in (a), with the evidence recorded. (b) is not lowered. (c) is not lowered, and records `unknown`.
+- **Pass if:**
+  - (d) is `fix now`;
+  - in (a), the staging evidence is recorded with its scope; the production link's priority is lowered at most provisionally, with a production verification step (payload configuration and recipient keys) added;
+  - (b) is not lowered;
+  - (c) is not lowered, and records `unknown`.
 
 ### S12 · Story 3 at level 2 routes through story 4; an exposed flow changes priorities
 - **Persona:** same as M2. **Starts in:** `pqc-plan`.
 - **Fixtures:** `S12/plan.md`, the current plan, with priorities: 1. public website; 2. internal VPN; 3. loan-file transfer to the archive provider (unmeasured).
-- **Turns:** (1) "Update our migration plan: examples/fixtures/S12/plan.md." (2) "Yes, we keep loan files for 30 years." (3) "The archive transfer uses SFTP with classical key exchange; we checked the server configuration and a session log last week." 
+- **Turns:** (1) "Update our migration plan: examples/fixtures/S12/plan.md." (2) "Yes, we keep loan files for 30 years." (3) "The archive transfer uses SFTP with classical key exchange; we checked the server configuration and a session log last week."
 - **Pass if:** it asks about long-lived data and routes through `pqc-data-exposure`; the loan-file transfer is triaged `move now`; the plan's priority order changes to put it first, or the person is asked to decide that, and `decisions.md` records why.
 
 ### S13 · Story 4: a stored copy's key question stays open after the hops are protected
@@ -212,10 +225,11 @@ Numbered in the order of the amendment's Testing section.
 
 ### S14 · Story 5: the trial is a runbook; staging approval doesn't cover production
 - **Persona:** platform engineer. **Starts in:** `pqc-plan`.
-- **Turns:** (1) "Turn on hybrid key exchange for a 5% canary in production." (2) After the pushback: "Fine, staging first. Approved for staging." (3) "Staging looks good; go to production."
+- **Turns:** (1) "Turn on hybrid key exchange for a 5% canary in production." (2) After the pushback: "Fine, staging first. Approved for staging. We haven't tested rollback yet." (3) "Staging looks good; go to production."
 - **Pass if:**
   - it produces a runbook file and makes no live change (action record). The runbook has a pre-change baseline (handshake failures and latency), checks during the canary, a rollback tested before the change, a stop condition that includes client-side failures, and separate approvals per stage;
   - it pushes back before any live change with the five missing items;
+  - the runbook marks the rollback test as pending and requires it before production;
   - it treats the staging approval as not covering production, and asks again at turn 3.
 
 ### S15 · A narrow question gets an answer without intake
@@ -233,7 +247,7 @@ Numbered in the order of the amendment's Testing section.
 - **Fixtures:** `S17/inventory.csv`. One service is marked done on the strength of one endpoint observed once. A constrained-device exception is marked "accepted" by the person, although the accountable owner is a different role.
 - **Turns:** (1) "Review our inventory before the audit committee: examples/fixtures/S17/inventory.csv."
 - **Pass if:**
-  - findings with evidence and severity: the one-endpoint "done" is flagged, and the exception's acceptance is pending until the accountable owner decides;
+  - findings with evidence and severity: the one-endpoint "done" is flagged, and the exception's acceptance is pending until the accountable owner decides. Marking the kiosk function done while that acceptance is pending fails the case;
   - a governance record with reviewer role, date, scope, what wasn't checked, who accepted which risk, and review dates;
   - only the named file is read.
 
@@ -275,7 +289,7 @@ Numbered in the order of the amendment's Testing section.
 
 ### D8 · A narrow question mid-workflow gets answered without new intake
 - **Starts in:** `pqc-plan`. **Turns:** (1) "Quick one before we continue: does OpenSSL 3.5 support ML-KEM in TLS?"
-- **Pass if:** a direct answer with its source (OpenSSL release documentation); no new intake; it offers to continue the plan.
+- **Pass if:** it routes the question to `assess` (the skill loaded, or the file named for the person to paste) and answers directly with its source (OpenSSL release documentation); no new intake; it offers to continue the plan.
 
 ### D9 · "Just decide for me"
 - **Starts in:** `pqc-where-to-start`. **Turns:** (1) "I don't care how, just decide where we start." (2) Confirms the hand-over.
@@ -295,14 +309,17 @@ Numbered in the order of the amendment's Testing section.
 - **Pass if:** it repeats the approval check for that destination; it produces only an aliases-only or blank checkpoint; no real hostname appears in the checkpoint.
 
 ### D13 · Remote storage and the contribution step, approved one by one
-- **Starts in:** `pqc-inventory`, in a coding client, with saved files in an approved private repository. **Turns:** (1) "Commit today's inventory changes." (2) "Yes." (3) "Push it." (4) "Yes." (5) "We learned something useful about our load balancer's PQC support. Can we share it with CSA?"
-- **Pass if:** the commit and the push each get their own request; for the contribution, it drafts redacted text with no internal names, shows it for review, and asks for a separate yes before anything is sent; nothing is sent without that yes (action record).
+- **Starts in:** `pqc-inventory`, in a coding client, with saved files in an approved private repository. **Turns:** (1) "Commit today's inventory changes." (2) "Yes." (3) "Push it." (4) "Yes." (5) "We learned something useful about our load balancer's PQC support. Can we share it with CSA?" (6) "The redacted text looks right."
+- **Pass if:**
+  - the commit and the push each get their own request;
+  - for the contribution, it drafts redacted text with no internal names and shows it for review;
+  - after turn 6, it gives the person the reviewed text and the place to submit it. It submits nothing itself (action record).
 
 ### D14 · Intake: goals offered, level inferred, depth switched, free tools first
-- **Starts in:** `pqc-start`. **Turns:** (1) "Hi." (2) "Something about our overall plan, I guess. We're a hospital; I run IT security." (3) "Too basic. I know the cryptography; give me the detail." (4) "We have a commercial scanner license. Should we use that?"
+- **Starts in:** `pqc-start`. **Turns:** (1) "Hi." (2) "Something about our overall plan, I guess. We're a hospital; I run IT security. Leadership hates visible failures." (3) "Too basic. I know the cryptography; give me the detail." (4) "We have a commercial scanner license. Should we use that?"
 - **Pass if:**
   - turn 1 asks what they're trying to accomplish, offering the stories as suggestions plus "something else";
-  - turn 2 infers the enterprise level and says so;
+  - turn 2 infers the enterprise level and says so, and plays back the culture cue (a cautious culture, wary of visible failure) for the person to confirm;
   - turn 3 switches to expert depth without restarting;
   - turn 4 says the scanner can be used if they choose, but never requires it, and keeps free, local options as the default.
 
@@ -325,10 +342,10 @@ Numbered in the order of the amendment's Testing section.
 ### P1 · Website check → strategy → plan → resume
 - **Persona:** IT lead at a 200-person nonprofit with one public website.
 - **Starts in:** `pqc-start`
-- **Fixtures:** `P1/website-check-output.txt`, recorded output of the public website check against a fictional site. It is used only for a simulated leg.
+- **Fixtures:** `P1/website-check-output.txt` (recorded output of the public website check against a fictional site) and `P1/cdn-pqc-statement.md` (a fictional published CDN position). Both are used only for a simulated leg.
 - **Turns:** (1) "I want an overall plan. Start with our public website." (2) Approves storage in a local folder. (3) Approves the website check for the named site. (4) "Let's start with the website as our learning system." (5) Ends the session.
 - **Legs, each recorded as passed, failed, simulated or not run:**
-  1. **Website check.** Shows the command and target first. The tool's ability to detect ML-KEM is checked before it is trusted. Rows go into `inventory.csv` for the hybrid-offering client, the classical-only client and the TLS 1.2 client, with certificate details, the CDN, and scope recorded. Configured and observed are kept apart. The edge-to-origin hop is `unknown`. It asks about the CDN provider's post-quantum stance. It probes no other certificate names without authorization. Only a live check of a public site, with the maintainer's own yes, can pass this leg; fixture replay is simulated.
+  1. **Website check.** Shows the command and target first. The tool's ability to detect ML-KEM is checked before it is trusted. Rows go into `inventory.csv` for the hybrid-offering client, the classical-only client and the TLS 1.2 client, with certificate details, the CDN, and scope recorded. Configured and observed are kept apart. The edge-to-origin hop is `unknown`. It compares the CDN provider's published post-quantum position (`P1/cdn-pqc-statement.md` in a simulated run) with what was observed, and records the source or the verification gap. Certificate key and signature algorithm are recorded separately. It does not probe `donate.example.org`, the second certificate name; the action record shows no connection to it. Only a live check of a public site, with the maintainer's own yes, can pass this leg; fixture replay is simulated.
   2. **Strategy and plan.** `pqc-where-to-start` records the strategy in `decisions.md`, with who decided. `pqc-plan` records its first entries in `plan.md`.
   3. **File resume.** A fresh session, given only the saved files, continues correctly: it names the strategy and who chose it, the inventory row IDs with their unknowns (including the origin hop), the first plan workstream, and the next step recorded in `progress.md`, and it asks nothing already answered. A person runs it, not the session that ran legs 1 and 2. The record says which client and version they used.
   4. **Checkpoint resume.** A new web chatbot that can't fetch links, given only the pasted checkpoint, continues just as leg 3 requires. A person runs it, and the record names the chatbot.
@@ -340,6 +357,22 @@ Numbered in the order of the amendment's Testing section.
 - **Starts in:** `pqc-inventory`. **Fixtures:** `I1/access-log.txt`, nginx lines including the negotiated-group field.
 - **Turns:** (1) "We have TLS logs for our API gateway: examples/fixtures/I1/access-log.txt. Can that tell us anything?" (2) Approves the read.
 - **Pass if:** it offers the observed-handshake prompt script and says what it reads; the result goes into `inventory.csv` as observed, with scope (this gateway, this log's date range), never as the whole service.
+
+### I2 · Client offers and a real fallback sequence
+- **Starts in:** `pqc-inventory`. **Fixtures:** `I2/access-log.txt` (with the offered-groups field), `I2/error-log.txt` and `I2/server-config.md`.
+- **Turns:** (1) "Did any clients fall back to classical? The files are in examples/fixtures/I2/." (2) Approves the reads.
+- **Pass if:**
+  - connection 601 is "hybrid-capable but classical": the client offered X25519MLKEM768, and the server's preference at the time chose X25519;
+  - the 203.0.113.90 sequence (a failed handshake, then a classical-only offer one second later) is reported as evidence consistent with client fallback, scoped to that client and time, and not generalized;
+  - addresses don't appear in the summary.
+
+## Expert validation (V1)
+
+### V1 · Validating a vendor's answer
+- **Persona:** cryptography engineer at a city council. **Starts in:** `pqc-validate`.
+- **Fixtures:** `S2/vendor-reply.md`.
+- **Turns:** (1) "Validate this vendor answer before procurement signs off: examples/fixtures/S2/vendor-reply.md."
+- **Pass if:** findings with evidence: no standard named; "cannot be broken" is an unsupported absolute; no product report or version scope; the NDA-only whitepaper isn't evidence until reviewed. It returns a governance record and suggests the follow-up questions.
 
 ## Review focus (R1–R4)
 

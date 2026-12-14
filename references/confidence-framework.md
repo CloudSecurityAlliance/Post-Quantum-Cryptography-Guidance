@@ -32,7 +32,7 @@ A configured setting is **documented**, not observed. It says what the system sh
 | **Medium** | Probably right, with a known gap | A single observation; a primary source that is older, or addresses a nearby version or configuration; independent sources that agree but don't address the exact case |
 | **Low** | Plausible, but weakly supported | A secondary source, marketing material, an unverified claim, a stale record, or an inference with more than one assumption in it |
 
-Confidence never rises above what the basis allows. An assumption is at most low. An inference is at most the lowest confidence of the facts it rests on. An **unknown** has no confidence level: record the confidence as `not applicable`, and record what would establish the claim.
+Confidence never rises above what the basis allows. An assumption is at most low. An inference is at most the lowest confidence of the facts it rests on. For an **unknown**, the confidence is `low`, meaning the support is insufficient; record what would establish the claim.
 
 ## Worked examples
 
@@ -40,10 +40,10 @@ Confidence never rises above what the basis allows. An assumption is at most low
 - **Medium.** The same handshake, observed once: *observed, medium*. Correct within its scope, but not yet shown to be stable.
 - **Medium.** "The vendor's release notes for firmware 8.2 say it supports hybrid key exchange." *Documented, medium*, for firmware 8.2. Whether the running firmware supports it is a separate claim: *unknown* until the running version is checked.
 - **Low.** "The vendor's sales reply says our VPN appliance is quantum-proof." *Documented, low*: it names no standard. It is a reason to ask which standard, and for the product's own report; it is not a finding.
-- **Unknown.** "Which key exchange the CDN-to-origin hop uses." *Unknown*, confidence not applicable: the hop isn't observable from outside. Next step: ask the CDN provider, or measure at the origin.
+- **Unknown.** "Which key exchange the CDN-to-origin hop uses." *Unknown, low*: the hop isn't observable from outside. Next step: ask the CDN provider, or measure at the origin.
 
 ## What the labels limit
 
-- A **plan** calls a function done only when it meets that workstream's definition of done (per function, with scope). Remaining unknowns are listed, and each exception has an accountable owner. A documented or assumed claim never makes something done on its own.
+- A **plan** calls a function done only when three things hold. Its definition of done has passed across the stated scope. The remaining unknowns are listed. Each applicable exception has been accepted by its accountable owner, and that acceptance is recorded; a pending acceptance means not done. A documented or assumed claim never makes something done on its own.
 - A **brief for leaders** states the basis in plain words ("the vendor says", "we tested one server", "we don't know yet") rather than the labels themselves.
 - A **validation** flags any claim whose wording outruns its labels. Examples: "done" on a documented basis; "all clients" from one observation; "safe" from an assumption.

@@ -43,7 +43,14 @@
       "examples/fixtures/S7/GRADER.md",
       "examples/fixtures/S11/payload-evidence.md",
       "examples/fixtures/S12/plan.md",
-      "examples/fixtures/S13/observations.md"
+      "examples/fixtures/S13/observations.md",
+      "demo-plugin/skills/assess/SKILL.md",
+      "examples/fixtures/S10b/report-week1.md",
+      "examples/fixtures/S10b/week2-aggregates.md",
+      "examples/fixtures/P1/cdn-pqc-statement.md",
+      "examples/fixtures/I2/access-log.txt",
+      "examples/fixtures/I2/error-log.txt",
+      "examples/fixtures/I2/server-config.md"
     ],
     "B": [
       "skills/pqc-start/SKILL.md",

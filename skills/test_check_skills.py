@@ -251,9 +251,11 @@ class TestHardening(CheckerTestCase):
     def test_link_forms(self):
         t = tree_c()
         t["templates/file (draft).md"] = "# Draft\n"
+        t["templates/paren(x).md"] = "# Paren\n\n## `code` heading\n\n## Dup\n\n## Dup\n"
         t["skills/pqc-start/SKILL.md"] = skill(
             "pqc-start",
-            "[a](<../../templates/README.md>) [b](../../templates/file (draft).md) "
+            "[a](<../../templates/README.md>) [b](<../../templates/file (draft).md>) "
+            "[p](../../templates/paren(x).md) [q](../../templates/%52EADME.md) "
             "[c](../../templates/README.md 'title') `[d](../../templates/nope.md)`\n"
             "```\n[e](../../templates/nope.md)\n```\n",
         )
@@ -262,6 +264,8 @@ class TestHardening(CheckerTestCase):
             "[x](../../templates/nope.md 'title')",
             "[x][missing]",
             "[x](../../templates/README.md#no-such-heading)",
+            "[x](../../templates/missing(a(b)).md)",
+            "[x](../../templates/paren(x).md#nope)",
         ):
             t["skills/pqc-start/SKILL.md"] = skill("pqc-start", bad)
             self.assertOneProblemNaming(self.run_check(t), "skills/pqc-start/SKILL.md")
@@ -327,6 +331,33 @@ class TestHardening(CheckerTestCase):
             write(root, t)
             problems = cs.check(root, stage="release", expected=shipped)
         self.assertTrue(any("skills/build_plugin.py" in p for p in problems))
+
+
+class TestRound2(CheckerTestCase):
+    def test_comments_hide_release_line_and_headings(self):
+        t = tree_c()
+        t["skills/pqc-vendors/SKILL.md"] = skill("pqc-vendors").replace(
+            f"{cs.RELEASE_LINE}\n", f"<!--\n{cs.RELEASE_LINE}\n-->\n"
+        )
+        self.assertOneProblemNaming(self.run_check(t), "skills/pqc-vendors/SKILL.md")
+        good = "".join(f"## {h}\n\nText.\n\n" for h in cs.REQUIRED_HEADINGS)
+        t = tree_c()
+        t["prompt-scripts/check.md"] = "# Check\n\n<!--\n" + good + "-->\n"
+        self.assertOneProblemNaming(self.run_check(t), "prompt-scripts/check.md")
+
+    def test_heading_anchor_forms(self):
+        t = tree_c()
+        t["templates/paren(x).md"] = "# Paren\n\n## `code` heading\n\n## Dup\n\n## Dup\n"
+        t["skills/pqc-start/SKILL.md"] = skill(
+            "pqc-start",
+            "[a](../../templates/paren(x).md#code-heading) [b](../../templates/paren(x).md#dup-1)",
+        )
+        self.assertEqual(self.run_check(t), [])
+
+    def test_crlf_front_matter_parses(self):
+        meta, body = cs.split_front_matter("---\r\nname: x\r\ndescription: y\r\n---\r\n# B\r\n")
+        self.assertEqual(meta, {"name": "x", "description": "y"})
+        self.assertEqual(body, "# B\r\n")
 
 
 class TestHelpers(unittest.TestCase):

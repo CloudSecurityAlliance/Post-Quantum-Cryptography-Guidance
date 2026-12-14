@@ -14,6 +14,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
 RELEASE_LINE = "Release 0.2.0 (December 2026)"
 PIN_REF = "v0.2.0"
@@ -51,6 +52,8 @@ REF_DEF_RE = re.compile(r"^ {0,3}\[([^\]]+)\]:\s*(<[^>\n]*>|\S+)", re.MULTILINE)
 REF_USE_RE = re.compile(r"\[([^\]]+)\]\[([^\]]*)\]")
 FENCE_RE = re.compile(r"^ {0,3}(```|~~~)[^\n]*\n.*?^ {0,3}\1[^\n]*$", re.MULTILINE | re.DOTALL)
 INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
+COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
+LINK_OPEN_RE = re.compile(r"\]\(")
 H2_RE = re.compile(r"^## +(.+?)\s*#*\s*$", re.MULTILINE)
 HEADING_RE = re.compile(r"^#{1,6} +(.+?)\s*#*\s*$", re.MULTILINE)
 
@@ -63,18 +66,20 @@ def _unquote(value: str) -> str:
 
 
 def split_front_matter(text: str) -> tuple[dict[str, str], str]:
-    """Parse simple `key: value` front matter between leading `---` lines; values may be quoted."""
-    if not text.startswith("---\n"):
+    """Parse simple `key: value` front matter between leading `---` lines (LF or CRLF); values may be quoted."""
+    nl = "\r\n" if text.startswith("---\r\n") else "\n"
+    if not text.startswith("---" + nl):
         return {}, text
-    end = text.find("\n---\n", 4)
+    close = nl + "---" + nl
+    end = text.find(close, 3 + len(nl))
     if end == -1:
         return {}, text
     meta = {}
-    for line in text[4:end].splitlines():
+    for line in text[3 + len(nl):end].splitlines():
         if ":" in line:
             key, _, value = line.partition(":")
             meta[key.strip()] = _unquote(value)
-    return meta, text[end + 5:]
+    return meta, text[end + len(close):]
 
 
 def shared_block(text: str) -> str | None:
@@ -94,8 +99,8 @@ def word_count(text: str) -> int:
 
 
 def strip_code(text: str) -> str:
-    """Remove fenced code blocks and inline code spans."""
-    return INLINE_CODE_RE.sub("", FENCE_RE.sub("", text))
+    """Remove fenced code blocks, inline code spans and HTML comments."""
+    return INLINE_CODE_RE.sub("", COMMENT_RE.sub("", FENCE_RE.sub("", text)))
 
 
 def has_release_line(text: str) -> bool:
@@ -111,7 +116,16 @@ def _slug(heading: str) -> str:
 
 
 def _anchors(path: Path) -> set[str]:
-    return {_slug(h) for h in HEADING_RE.findall(strip_code(_read(path)))}
+    """GitHub-style anchors, keeping inline code text and adding -1, -2 suffixes for duplicates."""
+    visible = COMMENT_RE.sub("", FENCE_RE.sub("", _read(path)))
+    seen: dict[str, int] = {}
+    out = set()
+    for h in HEADING_RE.findall(visible):
+        base = _slug(h)
+        n = seen.get(base, 0)
+        out.add(base if n == 0 else f"{base}-{n}")
+        seen[base] = n + 1
+    return out
 
 
 def _rel(root: Path, path: Path) -> str:
@@ -149,6 +163,11 @@ def check_links(root: Path, files: list[Path], layout: str = "repo", legacy_pins
         raw_text = _read(f)
         text = strip_code(raw_text)
         defs = {k.strip().lower(): v for k, v in REF_DEF_RE.findall(text)}
+        spans = [m.span() for m in INLINE_LINK_RE.finditer(text)]
+        for m in LINK_OPEN_RE.finditer(text):
+            if not any(a <= m.start() < b for a, b in spans):
+                line_no = text.count("\n", 0, m.start()) + 1
+                problems.append(f"{rel}: link on line {line_no} could not be parsed (use <...> for unusual destinations)")
         targets = INLINE_LINK_RE.findall(text) + list(defs.values())
         for text_part, ref in REF_USE_RE.findall(text):
             key = (ref or text_part).strip().lower()
@@ -159,6 +178,7 @@ def check_links(root: Path, files: list[Path], layout: str = "repo", legacy_pins
             if target.startswith(("http://", "https://", "mailto:")):
                 continue
             path_part, _, fragment = target.partition("#")
+            path_part = unquote(path_part)
             dest = f if not path_part else (f.parent / path_part).resolve()
             if path_part:
                 if not dest.is_relative_to(root_resolved) or not dest.exists():

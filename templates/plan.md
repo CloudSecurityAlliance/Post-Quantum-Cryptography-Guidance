@@ -19,6 +19,8 @@ Format: 0.2.0
 - a deadline source changes; a vendor answers; a measurement shows a new unknown; an exception's trigger occurs
 
 ## Provider dates (providers only)
-| Customer cohort | Customer deadline (source, force) | Customer rollout period (source) | Customer-availability date | Provider rollout period | Provider start-by date |
+| Customer cohort | Customer deadline (source, force) | Customer rollout period (source) | Customer-availability date | Provider rollout period (source) | Provider start-by date |
 |---|---|---|---|---|---|
-| (cohort A) | (date) (source) | (months) (source) | deadline minus customer rollout | (months) | availability minus provider rollout |
+| (cohort A) | (date) (source) | (months) (source) | deadline minus customer rollout | (months) (source) | availability minus provider rollout |
+
+The provider's start-by date is the earliest across cohorts. A cohort with a later deadline but a longer rollout can set it.
