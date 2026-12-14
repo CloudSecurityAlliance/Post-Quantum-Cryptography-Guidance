@@ -6,6 +6,7 @@ Connection 1 (client offers X25519MLKEM768 and X25519):
   Protocol: TLSv1.3
   Negotiated group: X25519MLKEM768
   Server certificate: subject key ECDSA P-256; signature algorithm ecdsa-with-SHA384; issuer "Example Public CA R3"; expires 2027-03-01
+  Certificate verification: chain verified to a public root; hostname www.example.org matches
   Certificate names (SAN): www.example.org, donate.example.org
   Responding edge: CDN (server header "ExampleCDN")
 
