@@ -471,6 +471,16 @@ class TestRoundC(CheckerTestCase):
         )
         self.assertEqual(self.run_check(t), [])
 
+    def test_colon_rule_cases(self):
+        def fm(lines):
+            return "---\n" + "\n".join(lines) + "\n---\nbody\n"
+        self.assertEqual(cs.plain_scalar_errors(fm(["name: x", "description: a:\tb"])), ["description"])
+        self.assertEqual(cs.plain_scalar_errors(fm(["name: x", "description: ends with:"])), ["description"])
+        self.assertEqual(cs.plain_scalar_errors(fm(["name: x", "# release: note: retained", "description: ok"])), [])
+        self.assertEqual(cs.plain_scalar_errors(fm(["name: x", "metadata: {owner: CSA}", "description: ok"])), [])
+        self.assertEqual(cs.plain_scalar_errors(fm(["name: x", 'description: "first line:', '  second: part"'])), [])
+        self.assertEqual(cs.plain_scalar_errors(fm(["name: x", "description: see http://example.org/a"])), [])
+
 
 class TestHelpers(unittest.TestCase):
     def test_split_front_matter(self):

@@ -14,7 +14,10 @@ That shows the plan which certificates and CAs depend on quantum-vulnerable publ
 
 ## What it reads and must never do
 
-It reads only what the person identifies as certificate-only, on their own machine. That means, for example, `.crt` or `.cer` exports from a certificate manager, or a store operation that returns public certificate objects only.
+It reads only what the person identifies as certificate-only, on their own machine. That means, for example:
+- `.crt` or `.cer` certificate files;
+- a store operation that returns public certificate objects only;
+- a certificate manager's inventory export (CSV or JSON) that lists certificates without key material.
 
 It must never:
 - open a file that might contain a private key. That includes `.key`, `.p12` and `.pfx` files, a `.pem` file not known to be certificate-only, and any file of uncertain type. Skip it unopened, and ask the person for a certificate-only export;
@@ -29,28 +32,34 @@ Raw printed certificate details include names and extensions, so keep them local
 
 - The certificate-only export or store to read.
 - How each certificate is used, if the export doesn't say: the service, endpoint, device or code signing, and who reported it.
-- Which trust stores, if any, the person names as the relying parties' trust anchors.
+- Which trust stores, if any, the person names for the relying parties, and the trust settings they export (which entries are trusted as anchors, and for which purposes).
 - Today's date.
 
 ## Steps
 
 ```
 for each item in the named input:
-    parse it as a certificate; if it can't be parsed: record (item number, reason) only, and continue
-    role, from basic constraints: CA or end entity; self-signed or not
-    subject key: algorithm and size (for example RSA 2048, ECDSA P-256, ML-DSA-65)
-    key usage and extended key usage (for example digitalSignature, keyEncipherment, keyCertSign,
-        serverAuth, codeSigning)
-    issuer's signature on this certificate: its algorithm (for example sha256WithRSAEncryption)
-    issuer; not-after date and days to expiry
-    names it covers (subject alternative names): record, don't contact
-    use: from the export (documented, with its source) or from the person (assumed until confirmed,
-        with who said it)
+    if it might hold a private key or its type is uncertain: skip it unopened; record (item number, "skipped")
+    if it is an inventory record (a row of a manager's export):
+        take its fields as documented, with the export as source; don't parse it as a certificate
+    else parse it as a certificate; if it can't be parsed: record (item number, reason) only, and continue
+        CA or end entity: from basic constraints
+        permitted operations: from key usage and extended key usage, as present
+            (for example digitalSignature, keyEncipherment, keyAgreement, dataEncipherment,
+            keyCertSign, serverAuth, codeSigning)
+        self-signed: only if its signature verifies with its own subject key
+        subject key: algorithm and size (for example RSA 2048, ECDSA P-256, ML-DSA-65)
+        issuer's signature on this certificate: its algorithm (for example sha256WithRSAEncryption)
+        issuer; not-after date and days to expiry
+        names it covers (subject alternative names): record, don't contact
+    actual use: from the export (documented, with its source) or from the person
+        (assumed, low confidence, with who said it and what would confirm it); otherwise unknown
 classify each:
-    trust anchor only with evidence that a named relying party's trust store holds it
-    crypto_function from key usage and the recorded use:
-        CAs: certificate signing
-        end entities: signature, key establishment, or both
+    trust anchor only where the named relying party's trust settings designate this key as an anchor
+        for the stated purpose; being in a store isn't enough; otherwise unknown
+    crypto_function from the permitted operations and the actual use:
+        certificate signing only if keyCertSign is permitted (or key usage is absent) and it is a CA
+        signature, key establishment (key agreement or key or data encipherment), or both
         unknown if the input can't establish it
     quantum-vulnerable if the subject key or the issuer's signature uses RSA, ECDSA, EdDSA
         or another classical public-key scheme
@@ -63,7 +72,7 @@ summarize locally:
 
 - **OpenSSL.** `openssl x509 -in <file> -noout -text` prints full details, including the public key, signature algorithm, issuer, subject and extensions. `-subject`, `-issuer` and `-enddate` print single fields, and `-noout` suppresses the encoded certificate. See the [x509 manual](https://docs.openssl.org/3.5/man1/openssl-x509/). Older versions may not recognize post-quantum algorithms by name; verify for your version.
 - **Operating-system stores.** Windows (`certutil`), macOS (`security`) and Linux distributions each list and export public certificates. Their options and output differ; verify for your platform.
-- **Certificate managers and cloud consoles** usually export inventories that include key algorithm and expiry. Check which fields the export includes before trusting a missing value.
+- **Certificate managers and cloud consoles** usually export inventories that include key algorithm and expiry. Their fields are documented, not observed. Check which fields the export includes before trusting a missing value.
 - **Who controls the choice.**
   - **Publicly trusted TLS certificates.** As of December 2026, conventional publicly trusted TLS certificates use classical algorithms, so classical public certificates are expected. Check the current root program policies.
   - **Private CAs.** The algorithm choice is most often the organization's own.
@@ -77,7 +86,8 @@ Rows for [`inventory.csv`](../templates/inventory.csv), one per certificate and 
 - `product_version`: the product or library the certificate is used with, if known; otherwise `unknown`. Certificate attributes don't go here.
 - `evidence`: labelled certificate attributes (role, subject key, issuer signature algorithm, issuer, not-after), and the source (the export or store, read on a date).
 - `evidence_basis`:
-  - `observed` for the fields parsed from the certificate, scoped to the named input and date;
+  - `observed` only for fields read directly from a certificate, scoped to the named input and date;
+  - `documented` for fields taken from a manager's inventory export;
   - `documented` for a use taken from an export, with its source;
   - `assumed` for a use the person reported, until confirmed.
 
@@ -95,9 +105,9 @@ A local summary goes in [`measurements/`](../templates/measurements/README.md) a
 
 ## How to validate
 
-- Input items = certificates parsed + items that failed to parse. Failures are listed by number and reason only.
-- Rows reconcile with the uses recorded for the parsed certificates. One certificate with two uses has two rows.
+- Input items = certificates parsed + inventory records + items that failed to parse + items skipped unopened. Failures and skips are listed by number and reason only.
+- Rows reconcile with the uses recorded. One certificate with two uses has two rows; a certificate whose use is unknown keeps one row with use `unknown`.
 - No file that might hold a private key was opened, and no private key material appears anywhere.
 - No host was contacted.
 - The subject key and the issuer's signature algorithm are recorded separately.
-- A trust anchor is claimed only with trust-store evidence. CAs and trust anchors are listed separately.
+- A trust anchor is claimed only where the relying party's trust settings designate it for the stated purpose. CAs and trust anchors are listed separately.

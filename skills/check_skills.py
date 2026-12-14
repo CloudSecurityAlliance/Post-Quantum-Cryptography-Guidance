@@ -93,7 +93,7 @@ def split_front_matter(text: str) -> tuple[dict[str, str], str]:
 
 
 def plain_scalar_errors(text: str) -> list[str]:
-    """Front-matter keys whose unquoted value YAML would reject: a plain scalar can't contain ': ' or end in ':'."""
+    """Top-level `name`/`description` plain scalars YAML would reject: no ': ' or ':<tab>' inside, no trailing ':'."""
     nl = "\r\n" if text.startswith("---\r\n") else "\n"
     if not text.startswith("---" + nl):
         return []
@@ -102,10 +102,14 @@ def plain_scalar_errors(text: str) -> list[str]:
         return []
     bad = []
     for line in text[3 + len(nl):end].splitlines():
-        key, sep, value = line.partition(":")
-        value = re.split(r"\s+#", value.strip(), maxsplit=1)[0].strip()
-        if sep and value and value[0] not in "\"'" and (": " in value or value.endswith(":")):
-            bad.append(key.strip())
+        m = re.match(r"(name|description):[ \t]+(.*)$", line)
+        if not m:
+            continue
+        value = re.split(r"[ \t]+#", m.group(2), maxsplit=1)[0].strip()
+        if not value or value[0] in "\"'[{|>&*!#":
+            continue
+        if re.search(r":[ \t]", value) or value.endswith(":"):
+            bad.append(m.group(1))
     return bad
 
 
