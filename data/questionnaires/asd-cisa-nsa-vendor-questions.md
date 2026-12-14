@@ -8,7 +8,7 @@
 >
 > **License.** © Commonwealth of Australia 2026. Licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). The publication excludes the Coat of Arms from the license; it is not reproduced here.
 >
-> **Changes from the PDF.** Converted to Markdown. Table layout, list markers and footnote markup adapted; the cover, table of contents, page headers and the contact panel omitted. Two slips in the PDF corrected to the wording of the publisher’s web version: “transition.s” to “transition.”, and “Refer to the below” to “Refer to the table below”. The disclaimer and copyright notice are reproduced at the end. No other wording changed.
+> **Changes from the PDF.** Converted to Markdown. Table layout, list markers and footnote markup adapted, with links pointing where the PDF’s links point; the cover, table of contents, page headers and the contact panel omitted. Two slips in the PDF corrected to the wording of the publisher’s web version: “transition.s” to “transition.”, and “Refer to the below” to “Refer to the table below”. The disclaimer, copyright notice and Coat of Arms notice are reproduced at the end. No other wording changed.
 
 ## Introduction
 
@@ -213,7 +213,7 @@ Practical guidance on how organisations can protect their information technology
 
 Advice to assist organisations prepare for PQC with recommended PQC transition timelines, milestones and a framework to map PQC transition stages.
 
-[_Choosing secure and verifiable technologies_](https://www.cyber.gov.au/business-government/secure-design/secure-by-design/choosing-secure-and-verifiable-technologies)
+[_Choosing secure and verifiable technologies_](https://www.cyber.gov.au/publication/choosing-secure-and-verifiable-technologies)
 
 Practical guidance for assessing the security, transparency and trustworthiness of technology vendors, products and services throughout their lifecycle.
 
@@ -249,11 +249,11 @@ Answers numerous questions about PQC and how to prepare for the PQC transition.
 
 [^1]: This publication uses the LATICE framework as an organising construct. Other authoring agencies include similar PQC transition activities in their PQC guidance.
 
-[^2]: A CBOM is an extension of a software bill of materials, with additional elements beyond those defined in CISA’s [2026 Minimum Elements for a Software Bill of Materials (SBOM)](https://www.cisa.gov/sites/default/files/2026-07/2026_cisa_sbom_minimum_elements_508c.pdf) publication. These additional elements document the algorithms implemented by cryptographic libraries and configurations.
+[^2]: A CBOM is an extension of a software bill of materials, with additional elements beyond those defined in CISA’s [2026 Minimum Elements for a Software Bill of Materials (SBOM)](https://www.cisa.gov/resources-tools/resources/2026-minimum-elements-software-bill-materials-sbom) publication. These additional elements document the algorithms implemented by cryptographic libraries and configurations.
 
-[^3]: In this publication, ‘relevant guidance’ refers to guidance published by the authoring agencies and other national cyber security authorities, as applicable to an organisation's jurisdiction, sector and risk environment.
+[^3]: In this publication, ‘relevant guidance’ refers to guidance published by the authoring agencies and other national cyber security authorities, as applicable to organisations’ jurisdiction, sector and risk environment.
 
-[^4]: References to a 2030 timeframe reflect PQC transition objectives set out in ASD’s Information security manual and Planning for post-quantum cryptography, and are included as a planning milestone for vendor readiness discussions. Align PQC transition activities with guidance applicable to the jurisdiction, sector and risk environment.
+[^4]: References to a 2030 timeframe reflect PQC transition objectives set out in ASD’s [_Information security manual_](https://www.cyber.gov.au/ism) and [_Planning for post-quantum cryptography_](https://www.cyber.gov.au/publication/planning-for-post-quantum-cryptography), and are included as a planning milestone for vendor readiness discussions. Align PQC transition activities with guidance applicable to the jurisdiction, sector and risk environment.
 
 ## Disclaimer (from the publication)
 
@@ -270,3 +270,7 @@ With the exception of the Coat of Arms and where otherwise stated, all material 
 For the avoidance of doubt, this means this license only applies to material as set out in this document.
 
 The details of the relevant license conditions are available on the Creative Commons website as is the full legal code for the CC BY 4.0 license <https://creativecommons.org/licenses/by/4.0/legalcode.en>.
+
+### Use of the Coat of Arms
+
+The terms under which the Coat of Arms can be used are detailed on the Department of the Prime Minister and Cabinet website <https://www.pmc.gov.au/resources/commonwealth-coat-arms-information-and-guidelines>.

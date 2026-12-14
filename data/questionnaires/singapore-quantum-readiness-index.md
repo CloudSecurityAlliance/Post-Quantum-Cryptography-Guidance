@@ -2,13 +2,25 @@
 
 *Cyber Security Agency of Singapore (CSA). Version 1.1, November 20, 2026; version 1.0, July 16, 2026; draft for public consultation, October 23, 2025.*
 
-> **What this file is.** A Markdown transcription of selected parts of the QRI publication: its purpose, audience, level scale and how results work, and the whole of Annex A (domains, objectives, level descriptors and recommendations). The QRI itself is an online self-assessment at <https://go.gov.sg/qri>; its questions are not printed in the publication and are not reproduced here. This transcription is not an official version, and the Cyber Security Agency of Singapore has not reviewed or endorsed it. Where it differs from the publisher’s PDF, the PDF governs. See the [index](README.md) for how it was checked. (The Cyber Security Agency of Singapore is unrelated to the Cloud Security Alliance, which hosts this repository, despite the shared initials.)
+> **What this file is.** A Markdown transcription of selected parts of the QRI publication: its purpose, audience, level scale and how results work, and the whole of Annex A (domains, objectives, level descriptors and recommendations). The QRI itself is an online self-assessment at <https://go.gov.sg/qri>; its questions are not printed in the version 1.1 publication and are not reproduced here. This transcription is not an official version, and the Cyber Security Agency of Singapore has not reviewed or endorsed it. Where it differs from the publisher’s PDF, the PDF governs. See the [index](README.md) for how it was checked. (The Cyber Security Agency of Singapore is unrelated to the Cloud Security Alliance, which hosts this repository, despite the shared initials.)
 >
 > **Source.** [Publication page](https://www.csa.gov.sg/resources/publications/quantum-safe-handbook-and-quantum-readiness-index/); [PDF, version 1.1](https://isomer-user-content.by.gov.sg/36/09fbc78d-7620-4141-95b6-a11be96c59f7/QRI%202026%20(Version%201.1)%20%E2%80%93%20Updated%20Terms%20of%20Use.pdf). Retrieved December 14, 2026. SHA-256 of the PDF: `1e387100fbb9b44035d7c28b036b51ceae4f6481d11e97a80b00aad91aa38c4d` (35 pages).
 >
 > **License.** The publication states: “The Quantum Readiness Index (QRI), published by the Cyber Security Agency of Singapore (CSA), is licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) Licence.” Terms: <https://creativecommons.org/licenses/by/4.0/legalcode>.
 >
-> **Changes from the PDF.** Selected sections only, with the disclaimer and terms of use reproduced at the end; the cover, contents, version history, preface, executive summary, introduction, readiness-cycle figure, domain figure, conclusion, glossary, references and partner list are omitted. Converted to Markdown: Annex A tables restructured as headings, lists and level entries, and the level table in section 5.2 restructured. No wording changed.
+> **Changes from the PDF.** Selected sections only, with the partner credit, disclaimer and terms of use reproduced; omitted are the cover, contents, version history, preface, executive summary, sections 1 and 4 and the prose of section 5.1, both figures, the conclusion, glossary and references. In the section 5.2 table, the column of CMMI maturity levels and their descriptions is omitted, because that wording comes from the CMMI framework rather than the QRI. Converted to Markdown: Annex A tables restructured as headings, lists and level entries. No other wording changed.
+
+## Developed in consultation with
+
+This document is published by the Cyber Security Agency of Singapore, in close consultation with the following partners listed in alphabetical order:
+
+- A*STAR
+- Accenture
+- Deloitte
+- evolutionQ
+- SGTech
+- SpeQtral
+- World Economic Forum
 
 ## 2. Purpose and objectives of the QRI
 
@@ -40,14 +52,14 @@ The QRI is primarily designed for leaders and decision-makers responsible for te
 
 Each objective is assessed across four defined levels, adapted from the Capability Maturity Model Integration (CMMI) framework developed by the Information Systems Audit and Control Association (ISACA). These levels indicate the degree of organisational readiness and enable the identification of priority areas for improvement. Descriptions of each level are provided in Table 1.
 
-*Table 1: Description of each QRI level*
+*Table 1: Description of each QRI level* (the table’s first column, which gives the corresponding CMMI maturity levels and their descriptions, is omitted)
 
-| QRI level | Description of QRI level | CMMI maturity levels |
-| --- | --- | --- |
-| L0 - Not started | The organisation has not begun its quantum-safe migration journey and does not have capabilities to meet the intent of the objective. | Maturity Level 0: Incomplete. Ad hoc and unknown |
-| L1 - Initial | The organisation has begun exploring the quantum threat and has initiated efforts to meet the intent of the objective. | Maturity Level 1: Initial. Unpredictable and reactive. Maturity Level 2: Managed. Managed on the project level. |
-| L2 - Defined | The organisation has defined and documented an organisation-wide approach to meet the intent of the objective. | Maturity Level 3: Defined. Organisation-wide standards provide guidance across projects, programs, and portfolios. |
-| L3 - Operational | The organisation’s capabilities for the objective are operationalised and continuously improved. | Maturity Level 4: Quantitatively Managed. Measured and controlled. Organisation objectives are predictable and align to meet the needs of stakeholders. Maturity Level 5: Optimising. Stable and flexible. Organisation continuously improves, pivots and responds to opportunity and change. |
+| QRI level | Description of QRI level |
+| --- | --- |
+| L0 - Not started | The organisation has not begun its quantum-safe migration journey and does not have capabilities to meet the intent of the objective. |
+| L1 - Initial | The organisation has begun exploring the quantum threat and has initiated efforts to meet the intent of the objective. |
+| L2 - Defined | The organisation has defined and documented an organisation-wide approach to meet the intent of the objective. |
+| L3 - Operational | The organisation’s capabilities for the objective are operationalised and continuously improved. |
 
 ## 5.3 Assessment results and recommendations
 
@@ -425,7 +437,7 @@ Assesses the extent to which the organisation understands and manages quantum-re
 **L3 (Sustain)**
 
 - Maintain ongoing engagements with vendors to monitor developments in product support for quantum-safe cryptography.
-• Update organisational migration planning and risk assessments to reflect changes in vendor capabilities, dependencies, and relevant technology developments.
+- Update organisational migration planning and risk assessments to reflect changes in vendor capabilities, dependencies, and relevant technology developments.
 
 #### Objective 2. Use of ecosystem engagement to support the organisation's quantum-safe migration
 
