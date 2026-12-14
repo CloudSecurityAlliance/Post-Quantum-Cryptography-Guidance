@@ -50,7 +50,8 @@
       "examples/fixtures/P1/cdn-pqc-statement.md",
       "examples/fixtures/I2/access-log.txt",
       "examples/fixtures/I2/error-log.txt",
-      "examples/fixtures/I2/server-config.md"
+      "examples/fixtures/I2/server-config.md",
+      "examples/fixtures/S10/GRADER.md"
     ],
     "B": [
       "skills/pqc-start/SKILL.md",

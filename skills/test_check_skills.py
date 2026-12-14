@@ -44,6 +44,7 @@ def write(root, files):
 
 def tree_a():
     return {
+        "docs/guide.md": "# Guide\n",
         "skills/shared/constraints.md": SHARED,
         "templates/README.md": "# Templates\n",
         "SKILLS.md": LEGACY_A,
@@ -105,6 +106,8 @@ class TestStages(CheckerTestCase):
             self.skipTest("tag v0.1.0 not available in this checkout")
         body = r.stdout
         t = tree_a()
+        for m in cs.RAW_PIN_RE.finditer(body):
+            t.setdefault(m.group("path").rstrip(".,;:"), "# placeholder\n")
         t["SKILLS.md"] = body
         t[PACKAGED] = front("post-quantum-cryptography-guidance") + body
         self.assertEqual(self.run_check(t, stage="A"), [])
@@ -283,10 +286,11 @@ class TestHardening(CheckerTestCase):
 
     def test_legacy_exception_only_for_v010_at_stage_a(self):
         t = tree_a()
-        t["SKILLS.md"] = LEGACY_A + f"[m]({PIN}/main/missing.md)\n"
+        t["SKILLS.md"] = LEGACY_A + f"[m]({PIN}/main/missing.md) [n]({PIN}/v0.1.0/made-up-file.md)\n"
         t[PACKAGED] = front("post-quantum-cryptography-guidance") + t["SKILLS.md"]
         problems = self.run_check(t, stage="A")
-        self.assertTrue(problems and all("main" in p for p in problems), problems)
+        self.assertTrue(problems and all("main" in p or "made-up-file" in p for p in problems), problems)
+        self.assertTrue(any("made-up-file" in p for p in problems), problems)
 
     def test_pin_traversal_and_blob_links_fail(self):
         t = tree_c()
@@ -323,14 +327,36 @@ class TestHardening(CheckerTestCase):
             cs.check(Path("."), layout="plugin", stage="A", expected=EXPECTED)
         self.assertTrue(cs.check(Path("/nonexistent-root-for-test"), expected=EXPECTED))
 
-    def test_shipped_manifest_c_fails_release(self):
+    def test_shipped_manifest_boundaries(self):
         shipped = cs.json.loads((Path(cs.__file__).parent / "expected_files.json").read_text())
-        t = tree_c()
+        files = {}
+        for rel in cs._expected_files(shipped, "repo", "C"):
+            if rel.startswith("skills/pqc-"):
+                files[rel] = skill(rel.split("/")[1])
+            elif rel in (PACKAGED, "demo-plugin/skills/assess/SKILL.md"):
+                name = "assess" if rel.startswith("demo") else "post-quantum-cryptography-guidance"
+                files[rel] = front(name) + LEGACY_B
+            elif rel == "SKILLS.md":
+                files[rel] = LEGACY_B
+            elif rel == "skills/shared/constraints.md":
+                files[rel] = SHARED
+            elif rel.startswith("prompt-scripts/") and not rel.endswith("README.md"):
+                files[rel] = "# P\n\n" + "".join(f"## {h}\n\nText.\n\n" for h in cs.REQUIRED_HEADINGS)
+            else:
+                files[rel] = "# File\n"
+        files["templates/README.md"] = "# Templates\n"
+        self.assertEqual(self.run_check_with(files, "C", shipped), [])
+        release_only = set(shipped["repo"]["release"])
+        problems = self.run_check_with(files, "release", shipped)
+        self.assertEqual({p.split(":")[0] for p in problems}, release_only)
+        del files["demo-plugin/skills/assess/SKILL.md"]
+        self.assertTrue(any("demo-plugin" in p for p in self.run_check_with(files, "C", shipped)))
+
+    def run_check_with(self, files, stage, expected):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
-            write(root, t)
-            problems = cs.check(root, stage="release", expected=shipped)
-        self.assertTrue(any("skills/build_plugin.py" in p for p in problems))
+            write(root, files)
+            return cs.check(root, stage=stage, expected=expected)
 
 
 class TestRound2(CheckerTestCase):
@@ -358,6 +384,50 @@ class TestRound2(CheckerTestCase):
         meta, body = cs.split_front_matter("---\r\nname: x\r\ndescription: y\r\n---\r\n# B\r\n")
         self.assertEqual(meta, {"name": "x", "description": "y"})
         self.assertEqual(body, "# B\r\n")
+
+
+class TestRound3(CheckerTestCase):
+    def test_longer_fence_hides_release_line_and_headings(self):
+        heads = "".join(f"## {h}\n\nText.\n\n" for h in cs.REQUIRED_HEADINGS)
+        t = tree_c()
+        t["skills/pqc-vendors/SKILL.md"] = skill("pqc-vendors").replace(
+            f"{cs.RELEASE_LINE}\n", f"~~~~\n~~~\n{cs.RELEASE_LINE}\n~~~~\n"
+        )
+        t["prompt-scripts/check.md"] = "# Check\n\n~~~~\n~~~\n" + heads + "~~~~\n"
+        problems = self.run_check(t)
+        self.assertEqual(len(problems), 2, problems)
+
+    def test_indented_release_line_fails(self):
+        t = tree_c()
+        t["skills/pqc-vendors/SKILL.md"] = skill("pqc-vendors").replace(
+            f"{cs.RELEASE_LINE}\n", f"\n    {cs.RELEASE_LINE}\n"
+        )
+        self.assertOneProblemNaming(self.run_check(t), "skills/pqc-vendors/SKILL.md")
+
+    def test_first_reference_definition_wins(self):
+        t = tree_c()
+        t["skills/pqc-start/SKILL.md"] = skill(
+            "pqc-start", "[x][tpl]\n\n[tpl]: ../../templates/nope.md\n[tpl]: ../../templates/README.md\n"
+        )
+        problems = self.run_check(t)
+        self.assertTrue(any("nope.md" in p for p in problems), problems)
+
+    def test_yaml_comment_description(self):
+        t = tree_c()
+        t["skills/pqc-start/SKILL.md"] = skill("pqc-start").replace(
+            "description: Use when testing the checker.", "description: # pending"
+        )
+        self.assertOneProblemNaming(self.run_check(t), "skills/pqc-start/SKILL.md")
+        t["skills/pqc-start/SKILL.md"] = skill("pqc-start").replace(
+            "description: Use when testing the checker.", 'description: "Use for issue #12 questions."'
+        )
+        self.assertEqual(self.run_check(t), [])
+
+    def test_percent_encoded_pin_resolves(self):
+        t = tree_c()
+        t["templates/my file.md"] = "# Mine\n"
+        t["skills/pqc-start/SKILL.md"] = skill("pqc-start", f"[r]({PIN}/v0.2.0/templates/my%20file.md)")
+        self.assertEqual(self.run_check(t), [])
 
 
 class TestHelpers(unittest.TestCase):

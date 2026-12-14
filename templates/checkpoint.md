@@ -26,12 +26,25 @@ Plan: (workstream) owner=(role) due=(date) done-when=(...) status=(...); ...
 Cross-team: depends on (team, what, by date); blocked by (what, owner); conflicts awaiting owner: (row id, the two versions); ...
 Open questions: ...
 Next step: ...
-To resume: paste the pqc-start skill (or the last skill named above), then this block. If the assistant can't open links, it names the file to paste next.
+To resume: restate the goal, decisions, the IDs with their unknowns, and the next step, then ask whether to continue. Loading a skill (pqc-start or the last one named) helps with further work but isn't needed to resume.
 ```
 
 ## Aliases-only form
 
-The same lines, with every internal hostname, system name, person's name and organization name replaced by a stable alias (`web-frontend-1`, `partner-a`, `owner-1`). Public names of public systems may stay. The first line says `Form: aliases only`. Keep the alias key outside the chat.
+For a destination that isn't approved, or when approval is uncertain. Only these lines travel, generalized:
+
+```
+CHECKPOINT · format 0.2.0 · (date) · last skill: (name)
+Form: aliases only
+Goal: (one line, no system details)
+Level and reader: ...
+Decisions: (date) (generic choice, such as "learn on a lower-stakes system first"), decided by (role); ...
+Progress: (counts only, such as "3 services inventoried, 2 unknowns, 1 plan workstream started")
+Next step: (generic, such as "measure the second service")
+To resume: restate the goal, decisions, progress and next step, then ask whether to continue.
+```
+
+Never in this form: storage locations, hostnames or system names (even as aliases), topology, which systems lack protection, key-protection gaps, risk acceptances, disputed rows, vendor names. If the goal or decisions alone would identify the organization or reveal its risks, use the blank form.
 
 ## Blank form
 
@@ -41,5 +54,5 @@ Form: blank
 Goal: (one line, no system details)
 Level and reader: ...
 Next step: (generic, such as "continue the inventory with the second service")
-To resume: paste the pqc-start skill, then this block, then re-enter details once storage is approved.
+To resume: restate the goal and next step, then ask whether to continue; re-enter details once storage is approved.
 ```

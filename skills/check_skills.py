@@ -50,7 +50,6 @@ INLINE_LINK_RE = re.compile(
 )
 REF_DEF_RE = re.compile(r"^ {0,3}\[([^\]]+)\]:\s*(<[^>\n]*>|\S+)", re.MULTILINE)
 REF_USE_RE = re.compile(r"\[([^\]]+)\]\[([^\]]*)\]")
-FENCE_RE = re.compile(r"^ {0,3}(```|~~~)[^\n]*\n.*?^ {0,3}\1[^\n]*$", re.MULTILINE | re.DOTALL)
 INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
 COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 LINK_OPEN_RE = re.compile(r"\]\(")
@@ -59,10 +58,13 @@ HEADING_RE = re.compile(r"^#{1,6} +(.+?)\s*#*\s*$", re.MULTILINE)
 
 
 def _unquote(value: str) -> str:
+    """Strip quotes from a quoted scalar; drop a trailing YAML comment from an unquoted one."""
     value = value.strip()
     if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
         return value[1:-1]
-    return value
+    if value.startswith("#"):
+        return ""
+    return re.split(r"\s+#", value, maxsplit=1)[0].strip()
 
 
 def split_front_matter(text: str) -> tuple[dict[str, str], str]:
@@ -98,14 +100,32 @@ def word_count(text: str) -> int:
     return len(split_front_matter(text)[1].split())
 
 
+def strip_fences(text: str) -> str:
+    """Remove fenced code blocks per CommonMark: a fence closes only with the same character, at least as long."""
+    out, fence = [], None
+    for line in text.split("\n"):
+        m = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
+        if fence is None:
+            if m and not (m.group(1)[0] == "`" and "`" in m.group(2)):
+                fence = m.group(1)
+                continue
+            out.append(line)
+        elif m and m.group(1)[0] == fence[0] and len(m.group(1)) >= len(fence) and not m.group(2).strip():
+            fence = None
+    return "\n".join(out)
+
+
 def strip_code(text: str) -> str:
-    """Remove fenced code blocks, inline code spans and HTML comments."""
-    return INLINE_CODE_RE.sub("", COMMENT_RE.sub("", FENCE_RE.sub("", text)))
+    """Remove fenced code blocks, HTML comments and inline code spans."""
+    return INLINE_CODE_RE.sub("", COMMENT_RE.sub("", strip_fences(text)))
 
 
 def has_release_line(text: str) -> bool:
     body = strip_code(split_front_matter(text)[1])
-    return any(line.strip().strip("*_ ") == RELEASE_LINE for line in body.split("\n"))
+    return any(
+        len(line) - len(line.lstrip(" ")) < 4 and line.strip().strip("*_ ") == RELEASE_LINE
+        for line in body.split("\n")
+    )
 
 
 def _slug(heading: str) -> str:
@@ -117,7 +137,7 @@ def _slug(heading: str) -> str:
 
 def _anchors(path: Path) -> set[str]:
     """GitHub-style anchors, keeping inline code text and adding -1, -2 suffixes for duplicates."""
-    visible = COMMENT_RE.sub("", FENCE_RE.sub("", _read(path)))
+    visible = COMMENT_RE.sub("", strip_fences(_read(path)))
     seen: dict[str, int] = {}
     out = set()
     for h in HEADING_RE.findall(visible):
@@ -162,7 +182,9 @@ def check_links(root: Path, files: list[Path], layout: str = "repo", legacy_pins
         rel = _rel(root, f)
         raw_text = _read(f)
         text = strip_code(raw_text)
-        defs = {k.strip().lower(): v for k, v in REF_DEF_RE.findall(text)}
+        defs: dict[str, str] = {}
+        for k, v in REF_DEF_RE.findall(text):
+            defs.setdefault(k.strip().lower(), v)
         spans = [m.span() for m in INLINE_LINK_RE.finditer(text)]
         for m in LINK_OPEN_RE.finditer(text):
             if not any(a <= m.start() < b for a, b in spans):
@@ -191,10 +213,9 @@ def check_links(root: Path, files: list[Path], layout: str = "repo", legacy_pins
                 problems.append(f"{rel}: link fragment not found: {target}")
         for m in RAW_PIN_RE.finditer(text):
             ref = m.group("ref")
-            path = m.group("path").rstrip(".,;:")
-            if ref != PIN_REF:
-                if legacy_pins_ok and rel in LEGACY and ref == LEGACY_PIN_REF:
-                    continue
+            path = unquote(m.group("path").rstrip(".,;:"))
+            legacy_ok = legacy_pins_ok and rel in LEGACY and ref == LEGACY_PIN_REF
+            if ref != PIN_REF and not legacy_ok:
                 problems.append(f"{rel}: project link pinned to {ref}, expected {PIN_REF}: {path}")
             elif layout == "repo":
                 target = (root / path).resolve()
