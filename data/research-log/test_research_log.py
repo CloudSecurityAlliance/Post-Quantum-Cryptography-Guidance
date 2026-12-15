@@ -95,6 +95,10 @@ class ResearchLogTest(unittest.TestCase):
         errs = " ".join(run(text, [dict(full, coverage=[]), part, dict(msg, coverage={})]))
         self.assertIn("t1: list_thread needs coverage", errs)
         self.assertIn("m1: list_message needs coverage", errs)
+        both = rec("a", url="https://example.org/a", kind="linked_article", access="excerpt", findings=["x", "y"],
+                   finding_access={"y": "sampled_digest"})
+        self.assertEqual(run("[a](https://example.org/a)\n", [both]), [])
+        self.assertTrue(run("[a](https://example.org/a)\n", [dict(both, finding_access={"y": "digest"})]))
 
     def test_full_trees_linked_articles_and_later_coverage(self):
         story = rec("s", kind="hn_story", coverage="full_tree")
