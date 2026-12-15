@@ -148,7 +148,7 @@ def grade_run(run_dir, workers):
         print("no manifest.json in %s: grade only runs made by run.py" % run_dir)
         return 2
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    if not manifest.get("jobs") or "client_settings" not in manifest:
+    if not manifest.get("jobs") or not {"run_id", "client_settings"} <= set(manifest):
         print("manifest is empty or from an older harness")
         return 2
     sys.path.insert(0, str(HERE))
@@ -192,7 +192,7 @@ def grade_run(run_dir, workers):
         chash = harness.case_hash(rec["set"], rec["case"])
         if chash != rec.get("case_hash"):
             res = {"valid": False, "overall": "rubric_changed", "attempts": []}
-        elif not harness.gradable(rec["ended"]):
+        elif not harness.gradable(rec["ended"]) or not rec.get("answers"):
             res = {"valid": False, "overall": "not_gradable", "attempts": []}
         else:
             _, grader = harness.load_case(rec["set"], rec["case"])

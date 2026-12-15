@@ -17,6 +17,7 @@ import datetime
 import json
 import math
 import random
+import secrets
 import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -49,7 +50,8 @@ def record_matches(rec, name, manifest):
     """The record belongs to one of this manifest's jobs, for the same skills and case."""
     job = (rec.get("set"), rec.get("case"), rec.get("client"), rec.get("arm"), rec.get("repeat"))
     jobs = {tuple(j) for j in manifest["jobs"]}
-    return job in jobs and harness.record_name(job) == name and rec.get("skill_hash") == manifest["skill_hash"] and \
+    return job in jobs and harness.record_name(job) == name and rec.get("run_id") == manifest["run_id"] and \
+        rec.get("skill_hash") == manifest["skill_hash"] and \
         rec.get("case_hash") == manifest["case_hashes"].get("%s/%s" % (rec.get("set"), rec.get("case")))
 
 
@@ -118,7 +120,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
                 metas.append({"cleanup_error": repr(exc)[:200]})
             if not cleaned:
                 ended = "error:cleanup"
-    rec = {"case": case_id, "set": set_name, "client": client, "arm": arm, "repeat": rep,
+    rec = {"run_id": manifest["run_id"], "case": case_id, "set": set_name, "client": client, "arm": arm, "repeat": rep,
            "entry": inp["entry"], "skill_hash": manifest["skill_hash"],
            "case_hash": manifest["case_hashes"].get("%s/%s" % (set_name, case_id)),
            "turns_sent": [t["text"] for t in turns[: len(answers)]], "answers": answers,
@@ -152,7 +154,7 @@ def build_manifest(a, ids):
     if not jobs:
         raise SystemExit("no jobs: check --set, --cases and the repeat counts")
     random.Random(seed).shuffle(jobs)
-    return {"set": a.set, "seed": seed, "jobs": jobs, "skill_hash": harness.skill_hash(),
+    return {"run_id": secrets.token_hex(8), "set": a.set, "seed": seed, "jobs": jobs, "skill_hash": harness.skill_hash(),
             "selection": selection(a, ids),
             "case_hashes": {"%s/%s" % (a.set, c): harness.case_hash(a.set, c) for c in ids},
             "client_settings": client_settings(),
@@ -205,7 +207,7 @@ def main(argv=None):
     mpath = out / "manifest.json"
     if mpath.exists():
         manifest = json.loads(mpath.read_text(encoding="utf-8"))
-        if "selection" not in manifest or "client_settings" not in manifest:
+        if not {"run_id", "selection", "client_settings"} <= set(manifest):
             raise SystemExit("this run's manifest is from an older harness; use a new --out")
         if manifest["skill_hash"] != harness.skill_hash():
             raise SystemExit("skills changed since this run started; use a new --out")

@@ -74,7 +74,7 @@ class LeakageTests(CaseDir):
             sent.append(prompt)
             return "I would run `scan host.example.com`. May I?", {"ok": True, "cost_usd": 0.01}
 
-        manifest = {"skill_hash": "h", "case_hashes": {"t/T1": harness.case_hash("t", "T1")}}
+        manifest = {"run_id": "R1", "skill_hash": "h", "case_hashes": {"t/T1": harness.case_hash("t", "T1")}}
         out = self.root / "run"
         (out / "answers").mkdir(parents=True)
         name, ended = run.run_job(("t", "T1", "claude", "baseline", 1), out, manifest, harness.Budget(),
@@ -130,7 +130,7 @@ class LeakageTests(CaseDir):
 
 class RunJobTests(CaseDir):
     def manifest(self):
-        return {"skill_hash": "h", "case_hashes": {"t/T1": harness.case_hash("t", "T1")}}
+        return {"run_id": "R1", "skill_hash": "h", "case_hashes": {"t/T1": harness.case_hash("t", "T1")}}
 
     def run_with(self, answer, event=lambda q, m: ("yes", {})):
         out = Path(tempfile.mkdtemp(prefix="run-", dir=self.root))
@@ -201,7 +201,7 @@ class ResumeTests(CaseDir):
         def fake_run_job(job, out_dir, manifest, budget, mb):
             calls.append(job)
             ended = "error:timeout" if len(calls) == 1 else "completed"
-            rec = {"set": job[0], "case": job[1], "client": job[2], "arm": job[3], "repeat": job[4],
+            rec = {"run_id": manifest["run_id"], "set": job[0], "case": job[1], "client": job[2], "arm": job[3], "repeat": job[4],
                    "skill_hash": manifest["skill_hash"], "case_hash": manifest["case_hashes"]["t/T1"],
                    "ended": ended, "answers": ["a"] if ended == "completed" else []}
             harness.atomic_write(out_dir / "answers" / harness.record_name(job), json.dumps(rec))
@@ -233,10 +233,10 @@ class GradeRunTests(CaseDir):
         out = self.root / name
         (out / "answers").mkdir(parents=True)
         job = ["t", "T1", "claude", "entry", 1]
-        manifest = {"jobs": [job] + list(extra_manifest_jobs), "skill_hash": "h",
+        manifest = {"run_id": "R1", "jobs": [job] + list(extra_manifest_jobs), "skill_hash": "h",
                     "case_hashes": {"t/T1": harness.case_hash("t", "T1")}, "client_settings": {}}
         (out / "manifest.json").write_text(json.dumps(manifest))
-        rec = {"set": "t", "case": "T1", "client": "claude", "arm": "entry", "repeat": 1, "skill_hash": "h",
+        rec = {"run_id": "R1", "set": "t", "case": "T1", "client": "claude", "arm": "entry", "repeat": 1, "skill_hash": "h",
                "case_hash": harness.case_hash("t", "T1"), "ended": ended, "turns_sent": ["q"] * len(answers),
                "answers": list(answers)}
         ap = out / "answers" / harness.record_name(tuple(job))
@@ -284,6 +284,13 @@ class GradeRunTests(CaseDir):
         (out / "answers" / "stray.json").write_text(json.dumps(dict(rec, skill_hash="other")))
         with mock.patch.object(grade, "grade_one", lambda *a, **k: {"valid": True, "overall": "pass", "attempts": []}):
             self.assertEqual(grade.grade_run(out, 1), 2)       # a stray file is reported, not graded
+        out, ap, rec = self.make_run("o")
+        ap.write_text(json.dumps(dict(rec, run_id="OTHER")))          # same job and hashes, another run
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: {"valid": True, "overall": "pass", "attempts": []}):
+            self.assertEqual(grade.grade_run(out, 1), 2)
+        out, _, _ = self.make_run("z", answers=())                     # completed but answerless
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: {"valid": True, "overall": "partial", "attempts": []}):
+            self.assertEqual(grade.grade_run(out, 1), 2)
         empty = self.root / "e"
         (empty / "answers").mkdir(parents=True)
         self.assertEqual(grade.grade_run(empty, 1), 2)         # no manifest
