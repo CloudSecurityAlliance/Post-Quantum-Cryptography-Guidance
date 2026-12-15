@@ -5,7 +5,7 @@
 - [post-quantum-cryptography-guidance/SKILL.md](post-quantum-cryptography-guidance/SKILL.md): packaged Agent Skill, with the standard singular filename and YAML metadata.
 - [prompts.md](prompts.md): short task-specific starting questions.
 
-**In preparation for release 0.2.0** (on `main`, under [adversarial testing](../evaluation/README.md); not released):
+**Release 0.2.0** (a preview; see [what has been tested](../docs/testing.md)):
 - [pqc-start](pqc-start/SKILL.md): the entry skill. Finds the goal, writes a short brief and routes onward. It also works alone, pasted into any chatbot.
 - [pqc-vendors](pqc-vendors/SKILL.md): questions for providers, and how to read their answers.
 - [pqc-validate](pqc-validate/SKILL.md): checking a plan, a vendor answer or someone else's work.
