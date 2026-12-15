@@ -1,0 +1,747 @@
+{
+  "schema_version": "0.1.0",
+  "as_of": "2026-12-15",
+  "description": "What was read for the project's community and news research, so later work can build on it instead of redoing it. Each record is one source: where it is, when it was read, how much was read, and which findings in the research note it supports. A record shows that a source was read; it isn't evidence that the source is right.",
+  "notes": {
+    "docs/questions-from-the-community.md": "Questions people asked each other on Hacker News and Reddit, December 14, 2026.",
+    "docs/questions-from-the-news.md": "Questions news coverage may prompt, the month to December 14, 2026."
+  },
+  "records": [
+    {
+      "id": "hn-50730738",
+      "kind": "hn_story",
+      "platform": "Hacker News",
+      "title": "NSA advisory story",
+      "url": "https://news.ycombinator.com/item?id=50730738",
+      "published": null,
+      "research_date": "2026-12-14",
+      "coverage": "top_two_levels",
+      "used_in": [
+        "docs/questions-from-the-community.md"
+      ],
+      "findings": [],
+      "comments_approx": 1280,
+      "note": "published in the December 2-8, 2026 reaction window; exact date not recorded"
+    },
+    {
+      "id": "hn-50740554",
+      "kind": "hn_story",
+      "platform": "Hacker News",
+      "title": "Industry joint statement",
+      "url": "https://news.ycombinator.com/item?id=50740554",
+      "published": null,
+      "research_date": "2026-12-14",
+      "coverage": "top_two_levels",
+      "used_in": [
+        "docs/questions-from-the-community.md"
+      ],
+      "findings": [],
+      "comments_approx": 410,
+      "note": "published in the December 2-8, 2026 reaction window; exact date not recorded"
+    },
+    {
+      "id": "hn-50744609",
+      "kind": "hn_story",
+      "platform": "Hacker News",
+      "title": "Cloudflare's 2027 target",
+      "url": "https://news.ycombinator.com/item?id=50744609",
+      "published": null,
+      "research_date": "2026-12-14",
+      "coverage": "top_two_levels",
+      "used_in": [
+        "docs/questions-from-the-community.md"
+      ],
+      "findings": [],
+      "comments_approx": 460,
+      "note": "published in the December 2-8, 2026 reaction window; exact date not recorded"
+    },
+    {
+      "id": "hn-50771154",
+      "kind": "hn_story",
+      "platform": "Hacker News",
+      "title": "Chrome's hybrid signing change",
+      "url": "https://news.ycombinator.com/item?id=50771154",
+      "published": null,
+      "research_date": "2026-12-14",
+      "coverage": "top_two_levels",
+      "used_in": [
+        "docs/questions-from-the-community.md"
+      ],
+      "findings": [],
+      "note": "published in the December 2-8, 2026 reaction window; exact date not recorded"
+    },
+    {
+      "id": "hn-50772938",
+      "kind": "hn_story",
+      "platform": "Hacker News",
+      "title": "I Have Post-Quantum Depression",
+      "url": "https://news.ycombinator.com/item?id=50772938",
+      "published": null,
+      "research_date": "2026-12-14",
+      "coverage": "top_two_levels",
+      "used_in": [
+        "docs/questions-from-the-community.md"
+      ],
+      "findings": [],
+      "note": "published in the December 2-8, 2026 reaction window; exact date not recorded"
+    },
+    {
+      "id": "hn-50806181",
+      "kind": "hn_story",
+      "platform": "Hacker News",
+      "title": "Ask HN: individuals' setups",
+      "url": "https://news.ycombinator.com/item?id=50806181",
+      "published": null,
+      "research_date": "2026-12-14",
+      "coverage": "full",
+      "used_in": [
+        "docs/questions-from-the-community.md"
+      ],
+      "findings": [
+        "community-q1"
+      ],
+      "comments_approx": 3,
+      "note": "published in the December 2-8, 2026 reaction window; exact date not recorded; small thread, read in full"
+    },
+    {
+      "id": "hn-50747535",
+      "kind": "hn_story",
+      "platform": "Hacker News",
+      "title": "Ask HN: crypto exchanges",
+      "url": "https://news.ycombinator.com/item?id=50747535",
+      "published": null,
+      "research_date": "2026-12-14",
+      "coverage": "top_two_levels",
+      "used_in": [
+        "docs/questions-from-the-community.md"
+      ],
+      "findings": [
+        "community-q11"
+      ],
+      "note": "published in the December 2-8, 2026 reaction window; exact date not recorded"
+    },
+    {
+      "id": "hn-39796349",
+      "kind": "hn_story",
+      "platform": "Hacker News",
+      "title": "Post-quantum cryptography is too damn big",
+      "url": "https://news.ycombinator.com/item?id=39796349",
+      "published": "2024-03",
+      "research_date": "2026-12-14",
+      "coverage": "top_two_levels",
+      "used_in": [
+        "docs/questions-from-the-community.md"
+      ],
+      "findings": [],
+      "note": "earlier story, for contrast"
+    },
+    {
+      "id": "hn-46074183",
+      "kind": "hn_story",
+      "platform": "Hacker News",
+      "title": "ML-KEM Mythbusting",
+      "url": "https://news.ycombinator.com/item?id=46074183",
+      "published": "2025-11",
+      "research_date": "2026-12-14",
+      "coverage": "top_two_levels",
+      "used_in": [
+        "docs/questions-from-the-community.md"
+      ],
+      "findings": [],
+      "note": "earlier story, for contrast"
+    },
+    {
+      "id": "hn-48385114",
+      "kind": "hn_story",
+      "platform": "Hacker News",
+      "title": "Let's Encrypt's post-quantum plans",
+      "url": "https://news.ycombinator.com/item?id=48385114",
+      "published": "2026-06",
+      "research_date": "2026-12-14",
+      "coverage": "top_two_levels",
+      "used_in": [
+        "docs/questions-from-the-community.md"
+      ],
+      "findings": [],
+      "note": "earlier story, for contrast"
+    },
+    {
+      "id": "hn-50693569",
+      "kind": "hn_story",
+      "platform": "Hacker News",
+      "title": "Post-quantum encryption adoption",
+      "url": "https://news.ycombinator.com/item?id=50693569",
+      "published": "2026-11-29",
+      "research_date": "2026-12-14",
+      "coverage": "top_two_levels",
+      "used_in": [
+        "docs/questions-from-the-community.md"
+      ],
+      "findings": [],
+      "note": "earlier story, for contrast"
+    },
+    {
+      "id": "hn-50709585",
+      "kind": "hn_story",
+      "platform": "Hacker News",
+      "title": "Post-quantum cryptography is still safe",
+      "url": "https://news.ycombinator.com/item?id=50709585",
+      "published": "2026-12-01",
+      "research_date": "2026-12-14",
+      "coverage": "top_two_levels",
+      "used_in": [
+        "docs/questions-from-the-community.md"
+      ],
+      "findings": [],
+      "note": "earlier story, for contrast"
+    },
+    {
+      "id": "hn-50742605",
+      "kind": "hn_comment",
+      "platform": "Hacker News",
+      "title": "Comment: regenerate SSH keys, reissue certificates or rotate synced passwords?",
+      "url": "https://news.ycombinator.com/item?id=50742605",
+      "published": null,
+      "research_date": "2026-12-14",
+      "coverage": "cited_comment",
+      "used_in": [
+        "docs/questions-from-the-community.md"
+      ],
+      "findings": [
+        "community-q3"
+      ]
+    },
+    {
+      "id": "hn-50731897",
+      "kind": "hn_comment",
+      "platform": "Hacker News",
+      "title": "Comment: are post-quantum algorithms stronger against AI-assisted classical attacks?",
+      "url": "https://news.ycombinator.com/item?id=50731897",
+      "published": null,
+      "research_date": "2026-12-14",
+      "coverage": "cited_comment",
+      "used_in": [
+        "docs/questions-from-the-community.md"
+      ],
+      "findings": [
+        "community-q3"
+      ]
+    },
+    {
+      "id": "hn-50730978",
+      "kind": "hn_comment",
+      "platform": "Hacker News",
+      "title": "Comment: hybrid key exchange ships in updates; firmware signatures and roots of trust don't",
+      "url": "https://news.ycombinator.com/item?id=50730978",
+      "published": null,
+      "research_date": "2026-12-14",
+      "coverage": "cited_comment",
+      "used_in": [
+        "docs/questions-from-the-community.md"
+      ],
+      "findings": [
+        "community-q6"
+      ]
+    },
+    {
+      "id": "hn-50752851",
+      "kind": "hn_comment",
+      "platform": "Hacker News",
+      "title": "Comment: 'any stacked encryption scheme is as strong as its strongest link'",
+      "url": "https://news.ycombinator.com/item?id=50752851",
+      "published": null,
+      "research_date": "2026-12-14",
+      "coverage": "cited_comment",
+      "used_in": [
+        "docs/questions-from-the-community.md"
+      ],
+      "findings": [
+        "community-misconception-stacking",
+        "MC25"
+      ]
+    },
+    {
+      "id": "reddit-sysadmin-1yboby6",
+      "kind": "reddit_thread",
+      "platform": "Reddit",
+      "subreddit": "r/sysadmin",
+      "title": "On the joint statement",
+      "url": "https://www.reddit.com/r/sysadmin/comments/1yboby6/joint_statement_on_transition_to_postquantum/",
+      "published": null,
+      "research_date": "2026-12-14",
+      "read_on": "2026-12-14",
+      "coverage": "first_page_default_order",
+      "access": "third-party Reddit API (ScrapeCreators, via Firecrawl); Reddit blocked direct requests",
+      "used_in": [
+        "docs/questions-from-the-community.md"
+      ],
+      "findings": [
+        "community-q1",
+        "community-q2"
+      ]
+    },
+    {
+      "id": "reddit-msp-1yekvja",
+      "kind": "reddit_thread",
+      "platform": "Reddit",
+      "subreddit": "r/msp",
+      "title": "Client uncertainty after the NSA statement",
+      "url": "https://www.reddit.com/r/msp/comments/1yekvja/what_to_do_about_the_uncertainty_generated_by_the/",
+      "published": null,
+      "research_date": "2026-12-14",
+      "read_on": "2026-12-14",
+      "coverage": "first_page_default_order",
+      "access": "third-party Reddit API (ScrapeCreators, via Firecrawl); Reddit blocked direct requests",
+      "used_in": [
+        "docs/questions-from-the-community.md"
+      ],
+      "findings": [
+        "community-q5",
+        "community-q8",
+        "community-misconception-vendors",
+        "MC17"
+      ]
+    },
+    {
+      "id": "reddit-selfhosted-1ybz9xf",
+      "kind": "reddit_thread",
+      "platform": "Reddit",
+      "subreddit": "r/selfhosted",
+      "title": "On the NSA advisory",
+      "url": "https://www.reddit.com/r/selfhosted/comments/1ybz9xf/nsa_advisory_recommendation_to_push_toward/",
+      "published": null,
+      "research_date": "2026-12-14",
+      "read_on": "2026-12-14",
+      "coverage": "first_page_default_order",
+      "access": "third-party Reddit API (ScrapeCreators, via Firecrawl); Reddit blocked direct requests",
+      "used_in": [
+        "docs/questions-from-the-community.md"
+      ],
+      "findings": [
+        "community-q4",
+        "community-answer-updates"
+      ]
+    },
+    {
+      "id": "reddit-cybersecurity-1wsnf75",
+      "kind": "reddit_thread",
+      "platform": "Reddit",
+      "subreddit": "r/cybersecurity",
+      "title": "Estimating migration effort",
+      "url": "https://www.reddit.com/r/cybersecurity/comments/1wsnf75/how_are_you_estimating_the_effort_for_postquantum/",
+      "published": null,
+      "research_date": "2026-12-14",
+      "read_on": "2026-12-14",
+      "coverage": "first_page_default_order",
+      "access": "third-party Reddit API (ScrapeCreators, via Firecrawl); Reddit blocked direct requests",
+      "used_in": [
+        "docs/questions-from-the-community.md"
+      ],
+      "findings": [
+        "community-q5",
+        "community-q7"
+      ]
+    },
+    {
+      "id": "bbc-2026-12-03",
+      "kind": "news_article",
+      "outlet": "BBC",
+      "title": "Encryption announcement coverage",
+      "url": "https://www.bbc.com/news/articles/c6wy4gxvxnj1o",
+      "published": "2026-12-03",
+      "research_date": "2026-12-14",
+      "access": "full",
+      "used_in": [
+        "docs/questions-from-the-news.md"
+      ],
+      "findings": [
+        "are-we-affected",
+        "how-worried",
+        "which-deadline",
+        "cost",
+        "public"
+      ]
+    },
+    {
+      "id": "businessinsider-2026-12-14",
+      "kind": "news_article",
+      "outlet": "Business Insider",
+      "title": "Have you asked your bank about post-quantum security?",
+      "url": "https://www.businessinsider.com/ai-encryption-cybersecurity-quantum-computing-cryptography-nsa-interview-2026-12",
+      "published": "2026-12-14",
+      "research_date": "2026-12-14",
+      "access": "full",
+      "used_in": [
+        "docs/questions-from-the-news.md"
+      ],
+      "findings": [
+        "are-we-affected",
+        "is-my-provider-secure",
+        "where-is-our-cryptography"
+      ]
+    },
+    {
+      "id": "cisco-2026-12",
+      "kind": "vendor_blog",
+      "outlet": "Cisco (customer experience blog)",
+      "title": "From 'Are We Ready?' to 'Here's Our Plan'",
+      "url": "https://blogs.cisco.com/customerexperience/from-are-we-ready-to-heres-our-plan-quantum-readiness-roadmap-with-cisco-iq",
+      "published": "2026-12",
+      "research_date": "2026-12-14",
+      "access": "search_excerpt",
+      "used_in": [
+        "docs/questions-from-the-news.md"
+      ],
+      "findings": [
+        "whats-our-plan"
+      ]
+    },
+    {
+      "id": "fortune-2026-12-07",
+      "kind": "news_article",
+      "outlet": "Fortune",
+      "title": "AI encryption threat: Akamai CEO",
+      "url": "https://fortune.com/2026/12/07/ai-encryption-threat-akamai-ceo-tom-leighton/",
+      "published": "2026-12-07",
+      "research_date": "2026-12-14",
+      "access": "full",
+      "used_in": [
+        "docs/questions-from-the-news.md"
+      ],
+      "findings": [
+        "whats-our-plan",
+        "should-we-rush"
+      ]
+    },
+    {
+      "id": "raconteur-2026-12-01",
+      "kind": "news_article",
+      "outlet": "Raconteur",
+      "title": "Harvest now, decrypt later: why quantum readiness starts with leadership",
+      "url": "https://www.raconteur.net/technology/harvest-now-decrypt-later-why-quantum-readiness-starts-with-leadership",
+      "published": "2026-12-01",
+      "research_date": "2026-12-14",
+      "access": "full",
+      "used_in": [
+        "docs/questions-from-the-news.md"
+      ],
+      "findings": [
+        "who-is-looking-after-this",
+        "which-deadline",
+        "cost",
+        "who-owns-this",
+        "which-data-how-long",
+        "what-first",
+        "signatures"
+      ]
+    },
+    {
+      "id": "cnbc-2026-12-11",
+      "kind": "news_article",
+      "outlet": "CNBC",
+      "title": "Quantum computing digital security threat",
+      "url": "https://www.cnbc.com/2026/12/11/quantum-computing-digital-security-threat.html",
+      "published": "2026-12-11",
+      "research_date": "2026-12-14",
+      "access": "search_excerpt",
+      "used_in": [
+        "docs/questions-from-the-news.md"
+      ],
+      "findings": [
+        "another-y2k"
+      ]
+    },
+    {
+      "id": "shattered-2026-12-10",
+      "kind": "blog",
+      "outlet": "shattered.io",
+      "title": "Post-quantum cryptography deadlines: NIST vs NSA vs BSI",
+      "url": "https://shattered.io/post-quantum-cryptography-deadlines-nist-vs-nsa-vs-bsi-dec-10/",
+      "published": "2026-12-10",
+      "research_date": "2026-12-14",
+      "access": "search_excerpt",
+      "used_in": [
+        "docs/questions-from-the-news.md"
+      ],
+      "findings": [
+        "which-deadline"
+      ]
+    },
+    {
+      "id": "reuters-2026-12-03",
+      "kind": "news_article",
+      "outlet": "Reuters",
+      "title": "Crypto prices sink as US tech companies sound quantum security alarm",
+      "url": "https://www.reuters.com/legal/government/crypto-prices-sink-us-tech-companies-sound-quantum-security-alarm-2026-12-03/",
+      "published": "2026-12-03",
+      "research_date": "2026-12-14",
+      "access": "search_excerpt",
+      "used_in": [
+        "docs/questions-from-the-news.md"
+      ],
+      "findings": [
+        "digital-assets"
+      ]
+    },
+    {
+      "id": "natlawreview-2026-11",
+      "kind": "news_article",
+      "outlet": "National Law Review",
+      "title": "Quantum readiness as a boardroom issue",
+      "url": "https://natlawreview.com/article/quantum-readiness-boardroom-issue-post-quantum-cryptography-migration-roadmap",
+      "published": "2026-11",
+      "research_date": "2026-12-14",
+      "access": "summary",
+      "used_in": [
+        "docs/questions-from-the-news.md"
+      ],
+      "findings": [
+        "suppliers-and-contracts",
+        "what-first"
+      ]
+    },
+    {
+      "id": "hospitalitynet-2026-12",
+      "kind": "news_article",
+      "outlet": "Hospitality Net",
+      "title": "Harvest now, check out later (opinion)",
+      "url": "https://www.hospitalitynet.org/opinion/4135966/harvest-now-check-out-later",
+      "published": "2026-12",
+      "research_date": "2026-12-14",
+      "access": "search_excerpt",
+      "used_in": [
+        "docs/questions-from-the-news.md"
+      ],
+      "findings": [
+        "provider-roadmap",
+        "vendor-questions"
+      ]
+    },
+    {
+      "id": "cloudflare-project-quantum-leap",
+      "kind": "vendor_blog",
+      "outlet": "Cloudflare blog",
+      "title": "Project Quantum Leap",
+      "url": "https://blog.cloudflare.com/project-quantum-leap",
+      "published": "2026-12-03",
+      "research_date": "2026-12-14",
+      "access": "as_reported",
+      "used_in": [
+        "docs/questions-from-the-news.md"
+      ],
+      "findings": [
+        "provider-roadmap"
+      ],
+      "note": "cited for a supplier requirement as reported by Hospitality Net; that claim was not checked against this post. The announcement date comes from data/README.md"
+    },
+    {
+      "id": "cisa-vendor-questions-2026-11-05",
+      "kind": "government_guidance",
+      "outlet": "CISA, ASD's ACSC and NSA",
+      "title": "Post-Quantum Questions to Ask Your Vendors",
+      "url": "https://www.cisa.gov/resources-tools/resources/post-quantum-questions-ask-your-vendors",
+      "published": "2026-11-05",
+      "research_date": "2026-12-14",
+      "access": "full",
+      "used_in": [
+        "docs/questions-from-the-news.md"
+      ],
+      "findings": [
+        "vendor-questions"
+      ]
+    },
+    {
+      "id": "asd-vendor-questions",
+      "kind": "government_guidance",
+      "outlet": "ASD's ACSC",
+      "title": "Post-Quantum Questions to Ask Your Vendors (full text)",
+      "url": "https://www.cyber.gov.au/publication/post-quantum-questions-to-ask-your-vendors",
+      "published": "2026-11-05",
+      "research_date": "2026-12-14",
+      "access": "linked",
+      "used_in": [
+        "docs/questions-from-the-news.md"
+      ],
+      "findings": [
+        "vendor-questions"
+      ],
+      "note": "full-text copy of the joint guidance; transcribed in data/questionnaires/"
+    },
+    {
+      "id": "spiceworks-2026-12",
+      "kind": "news_article",
+      "outlet": "Spiceworks",
+      "title": "Q-Day just got closer: here's what changed",
+      "url": "https://www.spiceworks.com/security/q-day-just-got-closer-heres-what-changed/",
+      "published": "2026-12",
+      "research_date": "2026-12-14",
+      "access": "search_excerpt",
+      "used_in": [
+        "docs/questions-from-the-news.md"
+      ],
+      "findings": [
+        "roadmap-at-renewal"
+      ]
+    },
+    {
+      "id": "insurancebusiness-2026-12-11",
+      "kind": "news_article",
+      "outlet": "Insurance Business",
+      "title": "Post-quantum migration: the questions your clients will face at renewal",
+      "url": "https://www.insurancebusinessmag.com/us/news/cyber/postquantum-migration-the-questions-your-clients-will-face-at-renewal-600849.aspx",
+      "published": "2026-12-11",
+      "research_date": "2026-12-14",
+      "access": "summary",
+      "used_in": [
+        "docs/questions-from-the-news.md"
+      ],
+      "findings": [
+        "insurer-inventory-and-plan"
+      ]
+    },
+    {
+      "id": "postquantum-fdic-2026-12",
+      "kind": "news_article",
+      "outlet": "PostQuantum.com",
+      "title": "FDIC: PQC in bank examinations",
+      "url": "https://postquantum.com/quantum-policy/fdic-pqc-bank-examinations/",
+      "published": "2026-12",
+      "research_date": "2026-12-14",
+      "access": "search_excerpt_as_reported",
+      "used_in": [
+        "docs/questions-from-the-news.md"
+      ],
+      "findings": [
+        "bank-examinations"
+      ]
+    },
+    {
+      "id": "postquantum-iosco-2026-11",
+      "kind": "news_article",
+      "outlet": "PostQuantum.com",
+      "title": "IOSCO quantum report: no deadline",
+      "url": "https://postquantum.com/quantum-policy/iosco-quantum-report-deadline/",
+      "published": "2026-11",
+      "research_date": "2026-12-14",
+      "access": "search_excerpt_as_reported",
+      "used_in": [
+        "docs/questions-from-the-news.md"
+      ],
+      "findings": [
+        "start-without-deadline"
+      ]
+    },
+    {
+      "id": "aljazeera-2026-12-01",
+      "kind": "news_article",
+      "outlet": "Al Jazeera",
+      "title": "Algorithm that could theoretically break post-quantum encryption",
+      "url": "https://www.aljazeera.com/economy/2026/12/1/anthropic-unveils-algorithm-that-could-theoretically-break-post-quantum-enc",
+      "published": "2026-12-01",
+      "research_date": "2026-12-14",
+      "access": "search_excerpt",
+      "used_in": [
+        "docs/questions-from-the-news.md"
+      ],
+      "findings": [
+        "is-new-crypto-safe"
+      ]
+    },
+    {
+      "id": "sciam-2026-11-30",
+      "kind": "news_article",
+      "outlet": "Scientific American",
+      "title": "AI challenges the math behind quantum-safe encryption",
+      "url": "https://www.scientificamerican.com/article/anthropic-ai-challenges-the-math-behind-quantum-safe-encryption/",
+      "published": "2026-11-30",
+      "research_date": "2026-12-14",
+      "access": "search_excerpt",
+      "used_in": [
+        "docs/questions-from-the-news.md"
+      ],
+      "findings": [
+        "is-new-crypto-safe"
+      ]
+    },
+    {
+      "id": "ncsc-statement-lattice",
+      "kind": "government_statement",
+      "outlet": "UK NCSC",
+      "title": "NCSC statement on recent post-quantum cryptography research",
+      "url": "https://www.ncsc.gov.uk/news/ncsc-statement-on-recent-post-quantum-cryptography-research",
+      "published": null,
+      "research_date": "2026-12-14",
+      "access": "linked",
+      "used_in": [
+        "docs/questions-from-the-news.md"
+      ],
+      "findings": [
+        "is-new-crypto-safe"
+      ]
+    },
+    {
+      "id": "blocksandfiles-2026-12-11",
+      "kind": "news_article",
+      "outlet": "Blocks and Files",
+      "title": "CTERA: harvest now, decrypt later is not FUD",
+      "url": "https://www.blocksandfiles.com/security/2026/12/11/ctera-harvest-now-decrypt-later-is-not-fud/5316017",
+      "published": "2026-12-11",
+      "research_date": "2026-12-14",
+      "access": "search_excerpt",
+      "used_in": [
+        "docs/questions-from-the-news.md"
+      ],
+      "findings": [
+        "hndl-real-or-marketing"
+      ]
+    },
+    {
+      "id": "recordedfuture-2026-12",
+      "kind": "vendor_research",
+      "outlet": "Recorded Future",
+      "title": "Post-quantum cryptography migration",
+      "url": "https://www.recordedfuture.com/research/post-quantum-cryptography-migration",
+      "published": "2026-12",
+      "research_date": "2026-12-14",
+      "access": "search_excerpt",
+      "used_in": [
+        "docs/questions-from-the-news.md"
+      ],
+      "findings": [
+        "signatures"
+      ]
+    },
+    {
+      "id": "postquantum-israel",
+      "kind": "news_article",
+      "outlet": "PostQuantum.com",
+      "title": "Israel: trust now, forge later PQC guidance",
+      "url": "https://postquantum.com/security-pqc/israel-trust-now-forge-later-pqc-guidance/",
+      "published": null,
+      "research_date": "2026-12-14",
+      "access": "search_excerpt_as_reported",
+      "used_in": [
+        "docs/questions-from-the-news.md"
+      ],
+      "findings": [
+        "signatures"
+      ]
+    },
+    {
+      "id": "nsa-press-release-4662430",
+      "kind": "government_statement",
+      "outlet": "NSA",
+      "title": "NSA advises immediate transition to post-quantum cryptography",
+      "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/",
+      "published": "2026-12",
+      "research_date": "2026-12-14",
+      "access": "linked",
+      "used_in": [
+        "docs/questions-from-the-news.md"
+      ],
+      "findings": [
+        "context"
+      ]
+    }
+  ]
+}

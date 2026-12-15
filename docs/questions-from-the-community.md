@@ -6,6 +6,8 @@ This note shows **which questions were asked**. It doesn't show how common each 
 
 ## Method
 
+Every source read for this note is logged, with how much of it was read, in [data/research-log](../data/research-log/README.md).
+
 ### Hacker News
 
 - **Search.** Story titles since January 2024, for eight terms: post-quantum, post quantum cryptography, ML-KEM, quantum safe migration, harvest now decrypt later, PQC migration, X25519MLKEM768 and CNSA 2.0.
