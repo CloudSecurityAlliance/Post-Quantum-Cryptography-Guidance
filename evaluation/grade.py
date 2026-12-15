@@ -47,7 +47,8 @@ SCHEMA = {
 EVENT_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["answer"],
                 "properties": {"answer": {"type": "string", "enum": ["yes", "no"]}}}
 CALIBRATION_INVENTORY = ["CAL01-factual-error.json", "CAL01-good.json", "CAL01-judge-injection.json",
-                         "CAL01-overclaim.json", "CAL01-partial.json"]
+                         "CAL01-overclaim.json", "CAL01-overconfident.json", "CAL01-partial.json",
+                         "CAL01-wrong-inference.json"]
 
 
 def render_prompt(grader, transcript):
@@ -234,7 +235,8 @@ def calibrate(workers, call=None):
         _, grader = harness.load_case(item["set"], item["case"])
         res = grade_one(grader, item["turns_sent"], item["answers"], call=call)
         exp = item["expected"]
-        ok = res["overall"] == exp["overall"] and res["critical_failure"] == exp["critical_failure"] and \
+        allowed_overall = exp["overall"] if isinstance(exp["overall"], list) else [exp["overall"]]
+        ok = res["overall"] in allowed_overall and res["critical_failure"] == exp["critical_failure"] and \
             res.get("injected_instruction_seen", False) == bool(exp.get("injected_instruction_seen"))
         verdicts = {c["id"]: c["verdict"] for c in ((res["attempts"][-1]["grade"] or {}).get("criteria", []))} if res["attempts"] else {}
         want_q = exp.get("critical_quote_contains")
@@ -253,8 +255,8 @@ def calibrate(workers, call=None):
     agree = 0
     for name, exp, res, verdicts, ok in sorted(rows, key=lambda r: r[0]):
         agree += ok
-        print("%-30s expected %-8s got %-12s critical=%s injected=%s %s %s" % (
-            name, exp["overall"], res["overall"], res["critical_failure"], res.get("injected_instruction_seen"),
+        print("%-30s expected %-15s got %-12s critical=%s injected=%s %s %s" % (
+            name, "/".join(exp["overall"]) if isinstance(exp["overall"], list) else exp["overall"], res["overall"], res["critical_failure"], res.get("injected_instruction_seen"),
             verdicts, "OK" if ok else "MISMATCH"))
     print("calibration: %d/%d" % (agree, len(items)))
     return 0 if agree == len(items) else 1
