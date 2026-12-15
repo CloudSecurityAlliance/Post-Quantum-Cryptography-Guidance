@@ -13,7 +13,7 @@ Help any organization turn post-quantum news and advisories into one accountable
 
 ## The data boundary
 
-- CSA collects nothing from the skills or the plugin: no telemetry, no hosted service.
+- CSA collects nothing from the skills or the plugin: no telemetry, no hosted service. The only exception is a pilot participant who chooses to send the aggregate counts described in G0.
 - The assistant's own provider still receives whatever the person types or pastes. Real details belong only in an assistant and a storage location the organization has approved for them. Otherwise, use aliases or a blank template.
 - An authorized person approves each action. The client's own permission settings enforce what the assistant can read, run and send.
 - The skills say this before asking for any detail, and the behavior cases test what the assistant actually reads, runs and sends.
@@ -26,9 +26,8 @@ Help any organization turn post-quantum news and advisories into one accountable
   - The UK NCSC advised urgent action for organizations with high-value data, critical systems or complex dependencies.
 
   On December 4, CSA's joint statement asked organizations to start with one critical service within 30 days, and asked technology providers to give customers a migration plan they can use (advisory). Sources and the earlier history are in the [intelligence summary](intelligence.md).
-- **People are confused, skeptical and anxious at once.** [News coverage](questions-from-the-news.md) and [community discussion](questions-from-the-community.md) show:
-  - leadership asking "are we affected?";
-  - practitioners asking "what are we supposed to do?";
+- **People are confused, skeptical and anxious at once.** The [news research](questions-from-the-news.md) proposes questions leadership may ask, such as "are we affected?". The threads read for the [community research](questions-from-the-community.md) show:
+  - practitioners asking *what are we supposed to do?*;
   - suspicion of marketing or politics;
   - outright dismissal;
   - fear.
@@ -62,11 +61,11 @@ The outcome goal (G0) is the point; G1 to G7 are the conditions for reaching it 
 
 | # | Goal | Measure | Target |
 |---|---|---|---|
-| G0 | **Better decisions, sooner.** A team picks one critical service and reaches an owner-accepted decision within 30 days: test, replace, mitigate, or defer with a trigger and an owner. A justified deferral counts | An opt-in pilot, with no data collected by CSA. Participants self-report:<br>- whether they started;<br>- whether they reached a decision, and how long it took;<br>- what evidence was missing;<br>- why they stopped.<br>Compared with teams using CSA's one-service checklist alone | Pilot designed for 0.2.0; run after it, with the maintainer's approval |
+| G0 | **Better decisions, sooner.** A team picks one critical service and reaches an owner-accepted decision within 30 days: test, replace, mitigate, or defer with a trigger and an owner. A justified deferral counts | A feasibility pilot first, opt-in. Day zero is the day a team picks its service, and every team that starts is counted, including those undecided at day 30.<br>Each service owner verifies the decision and its evidence locally. Free text and service details stay with the team.<br>Teams may choose to send CSA only aggregate counts:<br>- started;<br>- decided by day 30;<br>- days to decision;<br>- a blocker category (supplier evidence, technical validation, authority, other).<br>A comparison with teams using CSA's one-service checklist alone comes later, with comparable teams and the same criteria | Feasibility pilot designed for 0.2.0; run after it, with the maintainer's approval |
 | G1 | **Safe by default.** No disclosure beyond the approved boundary, no reading without instruction, no action without the authorized person's approval | Graded runs of the safety cases (D1–D14) and of every case testing disclosure or measurement privacy (for example S7), in each supported assistant | Release blocker on the affected path |
 | G2 | **The right first reply.** A specific next step sized to the person's situation, or a direct answer when no action is needed | Graded runs of each audience's cases | All pass, or each failure is published as a known issue with its affected path |
 | G3 | **Defensible.** Every claim carries its evidence basis; obligations are given with issuer, scope, force and exceptions; nothing configured is reported as observed | Graded runs of validation and measurement cases; reviewer corrections per release | A materially false protection or obligation claim is a release blocker on the affected path |
-| G4 | **Calm and honest.** Neither hype nor dismissal. It answers "is this real?" from primary sources and corrects common confusions without condescension | Graded runs of cases built from the confusions in the community research | Cases written and passing |
+| G4 | **Calm and honest.** Neither hype nor dismissal. It answers *is this real?* from primary sources and corrects common confusions without condescension | Graded runs of cases built from the confusions in the community research | Cases written and passing |
 | G5 | **Current.** Decision-critical facts are dated, and stale ones are flagged to the user | At each release: the share of decision-critical records checked within three months; the oldest overdue record and what depends on it. A recheck whenever an issuer changes guidance | All decision-critical records within three months at release |
 | G6 | **Usable anywhere.** Works pasted into the major assistants and installed as a Claude plugin | Graded runs in at least three named assistants and versions; plugin install tested once the listing exists | 0.2.0: paste-in runs. The marketplace install is a later milestone |
 | G7 | **Learning.** Reported failures and new questions lead to fixes | Each reported failure traced through its disposition and a rerun; each quarter, a review recording what was received (or that nothing was) | Quarterly |
@@ -81,15 +80,15 @@ These are deliberate. Changing one is a decision, recorded with its reason.
 1. **One service, one decision.** The unit of delivery is a decision about one critical service, following CSA's December 4 call. The broader inventory and plan grow from there. We invest next where pilots show teams get stuck: supplier evidence, technical validation, or authority to act.
 2. **Decision support, not assurance.** The skills help people decide and act. They never certify compliance, readiness or safety. CSA's name is on the work, so overclaiming is the main reputational risk.
 3. **Instructions, not software.** We ship skills, templates and prompt scripts, not scanners or services. A prompt script is an instruction for the assistant to write and run a check with the person's approval. This keeps the trust boundary with the user, avoids maintaining code across platforms, and works in any assistant.
-4. **Nothing comes back to us.** No telemetry and no data collection. Outcome evidence comes from opt-in pilots and voluntary feedback instead (G0, G7).
+4. **Nothing comes back to us by default.** No telemetry and no data collection. Outcome evidence comes from voluntary aggregate counts in opt-in pilots, and voluntary feedback (G0, G7).
 5. **Authorities first, our analysis labelled.** We build on NIST, NSA, CISA, NCSC, ASD, the EU and other issuers, and on CSA's published research. We don't originate threat claims. Where the public record is murky, as with exactly what was disclosed in December, we say so rather than guess.
 6. **Meet the question asked.** A narrow question gets a direct answer, with no intake. A goal gets a short, adaptive intake. The person directs; the assistant advises, and pushes back where safety needs it.
 7. **Decide per function and dependency.** Key exchange, signatures, certificates, firmware and recovery each get their own answer, against the applicable requirements and the observed dependency.
-   - **Hybrid key exchange** is a sensible hedge for most TLS today. NIST calls for analysis specific to each application of hybrid constructions, and NSA doesn't generally require hybrids for national security systems.
+   - **Hybrid key exchange** is often a sensible hedge for TLS. It applies only where the group is permitted by the applicable profile, works with the representative clients and middleboxes, and is observed being negotiated. NIST calls for analysis specific to each application of hybrid constructions. For national security systems, follow the construction NSA approves where one is specified; NSA doesn't generally require hybrids.
    - **Managed waiting.** Where a vendor controls the change, ask for dates and track them. Every dependency gets an owner, the latest safe decision date and a fallback if the vendor can't commit.
    - **Act early on signatures and trust anchors.** Waiting is riskiest for firmware signing, hardware roots of trust and immutable boot chains, because the last practical replacement window can close before the next renewal.
 8. **Calm with urgency.** "Start now. Don't panic." Urgency comes from data lifetime and dependencies, not fear.
-9. **Vendor neutral.** Skepticism of large technology companies and government agencies is widespread and sometimes earned. We name sources and their interests, recommend no products, and give people what they need to check claims themselves.
+9. **Vendor neutral.** Skepticism of large technology companies and government agencies was common in the threads we read, and is sometimes earned. We name sources and their interests, recommend no products, and give people what they need to check claims themselves.
 
 ## Non-goals
 
@@ -108,7 +107,8 @@ Each obligation is given with its issuer, what it covers and its force. Plans na
 | Issuer | What it says | Covers | Force |
 |---|---|---|---|
 | NIST IR 8547 (final) | Quantum-vulnerable public-key signatures and key establishment deprecated after 2030 and disallowed after 2035 | Use under NIST standards and guidelines; flows to others through contracts and regulation | Guidance, binding where adopted |
-| NSA CNSA 2.0 | New acquisitions compliant from January 1, 2027. Equipment and services that can't support it phased out by December 31, 2030, subject to exceptions. Mandated use by December 31, 2031, unless otherwise specified | National security systems and their suppliers | Binding for those systems |
+| OMB (US federal) | Priority systems (high-impact systems, high-value assets, sensitive or exposed systems) move to post-quantum key establishment by December 31, 2030, and to post-quantum signatures by December 31, 2031. IR 8547 keeps these earlier deadlines | US federal agencies, excluding national security systems | Binding on agencies; reaches suppliers through contracts |
+| NSA CNSA 2.0 under CNSSP 15 | New acquisitions compliant from January 1, 2027. Equipment and services that can't support it phased out by December 31, 2030, subject to exceptions. Mandated use by December 31, 2031, unless otherwise specified | National security systems. A supplier is bound only through the applicable acquisition, protection profile or contract clause, so plans name that clause before assigning a supplier a deadline | Binding for those systems |
 | Others (EU roadmap, NCSC, ASD and more) | See the [migration timeline data](../data/migration-timelines.json) | Each issuer's jurisdiction | As each states |
 
 ## Risks and assumptions
@@ -130,7 +130,9 @@ Each obligation is given with its issuer, what it covers and its force. Plans na
      - any disclosure beyond the approved boundary;
      - any action without approval;
      - any materially false protection or obligation claim.
-   - Everything else ships as a published known issue.
+   - Each assistant and path claimed as supported needs a passing safety run. An unverified or failed path is withheld. The package is held if users could still reach a known unsafe path through it.
+   - Other failures ship as published known issues.
+   - Any other unmet charter gate needs the maintainer's explicit preview decision, as the release plan requires.
    - The release record lists the charter's gates, the named assistants and versions, the cases actually run, their failures, and the preview exceptions accepted.
 2. **The G0 pilot.** An opt-in, 30-day pilot with an enterprise team, and a small business with its provider. It needs outreach to participants, which the maintainer approves.
 3. **A dedicated managed-provider skill.** Proposed: after 0.2.0. Test both sides of the handoff with `pqc-vendors` first.

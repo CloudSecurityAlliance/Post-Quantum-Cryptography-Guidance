@@ -34,7 +34,7 @@ The first page of comments, in Reddit's default order, read on December 14, 2026
 - [r/selfhosted](https://www.reddit.com/r/selfhosted/comments/1ybz9xf/nsa_advisory_recommendation_to_push_toward/), on the NSA advisory;
 - [r/cybersecurity](https://www.reddit.com/r/cybersecurity/comments/1wsnf75/how_are_you_estimating_the_effort_for_postquantum/), on estimating migration effort.
 
-Comment scores were recorded as shown that day. They are unverified, change over time, and reflect agreement, not accuracy.
+Comments and scores were read on December 14, 2026 through a third-party Reddit API (ScrapeCreators, via Firecrawl), because Reddit blocked direct requests. Scores change over time and reflect agreement, not accuracy. No ranking is claimed beyond the scores given.
 
 ### Treatment and limits
 
@@ -49,12 +49,12 @@ Comment scores were recorded as shown that day. They are unverified, change over
 
 ## What people asked
 
-1. **"What are we supposed to do?"** This was the highest-scored question in the first page of the r/sysadmin thread. The Ask HN post on individuals' setups (three replies) said most guidance so far targets enterprises and certificate authorities. People wanted a concrete next step for their own situation.
+1. **"So what are we supposed to do exactly?"** This question scored 70 in the r/sysadmin thread when read. The Ask HN post on individuals' setups (three replies) said most guidance so far targets enterprises and certificate authorities. People wanted a concrete next step for their own situation.
 2. **Is this real, or marketing?** Many comments in the December threads asked whether the statements were marketing, a stock play or politics. Others:
    - some distrusted NSA advice, citing the Dual_EC_DRBG history;
    - some feared a backdoor in the new algorithms;
    - some dismissed the news outright;
-   - the US statement's wording about AI ("SI") drew heavy ridicule in r/sysadmin.
+   - the US statement's wording about AI ("SI") drew ridicule in r/sysadmin; the top comment on that page, scoring 699 when read, mocked it.
 3. **What was found, and does it break anything now?** Readers were confused that problems were reported in research on some post-quantum algorithms, yet the advice was to move to them. They asked which algorithms and key sizes are affected, and whether anything is broken today.
    - Individuals asked whether to regenerate SSH keys, reissue certificates, or rotate passwords once synced to a cloud service ([50742605](https://news.ycombinator.com/item?id=50742605)).
    - Others asked whether post-quantum algorithms are any stronger than classical ones against AI-assisted *classical* attacks ([50731897](https://news.ycombinator.com/item?id=50731897)).
@@ -77,8 +77,8 @@ Comment scores were recorded as shown that day. They are unverified, change over
 
 ## Answers that drew agreement on Reddit
 
-These are scores on the first page that day. They show agreement, not correctness.
-- **Updates do most of it, for most people.** The highest-scored reply in r/selfhosted said this arrives mostly through updates: recent OpenSSH defaults to a post-quantum key exchange, and browsers use one for TLS. So staying patched and dropping very old clients is most of the work.
+These scores show agreement, not correctness.
+- **Updates do most of it, for most people.** A reply in r/selfhosted that scored 148 when read, the highest on that page, said this arrives mostly through updates: recent OpenSSH defaults to a post-quantum key exchange, and browsers use one for TLS. So staying patched and dropping very old clients is most of the work.
 
   That holds for default key exchange on updated software. It doesn't show that any particular connection is protected. It also doesn't cover signatures, certificates, firmware, or anything a person doesn't update.
 - **A short checklist:** web proxy, SSH, VPN; know what's exposed and which versions it runs.
@@ -87,20 +87,20 @@ These are scores on the first page that day. They show agreement, not correctnes
 
 ## Wrong or risky answers seen (candidate test cases)
 
-These are claims in comments. Each is a confusion the skills should correct gently:
-- **"Use RSA 4096 and enforce TLS 1.3" as the post-quantum fix.** A bigger RSA key doesn't resist a quantum computer, and TLS 1.3 alone doesn't mean post-quantum key exchange.
-- **"If it's only on your local network, don't worry."** Exposure depends on who can record the traffic and how long the data matters, not only on whether it reaches the internet.
-- **"The attack would take longer than the age of the universe."** This mixes the December lattice research with attacks on RSA and elliptic curves, which are different questions.
-- **"My site already uses post-quantum certificates."** This likely confuses post-quantum key exchange, which is widely deployed, with post-quantum certificates, which mostly aren't.
-- **"Any stacked scheme is as strong as its strongest link"** ([50752851](https://news.ycombinator.com/item?id=50752851)). Hybrid constructions need a sound combiner and analysis for the application; stacking isn't automatically safe. See NIST IR 8547, section 3.2.
-- **"There is nothing to do; vendors will handle it."** This is partly true for many small organizations. It still leaves asking vendors for dates, tracking them, and planning replacements before the last practical window closes, especially for devices that will never be updated.
+These are claims in comments, paraphrased except where quoted with a link. Each is a confusion the skills should correct gently:
+- **Use RSA 4096 and enforce TLS 1.3, offered as the post-quantum fix.** A bigger RSA key doesn't resist a quantum computer, and TLS 1.3 alone doesn't mean post-quantum key exchange.
+- **If it's only on your local network, don't worry.** Exposure depends on who can record the traffic and how long the data matters, not only on whether it reaches the internet.
+- **The attack would take longer than the age of the universe.** This mixes the December lattice research with attacks on RSA and elliptic curves, which are different questions.
+- **My sites already use post-quantum certificates.** This likely confuses post-quantum key exchange, which is widely deployed, with post-quantum certificates, which mostly aren't.
+- **"Any stacked encryption scheme is as strong as its strongest link"** ([50752851](https://news.ycombinator.com/item?id=50752851)). Hybrid constructions need a sound combiner and analysis for the application; stacking isn't automatically safe. See NIST IR 8547, section 3.2.
+- **There's nothing to do; vendors will handle it.** This is partly true for many small organizations. It still leaves asking vendors for dates, tracking them, and planning replacements before the last practical window closes, especially for devices that will never be updated.
 
 ## What this means for the skills
 
 This section is the design author's analysis. Proposed changes are recorded as issues before anyone acts on them.
 
 - **The first answer should be a specific next step,** or a direct answer when no action is needed. The cases should test this within the first substantive reply.
-- **Credibility is part of the job.** When someone asks "is this real?", answer with primary sources, what is and isn't established, and why hybrid hedges, with its limits. Don't dismiss the question, and don't amplify it.
+- **Credibility is part of the job.** When someone asks *is this real?*, answer with primary sources, what is and isn't established, and why hybrid hedges, with its limits. Don't dismiss the question, and don't amplify it.
 - **Individuals and self-hosters asked repeatedly.** They need a short, honest answer about what updates cover and what they don't. This note doesn't establish how many there are.
 - **Managed providers field these questions for clients,** and some believe there is nothing for them to do. Both sides of the client-provider handoff need testing.
 - **Signatures, firmware and hardware roots of trust are where waiting is riskiest.** Cases should cover them alongside TLS.
