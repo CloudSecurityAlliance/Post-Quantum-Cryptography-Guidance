@@ -4,6 +4,8 @@
 
 **Release 0.1.0 · December 2026.** The first public release of the guidance, the AI skill and the Claude Code plugin.
 
+**Release 0.2.0 is in preparation on `main`:** a family of task skills, with working-file templates and read-only prompt scripts. It ships only after it passes [adversarial testing](#what-has-been-tested), which it hasn't yet.
+
 **Where to start depends on you.** Measure what you have, make sense of what it means for you, weigh the options, then act on guidance you can justify and defend. [Choose your starting point →](#choose-your-starting-point)
 
 ## Start now. Don't panic.
@@ -16,7 +18,7 @@ The technical direction is clear: transition quantum-vulnerable public-key crypt
 
 *Selected published targets, not security ratings, identical commitments or achieved protection. Dates beside organization names show announcement or source dates. Chevrons indicate earlier revised targets; faded markers show previous targets.*
 
-**The chronology matters.** NIST selected its initial algorithms in [July 2022](https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms) and published the first three final standards in [August 2024](https://csrc.nist.gov/News/2024/postquantum-cryptography-fips-approved). [Microsoft accelerated its target from 2033 to 2029 in June 2026](https://www.microsoft.com/en-us/security/blog/2026/06/30/microsoft-advances-quantum-safe-security-as-the-risk-timeline-shifts/); Google Cloud and Tencent published 2029 roadmaps in August and November. Following the December 2 joint US government statement, AWS announced acceleration without a completion date and Cloudflare announced its revised 2027 target on December 3. The shift was already underway before the December disclosures. See the full source-linked chronology below.
+**The chronology matters.** NIST selected its initial algorithms in [July 2022](https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms) and published the first three final standards in [August 2024](https://csrc.nist.gov/News/2024/postquantum-cryptography-fips-approved). [Microsoft accelerated its target from 2033 to 2029 in June 2026](https://www.microsoft.com/en-us/security/blog/2026/06/30/microsoft-advances-quantum-safe-security-as-the-risk-timeline-shifts/); Google Cloud and Tencent published 2029 roadmaps in August and November. Following the December 2 joint US government statement, AWS announced acceleration without a completion date and Cloudflare announced its revised 2027 target on December 3. The same day, [NIST said](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security) it remains confident in its post-quantum standards, urged organizations to accelerate their migration, and said it will soon release a revised, more aggressive deprecation timeline. The shift was already underway before the December disclosures. See the full source-linked chronology below.
 
 **[Explore the timeline, original sources and migration pace framework →](data/README.md)**
 
@@ -56,7 +58,7 @@ For more than eleven years, CSA has published [research and practical guidance](
 
 **Build readiness. Strengthen your decision-making.** Technical correctness and security are the foundations. We bring together business, financial, procurement and operational expertise, adapting assistance to your knowledge, needs and resources—from a single technical question to a full migration program.
 
-**[Get AI assistance now](SKILLS.md)** · [Choose a task](skills/prompts.md) · [Make a business-aware migration plan](docs/business-modernization.md)
+**[Get AI assistance now](SKILLS.md)** · [Choose a task](skills/prompts.md) · [Make a business-aware migration plan](docs/business-modernization.md) · [Skills in preparation for 0.2.0](skills/README.md)
 
 ## Choose your starting point
 
@@ -94,16 +96,24 @@ Assess who depends on each service, who controls upgrades and the consequences o
 1. Copy the entire [standalone skill](SKILLS.md) ([raw text](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/main/SKILLS.md)) into an authorized AI assistant. If it cannot retrieve linked resources, provide the relevant files.
 2. Ask a question, [choose a task](skills/prompts.md), or try the [fictional business-impact demonstration](examples/business-impact.md). Select the assistance and depth you need.
 3. Compatible clients can use the [packaged skill](skills/post-quantum-cryptography-guidance/SKILL.md). The [Claude Code plugin](demo-plugin/README.md) packages the same skill; it has not yet been tested in Claude Code.
+4. **In preparation for 0.2.0:** [`pqc-start`](skills/pqc-start/SKILL.md) asks what you're trying to accomplish, writes a short brief and routes you to [seven task skills](skills/README.md): providers, checking someone's work, inventory, where to start, plans, data that could be recorded now and decrypted later, and `assess` for depth. They use [working-file templates](templates/README.md) and [prompt scripts](prompt-scripts/README.md), which are instructions, never code. They are on `main` and under test; their links are pinned to 0.2.0, which isn't tagged yet.
 
 No installation is needed for advice or preparation. The entire cryptographic security lifecycle is in scope; users choose the task and the level of assistance. This is evidence-based decision support, not certification or a guarantee of security.
 
 ## What has been tested
 
-Release 0.1.0 is a preview. Know its limits before relying on it:
+**Release 0.1.0** is a preview. Know its limits before relying on it:
 
 - **No independent review by a cryptographer yet.** The content was written with AI assistance and reviewed by other AI systems, including two adversarial reviews of this release (one by Claude, one by OpenAI Codex), whose findings were addressed before release.
 - **The skill's evaluation is a self-run review, not an independent test.** Its 41 behavior cases were answered, using a pre-0.1.0 draft of the skill, by the AI that wrote them and graded strictly by a second AI: 18 pass, 18 partial, 5 fail. The fixes for the weaknesses it found are in this release but haven't been re-run. See the [evaluation cases](examples/evaluation.md) and the [run](examples/evaluation-runs/2026-12-07-self-run/README.md).
 - **The Claude Code plugin has not yet been tested in Claude Code.**
+
+**The 0.2.0 skills are being tested adversarially before release** ([#125](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/125)):
+- **Cases.** 40 development cases and 5 regression cases, built from questions people asked on Hacker News and Reddit, observed [misconceptions](docs/misconceptions.md), and adversarial cases. A sealed holdout set, written by a different AI, is kept from whoever fixes the skills until the final pass.
+- **Method.** Each case runs in isolated, headless Claude and OpenAI Codex sessions, with the skill and without it. A separate AI grades each answer blind to the client and to whether the skill was used. See the [harness](evaluation/README.md).
+- **Release bar, fixed before testing.** For both clients: no critical failures, every regression case passed, and at least 80% of the development and holdout cases passed.
+- **Results so far (development set, with the skill).** Claude passed 50% of cases at first and 65% after two batches of fixes, against 20% without the skill. Codex passed 30%, then 40%, against 28% without. Claude's critical answers across the development and regression sets fell from 15 to 7. **The bar isn't met yet.** See the [reference results](evaluation/results/2026-12-14-stage4-reference.md) and [the first two batches of fixes](evaluation/results/2026-12-15-stage5-batches-1-2.md).
+- **Next.** A blind audit of the test criteria ([#133](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/133)), and further fixes after an adversarial factual review of the skill text by two model families ([#134](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/134)).
 
 Report problems through [GitHub issues](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues).
 
@@ -114,6 +124,8 @@ Report problems through [GitHub issues](https://github.com/CloudSecurityAlliance
 | [Migration evidence](data/README.md) · [Research watchlist](docs/research-watchlist.md) | Timeline, open questions and research opportunities |
 | [OS readiness directory](data/readiness/operating-systems.md) | Reusable vendor evidence for specific OS versions, cryptographic capabilities, defaults and limitations |
 | [Questions the news is prompting](docs/questions-from-the-news.md) | Questions the December 2026 news may prompt from leaders, boards, customers, insurers and vendors |
+| [Skills for 0.2.0](skills/README.md) · [Templates](templates/README.md) · [Prompt scripts](prompt-scripts/README.md) | Task skills, working files and read-only checks, in preparation for release 0.2.0 |
+| [Evaluation harness](evaluation/README.md) · [Results](evaluation/results/) | Adversarial tests of the skills on real AI clients, with published results |
 | [Misconceptions](docs/misconceptions.md) | Common misconceptions, what is true in each, and the correction, with sources |
 | [Questions from the community](docs/questions-from-the-community.md) | What people asked on Hacker News and Reddit, mainly after the December 2026 statements (with earlier threads for contrast), and confusions to correct |
 | [Published questionnaires](data/questionnaires/README.md) | Published post-quantum question sets: the ASD, CISA and NSA vendor questions in full, the core of Singapore's Quantum Readiness Index, and board guides by reference |
