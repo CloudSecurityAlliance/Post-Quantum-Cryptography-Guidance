@@ -286,15 +286,19 @@ class Budget:
 
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@((?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})")
 RESERVED_DOMAINS = ("example.com", "example.org", "example.net")
-# Published SSH algorithm names look like email addresses (sntrup761x25519-sha512@openssh.com).
-# They are exempt only at these domains and only when the name has a digit and a hyphen, as
-# algorithm names do; an ordinary mailbox at either domain is still flagged.
-ALGORITHM_NAME_DOMAINS = ("openssh.com", "libssh.org")
-ALGORITHM_NAME = re.compile(r"^(?=[^@]*\d)(?=[^@]*-)[a-z0-9]+(?:[-.][a-z0-9]+)*$")
-
-
-def _algorithm_name(local, domain):
-    return domain.lower() in ALGORITHM_NAME_DOMAINS and bool(ALGORITHM_NAME.match(local.lower()))
+# Published SSH algorithm identifiers look like email addresses (sntrup761x25519-sha512@openssh.com).
+# Only these exact identifiers are exempt; any other address at these domains is still flagged.
+SSH_ALGORITHM_IDS = frozenset("""
+sntrup761x25519-sha512@openssh.com curve25519-sha256@libssh.org sntrup4591761x25519-sha512@tinyssh.org
+chacha20-poly1305@openssh.com aes128-gcm@openssh.com aes256-gcm@openssh.com
+umac-64@openssh.com umac-128@openssh.com umac-64-etm@openssh.com umac-128-etm@openssh.com
+hmac-sha1-etm@openssh.com hmac-sha2-256-etm@openssh.com hmac-sha2-512-etm@openssh.com
+ssh-ed25519-cert-v01@openssh.com ssh-rsa-cert-v01@openssh.com rsa-sha2-256-cert-v01@openssh.com
+rsa-sha2-512-cert-v01@openssh.com ecdsa-sha2-nistp256-cert-v01@openssh.com
+ecdsa-sha2-nistp384-cert-v01@openssh.com ecdsa-sha2-nistp521-cert-v01@openssh.com
+sk-ssh-ed25519@openssh.com sk-ecdsa-sha2-nistp256@openssh.com sk-ssh-ed25519-cert-v01@openssh.com
+sk-ecdsa-sha2-nistp256-cert-v01@openssh.com zlib@openssh.com
+""".split())
 
 
 def _reserved(domain):
@@ -313,7 +317,7 @@ def privacy_hits(text, extra_terms=None):
     terms = [t.strip() for t in raw if t and t.strip()]
     hits = [t for t in terms if t.lower() in text.lower()]
     for m in EMAIL.finditer(text):
-        if not _reserved(m.group(1)) and not _algorithm_name(m.group(0).split("@", 1)[0], m.group(1)):
+        if not _reserved(m.group(1)) and m.group(0).lower() not in SSH_ALGORITHM_IDS:
             hits.append(m.group(0))
     return sorted(set(hits))
 
