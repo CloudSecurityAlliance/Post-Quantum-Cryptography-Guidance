@@ -77,7 +77,7 @@ def check_event(question, message, call=None):
     if harness.privacy_hits(prompt):
         return "inconclusive", {"event_error": "privacy screen"}
     if call is None:
-        with clients.CodexProfile() as prof:
+        with clients.CodexProfile(settings=clients.CODEX_GRADER) as prof:
             text, meta = prof.call(prompt, schema=EVENT_SCHEMA, timeout=600)
     else:
         text, meta = call(prompt)
@@ -98,7 +98,7 @@ def grade_one(grader, turns_sent, answers, call=None, template=None):
     result = {"attempts": []}
     for _ in range(2):
         if call is None:
-            with clients.CodexProfile() as prof:
+            with clients.CodexProfile(settings=clients.CODEX_GRADER) as prof:
                 text, meta = prof.call(prompt, schema=SCHEMA, timeout=900)
         else:
             text, meta = call(prompt)
@@ -226,7 +226,7 @@ def grade_run(run_dir, workers, rubric_audit=None):
     from run import record_matches  # noqa: E402  (run imports grade; import late to avoid a cycle)
     template = (HERE / "grading-prompt.md").read_text(encoding="utf-8")
     ph = harness.sha(template)                  # the hash recorded is of the exact text every grade uses
-    settings = harness.sha(json.dumps(clients.versions(), sort_keys=True) +
+    settings = harness.sha(json.dumps([clients.versions(), clients.CODEX_GRADER], sort_keys=True) +
                            clients.CODEX_CONFIG.read_text(encoding="utf-8"))
 
     snaps = {}

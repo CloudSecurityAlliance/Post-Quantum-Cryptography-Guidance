@@ -12,6 +12,18 @@ This harness tests the end-user skills on real AI clients before the plugin rele
 | `cases/<set>/<id>.input.json` | The user turns and the entry skill: all the answerer's side may read |
 | `cases/<set>/<id>.grader.json` | Goal, level, source, criteria, events, critical extras and the factual key: never sent to the answerer |
 
+## Models and effort
+
+Decided on December 15, 2026 ([#125](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/125), [#150](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/150)). Answers run on a midrange model at medium effort, as a middle-of-the-road baseline: not a small model, and not one that makes people spend a lot of AI tokens. Grading is a review, so it runs on the strongest model.
+
+| Role | Client | Model | Effort |
+|---|---|---|---|
+| Answers | Claude | `claude-sonnet-5-5` | `medium` |
+| Answers | Codex | `gpt-6.2-sol` | `medium` |
+| Grading and event checks | Codex | `gpt-6.3-astra` | `high` |
+
+The settings are in `clients.py`. Each answer and grade records them, and a resumed run refuses if they change. Runs before #150 used Claude Opus 5.5 and Codex's unpinned defaults for both answers and grading; their published results are labeled with those settings.
+
 ## Isolation, as probed (December 14, 2026)
 
 **Claude**

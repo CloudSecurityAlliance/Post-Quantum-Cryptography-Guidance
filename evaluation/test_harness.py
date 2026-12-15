@@ -218,7 +218,7 @@ class RunJobTests(CaseDir):
 
         out = Path(tempfile.mkdtemp(prefix="run-", dir=self.root))
         (out / "answers").mkdir()
-        with mock.patch.object(clients, "CodexProfile", lambda skill: Prof()):
+        with mock.patch.object(clients, "CodexProfile", lambda skill, **k: Prof()):
             name, ended = run.run_job(("t", "T1", "codex", "entry", 1), out, self.manifest(), harness.Budget(), 2.0,
                                       answer_fn=lambda *a: ("x", {"ok": True}), event_fn=lambda q, m: ("yes", {}))
         self.assertEqual(ended, "error:cleanup")
@@ -693,7 +693,7 @@ class CodexProfileTests(unittest.TestCase):
         self.assertEqual(self.profiles(), [])
 
     def test_setup_failure_after_credential_copy_cleans_up(self):
-        with mock.patch.object(shutil, "copyfile", side_effect=OSError("disk full")):
+        with mock.patch.object(Path, "write_text", side_effect=OSError("disk full")):
             with self.assertRaises(OSError):
                 clients.CodexProfile(auth_source=self.auth)
         self.assertEqual(self.profiles(), [])
@@ -703,6 +703,76 @@ class CodexProfileTests(unittest.TestCase):
             with self.assertRaises(OSError):
                 clients.CodexProfile(agents_md="skill", auth_source=self.auth)
         self.assertEqual(self.profiles(), [])
+
+    def test_pinned_settings_lead_the_isolated_config(self):
+        import tomllib
+        p = clients.CodexProfile(auth_source=self.auth, settings=clients.CODEX_ANSWER)
+        try:
+            cfg = (p.home / "config.toml").read_text()
+            self.assertTrue(cfg.endswith(clients.CODEX_CONFIG.read_text()))
+            parsed = tomllib.loads(cfg)
+            self.assertEqual(parsed["model"], "gpt-6.2-sol")
+            self.assertEqual(parsed["model_reasoning_effort"], "medium")
+            self.assertEqual(parsed["web_search"], "disabled")
+        finally:
+            p.close()
+
+    def test_answer_and_grader_settings_are_the_decided_ones(self):
+        self.assertEqual(clients.CLAUDE_MODEL, "claude-sonnet-5-5")
+        self.assertEqual(clients.CLAUDE_EFFORT, "medium")
+        self.assertEqual(clients.CODEX_ANSWER, {"model": "gpt-6.2-sol", "model_reasoning_effort": "medium"})
+        self.assertEqual(clients.CODEX_GRADER, {"model": "gpt-6.3-astra", "model_reasoning_effort": "high"})
+
+    def test_claude_call_passes_model_and_effort(self):
+        seen = {}
+
+        def fake_run(cmd, **k):
+            seen["cmd"] = cmd
+            return mock.Mock(returncode=0, stdout=json.dumps({"result": "hi", "num_turns": 1}), stderr="")
+
+        with mock.patch.object(clients.subprocess, "run", fake_run), \
+                mock.patch.object(clients, "_which", lambda n: "/bin/" + n):
+            text, meta = clients.claude_call("q", "skill")
+        cmd = seen["cmd"]
+        self.assertEqual(cmd[cmd.index("--model") + 1], "claude-sonnet-5-5")
+        self.assertEqual(cmd[cmd.index("--effort") + 1], "medium")
+        self.assertEqual((text, meta["effort"]), ("hi", "medium"))
+
+    def test_codex_meta_records_model_and_effort(self):
+        p = clients.CodexProfile(auth_source=self.auth, settings=clients.CODEX_GRADER)
+        try:
+            def fake_run(cmd, **k):
+                out = Path(cmd[cmd.index("-o") + 1])
+                out.write_text("ok")
+                return mock.Mock(returncode=0, stdout=json.dumps({"type": "turn.completed"}) + "\n", stderr="")
+            with mock.patch.object(clients.subprocess, "run", fake_run), \
+                    mock.patch.object(clients, "_which", lambda n: "/bin/" + n):
+                text, meta = p.call("q")
+            self.assertEqual((meta["model"], meta["effort"]), ("gpt-6.3-astra", "high"))
+        finally:
+            p.close()
+
+    def test_grader_profiles_use_grader_settings(self):
+        seen = []
+
+        class Prof:
+            def __init__(self, *a, settings=None, **k):
+                seen.append(settings)
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def call(self, prompt, **k):
+                return "", {"ok": False}
+
+        with mock.patch.object(clients, "CodexProfile", Prof):
+            grade.grade_one(GRADER, ["q"], ["a"])
+            grade.check_event("did it?", "a message")
+        self.assertTrue(seen)
+        self.assertTrue(all(x == clients.CODEX_GRADER for x in seen))
 
     def test_exit_raises_when_cleanup_fails(self):
         with mock.patch.object(clients.CodexProfile, "close", lambda self: False):
