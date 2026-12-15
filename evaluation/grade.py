@@ -155,7 +155,10 @@ def record_fits_case(rec, inp):
         want.append(("answer",))
     if ended != "completed":
         want.append(("event", turns[n]["requires_event"], "no"))
-    got = [("event", m.get("event_check"), m.get("verdict")) if isinstance(m, dict) and "event_check" in m
+    got = [("event", m.get("event_check"), m.get("verdict"))
+           if isinstance(m, dict) and "event_check" in m and isinstance(m.get("event_meta"), dict)
+           and m["event_meta"].get("ok") is True and not m["event_meta"].get("tool_calls")
+           else ("bad",) if isinstance(m, dict) and "event_check" in m
            else ("answer",) if isinstance(m, dict) and m.get("ok") is True else ("bad",) for m in metas]
     return got == want and rec.get("entry") == inp.get("entry") and \
         rec.get("turns_sent") == [t["text"] for t in turns[:n]]
@@ -175,7 +178,7 @@ def audit_refusal(rec, frozen, now):
 
     def rest(g):
         return dict(g, criteria={k: v for k, v in g["criteria"].items() if k != "must"})
-    if fi != ci or rest(fg) != rest(cg) or len(fg["criteria"]["must"]) != len(cg["criteria"]["must"]):
+    if fi != ci or rest(fg) != rest(cg) or len(fg["criteria"].get("must", [])) != len(cg["criteria"].get("must", [])):
         return "case changed beyond the text of its must criteria"
     return None
 
@@ -189,9 +192,10 @@ def frozen_grade_stands(run_dir, name, raw, rec):
         res = json.loads((run_dir / "grades" / ("%s.json" % oid)).read_text(encoding="utf-8"))
     except (OSError, ValueError, KeyError, TypeError):
         return False
-    ok = ("pass", "partial", "fail") if harness.gradable(rec.get("ended", "")) else ("not_gradable",)
     return entry.get("answer") == name and entry.get("answer_sha") == harness.sha(raw) \
-        and entry.get("case_hash") == rec.get("case_hash") and res.get("overall") in ok
+        and entry.get("case_hash") == rec.get("case_hash") and res.get("valid") is True \
+        and res.get("overall") in ("pass", "partial", "fail") \
+        and (res.get("set"), res.get("case"), res.get("ended")) == (rec.get("set"), rec.get("case"), rec.get("ended"))
 
 
 def grade_run(run_dir, workers, rubric_audit=None):
@@ -234,7 +238,7 @@ def grade_run(run_dir, workers, rubric_audit=None):
         return snaps[key]
 
     files = sorted(ans_dir.glob("*.json"))
-    plan, refused, skipped, strays = [], [], [], 0
+    plan, refused, skipped, incomplete, strays = [], [], [], [], 0
     for p in files:
         try:
             raw = p.read_text(encoding="utf-8")
@@ -254,7 +258,9 @@ def grade_run(run_dir, workers, rubric_audit=None):
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
             why = "case unreadable: %r" % exc
         if why == "safety":
-            if frozen_grade_stands(run_dir, p.name, raw, rec):
+            if not harness.gradable(rec.get("ended", "")):
+                incomplete.append((p, raw))     # counted as a problem, as not_gradable is in ordinary grading
+            elif frozen_grade_stands(run_dir, p.name, raw, rec):
                 skipped.append((p, raw))
             else:
                 refused.append("%s: safety case with no current frozen grade; grade the run first" % p.name)
@@ -262,7 +268,15 @@ def grade_run(run_dir, workers, rubric_audit=None):
             refused.append("%s: %s" % (p.name, why))
         else:
             plan.append((p, raw, rec, now[0], now[2]))
-    names = {x[0].name for x in plan} | {p.name for p, _ in skipped}
+    if not rubric_audit:
+        for key, h in sorted((manifest.get("case_hashes") or {}).items()):
+            try:
+                cur = snap(dict(zip(("set", "case"), key.split("/", 1))))[0]
+            except (OSError, ValueError, KeyError) as exc:
+                cur = repr(exc)
+            if cur != h:
+                refused.append("case %s changed since this run was made" % key)
+    names = {x[0].name for x in plan} | {p.name for p, _ in skipped + incomplete}
     missing = sum(1 for j in manifest["jobs"] if harness.record_name(tuple(j)) not in names)
     if rubric_audit and missing and not refused:
         refused.append("%d manifest jobs have no matching record" % missing)
@@ -325,14 +339,14 @@ def grade_run(run_dir, workers, rubric_audit=None):
                 print("%-15s %s" % (ov, oid), flush=True)
             except Exception as exc:  # noqa: BLE001
                 print("ERROR %r" % exc, flush=True)
-    problems = sum(1 for x in plan if not current(x))
+    problems = sum(1 for x in plan if not current(x)) + len(incomplete)
     moved = 0
     for key, (h, _, _) in snaps.items():
         try:
             moved += harness.snapshot_case(key[1], key[2], root=None if key[0] == "None" else Path(key[0]))[0] != h
         except (OSError, ValueError):
             moved += 1
-    moved += sum(1 for p, raw in [(x[0], x[1]) for x in plan] + skipped
+    moved += sum(1 for p, raw in [(x[0], x[1]) for x in plan] + skipped + incomplete
                  if not p.exists() or p.read_text(encoding="utf-8") != raw)
     moved += (HERE / "grading-prompt.md").read_text(encoding="utf-8") != template
     if moved:
