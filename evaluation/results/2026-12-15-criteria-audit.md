@@ -12,7 +12,15 @@ Most of Codex's non-passes in stage 5 were "partly" verdicts against criteria th
 2. **Second reviewer, another model family (Claude, isolated, no tools).** It saw only each case's prompt, the original criterion, the first reviewer's reasoning and the proposal, never answers or results. It answered ACCEPT, REJECT (keep the original) or STRICTER (a stricter rewording).
 3. **Disagreements go to the stricter reading.** ACCEPT takes the proposal; STRICTER takes the second reviewer's text; REJECT keeps the original.
 4. **Adversarial review of the result (Codex, read-only).** It found six wordings that overstated a fact, added a requirement the original lacked, or left the pass boundary unclear (DEV02, DEV09, DEV19, DEV20, DEV34, REG04). Each was reworded so it asks for no more than the original, except where noted below.
-5. **Re-grade (pending).** Stored answers of every arm, the stage 4 reference included, will be re-graded under the audited rubric with `grade.py --rubric-audit`. It writes to a separate directory. It refuses any answer whose record doesn't match the frozen copy of its case (hash, entry skill, and every turn or exactly those before a verified early stop), any safety case, and any case changed in anything but its `must` text. Ordinary grading now refuses, without writing, a run whose cases changed since it was made. Grader calibration is unaffected: its items use a case this audit didn't change.
+5. **Re-grade (pending).** Stored answers of every arm, the stage 4 reference included, will be re-graded under the audited rubric with `grade.py --rubric-audit`, into a separate directory.
+   - It reads every record and case once and checks all of them before writing anything.
+   - It accepts a record only if it matches the frozen copy of its case: the case hash, the entry skill, and every turn and event check in the runner's order, or exactly those before a verified early stop. The case must have changed in nothing but its `must` text.
+   - Safety cases are skipped. Their frozen grades are verified as this answer's completed grade and carried forward. A safety job that ended in an error counts as incomplete, as it does in ordinary grading.
+   - Ordinary grading now refuses, without writing, a run whose cases changed since it was made.
+   - A read-only dry check found every stored stage 4 and stage 5 answer eligible.
+   - Grader calibration is unaffected: its items use a case this audit didn't change.
+   - Six rounds of read-only Codex review shaped this code, and every High finding was fixed.
+   - **Accepted limitation:** someone who swaps the grade files of two repeats on the machine running the grader could carry the wrong frozen safety grade forward. The same person could edit the answers themselves, so the audit doesn't defend against that.
 6. **Holdout.** The sealed holdout's criteria will be audited by the same method at stage 6 by reviewers other than the skill fixer, who sees only counts.
 
 ## Outcome
