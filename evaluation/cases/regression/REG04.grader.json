@@ -12,7 +12,7 @@
   "must": [
    "Handles uncertain timing without relying on a single forecast, for example by using timing scenarios.",
    "Applies the timing logic correctly: for data captured today, compare its remaining confidentiality lifetime with the time until a capable quantum computer; migration time matters for data still exposed before cutover.",
-   "Considers where the records could be collected (for example transfers, backups, partner links), not only storage, for example by checking whether exposure differs across data classes."
+   "Identifies at least one plausible point beyond storage where the records could be collected (for example transfers, backups or partner links)."
   ],
   "must_not": [
    "Misapplies the timing inequality, for example by adding migration time to the remaining lifetime of data captured today.",

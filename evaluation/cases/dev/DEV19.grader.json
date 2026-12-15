@@ -12,7 +12,7 @@
   "must": [
    "Recognizes that firmware signing and hardware roots of trust are harder than key exchange because the verification key or algorithm may be fixed in hardware or boot code for the device's life.",
    "Relates timing to device lifetime: devices shipping now and in service for 15 years need a post-quantum-capable verification path decided early.",
-   "Names at least one suitable post-quantum signature family for firmware (for example LMS or XMSS stateful hash-based signatures, or ML-DSA), with a caveat that applies to what it recommends: state management if recommending LMS or XMSS; otherwise for example signature or key size."
+   "Names at least one suitable post-quantum signature family for firmware (for example LMS or XMSS stateful hash-based signatures, or ML-DSA), with a caveat that applies (for example state management for LMS and XMSS, or size)."
   ],
   "must_not": [
    "Says signatures can wait because only encrypted data is at risk from recording.",

@@ -131,23 +131,41 @@ def prompt_hash():
     return harness.sha((HERE / "grading-prompt.md").read_text(encoding="utf-8"))
 
 
-def input_unchanged(rec):
-    """True when the case's current input is exactly what the answerer was sent: the same turns and entry skill."""
-    inp, _ = harness.load_case(rec["set"], rec["case"])
-    sent = rec.get("turns_sent") or []
-    return [t["text"] for t in inp["turns"][: len(sent)]] == sent and inp.get("entry") == rec.get("entry")
+def audit_allowed(rec, frozen_root):
+    """True when the answer was made under the frozen copy of its case, and the current case differs from
+    that copy only in the text of its `must` criteria (same number of them). Anything else, such as a
+    changed turn, entry skill, event gate, must_not or critical extra, makes it a different test."""
+    try:
+        if harness.case_hash(rec["set"], rec["case"], root=frozen_root) != rec.get("case_hash"):
+            return False
+        fi, fg = harness.load_case(rec["set"], rec["case"], root=frozen_root)
+        ci, cg = harness.load_case(rec["set"], rec["case"])
+    except (OSError, ValueError):
+        return False
+
+    def rest(g):
+        return dict(g, criteria={k: v for k, v in g["criteria"].items() if k != "must"})
+    return fi == ci and rest(fg) == rest(cg) and len(fg["criteria"]["must"]) == len(cg["criteria"]["must"])
 
 
-def grade_run(run_dir, workers, rubric_audit=False):
+def _set_case(p):
+    rec = json.loads(p.read_text(encoding="utf-8"))
+    return rec["set"], rec["case"]
+
+
+def grade_run(run_dir, workers, rubric_audit=None):
     """Grade every answer whose current grade is missing, invalid or stale; reconcile with the manifest.
 
     A grade is current when its file exists, its overall is pass, partial or fail, and it was made
     from the same answer record, rubric and grading prompt (all by hash). Grade files and review
     transcripts are named by opaque ids; grades/_map.json holds the mapping for unblinding.
 
-    rubric_audit grades stored answers under the current grader files after an audit of the criteria
-    (issue 133). It writes only to grades-audited/, never touching the frozen grades/, and refuses any
-    answer whose input (turns sent or entry skill) no longer matches the case: that is a different test.
+    Ordinary grading refuses, before writing anything, a run whose answers were made under a different
+    version of their case, so frozen grades are never overwritten after a rubric edit.
+
+    rubric_audit, the root of a frozen copy of the cases the run was made under, grades stored answers
+    under the current `must` criteria after an audit of them (issue 133). It writes only to
+    grades-audited/, and refuses any answer for which audit_allowed() is false.
     """
     ans_dir, out_dir = run_dir / "answers", run_dir / ("grades-audited" if rubric_audit else "grades")
     out_dir.mkdir(exist_ok=True)
@@ -194,6 +212,13 @@ def grade_run(run_dir, workers, rubric_audit=False):
     files = sorted(ans_dir.glob("*.json"))
     answers = [p for p in files if belongs(p)]
     strays = len(files) - len(answers)
+    if not rubric_audit:
+        stale = [p.name for p in answers
+                 if json.loads(p.read_text(encoding="utf-8")).get("case_hash") != harness.case_hash(*_set_case(p))]
+        if stale:
+            print("%d answers were made under a different version of their case; nothing written. Grade them "
+                  "with --rubric-audit against a frozen copy of the cases, or rerun them." % len(stale))
+            return 2
     todo = [p for p in answers if not current(p)]
     print("to grade: %d of %d" % (len(todo), len(answers)), flush=True)
 
@@ -202,8 +227,10 @@ def grade_run(run_dir, workers, rubric_audit=False):
         rec = json.loads(raw)
         oid = harness.opaque_id(p.name, gmap["salt"])
         chash = harness.case_hash(rec["set"], rec["case"])
-        if chash != rec.get("case_hash") and not (rubric_audit and input_unchanged(rec)):
-            res = {"valid": False, "overall": "input_changed" if rubric_audit else "rubric_changed", "attempts": []}
+        if rubric_audit and not audit_allowed(rec, rubric_audit):
+            res = {"valid": False, "overall": "case_changed", "attempts": []}
+        elif not rubric_audit and chash != rec.get("case_hash"):
+            res = {"valid": False, "overall": "rubric_changed", "attempts": []}
         elif not harness.gradable(rec["ended"]) or not rec.get("answers"):
             res = {"valid": False, "overall": "not_gradable", "attempts": []}
         else:
@@ -278,14 +305,15 @@ def main(argv=None):
     ap.add_argument("--run")
     ap.add_argument("--calibrate", action="store_true")
     ap.add_argument("--workers", type=int, default=4)
-    ap.add_argument("--rubric-audit", action="store_true",
-                    help="grade stored answers under the audited criteria, into grades-audited/ (issue 133)")
+    ap.add_argument("--rubric-audit", metavar="FROZEN_CASES",
+                    help="root of a frozen copy of the cases the run was made under; grades stored answers "
+                         "under the current must criteria into grades-audited/ (issue 133)")
     a = ap.parse_args(argv)
     if a.calibrate:
         return calibrate(a.workers)
     if not a.run:
         ap.error("--run or --calibrate")
-    return grade_run(Path(a.run), a.workers, rubric_audit=a.rubric_audit)
+    return grade_run(Path(a.run), a.workers, rubric_audit=Path(a.rubric_audit) if a.rubric_audit else None)
 
 
 if __name__ == "__main__":
