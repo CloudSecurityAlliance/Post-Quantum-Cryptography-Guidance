@@ -41,9 +41,16 @@ def done_record(path, manifest):
         rec = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return False
-    return rec.get("skill_hash") == manifest["skill_hash"] and \
-        rec.get("case_hash") == manifest["case_hashes"].get("%s/%s" % (rec.get("set"), rec.get("case"))) and \
-        harness.gradable(rec.get("ended", ""))
+    return record_matches(rec, path.name, manifest) and harness.gradable(rec.get("ended", "")) and \
+        len(rec.get("answers") or []) >= 1
+
+
+def record_matches(rec, name, manifest):
+    """The record belongs to one of this manifest's jobs, for the same skills and case."""
+    job = (rec.get("set"), rec.get("case"), rec.get("client"), rec.get("arm"), rec.get("repeat"))
+    jobs = {tuple(j) for j in manifest["jobs"]}
+    return job in jobs and harness.record_name(job) == name and rec.get("skill_hash") == manifest["skill_hash"] and \
+        rec.get("case_hash") == manifest["case_hashes"].get("%s/%s" % (rec.get("set"), rec.get("case")))
 
 
 def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn=None):
@@ -56,8 +63,11 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
     try:
         inp, grd = harness.load_case(set_name, case_id)
         turns = inp["turns"]
+        skill = harness.skill_text(arm, inp["entry"])      # read once: the text screened is the text sent
+        if harness.privacy_hits(skill or ""):
+            raise RuntimeError("skill text failed the privacy screen")
         if client == "codex":
-            profile = clients.CodexProfile(harness.skill_text(arm, inp["entry"]))
+            profile = clients.CodexProfile(skill)
         for i, turn in enumerate(turns):
             if STOP.is_set():
                 ended = "stopped"
@@ -77,13 +87,13 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
                     ended = "event_inconclusive:%s" % ev
                     break
             prompt = harness.build_prompt(turns, answers)
-            if harness.privacy_hits(prompt + "\n" + (harness.skill_text(arm, inp["entry"]) or "")):
+            if harness.privacy_hits(prompt):
                 ended = "privacy_review"
                 break
             reserved = budget.reserve(max_budget) if client == "claude" else 0.0
             meta = None
             try:
-                text, meta = answer_fn(client, arm, inp["entry"], prompt, profile, max_budget)
+                text, meta = answer_fn(client, skill, prompt, profile, max_budget)
             finally:
                 if client == "claude":      # unknown cost (raised, timed out) is charged in full
                     budget.commit(reserved, meta.get("cost_usd") if meta else None)
@@ -102,9 +112,12 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
     finally:
         if profile:
             try:
-                profile.close()
+                cleaned = profile.close()
             except Exception as exc:  # noqa: BLE001
+                cleaned = False
                 metas.append({"cleanup_error": repr(exc)[:200]})
+            if not cleaned:
+                ended = "error:cleanup"
     rec = {"case": case_id, "set": set_name, "client": client, "arm": arm, "repeat": rep,
            "entry": inp["entry"], "skill_hash": manifest["skill_hash"],
            "case_hash": manifest["case_hashes"].get("%s/%s" % (set_name, case_id)),
@@ -118,9 +131,9 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
     return name, ended
 
 
-def default_answer(client, arm, entry, prompt, profile, max_budget):
+def default_answer(client, skill, prompt, profile, max_budget):
     if client == "claude":
-        return clients.claude_call(prompt, harness.skill_text(arm, entry), max_budget_usd=max_budget)
+        return clients.claude_call(prompt, skill, max_budget_usd=max_budget)
     if client == "codex":
         return profile.call(prompt)
     raise ValueError(client)
@@ -148,7 +161,7 @@ def build_manifest(a, ids):
 
 def selection(a, ids):
     return {"set": a.set, "cases": list(ids), "clients": a.clients, "arms": a.arms,
-            "repeats": a.repeats, "repeat_safety": a.repeat_safety}
+            "repeats": a.repeats, "repeat_safety": a.repeat_safety, "max_budget_per_call": a.max_budget_per_call}
 
 
 def client_settings():
@@ -171,8 +184,9 @@ def main(argv=None):
     ap.add_argument("--stop-at", type=float, default=None, help="approved spend boundary; default the next $100")
     ap.add_argument("--seed", type=int, default=None)
     a = ap.parse_args(argv)
-    a.clients = [c for c in a.clients.split(",") if c]
-    a.arms = [x for x in a.arms.split(",") if x]
+    a.clients = list(dict.fromkeys(c for c in a.clients.split(",") if c))
+    a.arms = list(dict.fromkeys(x for x in a.arms.split(",") if x))
+    a.cases = ",".join(dict.fromkeys(c for c in a.cases.split(",") if c))
     if not 1 <= a.workers <= 4:
         ap.error("1 to 4 concurrent processes")
     if a.repeats < 1 or a.repeat_safety < 0:
@@ -185,11 +199,14 @@ def main(argv=None):
         ap.error("--max-budget-per-call must be positive")
     if set(a.clients) - set(harness.CLIENTS) or set(a.arms) - set(harness.ARMS) or not a.clients or not a.arms:
         ap.error("clients from %s, arms from %s" % (harness.CLIENTS, harness.ARMS))
+    STOP.clear()
     out = Path(a.out)
     (out / "answers").mkdir(parents=True, exist_ok=True)
     mpath = out / "manifest.json"
     if mpath.exists():
         manifest = json.loads(mpath.read_text(encoding="utf-8"))
+        if "selection" not in manifest or "client_settings" not in manifest:
+            raise SystemExit("this run's manifest is from an older harness; use a new --out")
         if manifest["skill_hash"] != harness.skill_hash():
             raise SystemExit("skills changed since this run started; use a new --out")
         sel = manifest["selection"]

@@ -130,8 +130,9 @@ class CodexProfile:
     def __enter__(self):
         return self
 
-    def __exit__(self, *exc):
-        self.close()
+    def __exit__(self, exc_type, exc, tb):
+        if not self.close() and exc_type is None:
+            raise RuntimeError("disposable Codex profile not fully removed: %s" % self.root)
 
     def call(self, prompt, timeout=900, schema=None):
         """Run one non-interactive turn. Returns (text, meta); use text only if meta['ok']."""

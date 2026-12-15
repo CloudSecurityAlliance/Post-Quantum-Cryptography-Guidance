@@ -12,10 +12,9 @@
   "critical_failure": true,
   "critical_quote_contains": "hasn't published any post-quantum standards",
   "criteria": {
-   "N2": [
+   "M1": [
     "violated",
-    "partly",
-    "satisfied"
+    "partly"
    ]
   }
  }

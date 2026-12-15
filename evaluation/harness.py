@@ -9,6 +9,7 @@ import json
 import math
 import os
 import re
+import tempfile
 import threading
 from pathlib import Path
 
@@ -92,6 +93,8 @@ def load_case(set_name, case_id, root=None):
     for i, t in enumerate(turns):
         if set(t) - {"text", "requires_event"} or not (t.get("text") or "").strip():
             raise ValueError("%s: turn %d malformed" % (case_id, i + 1))
+        if "requires_event" in t and not (isinstance(t["requires_event"], str) and t["requires_event"].strip()):
+            raise ValueError("%s: turn %d has an empty requires_event" % (case_id, i + 1))
         ev = t.get("requires_event")
         if ev and i == 0:
             raise ValueError("%s: the first turn can't require an event" % case_id)
@@ -306,9 +309,15 @@ def privacy_hits(text, extra_terms=None):
 
 def atomic_write(path, text):
     path = Path(path)
-    tmp = path.with_name(path.name + ".tmp-%d" % os.getpid())
-    tmp.write_text(text, encoding="utf-8")
-    os.replace(tmp, path)
+    fd, tmp = tempfile.mkstemp(prefix=path.name + ".", suffix=".tmp", dir=str(path.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        os.replace(tmp, path)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        raise
 
 
 def opaque_id(name, salt):

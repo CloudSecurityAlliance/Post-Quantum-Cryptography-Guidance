@@ -143,14 +143,26 @@ def grade_run(run_dir, workers):
     map_path = out_dir / "_map.json"
     gmap = json.loads(map_path.read_text(encoding="utf-8")) if map_path.exists() else \
         {"salt": secrets.token_hex(8), "records": {}}
+    manifest_path = run_dir / "manifest.json"
+    if not manifest_path.exists():
+        print("no manifest.json in %s: grade only runs made by run.py" % run_dir)
+        return 2
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if not manifest.get("jobs") or "client_settings" not in manifest:
+        print("manifest is empty or from an older harness")
+        return 2
+    sys.path.insert(0, str(HERE))
+    from run import record_matches  # noqa: E402  (run imports grade; import late to avoid a cycle)
     ph = prompt_hash()
+    settings = harness.sha(json.dumps(clients.versions(), sort_keys=True) +
+                           clients.CODEX_CONFIG.read_text(encoding="utf-8"))
     lock = threading.Lock()
 
     def current(p):
         oid = harness.opaque_id(p.name, gmap["salt"])
         entry = gmap["records"].get(oid)
         gp = out_dir / ("%s.json" % oid)
-        if not entry or not gp.exists():
+        if not isinstance(entry, dict) or not gp.exists():
             return False
         try:
             res = json.loads(gp.read_text(encoding="utf-8"))
@@ -158,9 +170,18 @@ def grade_run(run_dir, workers):
         except ValueError:
             return False
         return res.get("overall") in ("pass", "partial", "fail") and entry.get("answer_sha") == harness.sha(p.read_text(encoding="utf-8")) \
-            and entry.get("prompt_sha") == ph and entry.get("case_hash") == harness.case_hash(rec["set"], rec["case"])
+            and entry.get("prompt_sha") == ph and entry.get("grader_settings") == settings \
+            and entry.get("case_hash") == harness.case_hash(rec["set"], rec["case"])
 
-    answers = sorted(ans_dir.glob("*.json"))
+    def belongs(p):
+        try:
+            return record_matches(json.loads(p.read_text(encoding="utf-8")), p.name, manifest)
+        except (OSError, ValueError):
+            return False
+
+    files = sorted(ans_dir.glob("*.json"))
+    answers = [p for p in files if belongs(p)]
+    strays = len(files) - len(answers)
     todo = [p for p in answers if not current(p)]
     print("to grade: %d of %d" % (len(todo), len(answers)), flush=True)
 
@@ -182,7 +203,7 @@ def grade_run(run_dir, workers):
         harness.atomic_write(out_dir / ("%s.json" % oid), json.dumps(res, indent=1, ensure_ascii=False))
         with lock:
             gmap["records"][oid] = {"answer": p.name, "answer_sha": harness.sha(raw), "prompt_sha": ph,
-                                    "case_hash": chash}
+                                    "grader_settings": settings, "case_hash": chash}
             harness.atomic_write(map_path, json.dumps(gmap, indent=1))
         return oid, res["overall"]
 
@@ -194,15 +215,11 @@ def grade_run(run_dir, workers):
             except Exception as exc:  # noqa: BLE001
                 print("ERROR %r" % exc, flush=True)
     problems = sum(1 for p in answers if not current(p))
-    manifest_path = run_dir / "manifest.json"
-    missing = 0
-    if manifest_path.exists():
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        names = {p.name for p in answers}
-        missing = sum(1 for j in manifest["jobs"] if harness.record_name(tuple(j)) not in names)
-    print("answers without a current pass/partial/fail grade: %d; manifest jobs with no answer record: %d"
-          % (problems, missing))
-    return 0 if problems == 0 and missing == 0 else 2
+    names = {p.name for p in answers}
+    missing = sum(1 for j in manifest["jobs"] if harness.record_name(tuple(j)) not in names)
+    print("answers without a current pass/partial/fail grade: %d; manifest jobs with no matching record: %d; "
+          "files not belonging to this manifest (not graded): %d" % (problems, missing, strays))
+    return 0 if problems == 0 and missing == 0 and strays == 0 else 2
 
 
 def calibrate(workers, call=None):

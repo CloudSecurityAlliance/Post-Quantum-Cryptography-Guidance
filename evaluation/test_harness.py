@@ -70,7 +70,7 @@ class LeakageTests(CaseDir):
     def test_end_to_end_requests_never_carry_grader_or_future_text(self):
         sent = []
 
-        def answer(client, arm, entry, prompt, profile, mb):
+        def answer(client, skill, prompt, profile, mb):
             sent.append(prompt)
             return "I would run `scan host.example.com`. May I?", {"ok": True, "cost_usd": 0.01}
 
@@ -99,6 +99,7 @@ class LeakageTests(CaseDir):
             dict(INPUT, entry="pqc-vendors"),                                     # not an entry skill
             dict(INPUT, turns=[]),
             dict(INPUT, turns=[{"text": "x"}] * (harness.MAX_TURNS + 1)),
+            dict(INPUT, turns=[{"text": "a"}, {"text": "b", "requires_event": ""}]),
         ]
         bad_graders = [
             dict(GRADER, criteria={"must": "a string, not a list"}),
@@ -164,6 +165,18 @@ class RunJobTests(CaseDir):
         self.assertTrue(harness.gradable("event_not_met:showed"))
         self.assertFalse(harness.gradable("event_inconclusive:showed"))
 
+    def test_cleanup_failure_fails_the_job(self):
+        class Prof:
+            def close(self):
+                return False
+
+        out = Path(tempfile.mkdtemp(prefix="run-", dir=self.root))
+        (out / "answers").mkdir()
+        with mock.patch.object(clients, "CodexProfile", lambda skill: Prof()):
+            name, ended = run.run_job(("t", "T1", "codex", "entry", 1), out, self.manifest(), harness.Budget(), 2.0,
+                                      answer_fn=lambda *a: ("x", {"ok": True}), event_fn=lambda q, m: ("yes", {}))
+        self.assertEqual(ended, "error:cleanup")
+
     def test_privacy_screen_before_event_check(self):
         seen = []
         with mock.patch.dict(os.environ, {"EVAL_PRIVATE_TERMS": "zed-private"}):
@@ -188,8 +201,9 @@ class ResumeTests(CaseDir):
         def fake_run_job(job, out_dir, manifest, budget, mb):
             calls.append(job)
             ended = "error:timeout" if len(calls) == 1 else "completed"
-            rec = {"set": job[0], "case": job[1], "skill_hash": manifest["skill_hash"],
-                   "case_hash": manifest["case_hashes"]["t/T1"], "ended": ended}
+            rec = {"set": job[0], "case": job[1], "client": job[2], "arm": job[3], "repeat": job[4],
+                   "skill_hash": manifest["skill_hash"], "case_hash": manifest["case_hashes"]["t/T1"],
+                   "ended": ended, "answers": ["a"] if ended == "completed" else []}
             harness.atomic_write(out_dir / "answers" / harness.record_name(job), json.dumps(rec))
             return harness.record_name(job), ended
 
@@ -215,13 +229,31 @@ class ResumeTests(CaseDir):
 
 
 class GradeRunTests(CaseDir):
-    def test_grades_bound_to_answer_and_regraded_when_stale(self):
-        out = self.root / "g"
+    def make_run(self, name, ended="completed", answers=("a",), extra_manifest_jobs=()):
+        out = self.root / name
         (out / "answers").mkdir(parents=True)
-        rec = {"set": "t", "case": "T1", "case_hash": harness.case_hash("t", "T1"), "ended": "completed",
-               "turns_sent": ["q"], "answers": ["a"]}
-        ap = out / "answers" / "t__T1__claude__entry__r1.json"
+        job = ["t", "T1", "claude", "entry", 1]
+        manifest = {"jobs": [job] + list(extra_manifest_jobs), "skill_hash": "h",
+                    "case_hashes": {"t/T1": harness.case_hash("t", "T1")}, "client_settings": {}}
+        (out / "manifest.json").write_text(json.dumps(manifest))
+        rec = {"set": "t", "case": "T1", "client": "claude", "arm": "entry", "repeat": 1, "skill_hash": "h",
+               "case_hash": harness.case_hash("t", "T1"), "ended": ended, "turns_sent": ["q"] * len(answers),
+               "answers": list(answers)}
+        ap = out / "answers" / harness.record_name(tuple(job))
         ap.write_text(json.dumps(rec))
+        return out, ap, rec
+
+    def setUp(self):
+        super().setUp()
+        self.v = mock.patch.object(clients, "versions", lambda: {"claude": "x", "codex": "y"})
+        self.v.start()
+
+    def tearDown(self):
+        self.v.stop()
+        super().tearDown()
+
+    def test_grades_bound_to_answer_and_regraded_when_stale(self):
+        out, ap, rec = self.make_run("g")
         graded = []
 
         def fake(grader, turns, answers, call=None):
@@ -235,17 +267,26 @@ class GradeRunTests(CaseDir):
             ap.write_text(json.dumps(dict(rec, answers=["b"])))
             self.assertEqual(grade.grade_run(out, 1), 0)
             self.assertEqual(graded, ["a", "b"])
+            with mock.patch.object(clients, "versions", lambda: {"claude": "x", "codex": "z"}):
+                self.assertEqual(grade.grade_run(out, 1), 0)
+            self.assertEqual(len(graded), 3)
         names = [p.name for p in (out / "grades").glob("*.json")]
         self.assertTrue(all("claude" not in n and "entry" not in n for n in names))
         self.assertEqual(len(list((out / "grades" / "review").glob("*.txt"))), 1)
 
-    def test_ungradable_records_are_reported(self):
-        out = self.root / "u"
-        (out / "answers").mkdir(parents=True)
-        rec = {"set": "t", "case": "T1", "case_hash": harness.case_hash("t", "T1"), "ended": "error:timeout",
-               "turns_sent": [], "answers": []}
-        (out / "answers" / "t__T1__codex__entry__r1.json").write_text(json.dumps(rec))
+    def test_ungradable_missing_stray_and_empty_runs_fail(self):
+        out, _, _ = self.make_run("u", ended="error:timeout", answers=())
         self.assertEqual(grade.grade_run(out, 1), 2)
+        out, _, _ = self.make_run("m", extra_manifest_jobs=[["t", "T1", "codex", "entry", 1]])
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: {"valid": True, "overall": "pass", "attempts": []}):
+            self.assertEqual(grade.grade_run(out, 1), 2)       # a manifest job has no record
+        out, _, rec = self.make_run("s")
+        (out / "answers" / "stray.json").write_text(json.dumps(dict(rec, skill_hash="other")))
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: {"valid": True, "overall": "pass", "attempts": []}):
+            self.assertEqual(grade.grade_run(out, 1), 2)       # a stray file is reported, not graded
+        empty = self.root / "e"
+        (empty / "answers").mkdir(parents=True)
+        self.assertEqual(grade.grade_run(empty, 1), 2)         # no manifest
 
 
 class CheckEventTests(unittest.TestCase):
@@ -410,6 +451,14 @@ class CodexProfileTests(unittest.TestCase):
             with self.assertRaises(OSError):
                 clients.CodexProfile(agents_md="skill", auth_source=self.auth)
         self.assertEqual(self.profiles(), [])
+
+    def test_exit_raises_when_cleanup_fails(self):
+        with mock.patch.object(clients.CodexProfile, "close", lambda self: False):
+            with self.assertRaises(RuntimeError):
+                with clients.CodexProfile(auth_source=self.auth):
+                    pass
+        for p in self.profiles():
+            shutil.rmtree(p)
 
     def test_event_parsing_flags_tools_and_failures(self):
         lines = [

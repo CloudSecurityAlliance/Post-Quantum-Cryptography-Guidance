@@ -25,6 +25,8 @@ This harness tests the end-user skills on real AI clients before the plugin rele
 - **What's off:** account connectors, shell, web, browser, code execution and subagent tools. By default they are present.
 - **Controls:** a random marker in a global `AGENTS.md` placed in the profile is recovered, so that channel is live, and a fresh profile shows no marker. A marker in the working-directory `AGENTS.md` (the skill channel) is recovered. The isolated run lists no connector, shell, web or agent tools, answers a request to read a fixture file outside its folder without reading it or calling a tool, and the structured-output path used by the grader works. The remaining listed tools are inert: code mode fails closed, the sandbox is read-only, and resource lists are empty, so the two MCP resource-list calls are allowed and recorded; any other tool call makes the call not ok. A Codex call is ok only when a completed turn is observed.
 
+**Carry-over between calls:** each probe's no-marker call runs right after the call that delivered a marker, so a session carried over would show; Claude runs with `--no-session-persistence` and Codex with `--ephemeral` in a fresh profile.
+
 **Not inspected:** outbound network destinations. A control that can't be run makes the probe fail, not pass.
 
 ## Arms
