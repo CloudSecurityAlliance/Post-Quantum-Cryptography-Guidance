@@ -10,16 +10,16 @@ This note shows **what participants said**, not what is true or what NIST decide
 
 - **Finding threads.** The forum's Google Groups archive listed 1,342 threads (6,731 messages) on December 15, 2026. The list pages were read in a browser, recording only each thread's identifier, title, message count and last-activity date. The 184 threads with at least 10 messages were kept: 3,884 messages. All are about post-quantum cryptography, so none were dropped as off-topic.
 - **Collecting.** Each thread's page was fetched as plain HTML, four seconds apart, as the site's robots.txt allows. Two long threads were shown only in part: 96 of 122 messages, and 100 of 118. The rest load only in an interactive browser and weren't collected, so 3,840 messages were. For each message, only the date, the archive link and the text were kept. Quoted text and email addresses were stripped, and each sender was replaced with a pseudonym that holds within one thread.
-- **What position means.** The archive shows threads as flat lists, with no reply structure and no votes. A stand-out message is cited by its position ("message 12 of 55"), which says nothing about agreement.
+- **What position and counts mean.** The archive shows threads as flat lists, with no reply structure and no votes. A stand-out message is cited by its position among the collected messages ("message 12 of 55"), which says nothing about agreement. In the two partial threads, "message 98 of 100" means the 98th of the 100 messages collected. Participant counts are distinct senders among the collected messages.
 - **Drafting.** Each thread became a digest: the opening message, then the later messages in date order.
-  - 159 threads fit in 8,000 words, so every message went in, each cut to 350 words.
-  - For the 25 longer threads, the digest kept:
+  - The collected text of 159 threads, before any shortening, was under 8,000 words. Every message went in, each cut to 350 words.
+  - For the 25 threads over 8,000 words, which include some short threads with very long messages, the digest kept:
     - messages signed by the NIST team;
     - the ten longest messages;
     - the last three messages;
     - the earliest of the rest at 60 words each, until the budget ran out.
 
-  For these threads, which include the two shown only in part, the outcome line is headed "Outcome in the digest": it covers only the messages kept. OpenAI Codex drafted each section from its digest, with these rules: paraphrase, attribute every argument, name no one, report an outcome only if the thread states it, and use at most one quotation of 12 words or fewer per thread.
+  For these threads, which include the two shown only in part, the outcome line is headed "Outcome in the digest": it covers only the messages kept. Every summary rests on excerpts of at most 350 words per message, so a statement that something is absent means absent from those excerpts. OpenAI Codex drafted each section from its digest, with these rules: paraphrase, attribute every argument, name no one, report an outcome only if the thread states it, and use at most one quotation of 12 words or fewer per thread.
 - **Checking.** Claude, which directed the research, checked every section with a script:
   - each heading links its thread;
   - the message, participant and date counts match the data;
@@ -35,7 +35,7 @@ This note shows **what participants said**, not what is true or what NIST decide
 - **Logged.** Every thread and every linked message is recorded in the [research log](../data/research-log/README.md).
 
 Limits:
-- Forum participants are specialists, not typical adopters.
+- These discussions were selected by message count on a technical standards list. They cannot show how common a view is among adopters.
 - Threads with fewer than 10 messages, including many short NIST announcements, aren't covered.
 - The outcome lines report only what a thread says, not what NIST did afterwards.
 
@@ -71,17 +71,17 @@ The busiest years, 2023 and 2024, cover NIST's draft and final standards (FIPS 2
 
 ### What the arguments are about
 
-- **How strong is Kyber-512?** Two long threads, in 2022–2023 and in 2023, dispute whether Kyber-512 (now ML-KEM-512) matches AES-128.
-  - NIST argued that memory-access costs, which the bit-operation estimates leave out, keep it above the AES-128 level.
+- **How strong is Kyber-512?** Two long threads, in 2022–2023 and in 2023, dispute whether Kyber-512, the predecessor of ML-KEM-512, matches AES-128.
+  - NIST said Kyber-512 is likely to meet category 1, the AES-128 level, once memory-access costs are counted, which the bit-operation estimates leave out.
   - A critic argued the comparison mixed baselines.
   - The collected messages record no resolution ([parameter choices](https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/4MBurXr58Rs), [AES-128 comparison](https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/W2VOzy0wz_E)).
-- **Attacks and withdrawals.** Reported attacks on candidates draw the longest discussions.
+- **Attacks and withdrawals.** Reported attacks on candidates draw some of the longest discussions.
   - HAWK's team withdrew its submission after an AI-assisted key-recovery attack.
   - SIKE drew a side-channel attack ([Hertzbleed](https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/jAj_8Hreqc0)).
-  - Classic McEliece drew a reported quasipolynomial attack whose cost model participants still dispute.
+  - Classic McEliece drew a reported quasipolynomial attack whose cost model participants disputed in the sampled messages.
 
   Participants asked repeatedly how far each result reaches. The HAWK researchers, for example, said theirs does not affect Falcon or ML-DSA.
-- **Patents.** In 2020–2022, patent claims on lattice techniques (the CNRS patent) were argued at length. NIST's July 2022 announcement described an intended agreement under which users of the KEM standard would need no separate license from the holder of that patent ([first selections](https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/G0DoD7lkGPk)).
+- **Patents.** In 2020–2022, patent claims on lattice techniques (the CNRS patent) were argued at length. NIST's July 2022 announcement described an intended agreement with a patent holder under which implementers and users of the KEM standard would need no separate license from it ([first selections](https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/G0DoD7lkGPk)).
 - **Signatures that fit real devices.** Implementers argued from concrete limits:
   - firmware verified within a boot deadline;
   - DNSSEC's message-size limit;
@@ -89,20 +89,28 @@ The busiest years, 2023 and 2024, cover NIST's draft and final standards (FIPS 2
   - real-time systems that need worst-case signing times, not averages.
 
   These arguments run through the additional-signature process and the request for SLH-DSA parameters that allow fewer signatures per key.
-- **The details of the standards.** Long threads on FIPS 203–206 and SP 800-227 work through what implementers must do:
-  - keys stored as seeds;
-  - prehashing (HashML-DSA) versus signing a digest with pure ML-DSA;
-  - implicit rejection in ML-KEM;
-  - whether FN-DSA allows deterministic signing;
-  - key export for stateful hash-based signatures (SP 800-208).
+- **The details of the standards.** Long threads on FIPS 203–206, SP 800-227 and SP 800-208 discuss both requirements and proposals:
+  - **Requirements:**
+    - keys stored as seeds;
+    - prehashing (HashML-DSA) versus signing a digest with pure ML-DSA;
+    - implicit rejection in ML-KEM.
+  - **Proposals:**
+    - whether FN-DSA allows deterministic signing; a NIST representative said the draft permits only randomized signing;
+    - a proposed revision of SP 800-208 to allow key export for stateful hash-based signatures.
 
 ### Where adopters can go wrong
 
-Each summary ends with questions and confusions that matter to people deploying post-quantum cryptography. Only 49 match an existing catalog entry. The most common are MC28, "too big and slow to deploy" (11), then MC26, hybrid everywhere or nowhere (5). The other 137 are new to the catalog, and most fall into seven groups:
+Each summary ends with questions and confusions that matter to people deploying post-quantum cryptography: 186 in all. 49 match an existing catalog entry. The most common are MC28, "too big and slow to deploy" (11), then MC26, hybrid everywhere or nowhere (5). The other 137 are new to the catalog. These themes recur among them:
 
-- **Reading security numbers.** A security category, a Core-SVP figure or a "bits of security" claim each measures something specific: one attack model, with or without memory costs, against one key or many, for one version of a scheme. Participants repeatedly found two figures being compared that measured different things.
-- **Reading benchmarks.** Which implementation, which device and which operation were measured? Averages hide rare slow signatures. Cycle counts don't predict battery use, and a benchmark on one processor doesn't carry over to a smaller one.
-- **Prehashing and remote signing.** When a hardware module or remote signer receives only a digest, is it producing HashML-DSA or pure ML-DSA? How does the verifier know which? These are among the most frequent questions from 2023 to 2025.
+- **Reading security numbers.** A security category, a Core-SVP figure or a "bits of security" claim each rests on particular assumptions:
+  - which attacks and which cost model;
+  - whether memory costs count;
+  - one key or many;
+  - which version of a scheme.
+
+  A category is a benchmark judged across several such assumptions. Participants repeatedly found two figures being compared that rested on different ones.
+- **Reading benchmarks.** Which implementation, which device and which operation were measured? Averages hide rare slow signatures. On the Cortex-M4 one implementer tested, cycle counts gave an order-of-magnitude energy estimate, but measured power varied with the instructions run. A benchmark on one processor doesn't settle whether a scheme fits a smaller one.
+- **Prehashing and remote signing.** When a hardware module or remote signer receives only a digest, is it producing HashML-DSA or pure ML-DSA? How does the verifier know which? These questions recur from 2023 to 2025.
 - **Seeds and key storage.** Storing a private key as a seed raises its own questions:
   - which algorithm and parameter set the seed belongs to;
   - whether a key may be derived from a shorter master secret;
@@ -174,7 +182,7 @@ Newest first within each period. The periods follow NIST's process: the first tw
 - A participant reads the NSA notice as conditional on needing hybrid key exchange and explains that Australian guidance permits hybrids while recommending against them. (message 2 of 10, [message](https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/3_0-DgwaIko/m/03EdUC7hDgAJ))
 - After Saudi Arabia’s NCS-2:2025 is supplied, a participant reads it as requiring a hybrid and questions whether any RFC 10024 group qualifies for its advanced level. (message 10 of 10, [message](https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/3_0-DgwaIko/m/3i5W8dbhAAAJ))
 
-**Outcome in the thread.** The Saudi document qualified the proposed common configuration, and its suitability at the advanced level remained an open question.
+**Outcome in the thread.** A participant said the Saudi document appears to qualify the proposed common configuration, while another questioned whether any such group meets its advanced level.
 
 **For adopters.**
 
@@ -1912,7 +1920,7 @@ Newest first within each period. The periods follow NIST's process: the first tw
 - A participant identifies two forms of evidence readers could verify for themselves: factors of a published RSA challenge number or a signature made using the corresponding key (message 2 of 11, [message](https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/YqOWvwmwU7s/m/U1CnSwlSBAAJ))
 - A participant who obtained the paper reports that it gives no description of the quantum circuits used and conflates classical processors with quantum computers (message 3 of 11, [message](https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/YqOWvwmwU7s/m/m4ph2PRmBAAJ))
 
-**Outcome in the thread.** No participant supplies the requested factors or a verifiable signature.
+**Outcome in the thread.** No message in the digest supplies the requested factors or a verifiable signature.
 
 **For adopters.**
 
@@ -2405,7 +2413,7 @@ Newest first within each period. The periods follow NIST's process: the first tw
 - NIST contrasts an estimated 2^137 bit operations for a classical Kyber-512 attack with about 2^143 for AES-128 key search, explaining that the first estimate omits memory-access costs. (message 11 of 41, [message](https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/4MBurXr58Rs/m/xHojUDCaBAAJ))
 - A contributor to NISTIR 8413 clarifies that its parameter-set comparison used the security categories claimed by submitters. (message 31 of 41, [message](https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/4MBurXr58Rs/m/VcKp223-DQAJ))
 
-**Outcome in the digest.** NIST stated its planned parameter sets, and the thread ends without a revised selection or an agreed numerical margin for Kyber-512.
+**Outcome in the digest.** NIST stated its planned parameter sets, and the kept messages end without a revised selection or an agreed numerical margin for Kyber-512.
 
 **For adopters.**
 
@@ -3068,7 +3076,7 @@ Newest first within each period. The periods follow NIST's process: the first tw
 - NIST expected classical attacks to decide category 1 for the round-three candidates and identified memory size, access counts and access patterns as quantities submitters could estimate. (message 1 of 21, [message](https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/GR3plWpSV4U/m/NajnbRmxBQAJ))
 - A participant recalculated the memory available at the start of a hypothetical 500-year attack and asked how the estimate changed if equipment had to be available on day one. (message 17 of 21, [message](https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/GR3plWpSV4U/m/oUUOE_B_AwAJ))
 
-**Outcome in the digest.** The thread ended with disagreement over the appropriate time horizon and no definitive list of qualifying parameters.
+**Outcome in the digest.** The kept messages end with disagreement over the appropriate time horizon and no definitive list of qualifying parameters.
 
 **For adopters.**
 
@@ -3457,7 +3465,7 @@ Newest first within each period. The periods follow NIST's process: the first tw
 - The implementers report about 6,400 cycles for key generation, 6,100 for encapsulation and 7,900 for decapsulation on their test machine (message 1 of 23, [message](https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/VK9dROwgY0Y/m/5GIPoWhDCAAJ))
 - A participant compares NTTRU’s 1,248-byte ciphertext with a 1,047-byte NTRU Prime ciphertext and shows how charging for transmission changes the ranking (message 7 of 23, [message](https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/VK9dROwgY0Y/m/PIXc9wTtCAAJ))
 
-**Outcome in the digest.** The thread ends without agreement on the cost of eliminating decryption failures.
+**Outcome in the digest.** The kept messages end without agreement on the cost of eliminating decryption failures.
 
 **For adopters.**
 
@@ -4030,7 +4038,7 @@ Newest first within each period. The periods follow NIST's process: the first tw
 - A NIST representative says a new attack could move a parameter set into a lower category while leaving the scheme under consideration if the result raises no concern about its maturity (message 4 of 16, [message](https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/lBc-Gj2rSx0/m/2x7mqNz3AQAJ))
 - A participant argues that choosing an algorithm for its performance at a high security target could delay deployment even if the standard also offers lower-strength parameters (message 12 of 16, [message](https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/lBc-Gj2rSx0/m/bNu1xwHcBQAJ))
 
-**Outcome in the digest.** The thread ends without a final decision on the categories.
+**Outcome in the digest.** The kept messages end without a final decision on the categories.
 
 **For adopters.**
 
