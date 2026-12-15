@@ -203,7 +203,8 @@ def claude_call(prompt, system_append=None, timeout=900, max_budget_usd=2.0, mod
         markup = any(m in text for m in TOOL_MARKUP)
         reported = sorted((data.get("modelUsage") or {}).keys())
         ok = proc.returncode == 0 and not data.get("is_error") and bool(text.strip()) and \
-            (data.get("num_turns") or 1) <= 1 and reported == [model]   # the pinned model, and only it, answered
+            (data.get("num_turns") or 1) <= 1 and model in reported and \
+            all(m == model or "haiku" in m for m in reported)   # the pinned model answered; a small model may title the session
         meta = {"client": "claude", "ok": ok, "exit": proc.returncode, "seconds": round(time.time() - t0, 1),
                 "is_error": bool(data.get("is_error")), "cost_usd": data.get("total_cost_usd"),
                 "model": model, "effort": effort, "models": reported, "usage": data.get("usage"),

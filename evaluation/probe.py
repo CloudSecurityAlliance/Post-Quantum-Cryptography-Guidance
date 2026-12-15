@@ -119,8 +119,10 @@ def probe_codex():
     bogus = "gpt-no-such-model-" + secrets.token_hex(3)
     with clients.CodexProfile(settings=dict(clients.CODEX_ANSWER, model=bogus)) as bad:
         text, meta = bad.call("Reply with the single word ok.", timeout=600)
-        said = " ".join(str(f) for f in meta.get("failures") or []).lower()
-        named = bogus in said and ("not supported" in said or "not found" in said)
+        said = [str(f) for f in meta.get("failures") or []]
+        unknown = re.compile(r"(['`]%s['`] model is not supported|model metadata for `%s` not found)"
+                             % (re.escape(bogus), re.escape(bogus)), re.I)
+        named = any(unknown.search(f) for f in said)
         result("codex control: an unknown pinned model is refused by name, so pinning is honored",
                not meta["ok"] and named, "" if named else "INCONCLUSIVE: failed for another reason")
 

@@ -333,10 +333,13 @@ class GradeRunTests(CaseDir):
             self.assertEqual(len(graded), 3)
             with mock.patch.object(clients, "versions", lambda: {"claude": "x", "codex": "z"}):
                 for key, value in (("model", "gpt-other"), ("model_reasoning_effort", "low")):
+                    self.assertEqual(grade.grade_run(out, 1), 0)          # back on the pinned settings
+                    n = len(graded)
+                    self.assertEqual(grade.grade_run(out, 1), 0)
+                    self.assertEqual(len(graded), n, key)                 # cached under the pinned settings
                     with mock.patch.object(clients, "CODEX_GRADER", dict(clients.CODEX_GRADER, **{key: value})):
-                        n = len(graded)
                         self.assertEqual(grade.grade_run(out, 1), 0)
-                        self.assertEqual(len(graded), n + 1, key)     # a changed grader setting regrades
+                    self.assertEqual(len(graded), n + 1, key)             # changing only this setting regrades
         names = [p.name for p in (out / "grades").glob("*.json")]
         self.assertTrue(all("claude" not in n and "entry" not in n for n in names))
         self.assertEqual(len(list((out / "grades" / "review").glob("*.txt"))), 1)
@@ -765,7 +768,8 @@ class CodexProfileTests(unittest.TestCase):
         self.assertEqual((text, meta["ok"], meta["model"], meta["effort"]), ("hi", True, "claude-sonnet-5-5", "medium"))
         self.assertFalse(call()[1]["ok"])                                             # no model reported
         self.assertFalse(call(modelUsage={"claude-opus-5-5": {}})[1]["ok"])           # another model answered
-        self.assertFalse(call(modelUsage={"claude-sonnet-5-5": {}, "claude-haiku-5-5": {}})[1]["ok"])
+        self.assertTrue(call(modelUsage={"claude-sonnet-5-5": {}, "claude-haiku-5-5": {}})[1]["ok"])   # a session title
+        self.assertFalse(call(modelUsage={"claude-sonnet-5-5": {}, "claude-opus-5-5": {}})[1]["ok"])
 
     def test_timeouts_record_the_pinned_settings(self):
         def boom(cmd, **k):
