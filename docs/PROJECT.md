@@ -67,7 +67,7 @@ We started with a comprehensive algorithm and software database, assuming better
 
 ## Delivery priorities
 
-The [roadmap](ROADMAP.md) sets strategy and priorities; GitHub issues hold the actionable backlog. Release 0.1.0 is the first public release of the documentation, the skill and the plugin.
+The [strategy](STRATEGY.md) sets who the skills and plugin serve, their goals and measures; the [roadmap](ROADMAP.md) sets priorities; GitHub issues hold the actionable backlog. Release 0.1.0 is the first public release of the documentation, the skill and the plugin.
 
 ## Scope and governance
 
