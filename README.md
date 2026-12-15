@@ -111,7 +111,8 @@ Where you're already upgrading or renewing, address them together where practica
   - The third batch mainly corrected facts and closed safety gaps found by an adversarial review of the skill text by two model families ([#134](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/134)).
   - These runs used the entry skill each case names (`pqc-start` or `assess`). The tuning runs reused the first baseline, ran each non-safety case once, and didn't separately measure batch 2's last small merged edit.
   - **The bar isn't met yet.** See the [reference results](evaluation/results/2026-12-14-stage4-reference.md) [the first two batches of fixes](evaluation/results/2026-12-15-stage5-batches-1-2.md) and [the third](evaluation/results/2026-12-15-stage5-batch3.md).
-- **Next.** Results under the [audited test criteria](evaluation/results/2026-12-15-criteria-audit.md) ([#133](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/133)), alongside the original ones, and a fourth batch of fixes for the remaining critical answers.
+- **Under the [audited test criteria](evaluation/results/2026-12-15-criteria-audit.md)** ([#133](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/133)), every run passes one to three more cases, with and without the skill: Claude reaches 72% after the third batch, and Codex 40%. See [both rubrics side by side](evaluation/results/2026-12-15-audited-rubric-results.md).
+- **Next.** A fourth batch of fixes for the remaining critical answers.
 
 Report problems through [GitHub issues](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues).
 
