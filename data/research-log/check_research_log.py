@@ -12,12 +12,14 @@ import datetime, json, pathlib, re, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-NOTES = {"docs/questions-from-the-community.md", "docs/questions-from-the-news.md"}
+NOTES = {"docs/questions-from-the-community.md", "docs/questions-from-the-news.md", "docs/hacker-news-threads.md"}
 FORUM = {"hn_story", "hn_comment", "reddit_thread"}
-OTHER = {"news_article", "blog", "vendor_blog", "vendor_research", "government_guidance", "government_statement"}
-COVERAGE = {"hn_story": {"question_extraction"}, "hn_comment": {"cited_comment"},
+OTHER = {"news_article", "blog", "vendor_blog", "vendor_research", "government_guidance", "government_statement",
+         "linked_article"}
+COVERAGE = {"hn_story": {"question_extraction", "full_tree"}, "hn_comment": {"cited_comment"},
             "reddit_thread": {"first_page_default_order"}}
-ACCESS = {"full", "summary", "search_excerpt", "as_reported", "search_excerpt_as_reported", "cited_by_name"}
+ACCESS = {"full", "summary", "search_excerpt", "as_reported", "search_excerpt_as_reported", "cited_by_name",
+          "excerpt", "not_retrieved"}
 REQUIRED = ("id", "kind", "title", "url", "published", "research_date", "used_in", "findings")
 AUTO = re.compile(r"<(https?://[^>\s]+)>")
 URL = re.compile(r"https?://[^\s)<>\]\"'`]+")
@@ -81,6 +83,14 @@ def check_record(r):
     if kind in FORUM:
         if r.get("coverage") not in COVERAGE[kind]:
             errors.append(f"{rid}: {kind} needs coverage, one of {sorted(COVERAGE[kind])}")
+        later = r.get("later_coverage", {})
+        if not isinstance(later, dict):
+            errors.append(f"{rid}: later_coverage must be an object")
+            later = {}
+        used = r.get("used_in") if isinstance(r.get("used_in"), list) else []
+        for note, cov in later.items():
+            if note not in used or not isinstance(cov, str) or cov not in COVERAGE[kind]:
+                errors.append(f"{rid}: later_coverage {note}: {cov!r} must name a note in used_in and a coverage for {kind}")
     elif kind in OTHER:
         if r.get("access") not in ACCESS:
             errors.append(f"{rid}: sources other than forums need access, one of {sorted(ACCESS)}")

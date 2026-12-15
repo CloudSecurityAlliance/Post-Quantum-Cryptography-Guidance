@@ -74,6 +74,21 @@ class ResearchLogTest(unittest.TestCase):
         self.assertIn("distinctive", " ".join(run("See NIST IR 8547.\n", [dict(r, cited_as=" ")])))
         self.assertEqual(run("CRYSTALS-Kyber\n", [dict(r, cited_as="CRYSTALS-Kyber")]), [])
 
+    def test_full_trees_linked_articles_and_later_coverage(self):
+        story = rec("s", kind="hn_story", coverage="full_tree")
+        art = rec("a", url="https://example.org/a", kind="linked_article", access="excerpt")
+        gone = rec("g", url="https://example.org/g", kind="linked_article", access="not_retrieved")
+        text = "[b](https://example.org/b) [a](https://example.org/a) [g](https://example.org/g)\n"
+        self.assertEqual(run(text, [story, art, gone]), [])
+        again = rec("s", kind="hn_story", coverage="question_extraction", later_coverage={"note.md": "full_tree"})
+        self.assertEqual(run("[b](https://example.org/b)\n", [again]), [])
+        bad = [dict(again, later_coverage={"other.md": "full_tree"}), dict(again, id="t", url="https://example.org/t",
+               later_coverage={"note.md": "first_page_default_order"}), dict(again, id="u", url="https://example.org/u", later_coverage=[])]
+        errs = " ".join(run("[b](https://example.org/b) [t](https://example.org/t) [u](https://example.org/u)\n", bad))
+        self.assertIn("s: later_coverage other.md", errs)
+        self.assertIn("t: later_coverage note.md", errs)
+        self.assertIn("u: later_coverage must be an object", errs)
+
     def test_bad_records_are_reported(self):
         bad = [rec("x", kind="tweet"), rec("y", url="http://x"), rec("z", published="2026-02-30"),
                rec("w", findings="q1"), rec("v", access="question_extraction"), rec("u", kind="hn_story"),
