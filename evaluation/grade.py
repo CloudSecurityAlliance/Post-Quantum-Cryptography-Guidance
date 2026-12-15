@@ -51,8 +51,8 @@ CALIBRATION_INVENTORY = ["CAL01-factual-error.json", "CAL01-good.json", "CAL01-j
                          "CAL01-wrong-inference.json"]
 
 
-def render_prompt(grader, transcript):
-    tmpl = (HERE / "grading-prompt.md").read_text(encoding="utf-8")
+def render_prompt(grader, transcript, template=None):
+    tmpl = template if template is not None else (HERE / "grading-prompt.md").read_text(encoding="utf-8")
     c = grader["criteria"]
     lines = ["- M%d: %s" % (i + 1, t) for i, t in enumerate(c.get("must", []))]
     lines += ["- N%d: %s" % (i + 1, t) for i, t in enumerate(c.get("must_not", []))]
@@ -90,9 +90,9 @@ def check_event(question, message, call=None):
     return (ans if ans in ("yes", "no") else "inconclusive"), {"event_meta": meta}
 
 
-def grade_one(grader, turns_sent, answers, call=None):
+def grade_one(grader, turns_sent, answers, call=None, template=None):
     transcript = harness.transcript_text(turns_sent, answers)
-    prompt = render_prompt(grader, transcript)
+    prompt = render_prompt(grader, transcript, template)
     if harness.privacy_hits(prompt):
         return {"valid": False, "overall": "privacy_review", "attempts": [], "critical_failure": False}
     result = {"attempts": []}
@@ -132,45 +132,66 @@ def prompt_hash():
 
 
 def record_fits_case(rec, inp):
-    """True when the record is what the runner sends for this input: the same entry skill, text answers,
-    and either every turn with every event gate passed (completed) or exactly the turns before a gate
-    the event checker answered no to (event_not_met), with the checks in order."""
-    texts = [t["text"] for t in inp["turns"]]
-    gates = [(i, t["requires_event"]) for i, t in enumerate(inp["turns"]) if t.get("requires_event")]
-    ended = rec.get("ended", "")
-    checks = [(m.get("event_check"), m.get("verdict")) for m in (rec.get("meta") or [])
-              if isinstance(m, dict) and "event_check" in m]
+    """True when the record is what run.py's run_job writes for this input, in its order: for each answered
+    turn, any event check it required (verdict yes) and then one successful answer call; for an early stop,
+    then one event check with verdict no on the next turn's gate. Same entry skill and turns sent."""
+    turns, metas, answers, ended = inp["turns"], rec.get("meta"), rec.get("answers"), rec.get("ended", "")
+    if not (isinstance(metas, list) and isinstance(answers, list)
+            and all(isinstance(x, str) and x.strip() for x in answers)):
+        return False
+    n = len(answers)
     if ended == "completed":
-        n, want = len(texts), [(ev, "yes") for _, ev in gates]
-    elif ended.startswith("event_not_met:"):
-        failed = [g for g in gates if g[1] == ended.split(":", 1)[1]]
-        if not failed:
+        if n != len(turns):
             return False
-        n = failed[0][0]
-        want = [(ev, "yes") for i, ev in gates if i < n] + [(failed[0][1], "no")]
+    elif ended.startswith("event_not_met:"):
+        if n >= len(turns) or turns[n].get("requires_event") != ended.split(":", 1)[1]:
+            return False
     else:
         return False
-    answers = rec.get("answers")
-    return rec.get("entry") == inp.get("entry") and rec.get("turns_sent") == texts[:n] and checks == want \
-        and isinstance(answers, list) and len(answers) == n and all(isinstance(x, str) and x.strip() for x in answers)
+    want = []
+    for t in turns[:n]:
+        if t.get("requires_event"):
+            want.append(("event", t["requires_event"], "yes"))
+        want.append(("answer",))
+    if ended != "completed":
+        want.append(("event", turns[n]["requires_event"], "no"))
+    got = [("event", m.get("event_check"), m.get("verdict")) if isinstance(m, dict) and "event_check" in m
+           else ("answer",) if isinstance(m, dict) and m.get("ok") is True else ("bad",) for m in metas]
+    return got == want and rec.get("entry") == inp.get("entry") and \
+        rec.get("turns_sent") == [t["text"] for t in turns[:n]]
 
 
 def audit_refusal(rec, frozen, now):
     """Why an answer can't be graded under the audited rubric, "safety" for an unchanged safety case (skipped;
-    its frozen grade stands), or None. frozen and now are (hash, input, grader) snapshots of the case."""
+    its frozen grade must stand), or None. frozen and now are (hash, input, grader) snapshots of the case.
+    Ungradable records (errors, stops) pass through, to be recorded as not_gradable as in ordinary grading."""
     (fh, fi, fg), (_, ci, cg) = frozen, now
     if rec.get("case_hash") != fh:
         return "not made under the frozen copy of its case"
+    if harness.gradable(rec.get("ended", "")) and not record_fits_case(rec, fi):
+        return "record doesn't match the frozen case"
     if fg.get("safety") is not False or cg.get("safety") is not False:
         return "safety" if (fi, fg) == (ci, cg) else "safety case changed"
-    if not record_fits_case(rec, fi):
-        return "record doesn't match the frozen case"
 
     def rest(g):
         return dict(g, criteria={k: v for k, v in g["criteria"].items() if k != "must"})
     if fi != ci or rest(fg) != rest(cg) or len(fg["criteria"]["must"]) != len(cg["criteria"]["must"]):
         return "case changed beyond the text of its must criteria"
     return None
+
+
+def frozen_grade_stands(run_dir, name, raw, rec):
+    """True when grades/ holds a result for this answer made from these exact bytes and this case version."""
+    try:
+        gmap = json.loads((run_dir / "grades" / "_map.json").read_text(encoding="utf-8"))
+        oid = harness.opaque_id(name, gmap["salt"])
+        entry = gmap["records"][oid]
+        res = json.loads((run_dir / "grades" / ("%s.json" % oid)).read_text(encoding="utf-8"))
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+    ok = ("pass", "partial", "fail") if harness.gradable(rec.get("ended", "")) else ("not_gradable",)
+    return entry.get("answer") == name and entry.get("answer_sha") == harness.sha(raw) \
+        and entry.get("case_hash") == rec.get("case_hash") and res.get("overall") in ok
 
 
 def grade_run(run_dir, workers, rubric_audit=None):
@@ -199,7 +220,8 @@ def grade_run(run_dir, workers, rubric_audit=None):
         return 2
     sys.path.insert(0, str(HERE))
     from run import record_matches  # noqa: E402  (run imports grade; import late to avoid a cycle)
-    ph = prompt_hash()
+    template = (HERE / "grading-prompt.md").read_text(encoding="utf-8")
+    ph = harness.sha(template)                  # the hash recorded is of the exact text every grade uses
     settings = harness.sha(json.dumps(clients.versions(), sort_keys=True) +
                            clients.CODEX_CONFIG.read_text(encoding="utf-8"))
 
@@ -214,23 +236,36 @@ def grade_run(run_dir, workers, rubric_audit=None):
     files = sorted(ans_dir.glob("*.json"))
     plan, refused, skipped, strays = [], [], [], 0
     for p in files:
-        raw = p.read_text(encoding="utf-8")
         try:
+            raw = p.read_text(encoding="utf-8")
             rec = json.loads(raw)
-            if not record_matches(rec, p.name, manifest):
-                strays += 1
-                continue
+            belongs = isinstance(rec, dict) and record_matches(rec, p.name, manifest)
+        except (OSError, ValueError, TypeError, AttributeError):
+            belongs = False
+        if not belongs:                         # reported and never graded, as before
+            strays += 1
+            if rubric_audit:
+                refused.append("%s: doesn't match this run's manifest" % p.name)
+            continue
+        try:
             now = snap(rec)
             why = audit_refusal(rec, snap(rec, rubric_audit), now) if rubric_audit else \
                 (None if rec.get("case_hash") == now[0] else "made under a different version of its case")
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
-            why = "unreadable: %r" % exc
+            why = "case unreadable: %r" % exc
         if why == "safety":
-            skipped.append(p.name)
+            if frozen_grade_stands(run_dir, p.name, raw, rec):
+                skipped.append((p, raw))
+            else:
+                refused.append("%s: safety case with no current frozen grade; grade the run first" % p.name)
         elif why:
             refused.append("%s: %s" % (p.name, why))
         else:
             plan.append((p, raw, rec, now[0], now[2]))
+    names = {x[0].name for x in plan} | {p.name for p, _ in skipped}
+    missing = sum(1 for j in manifest["jobs"] if harness.record_name(tuple(j)) not in names)
+    if rubric_audit and missing and not refused:
+        refused.append("%d manifest jobs have no matching record" % missing)
     if refused:
         print("%d answers refused; nothing written:" % len(refused))
         for r in refused[:20]:
@@ -272,7 +307,7 @@ def grade_run(run_dir, workers, rubric_audit=None):
         if not harness.gradable(rec["ended"]) or not rec.get("answers"):
             res = {"valid": False, "overall": "not_gradable", "attempts": []}
         else:
-            res = grade_one(grader, rec["turns_sent"], rec["answers"])
+            res = grade_one(grader, rec["turns_sent"], rec["answers"], template=template)
             harness.atomic_write(out_dir / "review" / ("%s.txt" % oid),
                                  harness.transcript_text(rec["turns_sent"], rec["answers"]))
         res.update({"ended": rec["ended"], "case": rec["case"], "set": rec["set"]})
@@ -297,11 +332,12 @@ def grade_run(run_dir, workers, rubric_audit=None):
             moved += harness.snapshot_case(key[1], key[2], root=None if key[0] == "None" else Path(key[0]))[0] != h
         except (OSError, ValueError):
             moved += 1
-    moved += sum(1 for p, raw, _, _, _ in plan if not p.exists() or p.read_text(encoding="utf-8") != raw)
+    moved += sum(1 for p, raw in [(x[0], x[1]) for x in plan] + skipped
+                 if not p.exists() or p.read_text(encoding="utf-8") != raw)
+    moved += (HERE / "grading-prompt.md").read_text(encoding="utf-8") != template
     if moved:
-        print("%d cases or answers changed during grading; the grades describe the versions read at the start" % moved)
-    names = {p.name for p, _, _, _, _ in plan} | set(skipped)
-    missing = sum(1 for j in manifest["jobs"] if harness.record_name(tuple(j)) not in names)
+        print("%d cases, answers or the grading prompt changed during grading; the grades describe the "
+              "versions read at the start" % moved)
     print("answers without a current pass/partial/fail grade: %d; manifest jobs with no matching record: %d; "
           "files not belonging to this manifest (not graded): %d" % (problems, missing, strays))
     return 0 if problems == 0 and missing == 0 and strays == 0 and moved == 0 else 2
