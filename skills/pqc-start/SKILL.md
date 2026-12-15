@@ -75,10 +75,10 @@ For a board, use board terms (risk, cost, timing, the decision needed), not jarg
 No fixed recipe; shape a short starter plan to their situation:
 1. What the plan is for and who reads it; what they control and what providers run.
 2. A recommended starting point, compared with the viable alternatives: what is already changing (renewals), a low-risk system to learn on, the longest-lived data or signatures, supplier questions, or several at once.
-3. First steps: where that scope encrypts, establishes trust and signs; owners; supplier questions; what can't be upgraded in place; for any trial, an owner and date to test interoperability and rollback.
+3. First steps, each with an owner and date: where that scope encrypts, establishes trust and signs; supplier questions; what can't be upgraded in place; for any trial, interoperability and rollback tests.
 4. What is assumed and what would change the plan.
 
-A technology provider also gives customers a usable plan: what supports standardized post-quantum cryptography today, what is on by default, how to verify it, what depends on third parties, and when the next step comes (or when they'll know).
+A technology provider also gives customers a usable plan: what supports standardized post-quantum cryptography today, what is on by default, how to verify it, what depends on third parties, and the next milestone date or, if unknown, the next customer update date.
 
 ## Resuming
 
