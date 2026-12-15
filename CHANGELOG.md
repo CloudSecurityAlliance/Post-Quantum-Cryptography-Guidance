@@ -1,5 +1,12 @@
 # Change history
 
+## Unreleased (0.2.0 in preparation)
+
+- **Skills.** An entry skill, `pqc-start`, and six task skills alongside `assess`, sharing one block of rules (#115, #116, #117). There are also working-file templates, and prompt scripts that are instructions, never code. See [skills](skills/README.md).
+- **Guidance.** [Misconceptions catalog](docs/misconceptions.md), 40 entries (#124); [questions from the community](docs/questions-from-the-community.md) and a [strategy](docs/STRATEGY.md) (#119); [questions the news is prompting](docs/questions-from-the-news.md) (#105); published [questionnaires](data/questionnaires/README.md) (#107, #110); a [pitch kit](pitch/README.md) (#97, #100, #103); no fixed starting prescription (#122).
+- **Evidence.** Structured OS readiness records (#86) and per-vendor x86 timelines (#88). NIST's December 3, 2026 statement was added to the [current situation](docs/intelligence.md) (#135).
+- **Evaluation.** An [adversarial test harness](evaluation/README.md) with isolated Claude and Codex runners and a blind, calibrated grader (#127). It comes with 40 development and 5 regression cases and a sealed holdout (#128), a harness fix (#131), and published results: the pilot (#129), the reference pass (#130) and two batches of skill fixes (#132). The release bar isn't met yet; see [what has been tested](README.md#what-has-been-tested).
+
 ## 0.1.0 — December 2026 (first public release)
 
 The first public release of **CSA Post-Quantum Cryptography Guidance**.

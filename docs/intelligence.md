@@ -1,5 +1,7 @@
 # Current situation — December 7, 2026
 
+Updated December 15, 2026, to add NIST's December 3 statement.
+
 This dated briefing separates established technical facts, public statements and open research questions. Verify current primary sources before applying it; it is not a guarantee of security.
 
 ## Established technical baseline
@@ -16,6 +18,7 @@ This dated briefing separates established technical facts, public statements and
 - **December 2: industry statement.** [Nine technology companies](https://openai.com/index/joint-statement-post-quantum-cryptography/) (Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI and Oracle) backed the US guidance and urged faster migration. A joint statement is not nine independent technical confirmations.
 - **December 2: UK NCSC statement.** The [NCSC](https://www.ncsc.gov.uk/news/ncsc-advises-urgent-action-on-migration-to-post-quantum-cryptography) told organisations with high value data, critical systems or complex technical dependencies to work towards its [migration timelines](https://www.ncsc.gov.uk/guidance/pqc-migration-timelines), "with a particular focus on completing the highest priority actions by 1st January 2031".
 - **December 3: Cloudflare.** Cloudflare advanced its broad target from 2029 to end-2027 ([Project Quantum Leap](https://blog.cloudflare.com/project-quantum-leap/)), citing recent developments.
+- **December 3: NIST statement.** [NIST](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security) said it has assessed the recent research results reported by Anthropic and remains confident in the security of its post-quantum standards. It urged organizations to accelerate their transition, prioritizing high-risk and critical systems, and said it will soon release a revised and more aggressive deprecation timeline. The statement gives no new dates.
 - **December 4: CSA joint statement.** CSA published a [joint statement from the cybersecurity community](https://cloudsecurityalliance.org/accelerating-pqc) asking organizations to start with one critical service within 30 days, and asking technology providers to give customers a migration plan they can use. It is advisory. See the [publication history](csa-pqc-publications.md).
 
 See [source-linked milestones](../data/migration-timelines.md). None of these statements establishes a universal practical break.
