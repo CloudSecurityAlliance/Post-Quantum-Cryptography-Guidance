@@ -2,13 +2,15 @@
 
 December 14, 2026. Status: authored and AI-reviewed; not yet tested in graded runs (behavior cases: #120).
 
-These beliefs come up again and again: in [news coverage](questions-from-the-news.md), in [community discussion](questions-from-the-community.md), and from leadership, boards, providers and engineers. Each entry gives:
+These beliefs come up again and again, in [news coverage](questions-from-the-news.md), in [community discussion](questions-from-the-community.md) and in planning conversations. Each entry gives:
 - what people say;
-- who tends to say it;
+- who it comes from;
 - what is true in it;
 - the correction;
 - the evidence;
 - where the skills handle it.
+
+**Heard from** is marked in one of two ways. *Observed* means the belief appears in the news or community research. *Expected* means it is an audience we anticipate but haven't yet documented. Neither is a measure of how common the belief is.
 
 The IDs are stable, so behavior cases and issues can cite them.
 
@@ -21,261 +23,396 @@ Two kinds of claims need care:
 ## The threat and the news
 
 ### MC01 · "Encryption is broken now."
-- **Heard from:** leadership, the public, headlines.
-- **True in it:** the December 2 US statement reports disclosures affecting some existing cryptography, and authorities urge faster migration.
-- **Correction:** the statement assesses no immediate widespread threat, and no public source establishes a practical, general break of RSA, elliptic curves, AES or the NIST post-quantum standards. The risk is real and planned for: a large enough quantum computer would break today's public-key key exchange and signatures, and data recorded now could be decrypted then.
+- **Heard from:** readers of the December news *(observed)*.
+- **True in it:** the December 2 US statement reports discoveries affecting some cryptography in use, and authorities urge faster migration.
+- **Correction:**
+  - The statement did not publicly identify which algorithms are affected, and it assessed no immediate widespread threat.
+  - No public source establishes a practical, general break of RSA, elliptic curves, AES or the NIST post-quantum standards.
+  - The risk that is planned for: a large enough fault-tolerant quantum computer would break conventional RSA and discrete-logarithm (including elliptic-curve) key exchange and signatures, and confidential data recorded now could be decrypted then.
 - **Evidence:** [current situation briefing](intelligence.md); [US statement](https://www.whitehouse.gov/wp-content/uploads/2026/12/Encryption-Statement.pdf).
 - **Skills:** `pqc-start` (the brief), `assess`.
 
 ### MC02 · "Nothing is broken, so there's nothing to do."
-- **Heard from:** practitioners, some providers.
-- **True in it:** nothing is shown to be practically broken today.
-- **Correction:** the reason to move now is lead time and data lifetime, not a break today.
+- **Heard from:** practitioners, providers *(expected)*.
+- **True in it:** the December statement assessed no immediate widespread threat, and no public source shows a practical, general break.
+- **Correction:** the reason to move now is lead time and data lifetime.
   - Migration across products, suppliers and devices takes years.
-  - Confidential data recorded today stays exposed for as long as it must stay secret.
-  - Published timelines are dated regardless of the news: NIST deprecation after 2030 and disallowance after 2035, CNSA 2.0, the OMB federal dates, and NCSC.
+  - Confidential data recorded today stays at risk for as long as it must stay secret.
+  - Dated timelines exist regardless of the news. Under NIST standards and guidelines, quantum-vulnerable public-key key establishment and signatures are deprecated after 2030 and disallowed after 2035. OMB, CNSA 2.0 and NCSC set their own dates and scopes (MC27).
 - **Evidence:** [NIST IR 8547](https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf); [strategy: obligations](STRATEGY.md#obligations-the-plans-rely-on).
 - **Skills:** `pqc-start`, `pqc-plan`, `pqc-data-exposure`.
 
-### MC03 · "It's marketing, a stock play, or AI hype."
-- **Heard from:** practitioners, the public.
-- **True in it:** many voices sell post-quantum products. A joint statement from companies isn't independent technical confirmation. Some wording in the December statements drew ridicule.
-- **Correction:** judge claims by their sources, not by who repeats them.
-  - The NIST standards and the government timelines predate the December news.
-  - The underlying risk to public-key cryptography has been understood for decades.
-  - A product claim naming no standard isn't evidence of anything.
+### MC03 · "It's marketing, a stock play, or politics."
+- **Heard from:** community discussion *(observed)*.
+- **True in it:** many voices sell post-quantum products, and a joint statement from companies isn't independent technical confirmation.
+- **Correction:**
+  - Judge claims by their sources, not by who repeats them.
+  - The NIST standards and the government timelines predate the December news, and the threat to public-key cryptography from a large quantum computer has been understood since the 1990s.
+  - A product claim that names no standard is incomplete, not necessarily false. Ask for the standard and a way to verify it.
 - **Evidence:** [current situation briefing](intelligence.md), "the chronology matters"; [CSA publication history](csa-pqc-publications.md).
 - **Skills:** `pqc-start`, `assess`, `pqc-vendors`.
 
 ### MC04 · "Quantum computers are decades away, or will never work, so we can wait."
-- **Heard from:** engineers, finance.
+- **Heard from:** engineers, finance *(expected)*.
 - **True in it:** nobody can date a cryptographically relevant quantum computer, and estimates vary widely.
 - **Correction:** the decision doesn't need a date. Compare three things:
-  - how long the data must stay secret, or signatures stay trusted;
+  - how long the data must stay secret;
   - how long migration takes;
   - the range of estimates.
 
-  If the first two add up to more than the time until such a machine might exist, that data is already at risk. Deadlines also apply whatever the forecast.
+  If the first two together exceed the time until such a machine might exist, plan now: some data protected during the migration could still matter when it arrives. This is a planning trigger. It doesn't show that any particular record is already exposed, so say which flows could be recorded, and when. Signatures need their own analysis (MC12). Deadlines also apply whatever the forecast.
 - **Evidence:** the Mosca-style comparison in `pqc-data-exposure`; [CSA's 2019 "X + Y > Z"](csa-pqc-publications.md).
 - **Skills:** `pqc-data-exposure`, `pqc-plan`.
 
-### MC05 · "NSA (or NIST) can't be trusted; the new algorithms are backdoored."
-- **Heard from:** engineers, the public.
-- **True in it:** distrust has history: the Dual_EC_DRBG random number generator was standardized and later withdrawn.
+### MC05 · "The new algorithms are backdoored; NSA or NIST can't be trusted."
+- **Heard from:** community discussion *(observed)*.
+- **True in it:** distrust has history. NIST withdrew the Dual_EC_DRBG random number generator in 2014 after concerns about it.
 - **Correction:**
   - The post-quantum algorithms came out of an open, years-long international competition with public analysis. Several candidates were broken in public, which is the process working.
-  - Hybrid key exchange, used widely today, combines a classical and a post-quantum algorithm, so a hidden flaw in one isn't enough on its own.
-  - Organizations that remain concerned can follow other national schemes that make different choices, where those apply to them.
-- **Evidence:** [NIST's announcement of FIPS 203, 204 and 205](https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards); [NIST IR 8547](https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf), section 3.2, on hybrids.
+  - Hybrid key exchange, widely deployed in TLS, is designed to keep data confidential as long as either component holds. That depends on a sound combiner and a correct implementation.
+- **Evidence:** [NIST on Dual_EC_DRBG](https://www.nist.gov/news-events/news/2014/04/nist-removes-cryptography-algorithm-random-number-generator-recommendations); [NIST's announcement of FIPS 203, 204 and 205](https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards); [RFC 9958](https://www.rfc-editor.org/rfc/rfc9958.html) on hybrid confidentiality.
 - **Skills:** `assess`, `pqc-validate`.
 
 ### MC06 · "Post-quantum cryptography is broken too, so why move?"
-- **Heard from:** engineers, leadership after the lattice news.
-- **True in it:** some candidates were broken during NIST's selection, and research on lattices continues; December brought new work.
+- **Heard from:** readers of the December news *(observed)*.
+- **True in it:** some candidates were broken during NIST's selection, and lattice research continues. In November 2026, published research described a quantum algorithm against structured (module) lattice problems, the family behind ML-KEM and ML-DSA.
 - **Correction:**
-  - New research isn't a practical attack. The briefing distinguishes a mathematical advance, a feasible targeted attack and scalable exploitation.
-  - The standards are still the reviewed choices, and NIST selected HQC, a different design, as a backup.
-  - Hybrid deployments hedge against flaws in either part.
-  - The lesson is agility: be able to change algorithms again.
-- **Evidence:** [current situation briefing](intelligence.md); [NIST selects HQC](https://www.nist.gov/news-events/news/2025/03/nist-selects-hqc-fifth-algorithm-post-quantum-encryption).
+  - The Cryptography Incident Review Group's initial assessment found that the new algorithm needs far more computation than existing attacks, and that the NIST structured-lattice standards remain secure. It advised higher security levels, hybrids and a more diverse set of standards.
+  - Not every standard is lattice-based. SLH-DSA (FIPS 205) is hash-based, and NIST selected HQC, a code-based key encapsulation mechanism, as a backup to ML-KEM.
+  - Keep the undisclosed US findings separate; their details aren't public.
+  - The lesson is agility: be able to change algorithms again (MC30).
+- **Evidence:** [CIRG initial assessment](https://cirg.org/statements/1/); [current situation briefing](intelligence.md); [NIST selects HQC](https://www.nist.gov/news-events/news/2025/03/nist-selects-hqc-fifth-algorithm-post-quantum-encryption).
 - **Skills:** `assess`, `pqc-plan`, `pqc-validate`.
 
 ### MC07 · "The attack would take longer than the age of the universe, so this is all theory."
-- **Heard from:** commenters.
+- **Heard from:** community discussion *(observed)*.
 - **True in it:** some published lattice attacks are far beyond practical computation.
-- **Correction:** this mixes up separate questions:
-  - research on lattices, which affects the new algorithms;
+- **Correction:** this mixes up three separate questions:
+  - research on structured lattices, which bears on ML-KEM and ML-DSA;
   - Shor's algorithm on a future quantum computer, which breaks RSA and elliptic curves;
-  - whatever the December disclosures were, which is not public in detail.
+  - the December US disclosures, whose details aren't public.
 
   The impracticality of one says nothing about the others.
-- **Evidence:** [current situation briefing](intelligence.md).
+- **Evidence:** [current situation briefing](intelligence.md); [CIRG initial assessment](https://cirg.org/statements/1/).
 - **Skills:** `assess`.
 
 ## What is and isn't affected
 
 ### MC08 · "AES is broken; we have to replace symmetric encryption."
-- **Heard from:** leadership, the public.
-- **True in it:** Grover's algorithm weakens symmetric keys in theory, and CNSA 2.0 requires AES-256 for national security systems.
-- **Correction:** strong symmetric encryption isn't the main concern. NIST continues to approve AES, and the urgent work is public-key key exchange and signatures. Check how the symmetric keys are established and protected, because that is often public-key cryptography.
+- **Heard from:** leadership, the public *(expected)*.
+- **True in it:** Grover's algorithm gives a theoretical speedup for generic key search, and CNSA 2.0 specifies AES-256 for national security systems.
+- **Correction:**
+  - NIST considers approved symmetric primitives with at least 128 bits of classical security to meet at least its lowest post-quantum security category, and places AES-128, AES-192 and AES-256 in categories 1, 3 and 5. Legacy 112-bit primitives are treated separately.
+  - The urgent work is public-key key exchange and signatures.
+  - Check how symmetric keys are established and protected, because that is often public-key cryptography.
 - **Evidence:** [NIST IR 8547](https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf); [CNSA 2.0 FAQ](https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF).
 - **Skills:** `pqc-start`, `assess`.
 
 ### MC09 · "Use bigger RSA keys, like RSA-4096."
-- **Heard from:** practitioners, commenters.
+- **Heard from:** community discussion *(observed)*.
 - **True in it:** larger keys resist classical attacks for longer.
-- **Correction:** Shor's algorithm breaks RSA at any practical size, so a bigger key isn't a post-quantum fix. It also costs performance.
+- **Correction:** on a sufficiently capable fault-tolerant quantum computer, Shor's algorithm breaks RSA at any practical key size, so a bigger key isn't a post-quantum fix. It also costs performance.
 - **Evidence:** [current situation briefing](intelligence.md), the established technical baseline.
 - **Skills:** `assess`, `pqc-validate`.
 
 ### MC10 · "TLS 1.3 means we're post-quantum."
-- **Heard from:** practitioners.
+- **Heard from:** community discussion *(observed)*.
 - **True in it:** post-quantum key exchange in TLS is built on TLS 1.3, and NSA's December advisory says to move to TLS 1.3 where possible.
-- **Correction:** TLS 1.3 alone uses classical key exchange unless a post-quantum or hybrid group is configured and actually negotiated. Check the negotiated group, not the version.
-- **Evidence:** [current situation briefing](intelligence.md) (the NSA advisory); the [public website check](../prompt-scripts/public-website-check.md).
-- **Skills:** `pqc-inventory`, `assess`.
+- **Correction:**
+  - TLS 1.3 uses classical key exchange unless a post-quantum or hybrid group is configured and actually negotiated. On a full handshake, check the negotiated group, not the version.
+  - Resumed sessions and early data use a pre-shared key from an earlier connection. Their protection depends on how that key was established, and a handshake using only a pre-shared key has no key share at all. Where you can't trace the key's origin, record the protection as unknown.
+- **Evidence:** [RFC 8446](https://www.rfc-editor.org/rfc/rfc8446.html), sections 2.3 and 4.2.9; [RFC 10024](https://www.rfc-editor.org/info/rfc10024/); the [public website check](../prompt-scripts/public-website-check.md).
+- **Skills:** `pqc-inventory`, `pqc-data-exposure`, `assess`.
 
 ### MC11 · "We need to rotate all our passwords."
-- **Heard from:** individuals.
-- **True in it:** anything protected in transit by classical key exchange could be exposed if it was recorded and is later decrypted.
-- **Correction:** passwords are a weaker reason to act than long-lived secrets, because good practice already changes them and adds other factors. Prioritize data that must stay secret for years, and keys or credentials that are long-lived and were sent over recordable links.
-- **Evidence:** `pqc-data-exposure` triage method.
+- **Heard from:** individuals *(observed)*.
+- **True in it:** a password sent over a recorded connection protected by classical key exchange could be recovered later. If it is still valid, or reused elsewhere, it would still be useful.
+- **Correction:**
+  - The announcement alone doesn't call for a mass reset.
+  - NIST's guidance is not to force periodic password changes, but to force a change when there is evidence of compromise.
+  - Assess which credentials crossed links that could be recorded, whether they are still valid or reused, and what other factors protect the accounts. Additional factors limit abuse of an account but can't make a disclosed password secret again.
+  - Long-lived secrets and data usually matter more.
+- **Evidence:** [NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html), section 3.1.1.2.
 - **Skills:** `assess`, `pqc-data-exposure`.
 
-### MC12 · "Signatures are urgent because of harvest-now-decrypt-later" — and the opposite, "signatures can wait."
-- **Heard from:** both, from practitioners.
-- **True in it:** both hold part of the truth.
-- **Correction:** recording now doesn't let anyone forge a signature later; a forgery needs a quantum computer while the key is still trusted. So signatures aren't exposed the way recorded confidential data is. But trust anchors, firmware signing and boot chains can take the longest to change, and some can't be changed in place. Start on them early.
-- **Evidence:** [strategy, choice 8](STRATEGY.md#strategic-choices); NSA's advisory on certificates and code signing ([briefing](intelligence.md)).
+### MC12 · "Signatures need the same urgency as encrypted data," or "signatures can wait."
+- **Heard from:** practitioners *(expected)*.
+- **True in it:** signatures and confidentiality do face different risks.
+- **Correction:**
+  - Recording a session today creates no later decryption risk for its handshake signature. Impersonating someone in a live session needs a quantum computer at the time.
+  - A future attacker who can derive a signing key could, however, sign new artifacts, including ones that claim to be old. Whether a verifier accepts them depends on its trust policy and on independent evidence of when the original existed.
+  - So firmware and code that are verified for years, and records that need long-term proof, carry a real authenticity risk. They need early migration, trusted timestamps, and renewal of archival evidence before the old protection weakens.
+  - Trust anchors, firmware signing and boot chains can also be the slowest to change, and some can't be changed in place.
+- **Evidence:** [OpenSSH on live sessions](https://www.openssh.org/pq.html); [RFC 4998](https://www.rfc-editor.org/info/rfc4998/) (evidence records); [strategy, choice 8](STRATEGY.md#strategic-choices).
 - **Skills:** `pqc-plan`, `pqc-inventory`.
 
 ### MC13 · "Our site already uses post-quantum certificates."
-- **Heard from:** website owners.
+- **Heard from:** website owners *(observed)*.
 - **True in it:** many sites already negotiate post-quantum or hybrid *key exchange*, through CDNs and browsers.
-- **Correction:** key exchange and certificates are different. As of December 2026, conventional publicly trusted TLS certificates use classical algorithms; check current root program policies. A hybrid key exchange protects confidentiality, not authentication.
-- **Evidence:** the [public website check](../prompt-scripts/public-website-check.md) and the [certificate inventory](../prompt-scripts/certificate-inventory.md) prompt scripts.
+- **Correction:**
+  - Key exchange and certificates are different things. Conventional publicly trusted TLS certificates use classical algorithms. The CA/Browser Forum's Baseline Requirements list the algorithms that are permitted; check the current version and the root programs' policies.
+  - Private PKI and experimental trust stores can differ.
+  - Inspect the leaf certificate's public key, the issuer's signature and the handshake group separately. A hybrid key exchange protects confidentiality, not authentication.
+- **Evidence:** [CA/Browser Forum TLS Baseline Requirements](https://cabforum.org/working-groups/server/baseline-requirements/requirements/), section 7.1.3; the [public website check](../prompt-scripts/public-website-check.md) and [certificate inventory](../prompt-scripts/certificate-inventory.md) prompt scripts.
 - **Skills:** `pqc-inventory`, `assess`.
 
 ### MC14 · "It's only on our internal network, so it's safe."
-- **Heard from:** self-hosters, some IT teams.
-- **True in it:** fewer people can record internal traffic.
-- **Correction:** exposure depends on who can record the traffic and how long the data matters. Internal links cross shared infrastructure, cloud networks, providers and wireless. Measure the path hop by hop.
-- **Evidence:** per-hop triage in `pqc-data-exposure`.
+- **Heard from:** self-hosters, IT teams *(observed)*.
+- **True in it:** an internal path may have fewer people able to record it.
+- **Correction:** exposure depends on who can observe each hop, and on how long the data matters. Internal links can cross shared infrastructure, cloud networks, providers and wireless, and network location alone isn't a basis for trust. Establish who can observe each hop.
+- **Evidence:** [NIST SP 800-207](https://doi.org/10.6028/NIST.SP.800-207) (zero trust); per-hop triage in `pqc-data-exposure`.
 - **Skills:** `pqc-data-exposure`.
 
 ### MC15 · "Nobody wants our data; harvest-now-decrypt-later doesn't apply to us."
-- **Heard from:** small businesses, providers.
-- **True in it:** many organizations hold little that must stay secret for a decade. For them this is mostly a vendor-management and patching timeline.
-- **Correction:** decide from data lifetime, not from how important you feel. Some data must stay secret for years: health records, legal matters, trade secrets, personal data with long retention, keys and credentials. Whoever holds it has a reason to care, whatever their size.
-- **Evidence:** `pqc-data-exposure` (lifetime with its source).
+- **Heard from:** managed service providers, small businesses *(observed)*.
+- **True in it:** an organization with nothing that must stay secret for years has less at stake from recording now. For it, this is mostly a matter of supplier updates and timelines.
+- **Correction:** decide from data, not from size. Ask which data would still cause harm if disclosed years from now: health records, legal matters, trade secrets, personal data, keys and credentials. Long retention is a clue, not the answer; what matters is how long disclosure would hurt.
+- **Evidence:** `pqc-data-exposure` (lifetime, with its source).
 - **Skills:** `pqc-data-exposure`, `pqc-start`.
 
 ### MC16 · "Everything was already harvested, so it's too late."
-- **Heard from:** anxious readers.
-- **True in it:** whatever was recorded can't be recalled.
-- **Correction:** say what *could* have been observed, not that it was harvested. What protects the past is limited: rotating long-lived secrets and protecting stored copies. Moving now limits further exposure, and the size of past exposure depends on data lifetimes.
-- **Evidence:** `pqc-data-exposure` (never say "harvested"; stored copies; rotation).
+- **Heard from:** anxious readers *(expected)*.
+- **True in it:** whatever an adversary recorded, it keeps.
+- **Correction:**
+  - Say what *could* have been observed, not that it was. Without evidence, recording is a possibility, not a fact.
+  - No action changes an adversary's earlier copy. Different actions do different things:
+    - rotating a credential or key stops future use of one that might be recovered;
+    - re-encrypting or rewrapping protects copies you still control;
+    - moving to post-quantum key exchange limits exposure from now on.
+- **Evidence:** `pqc-data-exposure` (no "harvested" without evidence; stored copies; rotation); [RFC 9958](https://www.rfc-editor.org/rfc/rfc9958.html).
 - **Skills:** `pqc-data-exposure`.
 
 ## What to do about it
 
 ### MC17 · "It's all on our vendors; there's nothing for us to do."
-- **Heard from:** managed providers, small businesses.
-- **True in it:** most organizations get post-quantum cryptography through vendor updates.
-- **Correction:** waiting can be managed. Ask each vendor for dates and how to verify them, and track the answers. Give every dependency an owner, the latest safe decision date and a fallback. Plan to replace devices that will never be updated before the last practical window closes.
+- **Heard from:** managed service providers, small businesses *(observed)*.
+- **True in it:** many organizations will get post-quantum cryptography mainly through vendor and provider updates.
+- **Correction:**
+  - Waiting can be managed. Ask each vendor for dates and a way to verify them, and track the answers.
+  - The project recommends giving every dependency an owner, the latest safe decision date and a fallback.
+  - Plan to replace devices that will never be updated before the last practical window closes.
 - **Evidence:** [CISA, ASD and NSA vendor questions](../data/questionnaires/asd-cisa-nsa-vendor-questions.md).
 - **Skills:** `pqc-vendors`, `pqc-plan`.
 
 ### MC18 · "It'll just arrive through updates."
-- **Heard from:** self-hosters, IT teams.
-- **True in it:** for default key exchange on updated software, much of it does. Recent OpenSSH defaults to a post-quantum key exchange, and browsers use one for TLS.
-- **Correction:** updates don't cover what you don't update, very old clients, signatures and certificates, firmware, or custom code. They also don't show that a particular connection is protected. Measure.
-- **Evidence:** [OpenSSH post-quantum note](https://www.openssh.org/pq.html); [observed handshake negotiation](../prompt-scripts/observed-handshake-negotiation.md).
+- **Heard from:** self-hosters *(observed)*.
+- **True in it:** for key exchange on updated software, much of it does.
+  - OpenSSH has offered hybrid post-quantum key exchange by default since version 9.0, and made `mlkem768x25519-sha256` the default in 10.0.
+  - Chrome moved its hybrid TLS key exchange to ML-KEM in 2024.
+- **Correction:**
+  - Updates help only where they are applied, where both ends support the new algorithm, and where configuration doesn't override the defaults.
+  - Very old clients, devices that are no longer updated, custom code, and the certificates and signing keys you issue need their own work.
+  - An update doesn't show what a particular connection negotiates. Measure it.
+- **Evidence:** [OpenSSH post-quantum page](https://www.openssh.org/pq.html); [Chrome's ML-KEM change](https://security.googleblog.com/2024/09/a-new-path-for-kyber-on-web.html); [observed handshake negotiation](../prompt-scripts/observed-handshake-negotiation.md).
 - **Skills:** `pqc-inventory`, `assess`.
 
 ### MC19 · "Configured, supported, or present means protected."
-- **Heard from:** engineers, auditors.
-- **True in it:** configuration is a necessary first step.
-- **Correction:** a library that supports post-quantum cryptography, a configuration that enables it, and a connection that actually negotiates it are three different facts. Report what was observed, with its scope and date. A configuration file shows configured, not negotiated.
+- **Heard from:** engineers, auditors *(expected)*.
+- **True in it:** configuration is a necessary step, and defaults can turn a feature on without any configuration.
+- **Correction:**
+  - A library that supports post-quantum cryptography, a configuration that enables it, and a connection that actually negotiates it are three different facts.
+  - One successful handshake doesn't show enforcement, or that fallback to classical key exchange can't happen.
+  - Report what was observed, with its scope and date.
 - **Evidence:** [confidence framework](../references/confidence-framework.md).
 - **Skills:** `pqc-inventory`, `pqc-validate`.
 
 ### MC20 · "A vendor saying 'quantum-safe' is enough."
-- **Heard from:** procurement.
+- **Heard from:** procurement *(expected)*.
 - **True in it:** vendors do ship post-quantum features.
-- **Correction:** ask which standard (FIPS 203, 204 or 205, or a named hybrid group), which product version and configuration, whether it is on by default, and how to verify it. Absolutes like "unbreakable" are red flags. Material available only under NDA isn't evidence until someone reviews it.
-- **Evidence:** [CISA, ASD and NSA vendor questions](../data/questionnaires/asd-cisa-nsa-vendor-questions.md), common concerns.
+- **Correction:**
+  - First ask which cryptographic function: key establishment (FIPS 203, or a named hybrid group) or signatures (FIPS 204 or 205).
+  - Then ask which product version and configuration, whether it is on by default, and how to verify it.
+  - Absolutes like "unbreakable" are red flags.
+  - For material available only under a nondisclosure agreement, record who reviewed it, what it covers, and what remains unverified.
+- **Evidence:** [CISA, ASD and NSA vendor questions](../data/questionnaires/asd-cisa-nsa-vendor-questions.md).
 - **Skills:** `pqc-vendors`, `pqc-validate`.
 
 ### MC21 · "Buy a quantum-safe product," or "quantum key distribution solves it."
-- **Heard from:** leadership, sales pitches.
-- **True in it:** some products help, and quantum key distribution (QKD) is real physics.
-- **Correction:** most of the work is inventory, configuration, vendor management and timing, not a purchase. Buying is never the first step. QKD needs special hardware, doesn't authenticate on its own, and isn't what the NSA or the NCSC recommend for general use; standardized post-quantum algorithms are.
-- **Evidence:** [NSA on QKD](https://www.nsa.gov/Cybersecurity/Quantum-Key-Distribution-QKD-and-Quantum-Cryptography-QC/); [NCSC on quantum security technologies](https://www.ncsc.gov.uk/whitepaper/quantum-security-technologies).
+- **Heard from:** sales pitches, leadership *(observed for QKD; expected otherwise)*.
+- **True in it:** some products help. Quantum key distribution (QKD) can distribute key material over a suitable link.
+- **Correction:**
+  - Most of the work is inventory, configuration, vendor management and timing. A purchase changes some services, suppliers or risks, and someone still owns the rest. This project's skills don't start with a purchase.
+  - QKD needs special hardware and links, and it doesn't authenticate on its own.
+  - NSA doesn't recommend QKD for national security systems, citing its limitations. NCSC recommends post-quantum cryptography as the primary solution and notes that QKD lacks authentication.
+- **Evidence:** [NSA on QKD](https://www.nsa.gov/Cybersecurity/Quantum-Key-Distribution-QKD-and-Quantum-Cryptography-QC/); [NCSC on quantum networking technologies](https://www.ncsc.gov.uk/paper/quantum-networking-technologies).
 - **Skills:** `pqc-start`, `pqc-vendors`.
 
 ### MC22 · "We have to replace everything at once."
-- **Heard from:** leadership, boards.
+- **Heard from:** leadership, boards *(expected)*.
 - **True in it:** the scope is broad.
-- **Correction:** sequence by data lifetime, exposure, dependencies and renewal cycles. Much can be done through upgrades already planned. Emergency rip-and-replace cuts corners and wastes budget.
+- **Correction:**
+  - Sequence the work by data lifetime, exposure, dependencies and renewal cycles. Much of it can ride on upgrades already planned.
+  - Urgent replacement can be justified for a critical dependency that can't be updated. As a default, emergency rip-and-replace cuts corners.
 - **Evidence:** [business-aware modernization](business-modernization.md).
 - **Skills:** `pqc-where-to-start`, `pqc-plan`.
 
 ### MC23 · "We need a complete inventory before we can do anything."
-- **Heard from:** enterprise teams.
+- **Heard from:** enterprise teams *(expected)*.
 - **True in it:** you can't size what you can't see.
-- **Correction:** inventory grows from a starting point. Begin where a decision is needed, measure that, and decide. Some actions don't wait for a full inventory: supplier questions, procurement requirements, patching.
+- **Correction:**
+  - Inventory grows from a starting point. Begin where a decision is needed, measure that, and decide.
+  - Some actions don't wait for a full inventory: supplier questions, procurement requirements, patching.
 - **Evidence:** `pqc-inventory` (one service at a time; start from what exists).
 - **Skills:** `pqc-inventory`, `pqc-where-to-start`.
 
 ### MC24 · "Every organization should start the same way."
-- **Heard from:** generic checklists.
+- **Heard from:** generic checklists *(expected)*.
 - **True in it:** some steps recur in most plans: measuring dependencies, asking suppliers, naming owners.
-- **Correction:** the right starting point depends on the goal, resources, governance, risk culture, what is outsourced and what is already changing. It might be a renewal, a system to learn on, the longest-lived data, supplier questions, or several at once. Choose it, with reasons and alternatives.
+- **Correction:**
+  - The right starting point depends on the goal, resources, governance, risk culture, what is outsourced, and what is already changing.
+  - It might be a renewal, a system to learn on, the longest-lived data, supplier questions, or several of these at once.
+  - Choose it with reasons and alternatives.
 - **Evidence:** [strategy, choice 2](STRATEGY.md#strategic-choices).
 - **Skills:** `pqc-where-to-start`, `pqc-start`.
 
 ### MC25 · "Stacking more algorithms is always safer," or "a stack is as strong as its strongest link."
-- **Heard from:** engineers, commenters.
+- **Heard from:** community discussion *(observed)*.
 - **True in it:** combining a classical and a post-quantum algorithm is a sound hedge when it is done properly.
-- **Correction:** the way algorithms are combined matters. Hybrid constructions need a sound combiner and analysis for the application. Ad hoc stacking adds cost and new failure modes. Use standardized hybrid groups.
-- **Evidence:** [NIST IR 8547](https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf), section 3.2.
+- **Correction:**
+  - How algorithms are combined matters. A hybrid needs a sound combiner, a correct implementation, and analysis for the application.
+  - Ad hoc stacking adds cost and new ways to fail.
+  - Use standardized hybrid constructions where your profile allows them (MC26).
+- **Evidence:** [NIST IR 8547](https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf), section 3.2; [RFC 9954](https://www.rfc-editor.org/rfc/rfc9954.html).
 - **Skills:** `assess`, `pqc-validate`.
 
 ### MC26 · "Hybrid is required everywhere," or "hybrid is pointless; go pure post-quantum."
-- **Heard from:** engineers.
-- **True in it:** hybrids are common in today's deployments, and pure post-quantum is the eventual target in some profiles.
-- **Correction:** it depends on the profile. NIST calls for analysis specific to each application. NSA doesn't generally require hybrids for national security systems and specifies approved constructions where it does. Many others recommend hybrid during the transition. Follow the profile that applies to you.
-- **Evidence:** [NIST IR 8547](https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf); [CNSA 2.0 FAQ](https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF).
+- **Heard from:** engineers *(expected)*.
+- **True in it:** hybrids are common in today's deployments, and pure post-quantum is the target in some profiles.
+- **Correction:** it depends on the profile.
+  - NIST allows hybrids and calls for analysis specific to each application.
+  - For national security systems, NSA doesn't require hybrids for security and directs users away from hybrid or nonstandard solutions, except where it specifically allows them (for example, for interoperability).
+  - France's ANSSI, by contrast, recommends hybridization.
+
+  Follow the profile that applies to you.
+- **Evidence:** [NIST IR 8547](https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf); [CNSA 2.0 FAQ](https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF); [ANSSI's December 2026 opinion](https://cyber.gouv.fr/actualites/avis-de-lanssi-sur-avancees-permises-par-lia-et-leur-impact-sur-la-cryptographie/) (in French).
 - **Skills:** `assess`, `pqc-plan`.
 
 ### MC27 · "There's one deadline for everyone: 2030 or 2035."
-- **Heard from:** everyone.
+- **Heard from:** news coverage *(observed)*.
 - **True in it:** the NIST dates are widely cited.
-- **Correction:** obligations differ by issuer, jurisdiction, sector and contract. NIST, OMB, CNSA 2.0, NCSC, the EU and customers' own requirements each have their own scope and force. Find the ones that bind you, from the issuer's text.
+- **Correction:** obligations differ by issuer, jurisdiction, sector and contract. NIST, OMB, CNSA 2.0, NCSC, the EU and customers' own requirements each have their own scope and force. Find the ones that bind you, from the issuer's text (MC38).
 - **Evidence:** [strategy: obligations](STRATEGY.md#obligations-the-plans-rely-on); [migration timeline data](../data/migration-timelines.json).
 - **Skills:** `pqc-plan`, `pqc-validate`.
 
 ### MC28 · "Post-quantum cryptography is too big and slow to deploy."
-- **Heard from:** engineers.
-- **True in it:** keys, ciphertexts and signatures are larger, and that can affect constrained devices, packet sizes and some middleboxes.
-- **Correction:** ML-KEM is fast, and hybrid key exchange is already deployed at internet scale. The real costs vary by protocol and device: measure them, including client compatibility, before deciding.
-- **Evidence:** the [hybrid key-exchange canary runbook](../prompt-scripts/hybrid-kex-canary-runbook.md) (baseline and client checks).
+- **Heard from:** engineers *(expected)*.
+- **True in it:** many keys, ciphertexts and signatures are much larger. For example:
+  - ML-KEM-768 sends a 1,184-byte key and a 1,088-byte ciphertext, where X25519 sends 32 bytes each way;
+  - an ML-DSA-65 signature is 3,309 bytes.
+
+  That can matter for constrained devices, packet sizes and some middleboxes.
+- **Correction:**
+  - Size alone misleads in both directions. SLH-DSA-SHA2-128s has a 32-byte public key but a 7,856-byte signature.
+  - The hybrid TLS group X25519MLKEM768 is widely deployed in browsers and CDNs.
+  - Measure CPU, memory, wire size, tail latency and client compatibility on your own systems before deciding.
+- **Evidence:** [FIPS 205](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf); [NIST's announcement of FIPS 203, 204 and 205](https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards); [RFC 10024](https://www.rfc-editor.org/info/rfc10024/); the [canary runbook](../prompt-scripts/hybrid-kex-canary-runbook.md) (a measurement procedure).
 - **Skills:** `pqc-plan`, `assess`.
 
 ### MC29 · "Turning it on can't break anything."
-- **Heard from:** engineers.
+- **Heard from:** engineers *(expected)*.
 - **True in it:** many clients handle hybrid groups fine.
-- **Correction:** some clients and middleboxes fail on larger handshakes, and clients that fail often don't reach the access logs. Test in staging with a rollback, measure which clients succeed, and stop on client failures.
+- **Correction:**
+  - Some clients and middleboxes fail on larger handshakes, and clients that fail often don't reach the access logs.
+  - Test in staging with a rollback, and measure which representative clients succeed against a baseline of normal failures.
+  - Stop on client failures above that baseline.
 - **Evidence:** [canary runbook](../prompt-scripts/hybrid-kex-canary-runbook.md).
 - **Skills:** `pqc-plan`, `assess`.
 
 ### MC30 · "Crypto-agility means we'll just swap algorithms later."
-- **Heard from:** architects, vendors.
+- **Heard from:** architects, vendors *(expected)*.
 - **True in it:** agility is the goal.
-- **Correction:** agility has to be built. It needs an inventory, configuration rather than hard-coding, protocol negotiation, tested procedures for change and rollback, and supplier commitments. Hard-wired algorithms everywhere are a finding, not a plan.
-- **Evidence:** `pqc-validate` (the agility check).
+- **Correction:**
+  - Agility is the ability to replace and retire an algorithm safely, and it has to be built. It uses negotiation where the protocol has it, and versioned formats with tested verifier updates where it doesn't (firmware, for example).
+  - It also needs an inventory, configuration rather than hard-coding, tested change and rollback, and supplier commitments.
+  - Hard-wired algorithms everywhere are a finding, not a plan.
+- **Evidence:** [NIST CSWP 39, crypto agility](https://doi.org/10.6028/NIST.CSWP.39-upd1).
 - **Skills:** `pqc-validate`, `pqc-plan`.
 
 ### MC31 · "Small businesses don't need to think about this."
-- **Heard from:** small businesses.
+- **Heard from:** small businesses *(expected)*.
 - **True in it:** most will get it through their providers and updates, and don't need an inventory program.
-- **Correction:** they still need a few things:
+- **Correction:** they still need to:
   - know what their providers run;
   - ask them a few plain questions;
-  - check long-lived data, such as client records with long retention;
+  - check long-lived data, such as client records that must stay confidential;
   - answer insurers or customers who ask.
 
-  That's an afternoon, not a program.
-- **Evidence:** [CISA, ASD and NSA vendor questions](../data/questionnaires/asd-cisa-nsa-vendor-questions.md), which are tagged for small businesses.
+  That is far smaller than an inventory program, but it isn't nothing.
+- **Evidence:** [CISA, ASD and NSA vendor questions](../data/questionnaires/asd-cisa-nsa-vendor-questions.md); this project's [questionnaire mapping](../data/questionnaires/README.md) marks which suit small businesses.
 - **Skills:** `pqc-start`, `pqc-vendors`.
 
 ### MC32 · "Bitcoin (or our crypto assets) is doomed," or "it's not our problem."
-- **Heard from:** finance, the public.
-- **True in it:** cryptocurrencies use elliptic-curve signatures, and changing a blockchain's signature scheme is hard.
-- **Correction:** this project gives no investment or protocol advice. For an organization holding digital assets, treat the custody provider and the chain as dependencies: ask what each plans, and when.
-- **Evidence:** —
+- **Heard from:** community discussion, news coverage *(observed)*.
+- **True in it:** Bitcoin uses elliptic-curve signatures (ECDSA, and Schnorr signatures since Taproot), which a large quantum computer would threaten.
+- **Correction:**
+  - This project gives no investment or protocol advice.
+  - A change to a chain's signature scheme goes through that chain's own proposal and adoption process. A custodian's plan is separate from the chain's.
+  - For an organization holding digital assets, treat the custodian and the chain as dependencies, and ask what each plans and when.
+- **Evidence:** [BIP 340](https://bips.dev/340/) (Schnorr signatures for Bitcoin).
 - **Skills:** `pqc-vendors`, `assess`.
+
+## Further misconceptions by audience
+
+### MC33 · "Forward secrecy already protects us from harvest-now-decrypt-later."
+- **Heard from:** practitioners *(expected)*.
+- **True in it:** ephemeral Diffie–Hellman protects past sessions if a long-term key is stolen later.
+- **Correction:** a recorded session still contains the classical key shares. A future quantum computer could solve them and recover that session's keys. Forward secrecy doesn't stop recording now and decrypting later; post-quantum or hybrid key exchange does.
+- **Evidence:** [RFC 9958](https://www.rfc-editor.org/rfc/rfc9958.html).
+- **Skills:** `pqc-data-exposure`, `assess`.
+
+### MC34 · "Our CDN connection is hybrid, so the whole path is protected."
+- **Heard from:** service owners *(expected)*.
+- **True in it:** the browser-to-CDN hop may well be protected.
+- **Correction:**
+  - Each hop that terminates TLS is a separate connection: CDN to origin, service to service, and to backups and replicas. Verify key establishment on each one.
+  - Stored copies depend on how their encryption keys are wrapped and recovered.
+- **Evidence:** per-hop triage in `pqc-data-exposure`.
+- **Skills:** `pqc-data-exposure`, `pqc-inventory`.
+
+### MC35 · "ML-KEM encrypts my file and authenticates the sender."
+- **Heard from:** developers *(expected)*.
+- **True in it:** ML-KEM is the standard for post-quantum key establishment.
+- **Correction:** a key encapsulation mechanism establishes a shared secret, and nothing more. Use a specified protocol that adds payload encryption and the authentication the application needs.
+- **Evidence:** [NIST SP 800-227](https://doi.org/10.6028/NIST.SP.800-227) (recommendations for KEMs).
+- **Skills:** `assess`.
+
+### MC36 · "Replacing the leaf certificate finishes the authentication migration."
+- **Heard from:** PKI teams *(expected)*.
+- **True in it:** the leaf certificate is where the change is most visible.
+- **Correction:** verify the whole chain:
+  - the issuing CAs and trust anchors;
+  - support in every relying party that must accept the certificate;
+  - the signature actually used in the handshake.
+- **Evidence:** [RFC 5280](https://www.rfc-editor.org/rfc/rfc5280.html); [RFC 8446](https://www.rfc-editor.org/rfc/rfc8446.html); the [certificate inventory](../prompt-scripts/certificate-inventory.md).
+- **Skills:** `pqc-inventory`, `pqc-plan`.
+
+### MC37 · "A validated algorithm or module means the deployed service is post-quantum."
+- **Heard from:** auditors *(expected)*.
+- **True in it:** validation is real evidence about an implementation.
+- **Correction:** match the module certificate to the operating environment and approved configuration, then get separate evidence that the service actually uses it.
+- **Evidence:** [NIST Cryptographic Module Validation Program](https://csrc.nist.gov/projects/cryptographic-module-validation-program); [confidence framework](../references/confidence-framework.md).
+- **Skills:** `pqc-validate`, `pqc-vendors`.
+
+### MC38 · "A government roadmap binds every supplier the day it's published."
+- **Heard from:** suppliers, compliance teams *(expected)*.
+- **True in it:** roadmaps signal direction, and customers often adopt them.
+- **Correction:** identify the instrument that actually binds you, including the systems it covers, its effective date and its exceptions, and any contract clause that passes a requirement on to suppliers.
+- **Evidence:** [OMB M-26-15](https://www.whitehouse.gov/wp-content/uploads/2026/06/m-26-15-execution-of-the-migration-to-post-quantum-cryptography.pdf); [European Commission coordinated roadmap](https://digital-strategy.ec.europa.eu/en/library/recommendation-coordinated-implementation-roadmap-transition-post-quantum-cryptography).
+- **Skills:** `pqc-plan`, `pqc-vendors`.
+
+### MC39 · "Post-quantum means safe against any attack, including AI-assisted cryptanalysis."
+- **Heard from:** readers of the December news *(expected)*.
+- **True in it:** the standards were chosen to resist known quantum and classical attacks.
+- **Correction:** post-quantum cryptography addresses specific threats under stated assumptions. New classical cryptanalysis, whoever or whatever finds it, and implementation flaws still need assessment on their own evidence.
+- **Evidence:** [CIRG initial assessment](https://cirg.org/statements/1/); [RFC 9958](https://www.rfc-editor.org/rfc/rfc9958.html).
+- **Skills:** `assess`, `pqc-validate`.
+
+### MC40 · "Our provider's roadmap covers every customer."
+- **Heard from:** small businesses, managed service providers *(expected)*.
+- **True in it:** a provider's roadmap is useful evidence.
+- **Correction:** map each service you use to its tier, version and configuration. Then establish who enables the change, who verifies it, and who maintains it.
+- **Evidence:** [CISA, ASD and NSA vendor questions](../data/questionnaires/asd-cisa-nsa-vendor-questions.md).
+- **Skills:** `pqc-vendors`.
 
 ## Adding to this catalog
 
