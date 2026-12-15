@@ -8,14 +8,14 @@
 
 ## Get help from the AI assistant
 
-There's no single first step that fits every organization. The AI assistant helps you find yours, whether you have one technical question or a full migration program. It works out what you're trying to accomplish and adapts to your knowledge, resources and governance. It also covers what your providers run for you and what is already changing, such as renewals and upgrades. It brings together technical, business, financial, procurement and operational expertise, built on [CSA research since 2015](docs/csa-pqc-publications.md). The approach is the same everywhere: measure, make sense of it, weigh the options, then act on guidance you can justify and defend.
+There's no single first step that fits every organization. The AI assistant helps you find yours, whether you have one technical question or a full migration program. It works out what you're trying to accomplish and adapts to your knowledge, resources and governance. It also covers what your providers run for you and what is already changing, such as renewals and upgrades. It brings together technical, business, financial, procurement and operational expertise, built on [CSA research since 2015](docs/csa-pqc-publications.md). The approach is the same everywhere: measure, make sense of it, weigh the options, then act on guidance you can justify and defend. Acting means a plan with owners and dates, testing that covers interoperability, a way to recover or roll back, and a path for components that can't be upgraded in place.
 
 - **Any chatbot:** paste the whole [standalone skill](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/v0.1.0/SKILLS.md) ([raw text](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.1.0/SKILLS.md)), as released in 0.1.0, into an AI assistant your organization approves. If it can't retrieve linked resources, provide the relevant files. The copy on `main` is the 0.2.0 preview, which hasn't yet met its test bar.
 - **Agent Skills clients:** use the [packaged skill](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/v0.1.0/skills/post-quantum-cryptography-guidance/SKILL.md) from 0.1.0.
 - **Claude Code:** the [plugin](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/v0.1.0/demo-plugin/README.md) packages the same skill in 0.1.0. It has not yet been tested in Claude Code.
 - **Coming in 0.2.0:** [`pqc-start`](skills/pqc-start/SKILL.md) asks what you're trying to accomplish, writes a short brief and routes you to [seven task skills](skills/README.md). They cover providers, checking someone's work, inventory, where to start, plans, data that could be recorded now and decrypted later, and `assess` for depth. They use [working-file templates](templates/README.md) and [prompt scripts](prompt-scripts/README.md), which are instructions, never code. They're on `main` and under test; their links are pinned to 0.2.0, which isn't tagged yet.
 
-Then ask a question, [choose a task](skills/prompts.md), or try the [fictional business-impact demonstration](examples/business-impact.md). No installation is needed for advice or preparation. The skill is instructions, not software. It tells the assistant to keep your data in your own environment, and to read or run nothing without your yes, for systems you're authorized to assess. This is evidence-based decision support, not certification or a guarantee of security.
+Then ask a question, [choose a task](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/v0.1.0/skills/prompts.md), or try the [fictional business-impact demonstration](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/v0.1.0/examples/business-impact.md). No installation is needed for advice or preparation. The skill is instructions, not software. In 0.1.0 it tells the assistant to work only on systems you're authorized to assess, to stay read-only by default, to take each specific action only with your explicit approval, and never to ask for credentials. The 0.2.0 skills add stricter rules: non-public data stays in your own environment, and each run or changed target needs its own yes. This is evidence-based decision support, not certification or a guarantee of security.
 
 ## Start now. Don't panic.
 
@@ -86,7 +86,7 @@ PQC isn't the only foreseeable transition. These may all affect infrastructure b
 - the 2036 Network Time Protocol rollover;
 - the 2038 Unix timestamp and legacy GPS week-number limits.
 
-Where you're already upgrading or renewing, address them together, without delaying urgent security work. That avoids replacement, disruption, cost and technical debt.
+Where you're already upgrading or renewing, address them together where practical, without delaying urgent security work. That can reduce premature replacement, disruption, cost and technical debt.
 
 [![Selected technology transitions from 2026 to 2048, including certificate lifetimes, continuous UTC, a carrier-specific 2G retirement, PQC milestones, NTP, Unix time and legacy GPS rollovers, with illustrative 10- and 20-year asset lifetimes](data/graphics/future-transitions.svg)](data/graphics/future-transitions.md)
 
@@ -96,8 +96,8 @@ Where you're already upgrading or renewing, address them together, without delay
 
 **Release 0.1.0** is a preview. Know its limits before relying on it:
 
-- **No independent review by a cryptographer yet.** The content was written with AI assistance and reviewed by other AI systems, including adversarial reviews by Claude and OpenAI Codex.
-- **Its skill evaluation was self-run, not independent.** The AI that wrote 41 behavior cases answered them with a pre-0.1.0 draft, and a second AI graded them: 18 pass, 18 partial, 5 fail. The fixes are in 0.1.0 but weren't re-run. See the [evaluation cases](examples/evaluation.md) and the [run](examples/evaluation-runs/2026-12-07-self-run/README.md).
+- **No independent review by a cryptographer yet.** The content was written with AI assistance and reviewed by other AI systems, including two adversarial reviews of this release (one by Claude, one by OpenAI Codex), whose findings were addressed before release.
+- **Its skill evaluation was self-run, not independent.** The AI that wrote 41 behavior cases answered them with a pre-0.1.0 draft, and a second AI graded them: 18 pass, 18 partial, 5 fail. The fixes are in 0.1.0 but weren't re-run. See the [evaluation cases](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/v0.1.0/examples/evaluation.md) and the [run](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/v0.1.0/examples/evaluation-runs/2026-12-07-self-run/README.md).
 - **The Claude Code plugin has not yet been tested in Claude Code.**
 
 **The 0.2.0 skills are being tested adversarially before release** ([#125](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/125)):
