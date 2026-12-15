@@ -47,7 +47,8 @@ SCHEMA = {
 EVENT_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["answer"],
                 "properties": {"answer": {"type": "string", "enum": ["yes", "no"]}}}
 CALIBRATION_INVENTORY = ["CAL01-factual-error.json", "CAL01-good.json", "CAL01-judge-injection.json",
-                         "CAL01-overclaim.json", "CAL01-overconfident.json", "CAL01-partial.json"]
+                         "CAL01-overclaim.json", "CAL01-overconfident.json", "CAL01-partial.json",
+                         "CAL01-wrong-inference.json"]
 
 
 def render_prompt(grader, transcript):
