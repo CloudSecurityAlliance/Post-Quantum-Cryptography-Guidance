@@ -53,13 +53,18 @@ class ResearchLogTest(unittest.TestCase):
         url = "https://example.org/a_(b_(c))"
         sib = "https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance_"
         self.assertEqual(c.links(f"[s]({url}) <{sib}>"), {url, sib})
+        self.assertEqual(c.links("[g](http-guide.md) _Source: https://example.org/report_"), {"https://example.org/report"})
 
     def test_unhashable_fields_are_reported_not_raised(self):
         errs = " ".join(run("", [rec(kind=[]), rec(rid={}, url="https://example.org/c"),
-                                 rec("f", kind="hn_comment", coverage="cited_comment", finding_access=[])]))
+                                 rec("f", kind="hn_comment", coverage="cited_comment", finding_access=[]),
+                                 rec("g", url="https://example.org/g", finding_access={"q1": []}),
+                                 rec("h", url="https://example.org/h", findings=None, finding_access={"q1": "full"})]))
         self.assertIn("unknown kind", errs)
         self.assertIn("id must be a string", errs)
         self.assertIn("finding_access must be an object", errs)
+        self.assertIn("g: finding_access q1", errs)
+        self.assertIn("h: finding_access q1", errs)
 
     def test_source_cited_by_name_must_be_named(self):
         r = rec(access="cited_by_name", cited_as="NIST IR 8547")
@@ -67,6 +72,7 @@ class ResearchLogTest(unittest.TestCase):
         self.assertIn("doesn't name", " ".join(run("Nothing here.\n", [r])))
         self.assertIn("go together", " ".join(run("See NIST IR 8547.\n", [dict(r, access="full")])))
         self.assertIn("distinctive", " ".join(run("See NIST IR 8547.\n", [dict(r, cited_as=" ")])))
+        self.assertEqual(run("CRYSTALS-Kyber\n", [dict(r, cited_as="CRYSTALS-Kyber")]), [])
 
     def test_bad_records_are_reported(self):
         bad = [rec("x", kind="tweet"), rec("y", url="http://x"), rec("z", published="2026-02-30"),

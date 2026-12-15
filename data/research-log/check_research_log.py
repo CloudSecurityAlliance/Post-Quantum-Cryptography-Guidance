@@ -28,7 +28,8 @@ def inline_links(text):
     """URLs in [text](url) links, keeping nested balanced parentheses; returns (urls, text with them removed)."""
     urls, out, i = [], [], 0
     while True:
-        k = text.find("](http", i)
+        hits = [h for h in (text.find("](http://", i), text.find("](https://", i)) if h >= 0]
+        k = min(hits) if hits else -1
         if k < 0:
             out.append(text[i:])
             return urls, "".join(out)
@@ -48,7 +49,7 @@ def links(text):
     """External URLs in Markdown text: inline, autolinked, reference-style or bare."""
     inline, text = inline_links(text)
     auto = AUTO.findall(text)
-    rest = {u.rstrip(".,;:*") for u in URL.findall(AUTO.sub(" ", text))}
+    rest = {u.rstrip(".,;:*_") for u in URL.findall(AUTO.sub(" ", text))}  # bare URLs: drop closing punctuation and emphasis
     return {u for u in set(inline) | set(auto) | rest if not OWN.match(u)}
 
 
@@ -73,8 +74,9 @@ def check_record(r):
     if not isinstance(fa, dict):
         errors.append(f"{rid}: finding_access must be an object")
         fa = {}
+    findings = r.get("findings") if isinstance(r.get("findings"), list) else []
     for f, a in fa.items():
-        if a not in ACCESS or f not in r.get("findings", []):
+        if not isinstance(a, str) or a not in ACCESS or f not in findings:
             errors.append(f"{rid}: finding_access {f}: {a} must name one of its findings and a valid access")
     if kind in FORUM:
         if r.get("coverage") not in COVERAGE[kind]:
@@ -86,8 +88,8 @@ def check_record(r):
         errors.append(f"{rid}: unknown kind {kind!r}")
     if (r.get("access") == "cited_by_name") != ("cited_as" in r):
         errors.append(f"{rid}: access cited_by_name and cited_as go together")
-    elif "cited_as" in r and not re.search(r"[A-Za-z].*\d|\d.*[A-Za-z]|\w{4,}\s+\w{4,}", str(r["cited_as"]).strip()):
-        errors.append(f"{rid}: cited_as must be a distinctive name, such as a title or document number")
+    elif "cited_as" in r and len(str(r["cited_as"]).strip()) < 6:
+        errors.append(f"{rid}: cited_as must be a distinctive name, at least six characters, as the note writes it")
     for k in ("published", "research_date", "read_on"):
         v = r.get(k)
         if v is not None and not valid_date(v):
