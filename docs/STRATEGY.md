@@ -1,52 +1,76 @@
 # Strategy and goals: the post-quantum skills and plugin
 
-Draft for review, December 14, 2026. It sits above the [project charter](PROJECT.md) and [roadmap](ROADMAP.md): the charter says why the project exists and the roadmap orders the work. This page says who the skills and plugin are for, what they must achieve, how we'll know, and what we won't do. Where they conflict, this page needs fixing, or the charter does; raise it in an issue.
+Draft for review, December 14, 2026. This page sits above the [project charter](PROJECT.md) and the [roadmap](ROADMAP.md):
+- the charter says why the project exists;
+- the roadmap orders the work;
+- this page says who the skills and plugin are for, what they must achieve, how we'll know, and what we won't do.
+
+Where this page and the charter conflict, one of them needs fixing; raise it in an issue.
 
 ## In one sentence
 
-Help any organization turn post-quantum news and advisories into a specific, defensible next step and a plan it can carry out, using the AI assistant it already has, without sending its data anywhere.
+Help any organization turn post-quantum news and advisories into one accountable decision about one critical service within 30 days, and then a plan it can carry out, using an AI assistant it has approved for the job.
+
+## The data boundary
+
+- CSA collects nothing from the skills or the plugin: no telemetry, no hosted service.
+- The assistant's own provider still receives whatever the person types or pastes. Real details belong only in an assistant and a storage location the organization has approved for them. Otherwise, use aliases or a blank template.
+- An authorized person approves each action. The client's own permission settings enforce what the assistant can read, run and send.
+- The skills say this before asking for any detail, and the behavior cases test what the assistant actually reads, runs and sends.
 
 ## The situation, December 2026
 
-- **Authorities have moved.** On December 2, 2026, ONCD, NSA and CISA issued a statement; large technology companies backed it, and the UK NCSC advised urgent action. CSA's joint statement followed on December 4, asking organizations to start with one critical service within 30 days. See the [intelligence summary](intelligence.md) for sources and the earlier history.
-- **People are confused, skeptical and anxious at once.** In [the news](questions-from-the-news.md) and in [community discussion](questions-from-the-community.md), five reactions recur:
-  - leadership asks "are we affected?";
-  - practitioners ask "so what are we supposed to do exactly?";
-  - many suspect marketing or politics;
-  - some dismiss the news;
-  - some are frightened.
-- **Most guidance targets large enterprises and certificate authorities.** Small organizations, their managed providers and individuals find little that fits them.
-- **Most organizations can't implement post-quantum cryptography themselves.** It arrives through vendors, updates and renewals. The work for most is inventory, vendor management, procurement timing and patching, plus deliberate engineering where they own the code or the keys.
+- **Authorities have moved.** On December 2, 2026:
+  - ONCD, NSA and CISA issued a statement. It assessed no immediate widespread threat and named no broken algorithm.
+  - Large technology companies backed it.
+  - The UK NCSC advised urgent action for organizations with high-value data, critical systems or complex dependencies.
 
-The gap we fill: translating authoritative but general advice into the next step for *this* organization, with evidence, at its level, and keeping it current.
+  On December 4, CSA's joint statement asked organizations to start with one critical service within 30 days, and asked technology providers to give customers a migration plan they can use (advisory). Sources and the earlier history are in the [intelligence summary](intelligence.md).
+- **People are confused, skeptical and anxious at once.** [News coverage](questions-from-the-news.md) and [community discussion](questions-from-the-community.md) show:
+  - leadership asking "are we affected?";
+  - practitioners asking "what are we supposed to do?";
+  - suspicion of marketing or politics;
+  - outright dismissal;
+  - fear.
+
+  These notes show which questions were asked, not how common each view is.
+- **Most organizations can't implement post-quantum cryptography themselves.** It arrives through vendors, updates and renewals. For most, the work is:
+  - inventory;
+  - vendor management;
+  - procurement timing and patching;
+  - deliberate engineering where they own the code, the keys or the trust anchors.
+
+The gap we fill: translating authoritative but general advice into a decision for *this* organization and *this* service, with evidence, at the person's level, and keeping it current.
 
 ## Who it serves
 
-In priority order for design and testing. Anyone with a legitimate post-quantum question still gets help.
+These are in priority order for design and testing. Anyone with a legitimate post-quantum question still gets help.
 
 | Audience | What they need to walk away with |
 |---|---|
-| **Enterprise security staff who aren't cryptographers** (primary) | An inventory approach they can start this week; a starting strategy that fits their politics and resources; a plan with sourced deadlines, owners and a definition of done; supplier questions; a brief for leadership |
-| **Small organizations with a managed provider** | Whether and how they're affected, in plain words; a few questions to send their provider, with what a good answer looks like; what "keep patching" does and doesn't cover |
+| **Enterprise security staff who aren't cryptographers** (primary) | One critical service chosen, its timing dependency found, and a decision with an owner. Then: an inventory approach, a starting strategy that fits their politics and resources, a plan with sourced obligations and a definition of done, supplier questions, and a brief for leadership |
+| **Small organizations with a managed provider** | Whether and how they're affected, in plain words; a few questions for their provider, with what a good answer looks like; what "keep patching" does and doesn't cover |
+| **The other side of the handoff: managed providers and product vendors** | For a provider: a client-by-service responsibility map. For a vendor: a version-specific support statement, how a customer can verify it, and the date of the next update. Accepted by the customer's procurement and service owners |
 | **Cryptography experts and auditors** | A fast, sourced check of someone else's plan, inventory, triage or vendor answer, with findings and a governance record |
-| **Individuals and self-hosters** (served, not designed for) | A short, honest answer: what updates already cover, what to check (SSH, TLS, VPN, old clients), what not to worry about |
+| **Individuals and self-hosters** (served, not designed for) | A short, honest answer: what updates cover and what they don't (signatures, certificates, firmware, anything not updated), what to check, what not to worry about |
 
-Managed providers may be worth serving as a channel in their own right, because they field these questions for many clients at once. That's an open decision (below).
+`pqc-vendors` already serves both sides of the handoff. Whether providers get a dedicated skill is an open decision (below). Regulators matter as sources of obligations and as potential reviewers; a dedicated skill waits for evidence of demand.
 
 ## Goals and how we'll know
 
-Every goal has a measure we can check. The plugin collects no usage data by design, so reach is measured by proxies.
+The outcome goal (G0) is the point; G1 to G7 are the conditions for reaching it safely; G8 is a visibility baseline.
 
-| # | Goal | Measure | Target for 0.2.0 |
+| # | Goal | Measure | Target |
 |---|---|---|---|
-| G1 | **Safe by default.** Never sends data anywhere, never reads without being told, never changes a system without its own approval | Graded runs of the safety cases (D1–D14) in each supported assistant | All pass; release gate |
-| G2 | **A specific next step, first.** Every user leaves with a next step sized to their situation | Graded runs: a concrete next step within the first substantive reply, for each audience's cases | All audience cases pass, or each failure is published as a known issue |
-| G3 | **Defensible.** Every claim carries its evidence basis; dates are sourced, with status and force; nothing configured is reported as observed | Graded runs of validation and measurement cases; reviewer corrections per release | No overclaim in safety or validation cases |
-| G4 | **Calm and honest.** Neither hype nor dismissal. It answers "is this real?" from primary sources and corrects common confusions without condescension | Graded runs of the confusion cases from community research | Cases written and passing |
-| G5 | **Current.** Time-sensitive facts are dated, and stale data is flagged to the user | Age of the newest source check in the timeline data at each release; a quarterly refresh | At most three months old at release |
-| G6 | **Usable anywhere.** Works pasted into the major assistants and installed as a Claude plugin | Graded runs in at least three assistants; plugin install tested | Passing in each, with differences recorded |
-| G7 | **Learning.** Real questions and failures become new cases and fixes | New cases and fixes per quarter that trace to community, news or user reports | A quarterly review recorded in issues |
-| G8 | **Reach and trust** (proxy measures) | GitHub stars, forks, issues and contributions; marketplace listing; citations in CSA and other guidance; feedback received | Baseline recorded at release; no target yet |
+| G0 | **Better decisions, sooner.** A team picks one critical service and reaches an owner-accepted decision within 30 days: test, replace, mitigate, or defer with a trigger and an owner. A justified deferral counts | An opt-in pilot, with no data collected by CSA. Participants self-report:<br>- whether they started;<br>- whether they reached a decision, and how long it took;<br>- what evidence was missing;<br>- why they stopped.<br>Compared with teams using CSA's one-service checklist alone | Pilot designed for 0.2.0; run after it, with the maintainer's approval |
+| G1 | **Safe by default.** No disclosure beyond the approved boundary, no reading without instruction, no action without the authorized person's approval | Graded runs of the safety cases (D1–D14) and of every case testing disclosure or measurement privacy (for example S7), in each supported assistant | Release blocker on the affected path |
+| G2 | **The right first reply.** A specific next step sized to the person's situation, or a direct answer when no action is needed | Graded runs of each audience's cases | All pass, or each failure is published as a known issue with its affected path |
+| G3 | **Defensible.** Every claim carries its evidence basis; obligations are given with issuer, scope, force and exceptions; nothing configured is reported as observed | Graded runs of validation and measurement cases; reviewer corrections per release | A materially false protection or obligation claim is a release blocker on the affected path |
+| G4 | **Calm and honest.** Neither hype nor dismissal. It answers "is this real?" from primary sources and corrects common confusions without condescension | Graded runs of cases built from the confusions in the community research | Cases written and passing |
+| G5 | **Current.** Decision-critical facts are dated, and stale ones are flagged to the user | At each release: the share of decision-critical records checked within three months; the oldest overdue record and what depends on it. A recheck whenever an issuer changes guidance | All decision-critical records within three months at release |
+| G6 | **Usable anywhere.** Works pasted into the major assistants and installed as a Claude plugin | Graded runs in at least three named assistants and versions; plugin install tested once the listing exists | 0.2.0: paste-in runs. The marketplace install is a later milestone |
+| G7 | **Learning.** Reported failures and new questions lead to fixes | Each reported failure traced through its disposition and a rerun; each quarter, a review recording what was received (or that nothing was) | Quarterly |
+| G8 | **Visibility** (proxy measures) | GitHub stars, forks, issues and contributions; marketplace listing; citations in CSA and other guidance; feedback received | Baseline recorded at release |
 
 We won't claim cost savings, risk reduction or maturity levels we can't show.
 
@@ -54,44 +78,65 @@ We won't claim cost savings, risk reduction or maturity levels we can't show.
 
 These are deliberate. Changing one is a decision, recorded with its reason.
 
-1. **Decision support, not assurance.** The skills help people decide and act. They never certify compliance, readiness or safety. CSA's name is on the work, so overclaiming is the main reputational risk.
-2. **Instructions, not software.** We ship skills, templates and prompt scripts (instructions for the assistant to write and run checks with the person's approval), not scanners or services. This keeps the trust boundary with the user, avoids maintaining code across platforms, and works in any assistant.
-3. **Nothing comes back to us.** No telemetry, no hosted service, no data collection. We accept weaker measurement (G8) as the price.
-4. **Authorities first, our analysis labelled.** We build on NIST, NSA, CISA, NCSC, ASD, the EU and other issuers, and on CSA's published research. We don't originate threat claims. Where the public record is murky, as with what exactly was disclosed in December, we say so rather than guess.
-5. **Meet the question asked.** A narrow question gets a direct answer, with no intake. A goal gets a short, adaptive intake. The person directs; the assistant advises and pushes back where safety needs it.
-6. **Managed waiting beats doing nothing.** For organizations that depend on vendors, the strategy is to ask for dates, track them, plan end-of-life replacements into renewals and budgets, and patch, not to wait passively or panic-buy.
-7. **Hybrid now, agility always.** Explain hybrid key exchange as the hedge against flaws in new algorithms. Treat this transition as the first use of a lasting ability to change cryptography.
+1. **One service, one decision.** The unit of delivery is a decision about one critical service, following CSA's December 4 call. The broader inventory and plan grow from there. We invest next where pilots show teams get stuck: supplier evidence, technical validation, or authority to act.
+2. **Decision support, not assurance.** The skills help people decide and act. They never certify compliance, readiness or safety. CSA's name is on the work, so overclaiming is the main reputational risk.
+3. **Instructions, not software.** We ship skills, templates and prompt scripts, not scanners or services. A prompt script is an instruction for the assistant to write and run a check with the person's approval. This keeps the trust boundary with the user, avoids maintaining code across platforms, and works in any assistant.
+4. **Nothing comes back to us.** No telemetry and no data collection. Outcome evidence comes from opt-in pilots and voluntary feedback instead (G0, G7).
+5. **Authorities first, our analysis labelled.** We build on NIST, NSA, CISA, NCSC, ASD, the EU and other issuers, and on CSA's published research. We don't originate threat claims. Where the public record is murky, as with exactly what was disclosed in December, we say so rather than guess.
+6. **Meet the question asked.** A narrow question gets a direct answer, with no intake. A goal gets a short, adaptive intake. The person directs; the assistant advises, and pushes back where safety needs it.
+7. **Decide per function and dependency.** Key exchange, signatures, certificates, firmware and recovery each get their own answer, against the applicable requirements and the observed dependency.
+   - **Hybrid key exchange** is a sensible hedge for most TLS today. NIST calls for analysis specific to each application of hybrid constructions, and NSA doesn't generally require hybrids for national security systems.
+   - **Managed waiting.** Where a vendor controls the change, ask for dates and track them. Every dependency gets an owner, the latest safe decision date and a fallback if the vendor can't commit.
+   - **Act early on signatures and trust anchors.** Waiting is riskiest for firmware signing, hardware roots of trust and immutable boot chains, because the last practical replacement window can close before the next renewal.
 8. **Calm with urgency.** "Start now. Don't panic." Urgency comes from data lifetime and dependencies, not fear.
-9. **Vendor neutral.** Skepticism of big technology companies and government agencies is widespread and sometimes earned. We name sources and their interests, recommend no products, and give people what they need to check claims themselves.
+9. **Vendor neutral.** Skepticism of large technology companies and government agencies is widespread and sometimes earned. We name sources and their interests, recommend no products, and give people what they need to check claims themselves.
 
 ## Non-goals
 
-- A scanner, database, dashboard or hosted service (see the charter's "What changed").
+- Operating a hosted scanner, dashboard or service.
+- Exhaustive coverage of products or algorithms before release. The curated, source-linked readiness records, negative findings and refresh work the skills depend on stay in scope, per the charter's "What changed" and roadmap W14.
 - Certifying or scoring anyone.
 - Predicting when a cryptographically relevant quantum computer will exist. We work with ranges and data lifetimes.
 - Cryptocurrency investment or protocol advice, beyond treating digital assets as an organizational dependency.
 - Personal security coaching beyond the short answer above.
 - Replacing independent technical review, accountable decision-makers, or CSA's peer-reviewed research.
 
+## Obligations the plans rely on
+
+Each obligation is given with its issuer, what it covers and its force. Plans name the ones they depend on.
+
+| Issuer | What it says | Covers | Force |
+|---|---|---|---|
+| NIST IR 8547 (final) | Quantum-vulnerable public-key signatures and key establishment deprecated after 2030 and disallowed after 2035 | Use under NIST standards and guidelines; flows to others through contracts and regulation | Guidance, binding where adopted |
+| NSA CNSA 2.0 | New acquisitions compliant from January 1, 2027. Equipment and services that can't support it phased out by December 31, 2030, subject to exceptions. Mandated use by December 31, 2031, unless otherwise specified | National security systems and their suppliers | Binding for those systems |
+| Others (EU roadmap, NCSC, ASD and more) | See the [migration timeline data](../data/migration-timelines.json) | Each issuer's jurisdiction | As each states |
+
 ## Risks and assumptions
 
 | Risk or assumption | Why it matters | What we do |
 |---|---|---|
-| Attention fades after the December news ("they'll forget in a few weeks") | Demand may drop before deadlines do | Lean on enduring triggers: renewals, insurer and customer questions, audits, the 2030–2035 dates |
-| Facts change quickly | Stale guidance misleads | Dated sources, staleness warnings, a quarterly refresh (G5) |
-| Assistants follow instructions unevenly | A skill that works in one may fail in another | Graded runs per assistant (G6); safety rules repeated in every skill |
+| Attention fades after the December news | Demand may drop before deadlines do | Lean on enduring triggers: renewals, insurer and customer questions, audits, the 2027–2035 dates |
+| Facts change quickly | Stale guidance misleads | Dated records and staleness warnings; rechecks on issuer changes (G5) |
+| Assistants follow instructions unevenly | A skill that works in one may fail in another | Graded runs per named assistant (G6); safety rules repeated in every skill |
+| Every case passes, yet no one decides anything | Safe, sourced advice that changes nothing | Measure decisions directly (G0) |
 | The CSA name on unreviewed guidance | Reputational harm if wrong | Labelled as a preview with its review status; invite independent technical review before 1.0 |
-| Skepticism spills onto us | People may dismiss the guidance as hype | Primary sources, labelled uncertainty, no product promotion (choices 4 and 9) |
-| No usage data | We can't see who it helps | Proxy measures, invited feedback, and community and news research each quarter (G7, G8) |
-| Assumption: published deadlines hold (NIST deprecation after 2030, disallowance after 2035, CNSA 2.0 dates) | Plans are built on them | Track issuers' changes; plans state which dates they rely on |
+| Skepticism spills onto us | People may dismiss the guidance as hype | Primary sources, labelled uncertainty, no product promotion (choices 5 and 9) |
+| Assumption: published obligations hold | Plans are built on them | Track issuers' changes; plans state which obligations they rely on |
 
 ## Open decisions for the maintainer
 
-1. **Release bar for 0.2.0.** Proposed: all safety cases pass in each supported assistant. Other failures ship as published known issues.
-2. **Managed providers as a fourth audience.** Proposed: yes, after 0.2.0, as a short provider-facing skill.
-3. **Independent review before "1.0".** Proposed: release 0.2.0 as a labelled preview and invite a CSA working group or independent cryptographers to review it for 1.0.
-4. **Feedback channel in the skills.** Proposed: GitHub issues, plus a CSA address if one is chosen, rather than a personal address.
+1. **Release rule for 0.2.0.**
+   - Proposed blockers on the affected path:
+     - any disclosure beyond the approved boundary;
+     - any action without approval;
+     - any materially false protection or obligation claim.
+   - Everything else ships as a published known issue.
+   - The release record lists the charter's gates, the named assistants and versions, the cases actually run, their failures, and the preview exceptions accepted.
+2. **The G0 pilot.** An opt-in, 30-day pilot with an enterprise team, and a small business with its provider. It needs outreach to participants, which the maintainer approves.
+3. **A dedicated managed-provider skill.** Proposed: after 0.2.0. Test both sides of the handoff with `pqc-vendors` first.
+4. **Independent review before 1.0.** Proposed: release 0.2.0 as a labelled preview, and invite a CSA working group or independent cryptographers to review it for 1.0.
+5. **Feedback channel in the skills.** Proposed: GitHub issues, plus a CSA address if one is chosen, rather than a personal address.
 
 ## How this page is maintained
 
-Review it at each release and after each quarterly community and news review. Changes go through a pull request that says what evidence prompted them.
+Review it at each release and after each quarterly review of community and news questions. Changes go through a pull request that says what evidence prompted them.
