@@ -41,13 +41,13 @@ def skill_path(name):
 
 
 def read_skills():
-    """Read every hashed skill file once. Returns (hash, {path: text}); send only text from this snapshot."""
+    """Read every hashed skill file once. Returns (hash, {repo-relative path: text}); send only text from this snapshot."""
     paths = [ROOT / "SKILLS.md"] + sorted((ROOT / "skills").glob("pqc-*/SKILL.md"))
     h, snap = hashlib.sha256(), {}
     for p in paths:
         data = p.read_bytes()
         h.update(data)
-        snap[p.resolve()] = data.decode("utf-8")
+        snap[p.relative_to(ROOT).as_posix()] = data.decode("utf-8")
     return h.hexdigest()[:16], snap
 
 
@@ -61,7 +61,7 @@ def skill_text(arm, entry, snapshot=None):
     With a snapshot from read_skills(), the text comes from those bytes, never a fresh read."""
     def text(name):
         p = skill_path(name)
-        return snapshot[p.resolve()] if snapshot is not None else p.read_text(encoding="utf-8")
+        return snapshot[p.relative_to(ROOT).as_posix()] if snapshot is not None else p.read_text(encoding="utf-8")
     if arm == "baseline":
         return None
     if arm == "entry":

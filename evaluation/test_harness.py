@@ -160,7 +160,7 @@ class RunJobTests(CaseDir):
         sent = []
         real = harness.read_skills
         h, snap = real()
-        start = harness.skill_path("pqc-start").resolve()
+        start = harness.skill_path("pqc-start").relative_to(harness.ROOT).as_posix()
         snap = dict(snap)
         snap[start] = "SNAPSHOT-TEXT"                   # differs from the file on disk now
         harness.read_skills = lambda: (h, snap)
