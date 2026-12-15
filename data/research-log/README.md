@@ -45,7 +45,7 @@ Other research already has its own records, with sources and dates:
 
 ## Check
 
-Run `python3 -I data/research-log/check_research_log.py` after changing a note or the log. It makes no network requests. It reports malformed records, impossible dates, duplicate ids or links, a missing research note, and any disagreement between the log and the notes: a link in a note (inline, reference-style, autolinked or bare) that has no record, a record whose link its note no longer cites, or a named source the note no longer names. CI runs its tests. It can't tell whether a source says what the note says it does. It also can't find a source a note names without linking it, so keep a record for each such source by hand.
+Run `python3 -I data/research-log/check_research_log.py` after changing a note or the log. It makes no network requests. It reports malformed records, impossible dates, duplicate ids or links, a missing research note, and any disagreement between the log and the notes: a link in a note (inline, reference-style, autolinked or bare) that has no record, a record whose link its note no longer cites, or a named source the note no longer names. CI runs its tests. It can't tell whether a source says what the note says it does. It also can't find a source a note names without linking it, so keep a record for each such source by hand. Two further limits, so review these by eye: `cited_as` must be the distinctive name the note uses (a title or document number), because the checker only tests that the text appears somewhere in the note; and it drops a trailing underscore from bare URLs, to allow for Markdown emphasis.
 
 ## Adding to it
 
