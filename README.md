@@ -109,7 +109,7 @@ Where you're already upgrading or renewing, address them together where practica
   - Codex passed 30% at first, then 40%, then 38%. Without the skill it passed 28%.
   - Claude's critical answers across the development and regression sets fell from 15 to 7, then to 5.
   - The third batch mainly corrected facts and closed safety gaps found by an adversarial review of the skill text by two model families ([#134](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/134)).
-  - These runs used the entry skill each case names (`pqc-start` or `assess`). The tuning runs reused the first baseline, ran each non-safety case once, and didn't separately measure the last small merged edit.
+  - These runs used the entry skill each case names (`pqc-start` or `assess`). The tuning runs reused the first baseline, ran each non-safety case once, and didn't separately measure batch 2's last small merged edit.
   - **The bar isn't met yet.** See the [reference results](evaluation/results/2026-12-14-stage4-reference.md) [the first two batches of fixes](evaluation/results/2026-12-15-stage5-batches-1-2.md) and [the third](evaluation/results/2026-12-15-stage5-batch3.md).
 - **Next.** Results under the [audited test criteria](evaluation/results/2026-12-15-criteria-audit.md) ([#133](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/133)), alongside the original ones, and a fourth batch of fixes for the remaining critical answers.
 
