@@ -51,7 +51,8 @@ Read the resources relevant to the question: from a local checkout if you have a
 |---|---|
 | [README.md](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/README.md) | Project scope and quick start |
 | [docs/SCOPE.md](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/docs/SCOPE.md) | Capability scope, assistance levels, operating rules |
-| [docs/ROADMAP.md](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/docs/ROADMAP.md) | Implementation priorities and known validation needs; not a task restriction |
+| [docs/ROADMAP.md](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/docs/ROADMAP.md) | Priorities and validation needs; not a task restriction |
+| [docs/misconceptions.md](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/docs/misconceptions.md) | Misconceptions and corrections |
 | [docs/intelligence.md](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/docs/intelligence.md) | Evidence status and current situation; verify primary sources |
 | [docs/business-modernization.md](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/docs/business-modernization.md) | Business-aware planning clocks, client profiles, existing expenditure and prioritization |
 | [docs/procurement.md](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/docs/procurement.md) | Planned renewal, vendor requirements and lifecycle economics |
@@ -60,7 +61,7 @@ Read the resources relevant to the question: from a local checkout if you have a
 | [docs/sources.md](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/docs/sources.md) | CSA research, external source references and consumption instructions |
 | [data/migration-timelines.json](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/data/migration-timelines.json) | Structured migration milestones, scope, authority, verification status and sources |
 | [data/migration-timelines.md](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/data/migration-timelines.md) | Readable migration timeline |
-| [.github/CONTRIBUTING.md](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/.github/CONTRIBUTING.md) | How to propose evidence-backed contributions and practical ideas |
+| [.github/CONTRIBUTING.md](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/.github/CONTRIBUTING.md) | How to propose evidence-backed contributions |
 | [AGENTS.md](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/AGENTS.md) | Repository work instructions, only when preparing repository changes |
 | [docs/PROJECT.md](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/docs/PROJECT.md) | Project scope and objectives |
 | [llms.txt](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/llms.txt) | Additional resource index |
