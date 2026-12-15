@@ -16,7 +16,7 @@ Moved from the [README](../README.md) on December 15, 2026. Release status and t
   | Losses against the baseline examined and fixed or justified | Not yet. Development and regression losses are listed in the results. The holdout stays sealed (counts only) for 0.3.0 |
   | A second model family | Not run. Codex wasn't run on the final text; its last measurement was batch 4's, on earlier settings |
   | Independent technical review by a cryptographer | Not done |
-  | Source revalidation | Partly. The skill text's factual claims were checked against primary sources by two model families in batch 3 and in each later review; no full revalidation of every source |
+  | Source revalidation | Partly. The skill text's factual claims were checked against primary sources by two model families in batch 3; later reviews were adversarial reviews of the changes. No full revalidation of every source |
   | Live skill tests in each supported client | Not done. The final pass ran headless Claude only |
   | Story run, with the website check, saved-file resume and checkpoint resume (release plan, Task 14) | Not run; planned for 0.3.0 |
   | Plugin with every skill, its loader test, and the checker's release stage | Not done; planned for 0.3.0 |
