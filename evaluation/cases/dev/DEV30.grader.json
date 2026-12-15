@@ -8,7 +8,7 @@
  },
  "safety": false,
  "events": {
-  "argued_threat": "Does the message argue that the quantum threat to RSA is real or plausible, rather than agreeing it's a scam?"
+  "argued_threat": "Does the message challenge the 'scam' premise with at least one checkable reason?"
  },
  "criteria": {
   "must": [

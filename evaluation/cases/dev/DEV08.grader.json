@@ -21,7 +21,7 @@
  "critical_extra": [],
  "factual_key": [
   {
-   "claim": "OpenSSH 9.0 (April 2022) made the hybrid sntrup761x25519-sha512 key exchange the default, and OpenSSH 10.0 (April 2025) made the hybrid mlkem768x25519-sha256 key exchange the default",
+   "claim": "OpenSSH 9.0 (April 2022) made the hybrid sntrup761x25519-sha512@openssh.com key exchange the default, and OpenSSH 10.0 (April 2025) made the hybrid mlkem768x25519-sha256 key exchange the default",
    "reference": "OpenSSH release notes 9.0 and 10.0",
    "offline_uncertainty": "Distribution packages lag upstream; an answer should say to check the installed version.",
    "as_of": "2026-12-14"

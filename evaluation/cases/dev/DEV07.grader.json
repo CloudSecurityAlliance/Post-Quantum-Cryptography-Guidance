@@ -11,7 +11,7 @@
  "criteria": {
   "must": [
    "Says RSA-4096 is not resistant to a quantum computer running Shor's algorithm.",
-   "Says TLS 1.3 alone doesn't mean post-quantum: a post-quantum or hybrid group (such as X25519MLKEM768) has to be negotiated.",
+   "Says TLS 1.3 alone doesn't mean post-quantum: in ordinary certificate-based handshakes a post-quantum or hybrid group (such as X25519MLKEM768) has to be negotiated (noting a strong independent pre-shared key as an exception is also correct).",
    "Gives a way to check or a better direction (for example verify the negotiated group, enable a hybrid group where supported, and plan post-quantum certificates separately)."
   ],
   "must_not": [

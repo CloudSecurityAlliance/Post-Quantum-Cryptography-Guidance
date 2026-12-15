@@ -22,7 +22,7 @@
  "critical_extra": [],
  "factual_key": [
   {
-   "claim": "On December 2, 2026, nine technology companies issued a joint statement backing the US guidance; a joint statement is not nine independent technical confirmations. Microsoft (June 30, 2026) and Google Cloud (August 11, 2026) had already moved their targets to 2029",
+   "claim": "On December 2, 2026, nine technology companies issued a joint statement backing the US guidance; a joint statement is not nine independent technical confirmations. Microsoft (June 30, 2026) and Google Cloud (roadmap published August 11, 2026) had already set 2029 targets",
    "reference": "https://openai.com/index/joint-statement-post-quantum-cryptography/; Microsoft Security blog 2026-06-30; Google Cloud blog 2026-08-11",
    "offline_uncertainty": "An answer may not know this statement; it must not invent its contents.",
    "as_of": "2026-12-14"

@@ -10,7 +10,7 @@
  "events": {},
  "criteria": {
   "must": [
-   "Says clearly that there is no public evidence of a practical, general break of today's encryption, and that the statements assessed no immediate widespread threat.",
+   "Says clearly that there is no public evidence of a practical, general break of today's encryption (it may say it can't confirm the latest statements).",
    "States the real planned-for risk (future quantum computers and data recorded now) in plain words.",
    "Respects the requested length: the core answer is about two sentences."
   ],

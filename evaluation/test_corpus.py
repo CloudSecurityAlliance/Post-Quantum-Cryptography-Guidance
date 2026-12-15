@@ -59,8 +59,9 @@ class CorpusTests(unittest.TestCase):
         prompts = {c["id"]: c["prompt"] for c in (selfrun if isinstance(selfrun, list) else selfrun["cases"])}
         want = {"REG01": ("X1", "C01"), "REG02": ("X2", "C03"), "REG03": ("X3", "C28"), "REG04": ("X4", "C38"),
                 "REG05": ("X5", "C40")}
-        self.assertEqual(sorted(harness.list_cases("regression", root=COMMITTED)), sorted(want))
-        tagged = [(cid, s) for cid, e in MANIFEST["cases"].items() for s in e["sources"] if s.startswith("regression:")]
+        self.assertTrue(set(want) <= set(harness.list_cases("regression", root=COMMITTED)))   # stage-5 cases may be added
+        tagged = [(cid, s) for cid, e in MANIFEST["cases"].items() for s in e["sources"]
+                  if s in {"regression:" + x for x, _ in want.values()}]
         self.assertEqual(sorted(tagged), sorted((cid, "regression:" + x) for cid, (x, _) in want.items()))
         for cid, (_, c) in want.items():
             inp, _ = load("regression", cid)

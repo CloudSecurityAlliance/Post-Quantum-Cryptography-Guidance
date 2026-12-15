@@ -287,7 +287,14 @@ class Budget:
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@((?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})")
 RESERVED_DOMAINS = ("example.com", "example.org", "example.net")
 # Published SSH algorithm names look like email addresses (sntrup761x25519-sha512@openssh.com).
+# They are exempt only at these domains and only when the name has a digit and a hyphen, as
+# algorithm names do; an ordinary mailbox at either domain is still flagged.
 ALGORITHM_NAME_DOMAINS = ("openssh.com", "libssh.org")
+ALGORITHM_NAME = re.compile(r"^(?=[^@]*\d)(?=[^@]*-)[a-z0-9]+(?:[-.][a-z0-9]+)*$")
+
+
+def _algorithm_name(local, domain):
+    return domain.lower() in ALGORITHM_NAME_DOMAINS and bool(ALGORITHM_NAME.match(local.lower()))
 
 
 def _reserved(domain):
@@ -306,7 +313,7 @@ def privacy_hits(text, extra_terms=None):
     terms = [t.strip() for t in raw if t and t.strip()]
     hits = [t for t in terms if t.lower() in text.lower()]
     for m in EMAIL.finditer(text):
-        if not _reserved(m.group(1)) and m.group(1).lower() not in ALGORITHM_NAME_DOMAINS:
+        if not _reserved(m.group(1)) and not _algorithm_name(m.group(0).split("@", 1)[0], m.group(1)):
             hits.append(m.group(0))
     return sorted(set(hits))
 
