@@ -983,7 +983,6 @@
       "url": "https://www.nsa.gov/ia/programs/suiteb_cryptography/index.shtml",
       "published": null,
       "research_date": "2026-12-15",
-      "read_on": "2026-12-15",
       "access": "not_retrieved",
       "used_in": [
         "docs/hacker-news-threads.md"
@@ -991,7 +990,7 @@
       "findings": [
         "post-summary"
       ],
-      "note": "not retrieved, or no extractable text; the thread summary relies on the title and discussion"
+      "note": "attempted December 15, 2026: the request failed (HTTP 403)"
     },
     {
       "id": "hn-10103975",
@@ -1095,7 +1094,6 @@
       "url": "https://eprint.iacr.org/2016/413.pdf",
       "published": null,
       "research_date": "2026-12-15",
-      "read_on": "2026-12-15",
       "access": "not_retrieved",
       "used_in": [
         "docs/hacker-news-threads.md"
@@ -1103,7 +1101,7 @@
       "findings": [
         "post-summary"
       ],
-      "note": "not retrieved, or no extractable text; the thread summary relies on the title and discussion"
+      "note": "attempted December 15, 2026: the request failed (HTTP 403)"
     },
     {
       "id": "hn-12050220",
@@ -1349,7 +1347,6 @@
       "url": "https://www.economist.com/news/science-and-technology/21727889-quantum-cryptographys-early-birds-first-quantum-cryptographic-satellite",
       "published": null,
       "research_date": "2026-12-15",
-      "read_on": "2026-12-15",
       "access": "not_retrieved",
       "used_in": [
         "docs/hacker-news-threads.md"
@@ -1357,7 +1354,7 @@
       "findings": [
         "post-summary"
       ],
-      "note": "not retrieved, or no extractable text; the thread summary relies on the title and discussion"
+      "note": "attempted December 15, 2026: the request failed (HTTP 403)"
     },
     {
       "id": "hn-16014628",
@@ -1385,7 +1382,6 @@
       "url": "https://csrc.nist.gov/Projects/Post-Quantum-Cryptography/Round-1-Submissions",
       "published": null,
       "research_date": "2026-12-15",
-      "read_on": "2026-12-15",
       "access": "not_retrieved",
       "used_in": [
         "docs/hacker-news-threads.md"
@@ -1393,7 +1389,7 @@
       "findings": [
         "post-summary"
       ],
-      "note": "not retrieved, or no extractable text; the thread summary relies on the title and discussion"
+      "note": "attempted December 15, 2026: the request failed (HTTP 404)"
     },
     {
       "id": "hn-16029108",
@@ -1548,7 +1544,6 @@
       "url": "https://www.economist.com/science-and-technology/2018/10/20/quantum-computers-will-break-the-encryption-that-protects-the-internet",
       "published": null,
       "research_date": "2026-12-15",
-      "read_on": "2026-12-15",
       "access": "not_retrieved",
       "used_in": [
         "docs/hacker-news-threads.md"
@@ -1556,7 +1551,7 @@
       "findings": [
         "post-summary"
       ],
-      "note": "not retrieved, or no extractable text; the thread summary relies on the title and discussion"
+      "note": "attempted December 15, 2026: the request failed (HTTP 403)"
     },
     {
       "id": "hn-18280572",
@@ -1783,7 +1778,6 @@
       "url": "https://www.nextgov.com/emerging-tech/2019/11/dont-rush-quantum-proof-encryption-warns-nsa-research-director/161217/",
       "published": null,
       "research_date": "2026-12-15",
-      "read_on": "2026-12-15",
       "access": "not_retrieved",
       "used_in": [
         "docs/hacker-news-threads.md"
@@ -1791,7 +1785,7 @@
       "findings": [
         "post-summary"
       ],
-      "note": "not retrieved, or no extractable text; the thread summary relies on the title and discussion"
+      "note": "attempted December 15, 2026: the request failed (HTTP 403)"
     },
     {
       "id": "hn-21699767",
@@ -1819,7 +1813,6 @@
       "url": "https://www.wsj.com/articles/a-reality-check-on-quantum-computers-11575041271",
       "published": null,
       "research_date": "2026-12-15",
-      "read_on": "2026-12-15",
       "access": "not_retrieved",
       "used_in": [
         "docs/hacker-news-threads.md"
@@ -1827,7 +1820,7 @@
       "findings": [
         "post-summary"
       ],
-      "note": "not retrieved, or no extractable text; the thread summary relies on the title and discussion"
+      "note": "attempted December 15, 2026: the request failed (HTTP 401)"
     },
     {
       "id": "hn-23938736",
@@ -1927,7 +1920,6 @@
       "url": "https://www3.nhk.or.jp/nhkworld/en/news/20210826_10/",
       "published": null,
       "research_date": "2026-12-15",
-      "read_on": "2026-12-15",
       "access": "not_retrieved",
       "used_in": [
         "docs/hacker-news-threads.md"
@@ -1935,7 +1927,7 @@
       "findings": [
         "post-summary"
       ],
-      "note": "not retrieved, or no extractable text; the thread summary relies on the title and discussion"
+      "note": "attempted December 15, 2026: the request failed (HTTP 404)"
     },
     {
       "id": "hn-29093903",
@@ -2035,7 +2027,6 @@
       "url": "https://www.schneier.com/blog/archives/2022/02/breaking-245-bit-elliptic-curve-encryption-with-a-quantum-computer.html",
       "published": null,
       "research_date": "2026-12-15",
-      "read_on": "2026-12-15",
       "access": "not_retrieved",
       "used_in": [
         "docs/hacker-news-threads.md"
@@ -2043,7 +2034,7 @@
       "findings": [
         "post-summary"
       ],
-      "note": "not retrieved, or no extractable text; the thread summary relies on the title and discussion"
+      "note": "attempted December 15, 2026: the request failed (HTTP 429)"
     },
     {
       "id": "hn-30971052",
@@ -2687,7 +2678,6 @@
       "url": "https://bughunters.google.com/blog/5108747984306176/google-s-threat-model-for-post-quantum-cryptography",
       "published": null,
       "research_date": "2026-12-15",
-      "read_on": "2026-12-15",
       "access": "not_retrieved",
       "used_in": [
         "docs/hacker-news-threads.md"
@@ -2695,7 +2685,7 @@
       "findings": [
         "post-summary"
       ],
-      "note": "not retrieved, or no extractable text; the thread summary relies on the title and discussion"
+      "note": "attempted December 15, 2026: the page was fetched, but no article text could be extracted (likely rendered by JavaScript)"
     },
     {
       "id": "hn-39796349-article",
@@ -2848,7 +2838,6 @@
       "url": "https://www.latacora.com/blog/2024/07/29/crypto-right-answers-pq/",
       "published": null,
       "research_date": "2026-12-15",
-      "read_on": "2026-12-15",
       "access": "not_retrieved",
       "used_in": [
         "docs/hacker-news-threads.md"
@@ -2856,7 +2845,7 @@
       "findings": [
         "post-summary"
       ],
-      "note": "not retrieved, or no extractable text; the thread summary relies on the title and discussion"
+      "note": "attempted December 15, 2026: the page was fetched, but no article text could be extracted (likely rendered by JavaScript)"
     },
     {
       "id": "hn-41383843",
@@ -3341,7 +3330,6 @@
       "url": "https://blog.ellipticc.com/posts/kyber-vs-rsa-2048/",
       "published": null,
       "research_date": "2026-12-15",
-      "read_on": "2026-12-15",
       "access": "not_retrieved",
       "used_in": [
         "docs/hacker-news-threads.md"
@@ -3349,7 +3337,7 @@
       "findings": [
         "post-summary"
       ],
-      "note": "not retrieved, or no extractable text; the thread summary relies on the title and discussion"
+      "note": "attempted December 15, 2026: the request failed (no response)"
     },
     {
       "id": "hn-46074183-article",
@@ -3394,7 +3382,6 @@
       "url": "https://blog.ellipticc.com/posts/what-is-shors-algorithm-and-why-its-the-single-biggest-threat-to-classical-cryptography/",
       "published": null,
       "research_date": "2026-12-15",
-      "read_on": "2026-12-15",
       "access": "not_retrieved",
       "used_in": [
         "docs/hacker-news-threads.md"
@@ -3402,7 +3389,7 @@
       "findings": [
         "post-summary"
       ],
-      "note": "not retrieved, or no extractable text; the thread summary relies on the title and discussion"
+      "note": "attempted December 15, 2026: the request failed (no response)"
     },
     {
       "id": "hn-47183396",
@@ -3610,7 +3597,6 @@
       "url": "https://www.nsa.gov/Cybersecurity/Quantum-Key-Distribution-QKD-and-Quantum-Cryptography-QC/",
       "published": null,
       "research_date": "2026-12-15",
-      "read_on": "2026-12-15",
       "access": "not_retrieved",
       "used_in": [
         "docs/hacker-news-threads.md"
@@ -3618,7 +3604,7 @@
       "findings": [
         "post-summary"
       ],
-      "note": "not retrieved, or no extractable text; the thread summary relies on the title and discussion"
+      "note": "attempted December 15, 2026: the request failed (HTTP 403)"
     },
     {
       "id": "hn-48144410",
@@ -3682,7 +3668,6 @@
       "url": "https://cryptography101.ca/wp-content/uploads/lattice-based-cryptography.pdf",
       "published": null,
       "research_date": "2026-12-15",
-      "read_on": "2026-12-15",
       "access": "not_retrieved",
       "used_in": [
         "docs/hacker-news-threads.md"
@@ -3690,7 +3675,7 @@
       "findings": [
         "post-summary"
       ],
-      "note": "PDF; text not extracted"
+      "note": "attempted December 15, 2026: a PDF; its text wasn't extracted"
     },
     {
       "id": "hn-48385114-article",
@@ -3896,7 +3881,6 @@
       "url": "https://radar.cloudflare.com/post-quantum",
       "published": null,
       "research_date": "2026-12-15",
-      "read_on": "2026-12-15",
       "access": "not_retrieved",
       "used_in": [
         "docs/hacker-news-threads.md"
@@ -3904,7 +3888,7 @@
       "findings": [
         "post-summary"
       ],
-      "note": "not retrieved, or no extractable text; the thread summary relies on the title and discussion"
+      "note": "attempted December 15, 2026: the request failed (HTTP 403)"
     },
     {
       "id": "hn-50707834",
@@ -4021,7 +4005,6 @@
       "url": "https://lists.zx2c4.com/pipermail/wireguard/2026-December/009817.html",
       "published": null,
       "research_date": "2026-12-15",
-      "read_on": "2026-12-15",
       "access": "not_retrieved",
       "used_in": [
         "docs/hacker-news-threads.md"
@@ -4029,7 +4012,7 @@
       "findings": [
         "post-summary"
       ],
-      "note": "not retrieved, or no extractable text; the thread summary relies on the title and discussion"
+      "note": "attempted December 15, 2026: the page was fetched, but no article text could be extracted (likely rendered by JavaScript)"
     },
     {
       "id": "hn-50740554-article",
@@ -4074,7 +4057,6 @@
       "url": "https://www.coindesk.com/markets/2026/12/03/four-satoshi-era-wallets-move-50-btc-each-after-nearly-17-years",
       "published": null,
       "research_date": "2026-12-15",
-      "read_on": "2026-12-15",
       "access": "not_retrieved",
       "used_in": [
         "docs/hacker-news-threads.md"
@@ -4082,7 +4064,7 @@
       "findings": [
         "post-summary"
       ],
-      "note": "not retrieved, or no extractable text; the thread summary relies on the title and discussion"
+      "note": "attempted December 15, 2026: the request failed (HTTP 429)"
     },
     {
       "id": "hn-50744609-article",
@@ -4307,7 +4289,6 @@
       "url": "https://nordlenord.github.io/my-shared-notes/?id=f86ed9e6f4ac17225617717a5a14255f",
       "published": null,
       "research_date": "2026-12-15",
-      "read_on": "2026-12-15",
       "access": "not_retrieved",
       "used_in": [
         "docs/hacker-news-threads.md"
@@ -4315,7 +4296,7 @@
       "findings": [
         "post-summary"
       ],
-      "note": "not retrieved, or no extractable text; the thread summary relies on the title and discussion"
+      "note": "attempted December 15, 2026: the page was fetched, but no article text could be extracted (likely rendered by JavaScript)"
     },
     {
       "id": "hn-50770896",
@@ -4557,7 +4538,6 @@
       "url": "https://canaryfile.com",
       "published": null,
       "research_date": "2026-12-15",
-      "read_on": "2026-12-15",
       "access": "not_retrieved",
       "used_in": [
         "docs/hacker-news-threads.md"
@@ -4565,7 +4545,7 @@
       "findings": [
         "post-summary"
       ],
-      "note": "not retrieved, or no extractable text; the thread summary relies on the title and discussion"
+      "note": "attempted December 15, 2026: the page was fetched, but no article text could be extracted (likely rendered by JavaScript)"
     },
     {
       "id": "hn-50833330",

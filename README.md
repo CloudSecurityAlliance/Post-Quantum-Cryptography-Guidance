@@ -127,7 +127,7 @@ Where you're already upgrading or renewing, address them together where practica
 | [Questions the news is prompting](docs/questions-from-the-news.md) | Questions the December 2026 news may prompt from leaders, boards, customers, insurers and vendors |
 | [Misconceptions](docs/misconceptions.md) | Common misconceptions, what is true in each, and the correction, with sources |
 | [Questions from the community](docs/questions-from-the-community.md) | What people asked on Hacker News and Reddit around the December 2026 statements, and confusions to correct |
-| [Hacker News threads](docs/hacker-news-threads.md) | 121 Hacker News threads on post-quantum cryptography, 2010 to 2026, read in full: each post, stand-out comments, questions and misconceptions |
+| [Hacker News threads](docs/hacker-news-threads.md) | 121 Hacker News threads on post-quantum cryptography, 2010 to 2026, every comment collected: each post, stand-out comments, questions and misconceptions |
 | [Published questionnaires](data/questionnaires/README.md) | Published question sets, including the ASD, CISA and NSA vendor questions and Singapore's Quantum Readiness Index |
 | [Practical guidance](docs/guidance.md) | Technical modernization, capabilities and validation |
 | [Business-aware modernization](docs/business-modernization.md) | Data lifetimes, client populations, timing and investment |

@@ -1,19 +1,20 @@
 # Hacker News on post-quantum cryptography: 121 threads, 2010–2026
 
-Read December 15, 2026, for [#145](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/145). This note records what Hacker News readers posted, asked and argued about post-quantum cryptography: one summary per thread, the comments that stood out, and the questions and misconceptions that recur. It extends the December 14 snapshot in [questions from the community](questions-from-the-community.md), which read 12 of these threads to the top two levels of comments. This pass reads every comment in 121 threads.
+Collected December 15, 2026, for [#145](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/145). This note records what Hacker News readers posted, asked and argued about post-quantum cryptography: one summary per thread, the comments that stood out, and the questions and misconceptions that recur. It extends the December 14 snapshot in [questions from the community](questions-from-the-community.md), which read 12 of these threads to the top two levels of comments. This pass collected every comment in 121 threads and searched all of them for questions; each thread's summary was drafted from a digest of it, as [Method](#method) describes.
 
 This note shows **what people said**, not what is true. Comments are claims by anonymous people. Where a thread summary repeats a claim, it is attributed, not endorsed. The [misconceptions catalog](misconceptions.md) gives corrections, with sources.
 
 ## Method
 
-- **Finding threads.** Hacker News's search (Algolia) was queried on December 15, 2026 for 28 terms, including post-quantum, ML-KEM, Kyber, ML-DSA, SPHINCS, harvest now decrypt later, X25519MLKEM768, CNSA 2.0, Q-Day, quantum-safe, Shor's algorithm, Merkle tree certificates and P-256. Stories with at least 10 comments and a related title were kept: 140. Of those, 21 were dropped as unrelated to cryptography (physics, simulators, chip foundries, and the NSA "Quantum Insert" network attack). The 12 threads from the December 14 snapshot are included, two of which have fewer than 10 comments.
-- **Reading.** For each story, the full comment tree came from the Algolia items API, and the story's points and the ranked order of its top-level comments from Hacker News's official API. **Hacker News publishes no comment scores.** "Rank" below is the order Hacker News displays top-level comments in, which reflects votes and age; reply counts count every reply beneath a comment. Neither measures accuracy.
-- **Linked articles.** 114 stories link an article; 7 are text posts. For 88, the first 900 or so words were read. One was a PDF whose text wasn't extracted, and 25 weren't retrieved (paywalls, blocked requests, dead links or pages that need JavaScript); those summaries say so and rely on the title and the discussion. An article summary covers the excerpt, not the whole article.
-- **Drafting and checking.** Each thread was reduced to a digest: the article excerpt, the top 20 top-level comments in ranked order, and the ten deeper comments with the most replies (small threads in full). OpenAI Codex drafted each section from its digest, under rules: paraphrase, attribute every claim, at most one quotation of 12 words or fewer per thread, and no usernames. Claude, which directed the research, checked every section against the source data. Every one of the 397 linked comments exists in its thread with the stated rank and reply count, and no commenter's username appears. Claude also read sections for overclaiming. No person has reviewed the summaries.
-- **Themes over time.** The counts in [How the questions changed](#how-the-questions-changed) come from 2,504 sentences ending in a question mark, matched to themes by keyword. They're approximate. A sentence can match several themes, or match without being on topic.
-- **Logged.** Every story, every cited comment and every article linked over https is recorded in the [research log](../data/research-log/README.md). Fifteen older stories link plain-http pages; those are named by domain, not linked.
+- **Finding threads.** Hacker News's search (Algolia) was queried on December 15, 2026 for 28 terms, including post-quantum, ML-KEM, Kyber, ML-DSA, SPHINCS, harvest now decrypt later, X25519MLKEM768, CNSA 2.0, Q-Day, quantum-safe, Shor's algorithm, Merkle tree certificates and P-256. Stories with at least 10 comments by the search's count, which includes deleted comments, and a related title were kept: 140. The comment counts shown below count only comments with text, so a few are under 10. Of those, 21 were dropped as unrelated to cryptography (physics, simulators, chip foundries, and the NSA "Quantum Insert" network attack). The 12 threads from the December 14 snapshot are included, two of which have fewer than 10 comments.
+- **Collecting.** For each story, the full comment tree came from the Algolia items API, and the story's points and the order of its top-level comments from Hacker News's official API, both on December 15, 2026. **Hacker News publishes no comment scores.** "Rank" below is a top-level comment's position in that order when collected; Hacker News orders comments by votes and age. Reply counts count every reply beneath a comment. Neither measures accuracy.
+- **Linked articles.** 114 stories link an article; 7 are text posts. For 88, the first 900 or so words were read. One was a PDF whose text wasn't extracted, and 25 weren't retrieved (blocked requests, paywalls, dead links, or pages that need JavaScript); those summaries say so and rely on the title and the discussion. An article summary covers the excerpt, not the whole article.
+- **Drafting.** No one read every comment. Each thread was reduced to a digest: the article excerpt, the first 20 top-level comments in ranked order, and the ten deeper comments with the most replies. The 51 threads with 25 or fewer comments went into their digests whole. OpenAI Codex drafted each section from its digest, under rules: paraphrase, attribute every claim, at most one quotation of 12 words or fewer per thread, and no usernames.
+- **Checking.** Claude, which directed the research, checked the drafts with a script when they were made: each of the 397 linked comments exists in its thread, the 298 labeled top-level have the stated rank and reply count, the 99 labeled replies have the stated reply count, no commenter's username appears, and no quotation is over 12 words. These checks aren't part of the repository's checker, which only confirms each link is logged. Claude also read sections for overclaiming, and an independent AI review (Codex) sampled them. No person has reviewed the summaries.
+- **Themes over time.** The counts in [How the questions changed](#how-the-questions-changed) come from all 2,504 sentences ending in a question mark across every collected comment, grouped by the story's date and matched to themes by keyword. They're approximate. A sentence can match several themes, or match without being on topic.
+- **Logged.** Every story, every cited comment and every article linked over https is recorded in the [research log](../data/research-log/README.md). Twelve older stories link plain-http pages; those are named by domain, not linked. Usernames of Hacker News commenters aren't recorded, but a source's own link can contain an account name, such as a social media post or a code repository.
 
-Limits: English-language, one forum whose readers lean technical; threads found by title search, so discussions buried in unrelated threads are missed; December 2026 dominates by volume (4,154 of 9,675 comments).
+Limits: English-language, one forum whose readers lean technical; threads found by title search, so discussions buried in unrelated threads are missed; December 2026 dominates by volume (3,714 of 9,675 comments in 24 threads).
 
 ## Across the threads
 
@@ -36,33 +37,33 @@ Story points as read on December 15, 2026.
 | 468 | 199 | 2023-10-03 | [Debunking NIST's calculation of the Kyber-512 security level](https://news.ycombinator.com/item?id=37756656) |
 | 446 | 127 | 2025-08-11 | [OpenSSH Post-Quantum Cryptography](https://news.ycombinator.com/item?id=44863242) |
 
-Most argued, by comments per point (stories with at least 50 points): two December threads on quantum attacks against cryptocurrencies (about 1.1 comments per point), the 2018 *Economist* piece "Quantum computers will break the encryption that protects the internet" (1.0), and the 2019 story "Don't rush quantum-proof encryption, warns NSA research director" (0.9).
+Highest comments per story point (stories with at least 50 points), which shows discussion, not necessarily disagreement: two December threads on quantum attacks against cryptocurrencies (about 1.1 comments per point), the 2018 *Economist* piece "Quantum computers will break the encryption that protects the internet" (1.0), and the 2019 story "Don't rush quantum-proof encryption, warns NSA research director" (0.9).
 
 ### How the questions changed
 
-Question sentences per theme, by period. Keyword-matched, so approximate.
+Question sentences per theme, by the story's date: before 2024, January 2024 to November 2026, and December 2026. Keyword-matched, so approximate.
 
 | Theme | Before 2024 | 2024 to Nov. 2026 | Dec. 2026 |
 |---|---:|---:|---:|
-| Is it real, hype or trustworthy (NSA, NIST, vendors) | 91 | 44 | 107 |
-| What exactly broke, and what is affected | 44 | 45 | 94 |
-| When a capable quantum computer arrives | 42 | 46 | 64 |
-| AI finding attacks | 3 | 7 | 79 |
+| Is it real, hype or trustworthy (NSA, NIST, vendors) | 91 | 51 | 100 |
+| What exactly broke, and what is affected | 44 | 52 | 87 |
+| When a capable quantum computer arrives | 42 | 50 | 60 |
+| AI finding attacks | 3 | 16 | 70 |
 | What should I do, which setting | 16 | 13 | 45 |
-| RSA and key sizes | 24 | 22 | 37 |
-| Elliptic curves, P-256, Curve25519 | 12 | 11 | 38 |
+| RSA and key sizes | 24 | 25 | 34 |
+| Elliptic curves, P-256, Curve25519 | 12 | 12 | 37 |
 | Hybrid and combining algorithms | 26 | 22 | 31 |
-| Size and performance | 30 | 31 | 32 |
-| Standards, NIST, compliance | 59 | 18 | 18 |
-| All question sentences | 793 | 668 | 1,043 |
+| Size and performance | 30 | 35 | 28 |
+| Standards, NIST, compliance | 59 | 19 | 17 |
+| All question sentences | 793 | 763 | 948 |
 
-Standards questions peaked during the NIST competition. In December 2026, questions about trust, about what broke, about AI and about what to do jumped, and so did questions about specific curves.
+Standards questions were more common before 2024 than since. December 2026, a single month, produced more questions about AI, about what to do and about specific curves than all earlier periods combined.
 
 ### Misconceptions seen most often
 
-How many thread summaries name each catalog entry among the beliefs voiced. A belief appearing in a thread doesn't mean most commenters held it; it was often disputed in the same thread.
+How many thread summaries tag each catalog entry in their questions and misconceptions. A tag can mark a question about the belief, not only the belief itself, and a belief voiced in a thread was often disputed there.
 
-| Threads | Misconception |
+| Thread summaries | Misconception |
 |---:|---|
 | 20 | MC05 · "The new algorithms are backdoored; NSA or NIST can't be trusted." |
 | 6 | MC01 · "Encryption is broken now." |
@@ -85,9 +86,9 @@ How many thread summaries name each catalog entry among the beliefs voiced. A be
 Recurring items from the thread summaries that have no catalog entry. They're candidates for the catalog and for behavior cases, each needing sourced corrections first.
 
 - **"Elliptic-curve cryptography is already quantum-resistant,"** or the problem is specific to P-256, so Ed25519, Curve25519 or bigger RSA keys are the fix. Seen in 2018 ([18141029](https://news.ycombinator.com/item?id=18141029)), 2022 ([30272059](https://news.ycombinator.com/item?id=30272059)) and December 2026 ([50770896](https://news.ycombinator.com/item?id=50770896), [50734745](https://news.ycombinator.com/item?id=50734745)). Related: why Chrome kept P-256 as the classical half of its hybrid signature ([50771154](https://news.ycombinator.com/item?id=50771154)).
-- **"Rotating or renewing keys more often protects recorded traffic"** ([42555328](https://news.ycombinator.com/item?id=42555328), [50806181](https://news.ycombinator.com/item?id=50806181)).
+- **Rotating or renewing keys more often to protect recorded traffic,** suggested in [42555328](https://news.ycombinator.com/item?id=42555328) and asked about in [50806181](https://news.ycombinator.com/item?id=50806181).
 - **"Changing key exchange means replacing my identity keys,"** and its converse, whether SSH users should replace their keys now ([30971052](https://news.ycombinator.com/item?id=30971052), [47675625](https://news.ycombinator.com/item?id=47675625)).
-- **"A post-quantum signature on the application protects the boot chain,"** while the ROM still verifies the bootloader with a classical signature ([50772972](https://news.ycombinator.com/item?id=50772972)).
+- **Does a post-quantum signature on the application protect the boot chain** when the ROM still verifies the bootloader with a classical signature? Asked in [50772972](https://news.ycombinator.com/item?id=50772972).
 - **Old bundled software:** when long-term-support distributions ship the new OpenSSH, what to do on an internet-facing Debian server meanwhile, and whether pinning versions helps ([50781297](https://news.ycombinator.com/item?id=50781297), [50770294](https://news.ycombinator.com/item?id=50770294)).
 - **Hashes and symmetric encryption:** whether Git's SHA-256 must be replaced, and whether symmetric file encryption alone is enough ([50770294](https://news.ycombinator.com/item?id=50770294), [50831784](https://news.ycombinator.com/item?id=50831784), [34917164](https://news.ycombinator.com/item?id=34917164)).
 - **"Post-quantum cryptography would protect us if P = NP"** ([40845945](https://news.ycombinator.com/item?id=40845945), [31990696](https://news.ycombinator.com/item?id=31990696)).
@@ -100,7 +101,7 @@ Recurring items from the thread summaries that have no catalog entry. They're ca
 
 Newest first, by period. Each summary was drafted by AI from the thread's digest and checked as described in [Method](#method).
 
-## December 2026 (25 threads)
+## December 2026 (24 threads)
 
 #### [Why haven't quantum computers factored 21 yet?](https://news.ycombinator.com/item?id=50833330)
 2026-12-10 · 61 points · 10 comments · [linked article](https://algassert.com/post/2500)
@@ -541,6 +542,8 @@ Newest first, by period. Each summary was drafted by AI from the thread's digest
 
 **Reception.** The highest-ranked comment drew the most replies by asking what should count as a fundamental weakness.
 
+## January 2024 to November 2026 (42 threads)
+
 #### [Initial Assessment of Anthropic's Findings on Lattice Cryptography](https://news.ycombinator.com/item?id=50707834)
 
 2026-11-30 · 815 points · 440 comments · [linked article](https://cirg.org/statements/1/)
@@ -561,8 +564,6 @@ Newest first, by period. Each summary was drafted by AI from the thread's digest
 - One commenter suggests only highly targeted people need worry about later decryption. (MC15)
 
 **Reception.** The practical meaning of the attack led both ranking and replies, with the extent of traffic collection drawing the largest deeper exchange.
-
-## 2024 to November 2026 (41 threads)
 
 #### [Post-quantum encryption adoption](https://news.ycombinator.com/item?id=50693569)
 
@@ -1033,7 +1034,7 @@ Newest first, by period. Each summary was drafted by AI from the thread's digest
 
 **Questions and misconceptions.**
 
-- Machine-checked proofs necessarily prevent errors in security estimates. (new)
+- One commenter implies that machine-checked proofs necessarily prevent errors in security estimates. (new)
 - Some commenters suspect deliberate interference by the NSA in algorithm selection. (MC05)
 
 **Reception.** The request for NIST’s response ranked first, while the longest exchange moved from proof practices to institutional trust.
@@ -1091,7 +1092,7 @@ Newest first, by period. Each summary was drafted by AI from the thread's digest
 **Questions and misconceptions.**
 
 - How many usable qubits are within reach?
-- Quantum progress makes Bitcoin’s decline inevitable. (MC32)
+- One commenter argues that quantum progress makes Bitcoin’s decline inevitable. (MC32)
 
 **Reception.** The hardware timeline drew the longest exchange.
 
@@ -1147,7 +1148,7 @@ Newest first, by period. Each summary was drafted by AI from the thread's digest
 
 **Questions and misconceptions.**
 
-- Frequent renewal would protect recorded sessions. (new)
+- One commenter suggests that frequent renewal would protect recorded sessions. (new)
 - Who controls key exchange?
 
 **Reception.** Certificate renewal drew the longest exchange.

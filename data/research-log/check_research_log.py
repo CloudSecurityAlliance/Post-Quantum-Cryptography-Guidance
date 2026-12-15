@@ -89,8 +89,11 @@ def check_record(r):
             later = {}
         used = r.get("used_in") if isinstance(r.get("used_in"), list) else []
         for note, cov in later.items():
-            if note not in used or not isinstance(cov, str) or cov not in COVERAGE[kind]:
-                errors.append(f"{rid}: later_coverage {note}: {cov!r} must name a note in used_in and a coverage for {kind}")
+            if note not in used[1:] or not isinstance(cov, str) or cov not in COVERAGE[kind]:
+                errors.append(f"{rid}: later_coverage {note}: {cov!r} must name a later note in used_in and a coverage for {kind}")
+        for note in used[1:]:
+            if note not in later:
+                errors.append(f"{rid}: later_coverage must give {note}'s coverage; coverage is the first note's")
     elif kind in OTHER:
         if r.get("access") not in ACCESS:
             errors.append(f"{rid}: sources other than forums need access, one of {sorted(ACCESS)}")
