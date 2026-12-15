@@ -49,11 +49,24 @@ class ResearchLogTest(unittest.TestCase):
         url = "https://en.example.org/wiki/Nature_(journal)"
         self.assertEqual(run(f"[n]({url}).\n", [rec(url=url)]), [])
 
+    def test_nested_parentheses_autolinks_and_sibling_repositories(self):
+        url = "https://example.org/a_(b_(c))"
+        sib = "https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance_"
+        self.assertEqual(c.links(f"[s]({url}) <{sib}>"), {url, sib})
+
+    def test_unhashable_fields_are_reported_not_raised(self):
+        errs = " ".join(run("", [rec(kind=[]), rec(rid={}, url="https://example.org/c"),
+                                 rec("f", kind="hn_comment", coverage="cited_comment", finding_access=[])]))
+        self.assertIn("unknown kind", errs)
+        self.assertIn("id must be a string", errs)
+        self.assertIn("finding_access must be an object", errs)
+
     def test_source_cited_by_name_must_be_named(self):
         r = rec(access="cited_by_name", cited_as="NIST IR 8547")
         self.assertEqual(run("See NIST IR 8547.\n", [r]), [])
         self.assertIn("doesn't name", " ".join(run("Nothing here.\n", [r])))
         self.assertIn("go together", " ".join(run("See NIST IR 8547.\n", [dict(r, access="full")])))
+        self.assertIn("distinctive", " ".join(run("See NIST IR 8547.\n", [dict(r, cited_as=" ")])))
 
     def test_bad_records_are_reported(self):
         bad = [rec("x", kind="tweet"), rec("y", url="http://x"), rec("z", published="2026-02-30"),

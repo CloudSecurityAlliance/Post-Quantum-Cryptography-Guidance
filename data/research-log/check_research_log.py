@@ -19,16 +19,37 @@ COVERAGE = {"hn_story": {"question_extraction"}, "hn_comment": {"cited_comment"}
             "reddit_thread": {"first_page_default_order"}}
 ACCESS = {"full", "summary", "search_excerpt", "as_reported", "search_excerpt_as_reported", "cited_by_name"}
 REQUIRED = ("id", "kind", "title", "url", "published", "research_date", "used_in", "findings")
-INLINE = re.compile(r"\]\((https?://(?:[^()\s]|\([^()\s]*\))+)\)")
+AUTO = re.compile(r"<(https?://[^>\s]+)>")
 URL = re.compile(r"https?://[^\s)<>\]\"'`]+")
 OWN = re.compile(r"^https://(github\.com|raw\.githubusercontent\.com)/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance(?:[/?#]|$)")
 
 
+def inline_links(text):
+    """URLs in [text](url) links, keeping nested balanced parentheses; returns (urls, text with them removed)."""
+    urls, out, i = [], [], 0
+    while True:
+        k = text.find("](http", i)
+        if k < 0:
+            out.append(text[i:])
+            return urls, "".join(out)
+        j, depth = k + 2, 1
+        while j < len(text) and depth and not text[j].isspace():
+            depth += {"(": 1, ")": -1}.get(text[j], 0)
+            j += 1
+        if depth == 0:
+            urls.append(text[k + 2:j - 1])
+            out.append(text[i:k + 1])
+        else:
+            out.append(text[i:j])
+        i = j
+
+
 def links(text):
-    """External URLs in Markdown text: inline (balanced parentheses kept), reference-style, autolinked or bare."""
-    inline = set(INLINE.findall(text))
-    rest = {u.rstrip(".,;:*_") for u in URL.findall(INLINE.sub("]", text))}
-    return {u for u in inline | rest if not OWN.match(u)}
+    """External URLs in Markdown text: inline, autolinked, reference-style or bare."""
+    inline, text = inline_links(text)
+    auto = AUTO.findall(text)
+    rest = {u.rstrip(".,;:*") for u in URL.findall(AUTO.sub(" ", text))}
+    return {u for u in set(inline) | set(auto) | rest if not OWN.match(u)}
 
 
 def valid_date(v):
@@ -42,29 +63,31 @@ def valid_date(v):
 
 
 def check_record(r):
-    rid = r.get("id", "?")
+    rid = r.get("id") if isinstance(r.get("id"), str) else repr(r.get("id"))
     errors = [f"{rid}: missing {k}" for k in REQUIRED if k not in r]
     for k in ("id", "kind", "title", "url", "outlet", "platform", "subreddit", "note", "cited_as"):
         if k in r and not isinstance(r[k], str):
             errors.append(f"{rid}: {k} must be a string")
-    kind = r.get("kind")
+    kind = r.get("kind") if isinstance(r.get("kind"), str) else None
+    fa = r.get("finding_access", {})
+    if not isinstance(fa, dict):
+        errors.append(f"{rid}: finding_access must be an object")
+        fa = {}
+    for f, a in fa.items():
+        if a not in ACCESS or f not in r.get("findings", []):
+            errors.append(f"{rid}: finding_access {f}: {a} must name one of its findings and a valid access")
     if kind in FORUM:
         if r.get("coverage") not in COVERAGE[kind]:
             errors.append(f"{rid}: {kind} needs coverage, one of {sorted(COVERAGE[kind])}")
     elif kind in OTHER:
         if r.get("access") not in ACCESS:
             errors.append(f"{rid}: sources other than forums need access, one of {sorted(ACCESS)}")
-        fa = r.get("finding_access", {})
-        if not isinstance(fa, dict):
-            errors.append(f"{rid}: finding_access must be an object")
-            fa = {}
-        for f, a in fa.items():
-            if a not in ACCESS or f not in r.get("findings", []):
-                errors.append(f"{rid}: finding_access {f}: {a} must name one of its findings and a valid access")
     else:
         errors.append(f"{rid}: unknown kind {kind!r}")
-    if (r.get("access") == "cited_by_name") != bool(r.get("cited_as")):
+    if (r.get("access") == "cited_by_name") != ("cited_as" in r):
         errors.append(f"{rid}: access cited_by_name and cited_as go together")
+    elif "cited_as" in r and not re.search(r"[A-Za-z].*\d|\d.*[A-Za-z]|\w{4,}\s+\w{4,}", str(r["cited_as"]).strip()):
+        errors.append(f"{rid}: cited_as must be a distinctive name, such as a title or document number")
     for k in ("published", "research_date", "read_on"):
         v = r.get(k)
         if v is not None and not valid_date(v):
@@ -95,7 +118,8 @@ def check(doc, root=ROOT, notes_required=NOTES):
             errors.append(f"record isn't an object: {r!r}")
             continue
         errors += check_record(r)
-        rid, url = r.get("id", "?"), r.get("url")
+        rid = r.get("id") if isinstance(r.get("id"), str) else repr(r.get("id"))
+        url = r.get("url") if isinstance(r.get("url"), str) else repr(r.get("url"))
         if rid in ids:
             errors.append(f"{rid}: duplicate id")
         ids.add(rid)
