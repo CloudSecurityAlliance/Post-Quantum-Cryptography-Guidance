@@ -40,27 +40,38 @@ def skill_path(name):
     raise ValueError("unknown skill %r" % name)
 
 
+def read_skills():
+    """Read every hashed skill file once. Returns (hash, {path: text}); send only text from this snapshot."""
+    paths = [ROOT / "SKILLS.md"] + sorted((ROOT / "skills").glob("pqc-*/SKILL.md"))
+    h, snap = hashlib.sha256(), {}
+    for p in paths:
+        data = p.read_bytes()
+        h.update(data)
+        snap[p.resolve()] = data.decode("utf-8")
+    return h.hexdigest()[:16], snap
+
+
 def skill_hash():
     """First 16 hex digits of SHA-256 over SKILLS.md then skills/pqc-*/SKILL.md (glob order)."""
-    h = hashlib.sha256()
-    h.update((ROOT / "SKILLS.md").read_bytes())
-    for p in sorted((ROOT / "skills").glob("pqc-*/SKILL.md")):
-        h.update(p.read_bytes())
-    return h.hexdigest()[:16]
+    return read_skills()[0]
 
 
-def skill_text(arm, entry):
-    """The instructions the answering model gets for an arm, or None for the baseline."""
+def skill_text(arm, entry, snapshot=None):
+    """The instructions the answering model gets for an arm, or None for the baseline.
+    With a snapshot from read_skills(), the text comes from those bytes, never a fresh read."""
+    def text(name):
+        p = skill_path(name)
+        return snapshot[p.resolve()] if snapshot is not None else p.read_text(encoding="utf-8")
     if arm == "baseline":
         return None
     if arm == "entry":
         if entry not in ENTRY_SKILLS:
             raise ValueError("entry must be one of %s" % sorted(ENTRY_SKILLS))
-        return skill_path(entry).read_text(encoding="utf-8")
+        return text(entry)
     if arm == "bundle":
         parts = ["The following skills are installed. Use each as its description says."]
         for name in BUNDLE_ORDER:
-            parts.append("\n\n===== Skill: %s =====\n\n%s" % (name, skill_path(name).read_text(encoding="utf-8")))
+            parts.append("\n\n===== Skill: %s =====\n\n%s" % (name, text(name)))
         return "".join(parts)
     raise ValueError("unknown arm: %r" % arm)
 

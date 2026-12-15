@@ -69,11 +69,13 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
     try:
         inp, grd = harness.load_case(set_name, case_id)
         turns = inp["turns"]
-        before = harness.skill_hash()
-        skill = harness.skill_text(arm, inp["entry"])      # read once: the text screened is the text sent
-        if skill is not None and not (before == harness.skill_hash() == manifest["skill_hash"]):
-            STOP.set()                                      # a mid-run edit would mix candidates under one hash
-            raise SkillsChanged("skills changed since this run started")
+        skill = None
+        if arm != "baseline":
+            got, snapshot = harness.read_skills()           # one read: the bytes hashed are the bytes sent
+            if got != manifest["skill_hash"]:
+                STOP.set()                                  # a mid-run edit would mix candidates under one hash
+                raise SkillsChanged("skills changed since this run started")
+            skill = harness.skill_text(arm, inp["entry"], snapshot)
         if harness.privacy_hits(skill or ""):
             raise RuntimeError("skill text failed the privacy screen")
         if client == "codex":
