@@ -2,8 +2,6 @@
 
 *Because cryptography is everyone's responsibility now.*
 
-**Release 0.1.0 · December 2026**, the first public release of the guidance, the AI skill and the Claude Code plugin. **Release 0.2.0 is in preparation on `main`:** a family of task skills, with working-file templates and read-only prompt scripts. It ships only after it passes [adversarial testing](docs/testing.md), which it hasn't yet.
-
 **Contents**
 
 - [Get help from the AI assistant](#get-help-from-the-ai-assistant)
