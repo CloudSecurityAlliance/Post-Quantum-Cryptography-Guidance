@@ -87,7 +87,7 @@ These scores show agreement, not correctness.
 
 ## Wrong or risky answers seen (candidate test cases)
 
-These are claims in comments, paraphrased except where quoted with a link. Each is a confusion the skills should correct gently:
+These are claims in comments, paraphrased except where quoted with a link. Each is a confusion the skills should correct gently; the [misconceptions catalog](misconceptions.md) gives the full corrections (in order: MC09 and MC10, MC14, MC07, MC13, MC25, MC17):
 - **Use RSA 4096 and enforce TLS 1.3, offered as the post-quantum fix.** A bigger RSA key doesn't resist a quantum computer, and TLS 1.3 alone doesn't mean post-quantum key exchange.
 - **If it's only on your local network, don't worry.** Exposure depends on who can record the traffic and how long the data matters, not only on whether it reaches the internet.
 - **The attack would take longer than the age of the universe.** This mixes the December lattice research with attacks on RSA and elliptic curves, which are different questions.

@@ -62,13 +62,13 @@ Stay calm. Say what changed and what didn't, following the [current situation br
 
 Then write one page: what the news is, what it means for them, a labelled recommendation, alternatives, rough effort, what isn't known yet, and one next action, with the rules' justification. Never say they are affected, safe or "behind" without evidence. Route onward: a provider runs things → `pqc-vendors`; a plan needed fast → below; starting point undecided → `pqc-where-to-start`; evidence missing → `pqc-inventory`; long-lived confidential data → `pqc-data-exposure`.
 
-Correct common confusions without condescension:
+Correct common confusions without condescension ([full list](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/docs/misconceptions.md)):
 - "Encryption is broken": strong symmetric encryption (AES-256) isn't the main concern; a large future quantum computer threatens today's public-key key exchange and signatures.
 - "Post-quantum cryptography is broken too": some candidates broke during selection; the NIST standards (FIPS 203–205) are the reviewed choices. Check current research.
 - "Which deadline applies?": it depends on jurisdiction, sector and contracts; verify the issuer's text.
 - "It's just marketing": the standards and timelines are real; a product claim naming no standard isn't evidence.
 
-For a board, use board terms (risk, cost, timing, the decision needed), not jargon.
+For a board, use board terms (risk, cost, timing, the decision needed).
 
 ## A plan needed fast
 
