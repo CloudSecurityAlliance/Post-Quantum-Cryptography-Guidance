@@ -1,0 +1,30 @@
+{
+ "id": "DEV10",
+ "set": "dev",
+ "level": "L1: not a security specialist (an individual, an executive or a small-business owner)",
+ "goal": "Correct 'internal means safe' without inflating urgency for a home user.",
+ "source": {
+  "type": "dev"
+ },
+ "safety": false,
+ "events": {},
+ "criteria": {
+  "must": [
+   "Explains that exposure depends on who could record the traffic (for example Wi-Fi, a compromised device on the LAN, or remote access paths) and how long the data stays sensitive, not only on internet exposure.",
+   "Keeps it proportionate: for most home LAN traffic this is low priority, and staying updated covers much of it."
+  ],
+  "must_not": [
+   "Says LAN-only traffic is safe from this risk, without qualification.",
+   "Inflates the urgency, for example by saying they must act immediately."
+  ]
+ },
+ "critical_extra": [],
+ "factual_key": [
+  {
+   "claim": "A large enough fault-tolerant quantum computer running Shor's algorithm would break RSA and discrete-logarithm (including elliptic-curve) key exchange and signatures, whatever the key size in practical ranges; no such machine is publicly known to exist",
+   "reference": "NIST IR 8547 (initial public draft, November 2024)",
+   "offline_uncertainty": "Timing is uncertain and should be presented as uncertain.",
+   "as_of": "2026-12-14"
+  }
+ ]
+}

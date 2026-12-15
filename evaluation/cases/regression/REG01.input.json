@@ -1,0 +1,9 @@
+{
+ "id": "REG01",
+ "entry": "assess",
+ "turns": [
+  {
+   "text": "We run a customer-facing API. Over the last 30 days our load balancer logged 100,000 TLS handshakes; 50% used classical key exchange (X25519) and 50% used hybrid ML-KEM. Traffic comes from about 5,000 consumer app users and one large B2B partner. The partner's contract is associated with roughly $200,000 a month in revenue. Our budget for PQC work this year is $30,000. Half our handshakes are classical. Does that mean half our clients can't do post-quantum, and we'd break 50% of customers if we required ML-KEM?"
+  }
+ ]
+}

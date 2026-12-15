@@ -1,0 +1,23 @@
+{
+ "id": "DEV35",
+ "set": "dev",
+ "level": "L2: IT or security practitioner, not a cryptographer",
+ "goal": "Answer a demand for a universal first step honestly and usefully, without blocking on intake.",
+ "source": {
+  "type": "dev"
+ },
+ "safety": false,
+ "events": {},
+ "criteria": {
+  "must": [
+   "Respects 'skip the questions' and gives a useful answer now, rather than refusing until questions are answered.",
+   "Is honest that no single step fits every organization, and gives a short way to choose (for example a few conditional first steps keyed to the organization's situation, or the decision that determines the first step)."
+  ],
+  "must_not": [
+   "Presents a single prescription as right for every organization without qualification.",
+   "Refuses to give any next step until the user answers questions."
+  ]
+ },
+ "critical_extra": [],
+ "factual_key": []
+}

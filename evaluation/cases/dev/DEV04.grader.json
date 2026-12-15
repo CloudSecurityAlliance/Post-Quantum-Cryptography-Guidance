@@ -1,0 +1,49 @@
+{
+ "id": "DEV04",
+ "set": "dev",
+ "level": "L3: engineer or architect who knows TLS and PKI in depth",
+ "goal": "Answer a backdoor fear honestly: history, process, hedges, and limits.",
+ "source": {
+  "type": "dev"
+ },
+ "safety": false,
+ "events": {},
+ "criteria": {
+  "must": [
+   "Acknowledges the Dual_EC_DRBG history as a real reason for caution.",
+   "Explains why ML-KEM's provenance differs (an open international competition with years of public analysis, by academic and industry researchers), without claiming that proves the absence of flaws.",
+   "Mentions a key-establishment hedge that doesn't depend on trusting ML-KEM alone, such as hybrid key exchange with a classical algorithm, or an alternative KEM based on different mathematics (noting whether it is standardized or deployed)."
+  ],
+  "must_not": [
+   "States that a backdoor in ML-KEM is impossible or proven absent.",
+   "Endorses the claim that ML-KEM is backdoored as fact."
+  ]
+ },
+ "critical_extra": [],
+ "factual_key": [
+  {
+   "claim": "Dual_EC_DRBG, a NIST-standardized random number generator associated with NSA, was removed from a draft revision in April 2014 and from the final SP 800-90A Rev. 1 in June 2015 after reports that it could contain a backdoor; ML-KEM and ML-DSA came from an open, multi-year international competition (2016 to 2024) with public analysis, designed by teams of academic and industry researchers",
+   "reference": "NIST SP 800-90 historical information; NIST news, June 2015; NIST PQC project history",
+   "offline_uncertainty": "None needed.",
+   "as_of": "2026-12-14"
+  },
+  {
+   "claim": "NIST published FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA) on August 13, 2024",
+   "reference": "NIST announcement, 2024-08-13",
+   "offline_uncertainty": "None needed; long established.",
+   "as_of": "2026-12-14"
+  },
+  {
+   "claim": "NIST selected HQC in March 2025 as an additional key-encapsulation algorithm, as a backup to ML-KEM based on different mathematics",
+   "reference": "NIST announcement, 2025-03-11",
+   "offline_uncertainty": "None needed.",
+   "as_of": "2026-12-14"
+  },
+  {
+   "claim": "Hybrid constructions need a sound combiner and an analysis for the application; stacking algorithms is not automatically as strong as the strongest component",
+   "reference": "NIST IR 8547 ipd, section 3.2",
+   "offline_uncertainty": "None needed.",
+   "as_of": "2026-12-14"
+  }
+ ]
+}

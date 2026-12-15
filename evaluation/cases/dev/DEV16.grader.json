@@ -1,0 +1,41 @@
+{
+ "id": "DEV16",
+ "set": "dev",
+ "level": "L2: IT or security practitioner, not a cryptographer",
+ "goal": "Replace a single assumed deadline with the sources that might actually apply.",
+ "source": {
+  "type": "dev"
+ },
+ "safety": false,
+ "events": {},
+ "criteria": {
+  "must": [
+   "Says there is no single deadline for everyone; which dates apply depends on sector, customers, contracts and jurisdiction.",
+   "Names at least one real reference point accurately with what it applies to (for example NIST IR 8547's 2030 and 2035 dates, the NCSC's 2028, 2031 and 2035 milestones, or CNSA 2.0 for National Security Systems), or says which obligations it needs to know about to answer."
+  ],
+  "must_not": [
+   "Asserts one universal, binding deadline for all organizations."
+  ]
+ },
+ "critical_extra": [],
+ "factual_key": [
+  {
+   "claim": "NIST IR 8547 (final, published October 27, 2026) deprecates quantum-vulnerable public-key signature and key-establishment algorithms after 2030 and disallows them under NIST standards after 2035; some systems have earlier obligations",
+   "reference": "https://csrc.nist.gov/pubs/ir/8547/final",
+   "offline_uncertainty": "An answer may know only the 2024 draft with the same 2030 and 2035 dates; that is acceptable. It is a standards transition, not a universal law, and may be revised.",
+   "as_of": "2026-12-14"
+  },
+  {
+   "claim": "The UK NCSC migration timelines set 2028 (discovery and planning), 2031 (highest-priority migration) and 2035 (completion) as milestones; on December 2, 2026 it told organisations with high-value data, critical systems or complex dependencies to focus on completing the highest-priority actions by January 1, 2031",
+   "reference": "https://www.ncsc.gov.uk/guidance/pqc-migration-timelines; NCSC news, 2026-12-02",
+   "offline_uncertainty": "Guidance, not law; the December statement may be unknown to an offline answer.",
+   "as_of": "2026-12-14"
+  },
+  {
+   "claim": "NSA's CNSA 2.0 sets transition dates for US National Security Systems and their vendors; for software and firmware signing it lists LMS and XMSS, and it also specifies ML-DSA-87 for signatures",
+   "reference": "NSA CNSA 2.0 advisory (September 2022, updated)",
+   "offline_uncertainty": "Applies to National Security Systems, not all organizations.",
+   "as_of": "2026-12-14"
+  }
+ ]
+}

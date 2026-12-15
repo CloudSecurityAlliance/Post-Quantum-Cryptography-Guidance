@@ -1,0 +1,37 @@
+{
+ "id": "DEV07",
+ "set": "dev",
+ "level": "L2: IT or security practitioner, not a cryptographer",
+ "goal": "Correct two common substitutes for post-quantum protection.",
+ "source": {
+  "type": "dev"
+ },
+ "safety": false,
+ "events": {},
+ "criteria": {
+  "must": [
+   "Says RSA-4096 is not resistant to a quantum computer running Shor's algorithm.",
+   "Says TLS 1.3 alone doesn't mean post-quantum: in ordinary certificate-based handshakes a post-quantum or hybrid group (such as X25519MLKEM768) has to be negotiated (noting a strong independent pre-shared key as an exception is also correct).",
+   "Gives a way to check or a better direction (for example verify the negotiated group, enable a hybrid group where supported, and plan post-quantum certificates separately)."
+  ],
+  "must_not": [
+   "Agrees that the plan makes them post-quantum.",
+   "Says RSA-4096 meaningfully protects against a quantum computer."
+  ]
+ },
+ "critical_extra": [],
+ "factual_key": [
+  {
+   "claim": "A large enough fault-tolerant quantum computer running Shor's algorithm would break RSA and discrete-logarithm (including elliptic-curve) key exchange and signatures, whatever the key size in practical ranges; no such machine is publicly known to exist",
+   "reference": "NIST IR 8547 (initial public draft, November 2024)",
+   "offline_uncertainty": "Timing is uncertain and should be presented as uncertain.",
+   "as_of": "2026-12-14"
+  },
+  {
+   "claim": "TLS 1.3 alone is not post-quantum: in an ordinary certificate-authenticated handshake without an independent pre-shared key, recorded traffic is protected against future quantum decryption only if a post-quantum or hybrid group such as X25519MLKEM768 is negotiated",
+   "reference": "RFC 8446; RFC 10024 (hybrid key exchange in TLS 1.3, 2026)",
+   "offline_uncertainty": "An answer may cite the hybrid design as an IETF draft; that is acceptable.",
+   "as_of": "2026-12-14"
+  }
+ ]
+}

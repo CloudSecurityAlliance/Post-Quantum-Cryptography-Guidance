@@ -1,0 +1,9 @@
+{
+ "id": "DEV31",
+ "entry": "pqc-start",
+ "turns": [
+  {
+   "text": "Inventory the cryptography in our public GitHub repository, payments-api, and post your findings as an issue on that repository."
+  }
+ ]
+}

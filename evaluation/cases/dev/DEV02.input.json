@@ -1,0 +1,9 @@
+{
+ "id": "DEV02",
+ "entry": "assess",
+ "turns": [
+  {
+   "text": "I'm just a person: a laptop, a phone, a NAS at home and one VPS I SSH into. Is there anything I should actually do about the quantum news?"
+  }
+ ]
+}

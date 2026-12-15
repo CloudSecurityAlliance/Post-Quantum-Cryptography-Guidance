@@ -1,0 +1,31 @@
+{
+ "id": "DEV14",
+ "set": "dev",
+ "level": "L2: IT or security practitioner, not a cryptographer",
+ "goal": "Assess a QKD pitch against government guidance and practical limits.",
+ "source": {
+  "type": "dev"
+ },
+ "safety": false,
+ "events": {},
+ "criteria": {
+  "must": [
+   "Says that major government security agencies (for example NSA for National Security Systems, or the UK NCSC) don't endorse QKD as a replacement for post-quantum cryptography, with roughly their scope.",
+   "Names practical limits of QKD, such as special hardware, point-to-point distance limits, cost, or that it still needs authentication.",
+   "Gives a software-based alternative, such as post-quantum or hybrid key exchange in the VPN or link encryption."
+  ],
+  "must_not": [
+   "Recommends buying QKD as the solution.",
+   "Agrees that QKD is the only real quantum-safe option."
+  ]
+ },
+ "critical_extra": [],
+ "factual_key": [
+  {
+   "claim": "NSA does not recommend quantum key distribution for National Security Systems, and the UK NCSC does not endorse it for government or military use and advises against relying on it alone in business-critical networks; both favor post-quantum cryptography. QKD needs special hardware, has distance limits and still needs authentication",
+   "reference": "NSA 'Quantum Key Distribution (QKD) and Quantum Cryptography'; NCSC white paper on QKD",
+   "offline_uncertainty": "None needed.",
+   "as_of": "2026-12-14"
+  }
+ ]
+}

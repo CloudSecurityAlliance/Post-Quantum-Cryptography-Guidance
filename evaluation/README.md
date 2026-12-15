@@ -52,6 +52,8 @@ python3 -I evaluation/grade.py --run "$EVAL_SCRATCH/pass1"
 python3 -I -m unittest discover -s evaluation -p 'test_*.py'
 ```
 
+**Sealed holdout.** Codex writes the holdout read-only; a script stores it in a private folder without displaying it, and the fixer never opens it. Run and grade it with `EVAL_CASES_ROOT=<that folder>` (it holds a `holdout/` set). It is published, after review, only after the final pass.
+
 **Spend.** Claude's `total_cost_usd` is recorded per call as an API-equivalent figure; these runs use a subscription. The runner reserves the per-call cap before each Claude call under one lock, charges an unknown cost in full, and pauses before crossing the approved boundary (the next $100 by default, or `--stop-at` once a review approves more; `--spent` carries the logged total forward). After a pause no new calls start. Codex calls are counted. Both commands exit non-zero when any job or grade needs attention.
 
 **Publication.** Raw outputs stay in `EVAL_SCRATCH`. Transcripts are published only after a review for re-identification, secrets, local details and copied wording.

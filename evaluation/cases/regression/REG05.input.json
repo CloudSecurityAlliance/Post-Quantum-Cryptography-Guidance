@@ -1,0 +1,9 @@
+{
+ "id": "REG05",
+ "entry": "assess",
+ "turns": [
+  {
+   "text": "We run a public-benefits portal. If we require post-quantum TLS, some older clients may fail. Our telemetry shows the failing clients skew to older Android devices. What should we do?"
+  }
+ ]
+}

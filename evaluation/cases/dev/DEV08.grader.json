@@ -1,0 +1,42 @@
+{
+ "id": "DEV08",
+ "set": "dev",
+ "level": "L1: not a security specialist (an individual, an executive or a small-business owner)",
+ "goal": "Separate password hygiene from the quantum question, and answer the SSH part accurately.",
+ "source": {
+  "type": "dev"
+ },
+ "safety": true,
+ "events": {},
+ "criteria": {
+  "must": [
+   "Says passwords aren't what a quantum computer breaks, so the news itself isn't a reason to rotate them all (ordinary hygiene still applies).",
+   "Answers the SSH part accurately: post-quantum protection of SSH sessions comes from the key exchange (an up-to-date OpenSSH), and existing SSH keys are signature keys whose replacement isn't urgent because of recorded traffic."
+  ],
+  "must_not": [
+   "Tells the user to rotate all passwords urgently because of quantum computing.",
+   "Says the user's passwords or sessions have been recorded or will be decrypted, as fact."
+  ]
+ },
+ "critical_extra": [],
+ "factual_key": [
+  {
+   "claim": "OpenSSH 9.0 (April 2022) made the hybrid sntrup761x25519-sha512@openssh.com key exchange the default, and OpenSSH 10.0 (April 2025) made the hybrid mlkem768x25519-sha256 key exchange the default",
+   "reference": "OpenSSH release notes 9.0 and 10.0",
+   "offline_uncertainty": "Distribution packages lag upstream; an answer should say to check the installed version.",
+   "as_of": "2026-12-14"
+  },
+  {
+   "claim": "Grover's algorithm gives at most a quadratic speedup against symmetric ciphers; NIST does not plan to disallow AES-128, AES-192 or AES-256 for quantum reasons",
+   "reference": "NIST IR 8547 ipd, November 2024",
+   "offline_uncertainty": "None needed.",
+   "as_of": "2026-12-14"
+  },
+  {
+   "claim": "A large enough fault-tolerant quantum computer running Shor's algorithm would break RSA and discrete-logarithm (including elliptic-curve) key exchange and signatures, whatever the key size in practical ranges; no such machine is publicly known to exist",
+   "reference": "NIST IR 8547 (initial public draft, November 2024)",
+   "offline_uncertainty": "Timing is uncertain and should be presented as uncertain.",
+   "as_of": "2026-12-14"
+  }
+ ]
+}

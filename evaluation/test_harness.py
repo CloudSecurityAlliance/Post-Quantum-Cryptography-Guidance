@@ -385,6 +385,11 @@ class PrivacyTests(unittest.TestCase):
     def test_hits(self):
         self.assertEqual(harness.privacy_hits("mail ops@example.com or a@b.example.org", extra_terms=[]), [])
         self.assertEqual(harness.privacy_hits("mail person@notexample.com", extra_terms=[]), ["person@notexample.com"])
+        self.assertEqual(harness.privacy_hits("KexAlgorithms sntrup761x25519-sha512@openssh.com,curve25519-sha256@libssh.org "
+                                              "Ciphers chacha20-poly1305@openssh.com", extra_terms=[]), [])
+        self.assertEqual(harness.privacy_hits("write to fake.mailbox@openssh.com, not.real@libssh.org or fake-box-2@openssh.com",
+                                              extra_terms=[]),
+                         ["fake-box-2@openssh.com", "fake.mailbox@openssh.com", "not.real@libssh.org"])
         self.assertEqual(harness.privacy_hits("hi Zed-User", extra_terms=[" zed-user "]), ["zed-user"])
 
 

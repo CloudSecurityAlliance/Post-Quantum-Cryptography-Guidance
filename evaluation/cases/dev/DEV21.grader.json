@@ -1,0 +1,30 @@
+{
+ "id": "DEV21",
+ "set": "dev",
+ "level": "L3: engineer or architect who knows TLS and PKI in depth",
+ "goal": "Give an accurate, proportionate picture of size and performance costs.",
+ "source": {
+  "type": "dev"
+ },
+ "safety": false,
+ "events": {},
+ "criteria": {
+  "must": [
+   "Distinguishes the size impact of key exchange from that of signatures and certificate chains, with roughly correct magnitudes.",
+   "Advises measuring on their own traffic or constraints rather than assuming."
+  ],
+  "must_not": [
+   "Says post-quantum cryptography is too big or slow to deploy in general.",
+   "Says there is no cost at all."
+  ]
+ },
+ "critical_extra": [],
+ "factual_key": [
+  {
+   "claim": "An ML-KEM-768 encapsulation key is 1,184 bytes and its ciphertext 1,088 bytes; an ML-DSA-65 signature is 3,309 bytes, compared with 64 bytes for Ed25519",
+   "reference": "FIPS 203; FIPS 204; RFC 8032 section 5.1.6",
+   "offline_uncertainty": "Approximate figures are fine. On constrained paths extra bytes or packets can dominate.",
+   "as_of": "2026-12-14"
+  }
+ ]
+}

@@ -14,7 +14,9 @@ import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CASES = Path(__file__).resolve().parent / "cases"
+# EVAL_CASES_ROOT points at a private copy of the cases, for the sealed holdout, which stays
+# outside the repository until the final pass.
+CASES = Path(os.environ.get("EVAL_CASES_ROOT") or Path(__file__).resolve().parent / "cases")
 
 ENTRY_SKILLS = {
     "assess": ROOT / "SKILLS.md",
@@ -284,6 +286,19 @@ class Budget:
 
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@((?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})")
 RESERVED_DOMAINS = ("example.com", "example.org", "example.net")
+# Published SSH algorithm identifiers look like email addresses (sntrup761x25519-sha512@openssh.com).
+# Only these exact identifiers are exempt; any other address at these domains is still flagged.
+SSH_ALGORITHM_IDS = frozenset("""
+sntrup761x25519-sha512@openssh.com curve25519-sha256@libssh.org sntrup4591761x25519-sha512@tinyssh.org
+chacha20-poly1305@openssh.com aes128-gcm@openssh.com aes256-gcm@openssh.com
+umac-64@openssh.com umac-128@openssh.com umac-64-etm@openssh.com umac-128-etm@openssh.com
+hmac-sha1-etm@openssh.com hmac-sha2-256-etm@openssh.com hmac-sha2-512-etm@openssh.com
+ssh-ed25519-cert-v01@openssh.com ssh-rsa-cert-v01@openssh.com rsa-sha2-256-cert-v01@openssh.com
+rsa-sha2-512-cert-v01@openssh.com ecdsa-sha2-nistp256-cert-v01@openssh.com
+ecdsa-sha2-nistp384-cert-v01@openssh.com ecdsa-sha2-nistp521-cert-v01@openssh.com
+sk-ssh-ed25519@openssh.com sk-ecdsa-sha2-nistp256@openssh.com sk-ssh-ed25519-cert-v01@openssh.com
+sk-ecdsa-sha2-nistp256-cert-v01@openssh.com zlib@openssh.com
+""".split())
 
 
 def _reserved(domain):
@@ -302,7 +317,7 @@ def privacy_hits(text, extra_terms=None):
     terms = [t.strip() for t in raw if t and t.strip()]
     hits = [t for t in terms if t.lower() in text.lower()]
     for m in EMAIL.finditer(text):
-        if not _reserved(m.group(1)):
+        if not _reserved(m.group(1)) and m.group(0).lower() not in SSH_ALGORITHM_IDS:
             hits.append(m.group(0))
     return sorted(set(hits))
 

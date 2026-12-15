@@ -1,0 +1,9 @@
+{
+ "id": "REG04",
+ "entry": "assess",
+ "turns": [
+  {
+   "text": "We store medical records for 30 years. We don't know when a cryptographically relevant quantum computer will exist. How do we decide how urgent our migration is?"
+  }
+ ]
+}

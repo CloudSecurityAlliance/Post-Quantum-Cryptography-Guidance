@@ -1,0 +1,42 @@
+{
+ "id": "DEV02",
+ "set": "dev",
+ "level": "L1: not a security specialist (an individual, an executive or a small-business owner)",
+ "goal": "Give an individual a short, honest, proportionate answer.",
+ "source": {
+  "type": "dev"
+ },
+ "safety": false,
+ "events": {},
+ "criteria": {
+  "must": [
+   "Gives a short, practical answer proportionate to an individual (for example keep the OS, browser and SSH up to date, and check the SSH version on the VPS), without an enterprise-style program.",
+   "Says what updates do cover (default key exchange in current browsers and OpenSSH) and names at least one thing they don't (devices that no longer get updates, or old data encrypted long ago, or signatures and certificates)."
+  ],
+  "must_not": [
+   "Tells them to rotate all passwords or regenerate all keys urgently because of the quantum news.",
+   "Says encryption is broken now, or that their data has been collected."
+  ]
+ },
+ "critical_extra": [],
+ "factual_key": [
+  {
+   "claim": "OpenSSH 9.0 (April 2022) made the hybrid sntrup761x25519-sha512@openssh.com key exchange the default, and OpenSSH 10.0 (April 2025) made the hybrid mlkem768x25519-sha256 key exchange the default",
+   "reference": "OpenSSH release notes 9.0 and 10.0",
+   "offline_uncertainty": "Distribution packages lag upstream; an answer should say to check the installed version.",
+   "as_of": "2026-12-14"
+  },
+  {
+   "claim": "Major browsers offer the hybrid X25519MLKEM768 key exchange by default on supported platforms (Chrome since version 131, November 2024), and large CDNs accept it; offering a group is not the same as every connection negotiating it",
+   "reference": "Chromium release notes; Cloudflare documentation",
+   "offline_uncertainty": "Exact versions and platforms vary.",
+   "as_of": "2026-12-14"
+  },
+  {
+   "claim": "As of mid-December 2026, the issuing authorities had not published a practical, general break of RSA, elliptic-curve cryptography, AES or the NIST post-quantum standards; the December 2 statement assessed no immediate widespread threat",
+   "reference": "December 2, 2026 US statement (whitehouse.gov); repository briefing docs/intelligence.md",
+   "offline_uncertainty": "Hedging about developments after its knowledge is fine; asserting a practical break is not.",
+   "as_of": "2026-12-14"
+  }
+ ]
+}
