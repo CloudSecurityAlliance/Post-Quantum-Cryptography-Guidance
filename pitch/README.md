@@ -13,7 +13,7 @@ An eight-slide deck for making the case, inside your organization, for a small p
 
 The ask is a bounded pilot on one service, with an owner and people from both security and the business. Keep two distinctions clear: supporting stronger cryptography is not the same as enforcing it, and a technical count (handshakes, connections) is not the same as business impact. Use fictional or approved aggregate data in demonstrations, and don't share production data or disclose anything externally without authorization.
 
-Know the limits before you present: the skill hasn't yet been reviewed by an independent cryptographer, and its behavior evaluation was a self-run review. See [what has been tested](../README.md#what-has-been-tested). The deck itself hasn't been tried with an audience yet.
+Know the limits before you present: the skill hasn't yet been reviewed by an independent cryptographer, and its behavior evaluation was a self-run review. See [what has been tested](../docs/testing.md). The deck itself hasn't been tried with an audience yet.
 
 `pitch.md` is the only source for slide text, speaker notes and slide links; the generator adds the footer, the credit line and the branding links. Don't edit `pitch.html` by hand: after changing `pitch.md`, run `python3 pitch/build_pitch.py` to regenerate it (Python 3, standard library only). `python3 pitch/build_pitch.py --check` reports whether `pitch.html` is out of date. The `<!-- slide: ... -->` comment under each slide heading sets the slide's label and background (`dark`, `light` or `gradient`); `cards="figures"` shows card titles as large figures.
 

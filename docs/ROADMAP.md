@@ -46,7 +46,7 @@ Prioritize high impact, common frequency, urgent timing, reusable methods, low i
 Prioritize a reviewed, useful minimum over exhaustive product or terminology coverage. Keep the canonical knowledge in GitHub.
 
 ### Phase A — First public release (0.1.0, December 2026)
-- The skill, packaged Agent Skill and Claude Code plugin; guidance, evidence, timeline data, history and graphics; contribution workflow; behavior cases and a first self-run review. Known limitations are listed in the [README](../README.md#what-has-been-tested).
+- The skill, packaged Agent Skill and Claude Code plugin; guidance, evidence, timeline data, history and graphics; contribution workflow; behavior cases and a first self-run review. Known limitations are listed in the [testing page](testing.md).
 
 ### Phase B — Validate
 - Independent technical review by cryptographers and practitioners.
