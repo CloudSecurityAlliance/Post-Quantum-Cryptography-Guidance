@@ -122,7 +122,9 @@ def probe_codex():
         said = [str(f) for f in meta.get("failures") or []]
         unknown = re.compile(r"['`]%s['`] model is not supported" % re.escape(bogus), re.I)
         named = any(unknown.search(f) for f in said)
-        refused = not meta["ok"] and meta.get("exit") not in (0, None) and not text.strip() and named
+        counts = meta.get("event_counts") or {}
+        refused = not meta["ok"] and meta.get("exit") not in (0, None) and not text.strip() and named and \
+            counts.get("turn.failed") and not counts.get("turn.completed")   # the turn failed; nothing answered
         result("codex control: an unknown pinned model is refused by name with no answer, so pinning is honored",
                refused, "" if named else "INCONCLUSIVE: failed for another reason")
 
