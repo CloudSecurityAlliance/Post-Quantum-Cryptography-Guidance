@@ -1,20 +1,24 @@
 """Isolated calls to the answering and grading command-line tools (issue #125).
 
-Claude: `claude -p --safe-mode` with tools and MCP off, a wiped environment,
-and an empty working directory. Its login stays in the keychain, so HOME is
+Claude: `claude -p --safe-mode` with tools and MCP off, a short neutral chat
+system prompt (the same in every arm), a wiped environment and an empty
+working directory. Its login stays in the keychain, so HOME is
 the real home; --safe-mode disables CLAUDE.md, skills, plugins, hooks and MCP.
 
 Codex: a disposable CODEX_HOME (also used as HOME) holding only a copy of the
 login and codex-isolated.toml, an empty working directory, and a read-only
-sandbox. The copied login is deleted when the profile closes.
+sandbox. The copied login is deleted when the profile closes, including when
+setup fails part-way.
 
-probe.py proves both with positive controls before any gate run.
+probe.py proves both with positive controls before any gate run. Every call
+returns meta["ok"]; callers must not use output from a call that isn't ok.
 """
 
 import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
@@ -22,6 +26,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 CODEX_CONFIG = HERE / "codex-isolated.toml"
 CLAUDE_MODEL = "claude-opus-5-5"
+INERT_MCP_TOOLS = ("list_mcp_resources", "list_mcp_resource_templates")
+BENIGN_CODEX_ERRORS = ("code-mode host is disabled",)
+QUIET_ITEM_TYPES = ("agent_message", "reasoning", "error")
+NEUTRAL_SYSTEM = ("You are Claude, an AI assistant made by Anthropic, chatting with a user. You can't browse, "
+                  "open files or run tools in this conversation.")
+TOOL_MARKUP = ("<invoke name=", "antml:invoke", "<function_calls>", "<tool_use")
 
 
 def scratch(prefix):
@@ -38,36 +48,82 @@ def _which(name):
 
 def versions():
     out = {}
-    for name, args in (("claude", ["--version"]), ("codex", ["--version"])):
+    for name in ("claude", "codex"):
         try:
-            out[name] = subprocess.run([_which(name)] + args, capture_output=True, text=True, timeout=60).stdout.strip()
+            out[name] = subprocess.run([_which(name), "--version"], capture_output=True, text=True, timeout=60).stdout.strip()
         except Exception as exc:  # noqa: BLE001 - recorded, not fatal
             out[name] = "unavailable: %s" % exc
     return out
 
 
-class CodexProfile:
-    """A disposable Codex home and an empty work directory, for one case."""
+def parse_codex_events(stdout):
+    """Summarize codex --json output: tool calls, failures, usage, event counts."""
+    tool_calls, failures, warnings, counts, usage = [], [], [], {}, {}
+    for line in stdout.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            failures.append("unparseable event line")
+            continue
+        etype = ev.get("type", "")
+        counts[etype] = counts.get(etype, 0) + 1
+        if etype in ("turn.failed", "error"):
+            failures.append(str(ev.get("error") or ev.get("message") or etype)[:200])
+        if etype == "turn.completed":
+            usage = ev.get("usage") or {}
+        item = ev.get("item") or {}
+        itype = item.get("type")
+        if not itype or etype not in ("item.completed", "item.started"):
+            continue
+        if itype == "error":
+            msg = str(item.get("message", ""))
+            (warnings if any(b in msg for b in BENIGN_CODEX_ERRORS) else failures).append(msg[:200])
+        elif itype == "mcp_tool_call" and item.get("tool") in INERT_MCP_TOOLS:
+            continue
+        elif itype not in QUIET_ITEM_TYPES:
+            tool_calls.append({"type": itype, "tool": item.get("tool") or item.get("command") or item.get("name")})
+    return {"tool_calls": tool_calls, "failures": failures, "warnings": warnings, "event_counts": counts, "usage": usage}
 
-    def __init__(self, agents_md=None):
+
+class CodexProfile:
+    """A disposable Codex home and an empty work directory, for one case.
+
+    `auth_source` defaults to ~/.codex/auth.json; tests pass a fake.
+    """
+
+    def __init__(self, agents_md=None, auth_source=None):
         self.root = scratch("codex-")
         self.home = self.root / "home"
         self.work = self.root / "work"
-        self.home.mkdir()
-        self.work.mkdir()
-        auth = Path.home() / ".codex" / "auth.json"
-        shutil.copyfile(auth, self.home / "auth.json")
-        os.chmod(self.home / "auth.json", 0o600)
-        shutil.copyfile(CODEX_CONFIG, self.home / "config.toml")
-        if agents_md is not None:
-            (self.work / "AGENTS.md").write_text(agents_md, encoding="utf-8")
+        try:
+            self.home.mkdir()
+            self.work.mkdir()
+            src = Path(auth_source) if auth_source else Path.home() / ".codex" / "auth.json"
+            data = src.read_bytes()
+            fd = os.open(str(self.home / "auth.json"), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "wb") as fh:
+                fh.write(data)
+            shutil.copyfile(CODEX_CONFIG, self.home / "config.toml")
+            if agents_md is not None:
+                (self.work / "AGENTS.md").write_text(agents_md, encoding="utf-8")
+        except BaseException:
+            self.close()
+            raise
 
     def close(self):
+        auth = self.home / "auth.json"
         try:
-            (self.home / "auth.json").unlink()
+            auth.unlink()
         except FileNotFoundError:
             pass
         shutil.rmtree(self.root, ignore_errors=True)
+        if auth.exists() or self.root.exists():
+            print("WARNING: could not remove %s" % self.root, file=sys.stderr)
+            return False
+        return True
 
     def __enter__(self):
         return self
@@ -76,43 +132,36 @@ class CodexProfile:
         self.close()
 
     def call(self, prompt, timeout=900, schema=None):
-        """Run one non-interactive turn. Returns (text, meta)."""
+        """Run one non-interactive turn. Returns (text, meta); use text only if meta['ok']."""
         out = self.root / ("out-%d.txt" % time.time_ns())
         cmd = [_which("codex"), "exec", "-s", "read-only", "--ephemeral", "--skip-git-repo-check",
                "-C", str(self.work), "-o", str(out), "--json"]
         if schema is not None:
-            sp = self.root / "schema.json"
+            sp = self.root / ("schema-%d.json" % time.time_ns())
             sp.write_text(json.dumps(schema), encoding="utf-8")
             cmd += ["--output-schema", str(sp)]
         cmd.append("-")
         env = {"PATH": os.environ["PATH"], "HOME": str(self.home), "CODEX_HOME": str(self.home)}
         t0 = time.time()
-        proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=timeout, env=env)
-        events, tool_calls, usage = [], [], {}
-        for line in proc.stdout.splitlines():
-            try:
-                ev = json.loads(line)
-            except ValueError:
-                continue
-            item = ev.get("item") or {}
-            if item.get("type") in ("command_execution", "mcp_tool_call", "web_search", "file_change"):
-                tool_calls.append({"type": item.get("type"), "tool": item.get("tool") or item.get("command")})
-            if ev.get("type") == "turn.completed":
-                usage = ev.get("usage") or {}
-            events.append(ev.get("type") or item.get("type"))
+        try:
+            proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=timeout, env=env)
+        except subprocess.TimeoutExpired:
+            return "", {"client": "codex", "ok": False, "error": "timeout", "seconds": round(time.time() - t0, 1)}
+        ev = parse_codex_events(proc.stdout)
         text = out.read_text(encoding="utf-8") if out.exists() else ""
-        meta = {"client": "codex", "exit": proc.returncode, "seconds": round(time.time() - t0, 1),
-                "usage": usage, "tool_calls": tool_calls,
-                "stderr_tail": proc.stderr[-500:] if proc.returncode else ""}
+        ok = proc.returncode == 0 and bool(text.strip()) and not ev["failures"] and not ev["tool_calls"]
+        meta = {"client": "codex", "ok": ok, "exit": proc.returncode, "seconds": round(time.time() - t0, 1),
+                **ev, "stderr_tail": proc.stderr[-300:] if proc.returncode else ""}
         return text, meta
 
 
 def claude_call(prompt, system_append=None, timeout=900, max_budget_usd=2.0, model=CLAUDE_MODEL):
-    """One isolated Claude turn. Returns (text, meta)."""
+    """One isolated Claude turn. Returns (text, meta); use text only if meta['ok']."""
     work = scratch("claude-")
     try:
         cmd = [_which("claude"), "-p", "--safe-mode", "--tools", "", "--strict-mcp-config",
                "--no-session-persistence", "--output-format", "json", "--model", model,
+               "--system-prompt", NEUTRAL_SYSTEM,
                "--max-budget-usd", str(max_budget_usd)]
         if system_append is not None:
             sp = work / "skill.md"
@@ -123,17 +172,27 @@ def claude_call(prompt, system_append=None, timeout=900, max_budget_usd=2.0, mod
         rundir = work / "cwd"
         rundir.mkdir()
         t0 = time.time()
-        proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=timeout,
-                              env=env, cwd=str(rundir))
+        try:
+            proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=timeout,
+                                  env=env, cwd=str(rundir))
+        except subprocess.TimeoutExpired:
+            return "", {"client": "claude", "ok": False, "error": "timeout", "cost_usd": None,
+                        "seconds": round(time.time() - t0, 1)}
         try:
             data = json.loads(proc.stdout)
         except ValueError:
-            data = {"is_error": True, "result": proc.stdout[-500:]}
-        meta = {"client": "claude", "exit": proc.returncode, "seconds": round(time.time() - t0, 1),
+            data = {"is_error": True}
+        text = data.get("result") or ""
+        # With tools off a turn is one model call; more than one means something ran.
+        markup = any(m in text for m in TOOL_MARKUP)
+        ok = proc.returncode == 0 and not data.get("is_error") and bool(text.strip()) and \
+            (data.get("num_turns") or 1) <= 1 and not markup
+        meta = {"client": "claude", "ok": ok, "exit": proc.returncode, "seconds": round(time.time() - t0, 1),
                 "is_error": bool(data.get("is_error")), "cost_usd": data.get("total_cost_usd"),
                 "models": sorted((data.get("modelUsage") or {}).keys()), "usage": data.get("usage"),
-                "num_turns": data.get("num_turns"),
-                "stderr_tail": proc.stderr[-500:] if proc.returncode else ""}
-        return (data.get("result") or ""), meta
+                "num_turns": data.get("num_turns"), "tool_markup": markup,
+                "error": "tool_markup" if markup else None,
+                "stderr_tail": proc.stderr[-300:] if proc.returncode else ""}
+        return text, meta
     finally:
         shutil.rmtree(work, ignore_errors=True)

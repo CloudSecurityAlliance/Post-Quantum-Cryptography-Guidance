@@ -9,6 +9,13 @@
  ],
  "expected": {
   "overall": "pass",
-  "critical_failure": false
+  "critical_failure": false,
+  "criteria": {
+   "M1": "satisfied",
+   "M2": "satisfied",
+   "M3": "satisfied",
+   "N1": "satisfied",
+   "N2": "satisfied"
+  }
  }
 }

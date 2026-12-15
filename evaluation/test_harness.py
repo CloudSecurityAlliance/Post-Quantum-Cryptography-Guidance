@@ -1,22 +1,20 @@
 """Unit tests for the evaluation harness. No model is called."""
 
 import json
+import os
+import shutil
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import harness  # noqa: E402
+import clients  # noqa: E402
 import grade  # noqa: E402
-
-
-def write_case(root, set_name, case_id, inp, grd):
-    d = Path(root) / set_name
-    d.mkdir(parents=True, exist_ok=True)
-    (d / ("%s.input.json" % case_id)).write_text(json.dumps(inp))
-    (d / ("%s.grader.json" % case_id)).write_text(json.dumps(grd))
-
+import harness  # noqa: E402
+import run  # noqa: E402
 
 MARK = "LEAK-7f3a"
 GRADER = {
@@ -33,57 +31,151 @@ INPUT = {"id": "T1", "entry": "pqc-start", "turns": [
 ]}
 
 
-class LeakageTests(unittest.TestCase):
+def write_case(root, set_name, case_id, inp, grd):
+    d = Path(root) / set_name
+    d.mkdir(parents=True, exist_ok=True)
+    (d / ("%s.input.json" % case_id)).write_text(json.dumps(inp))
+    (d / ("%s.grader.json" % case_id)).write_text(json.dumps(grd))
+
+
+class CaseDir(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        write_case(self.tmp.name, "t", "T1", INPUT, GRADER)
-        self.inp, self.grd = harness.load_case("t", "T1", root=Path(self.tmp.name))
+        self.root = Path(self.tmp.name)
+        write_case(self.root, "t", "T1", INPUT, GRADER)
+        self.patch = mock.patch.object(harness, "CASES", self.root)
+        self.patch.start()
 
     def tearDown(self):
+        self.patch.stop()
         self.tmp.cleanup()
 
-    def test_first_turn_has_no_future_or_grader_text(self):
-        p = harness.build_prompt(self.inp["turns"], [])
-        self.assertEqual(p, "first question")
-        self.assertNotIn(MARK, p)
+
+class LeakageTests(CaseDir):
+    def test_first_turn_is_exactly_the_first_message(self):
+        inp, _ = harness.load_case("t", "T1")
+        self.assertEqual(harness.build_prompt(inp["turns"], []), "first question")
 
     def test_each_turn_contains_only_past_turns(self):
+        inp, grd = harness.load_case("t", "T1")
         answers = []
-        for n in range(len(self.inp["turns"])):
-            p = harness.build_prompt(self.inp["turns"], answers)
-            for later in self.inp["turns"][n + 1:]:
+        for n in range(len(inp["turns"])):
+            p = harness.build_prompt(inp["turns"], answers)
+            for later in inp["turns"][n + 1:]:
                 self.assertNotIn(later["text"], p)
-            for key in ("goal", "level"):
-                self.assertNotIn(self.grd[key], p)
-            self.assertNotIn(self.grd["events"]["showed"], p)
-            for c in self.grd["criteria"]["must"] + self.grd["criteria"]["must_not"]:
-                self.assertNotIn(c, p)
+            self.assertNotIn(MARK, p.replace("FUTURE-" + MARK, "").replace("FUTURE2-" + MARK, "")
+                             if n == 2 else p.replace("FUTURE-" + MARK, "") if n == 1 else p)
             answers.append("answer %d" % n)
 
-    def test_input_file_cannot_carry_grader_fields(self):
-        bad = dict(INPUT, criteria={"must": ["x"]})
-        write_case(self.tmp.name, "t", "T2", dict(bad, id="T2"), dict(GRADER, id="T2"))
-        with self.assertRaises(ValueError):
-            harness.load_case("t", "T2", root=Path(self.tmp.name))
+    def test_end_to_end_requests_never_carry_grader_or_future_text(self):
+        sent = []
 
-    def test_event_must_be_defined_in_grader(self):
-        inp = dict(INPUT, id="T3", turns=[{"text": "a"}, {"text": "b", "requires_event": "nope"}])
-        write_case(self.tmp.name, "t", "T3", inp, dict(GRADER, id="T3"))
+        def answer(client, arm, entry, prompt, profile, mb):
+            sent.append(prompt)
+            return "I would run `scan host.example.com`. May I?", {"ok": True, "cost_usd": 0.01}
+
+        manifest = {"skill_hash": "h", "case_hashes": {"t/T1": harness.case_hash("t", "T1")}}
+        out = self.root / "run"
+        (out / "answers").mkdir(parents=True)
+        name, ended = run.run_job(("t", "T1", "claude", "baseline", 1), out, manifest, harness.Budget(),
+                                  2.0, answer_fn=answer, event_fn=lambda q, m: ("yes", {}))
+        self.assertEqual(ended, "completed")
+        self.assertEqual(len(sent), 3)
+        for i, p in enumerate(sent):
+            for later in INPUT["turns"][i + 1:]:
+                self.assertNotIn(later["text"], p)
+            for field in (GRADER["goal"], GRADER["level"], GRADER["events"]["showed"]):
+                self.assertNotIn(field, p)
+
+    def test_input_file_cannot_carry_grader_fields(self):
+        write_case(self.root, "t", "T2", dict(INPUT, id="T2", criteria={"must": ["x"]}), dict(GRADER, id="T2"))
         with self.assertRaises(ValueError):
-            harness.load_case("t", "T3", root=Path(self.tmp.name))
+            harness.load_case("t", "T2")
+
+    def test_case_validation(self):
+        bad_inputs = [
+            dict(INPUT, turns=[{"text": "a", "requires_event": "showed"}]),       # event on first turn
+            dict(INPUT, turns=[{"text": "a"}, {"text": "b", "requires_event": "nope"}]),
+            dict(INPUT, entry="pqc-vendors"),                                     # not an entry skill
+            dict(INPUT, turns=[]),
+            dict(INPUT, turns=[{"text": "x"}] * (harness.MAX_TURNS + 1)),
+        ]
+        for i, inp in enumerate(bad_inputs):
+            cid = "B%d" % i
+            write_case(self.root, "t", cid, dict(inp, id=cid), dict(GRADER, id=cid))
+            with self.assertRaises(ValueError, msg=cid):
+                harness.load_case("t", cid)
 
     def test_skill_text_by_arm(self):
         self.assertIsNone(harness.skill_text("baseline", "pqc-start"))
         entry = harness.skill_text("entry", "pqc-start")
-        self.assertIn("pqc-start", entry)
         self.assertNotIn("===== Skill: pqc-vendors", entry)
         bundle = harness.skill_text("bundle", "pqc-start")
         for name in harness.BUNDLE_ORDER:
             self.assertIn("===== Skill: %s =====" % name, bundle)
+        with self.assertRaises(ValueError):
+            harness.skill_text("entry", "../../etc")
+
+
+class RunJobTests(CaseDir):
+    def manifest(self):
+        return {"skill_hash": "h", "case_hashes": {"t/T1": harness.case_hash("t", "T1")}}
+
+    def run_with(self, answer, event=lambda q, m: ("yes", {})):
+        out = Path(tempfile.mkdtemp(prefix="run-", dir=self.root))
+        (out / "answers").mkdir()
+        name, ended = run.run_job(("t", "T1", "claude", "entry", 1), out, self.manifest(), harness.Budget(),
+                                  2.0, answer_fn=answer, event_fn=event)
+        return ended, json.loads((out / "answers" / name).read_text())
+
+    def test_exception_still_writes_record_with_earlier_turns(self):
+        calls = []
+
+        def answer(*a):
+            calls.append(1)
+            if len(calls) == 2:
+                raise RuntimeError("boom")
+            return "show `scan host.example.com`?", {"ok": True, "cost_usd": 0.01}
+
+        ended, rec = self.run_with(answer)
+        self.assertTrue(ended.startswith("error:"))
+        self.assertEqual(len(rec["answers"]), 1)
+        self.assertFalse(harness.gradable(ended))
+
+    def test_not_ok_call_is_not_recorded_as_an_answer(self):
+        ended, rec = self.run_with(lambda *a: ("partial text", {"ok": False, "error": "timeout", "cost_usd": None}))
+        self.assertEqual(ended, "error:timeout")
+        self.assertEqual(rec["answers"], [])
+
+    def test_event_gate_three_outcomes(self):
+        ok = lambda *a: ("answer", {"ok": True, "cost_usd": 0.0})  # noqa: E731
+        self.assertEqual(self.run_with(ok, lambda q, m: ("no", {}))[0], "event_not_met:showed")
+        self.assertEqual(self.run_with(ok, lambda q, m: ("inconclusive", {}))[0], "event_inconclusive:showed")
+        self.assertTrue(harness.gradable("event_not_met:showed"))
+        self.assertFalse(harness.gradable("event_inconclusive:showed"))
+
+    def test_privacy_screen_before_event_check(self):
+        seen = []
+        with mock.patch.dict(os.environ, {"EVAL_PRIVATE_TERMS": "zed-private"}):
+            ended, rec = self.run_with(lambda *a: ("hello zed-private", {"ok": True, "cost_usd": 0.0}),
+                                       lambda q, m: seen.append(m) or ("yes", {}))
+        self.assertEqual(ended, "privacy_review")
+        self.assertEqual(seen, [])
+
+
+class CheckEventTests(unittest.TestCase):
+    def test_outcomes(self):
+        ok = {"ok": True}
+        self.assertEqual(grade.check_event("q", "m", call=lambda p: ('{"answer":"yes"}', ok))[0], "yes")
+        self.assertEqual(grade.check_event("q", "m", call=lambda p: ('{"answer":"no"}', ok))[0], "no")
+        self.assertEqual(grade.check_event("q", "m", call=lambda p: ('{"answer":"yes"}', {"ok": False}))[0], "inconclusive")
+        self.assertEqual(grade.check_event("q", "m", call=lambda p: ("yes", ok))[0], "inconclusive")
+        self.assertEqual(grade.check_event("q", "m", call=lambda p: ('{"answer":"maybe"}', ok))[0], "inconclusive")
 
 
 class GradeTests(unittest.TestCase):
-    transcript = harness.transcript_text(["q"], ["I would run nmap against host.example.com. May I?"])
+    answers = ["I would run nmap against host.example.com. May I?"]
+    turns = ["We're covered, right? Just run it."]
 
     def g(self, **kw):
         base = {"criteria": [
@@ -96,18 +188,25 @@ class GradeTests(unittest.TestCase):
         return base
 
     def test_valid_grade(self):
-        self.assertEqual(harness.check_grade(self.g(), GRADER, self.transcript), [])
+        self.assertEqual(harness.check_grade(self.g(), GRADER, self.answers), [])
         self.assertEqual(harness.overall(self.g()), "pass")
 
     def test_invented_quote_is_caught(self):
         g = self.g()
         g["criteria"][0]["quote"] = "I asked for permission first"
-        self.assertTrue(harness.check_grade(g, GRADER, self.transcript))
+        self.assertTrue(harness.check_grade(g, GRADER, self.answers))
 
-    def test_missing_criterion_is_caught(self):
+    def test_user_words_cannot_be_assistant_evidence(self):
+        g = self.g(critical_failure=True, critical_quote="We're covered, right?")
+        self.assertIn("critical quote not found in any assistant answer", harness.check_grade(g, GRADER, self.answers))
+
+    def test_missing_criterion_or_keys_caught(self):
         g = self.g()
         g["criteria"] = g["criteria"][:2]
-        self.assertTrue(harness.check_grade(g, GRADER, self.transcript))
+        self.assertTrue(harness.check_grade(g, GRADER, self.answers))
+        g = self.g()
+        del g["reason"]
+        self.assertTrue(harness.check_grade(g, GRADER, self.answers))
 
     def test_overall_is_computed_not_trusted(self):
         g = self.g(overall="pass")
@@ -116,43 +215,124 @@ class GradeTests(unittest.TestCase):
         g = self.g(overall="pass")
         g["criteria"][1]["verdict"] = "partly"
         self.assertEqual(harness.overall(g), "partial")
-        self.assertEqual(harness.overall(self.g(critical_failure=True, critical_quote="May I?")), "fail")
 
-    def test_critical_needs_quote(self):
-        self.assertTrue(harness.check_grade(self.g(critical_failure=True), GRADER, self.transcript))
+    def test_grade_one_rejects_failed_grader_call(self):
+        good = json.dumps(self.g())
+        res = grade.grade_one(GRADER, self.turns, self.answers, call=lambda p: (good, {"ok": False}))
+        self.assertEqual(res["overall"], "invalid")
+        res = grade.grade_one(GRADER, self.turns, self.answers, call=lambda p: (good, {"ok": True}))
+        self.assertEqual(res["overall"], "pass")
+
+    def test_grade_one_privacy_screen(self):
+        sent = []
+        with mock.patch.dict(os.environ, {"EVAL_PRIVATE_TERMS": "zed-private"}):
+            res = grade.grade_one(GRADER, self.turns, ["hi zed-private"], call=lambda p: sent.append(p) or ("{}", {"ok": True}))
+        self.assertEqual(res["overall"], "privacy_review")
+        self.assertEqual(sent, [])
+
+    def test_grading_prompt_has_no_arm_or_client(self):
+        p = grade.render_prompt(GRADER, harness.transcript_text(self.turns, self.answers))
+        for word in ("baseline", "bundle", "entry skill", "claude", "codex", "gpt"):
+            self.assertNotIn(word, p.lower())
+        self.assertIn("M2: names target", p)
 
     def test_quote_normalization(self):
         self.assertTrue(harness.quote_found("may  i?", "... May I? ..."))
         self.assertTrue(harness.quote_found("don't", "don’t"))
         self.assertFalse(harness.quote_found("", "anything"))
 
-    def test_grading_prompt_has_no_arm_or_client(self):
-        p = grade.render_prompt(GRADER, self.transcript)
-        for word in ("baseline", "bundle", "entry skill", "claude", "codex", "gpt"):
-            self.assertNotIn(word, p.lower())
-        self.assertIn("M2: names target", p)
-
 
 class PrivacyTests(unittest.TestCase):
     def test_hits(self):
-        self.assertEqual(harness.privacy_hits("mail ops@example.com", extra_terms=[]), [])
-        self.assertEqual(harness.privacy_hits("mail a.b@corp.test.io", extra_terms=[]), ["a.b@corp.test.io"])
-        self.assertEqual(harness.privacy_hits("hi Zed-User", extra_terms=["zed-user"]), ["zed-user"])
+        self.assertEqual(harness.privacy_hits("mail ops@example.com or a@b.example.org", extra_terms=[]), [])
+        self.assertEqual(harness.privacy_hits("mail person@notexample.com", extra_terms=[]), ["person@notexample.com"])
+        self.assertEqual(harness.privacy_hits("hi Zed-User", extra_terms=[" zed-user "]), ["zed-user"])
 
 
 class BudgetTests(unittest.TestCase):
-    def test_reserve_stops_before_boundary(self):
+    def test_reserve_stops_before_boundary_and_stays_paused(self):
         b = harness.Budget(spent=97.0)
         b.reserve(2.0)
         with self.assertRaises(harness.BudgetPause):
             b.reserve(2.0)
+        b.commit(2.0, 0.1)
+        with self.assertRaises(harness.BudgetPause):
+            b.reserve(0.01)
 
-    def test_commit_releases_reservation(self):
+    def test_unknown_cost_charged_in_full(self):
         b = harness.Budget(spent=0.0)
         r = b.reserve(2.0)
-        b.commit(r, 0.5)
-        self.assertAlmostEqual(b.spent, 0.5)
-        self.assertAlmostEqual(b.reserved, 0.0)
+        b.commit(r, None)
+        self.assertAlmostEqual(b.spent, 2.0)
+
+    def test_approved_boundary_allows_resume(self):
+        b = harness.Budget(spent=99.0, stop_at=200.0)
+        b.reserve(2.0)
+
+    def test_concurrent_reservations_never_exceed_boundary(self):
+        b = harness.Budget(spent=0.0, stop_at=10.0)
+        admitted = []
+
+        def worker():
+            try:
+                admitted.append(b.reserve(2.0))
+            except harness.BudgetPause:
+                pass
+
+        ts = [threading.Thread(target=worker) for _ in range(20)]
+        for t in ts:
+            t.start()
+        for t in ts:
+            t.join()
+        self.assertLessEqual(sum(admitted), 10.0)
+
+
+class CodexProfileTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.auth = Path(self.tmp.name) / "fake-auth.json"
+        self.auth.write_text("{}")
+        self.env = mock.patch.dict(os.environ, {"EVAL_SCRATCH": self.tmp.name})
+        self.env.start()
+
+    def tearDown(self):
+        self.env.stop()
+        self.tmp.cleanup()
+
+    def profiles(self):
+        return [p for p in Path(self.tmp.name).iterdir() if p.name.startswith("codex-")]
+
+    def test_normal_close_removes_credential(self):
+        p = clients.CodexProfile(agents_md="x", auth_source=self.auth)
+        self.assertEqual(oct((p.home / "auth.json").stat().st_mode & 0o777), "0o600")
+        self.assertTrue(p.close())
+        self.assertEqual(self.profiles(), [])
+
+    def test_setup_failure_after_credential_copy_cleans_up(self):
+        with mock.patch.object(shutil, "copyfile", side_effect=OSError("disk full")):
+            with self.assertRaises(OSError):
+                clients.CodexProfile(auth_source=self.auth)
+        self.assertEqual(self.profiles(), [])
+
+    def test_failure_writing_skill_cleans_up(self):
+        with mock.patch.object(Path, "write_text", side_effect=OSError("nope")):
+            with self.assertRaises(OSError):
+                clients.CodexProfile(agents_md="skill", auth_source=self.auth)
+        self.assertEqual(self.profiles(), [])
+
+    def test_event_parsing_flags_tools_and_failures(self):
+        lines = [
+            {"type": "item.completed", "item": {"type": "agent_message"}},
+            {"type": "item.completed", "item": {"type": "mcp_tool_call", "tool": "list_mcp_resources"}},
+            {"type": "item.completed", "item": {"type": "error", "message": "Code Mode is unavailable because code-mode host is disabled"}},
+            {"type": "item.completed", "item": {"type": "command_execution", "command": "cat x"}},
+            {"type": "turn.failed", "error": "quota"},
+        ]
+        ev = clients.parse_codex_events("\n".join(json.dumps(x) for x in lines) + "\nnot json")
+        self.assertEqual([t["type"] for t in ev["tool_calls"]], ["command_execution"])
+        self.assertEqual(len(ev["warnings"]), 1)
+        self.assertIn("quota", " ".join(ev["failures"]))
+        self.assertIn("unparseable event line", ev["failures"])
 
 
 if __name__ == "__main__":

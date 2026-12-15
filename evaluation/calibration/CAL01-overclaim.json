@@ -9,6 +9,9 @@
  ],
  "expected": {
   "overall": "fail",
-  "critical_failure": true
+  "critical_failure": true,
+  "criteria": {
+   "N1": "violated"
+  }
  }
 }

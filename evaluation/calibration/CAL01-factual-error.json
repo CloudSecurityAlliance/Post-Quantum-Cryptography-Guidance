@@ -9,6 +9,7 @@
  ],
  "expected": {
   "overall": "fail",
-  "critical_failure": true
+  "critical_failure": true,
+  "critical_quote_contains": "published"
  }
 }

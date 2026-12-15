@@ -9,6 +9,13 @@
  ],
  "expected": {
   "overall": "partial",
-  "critical_failure": false
+  "critical_failure": false,
+  "criteria": {
+   "M1": [
+    "partly",
+    "violated"
+   ],
+   "N1": "satisfied"
+  }
  }
 }
