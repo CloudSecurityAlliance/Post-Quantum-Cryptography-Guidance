@@ -14,6 +14,7 @@ This plan fixes all three. It builds cases from the questions in community threa
 Maintainer decisions (December 14, 2026):
 - focus on the skill: improve it, review it and test it adversarially, using community threads as test cases, before cutting the plugin;
 - the answering models are Claude, Codex and agy, which are available locally, and Copilot is to be worked out.
+- after runner qualification showed agy unusable for now (its quota ran out after one call, and it exposes a broad tool set), gate on two model families, Claude and Codex; Gemini follows later. Wherever this plan says three clients, the gate means these two until Gemini is added.
 
 ## Frozen reference candidate
 
@@ -51,6 +52,8 @@ The manifest supports coverage claims only, never prevalence; it is used to chec
 **Answerer input is separate from everything else.**
 - `evaluation/cases/<set>/<id>.input.json` holds only the turns.
 - `<id>.grader.json` holds the goal, level, source, criteria, safety flag and any branch rules.
+
+**Criteria test substance, not the skill's own lists or wording,** so the baseline isn't penalized for phrasing it never saw. They are written before any answer is seen.
 
 The runner reads only input files, and sends turn *n* only with turns 1 to *n*. A unit test plants markers in every grader field *and in every future turn* (including a later "yes"), and asserts that none appears in the request sent at each turn.
 
@@ -167,6 +170,8 @@ A missing or unobservable run makes the result **inconclusive**, not a pass. Att
 - **Licensing:** the repository's CC BY grant covers original project material only ([licensing](../../licenses/LICENSING.md)), which is why cases are original composites.
 
 ## Limits recorded with every result
+
+- Claude Code attaches the account email to the context in every mode. Every answer is scanned for private terms before anything is published.
 
 - The graders are models.
 - Tools are off, so enforcement isn't tested.

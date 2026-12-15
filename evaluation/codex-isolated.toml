@@ -1,0 +1,38 @@
+# Configuration for a disposable CODEX_HOME used by the answerer and the grader.
+# Account connectors, shell, web, browser, code execution and subagents are off.
+# Verified with positive controls by probe.py (issue #125).
+web_search = "disabled"
+project_doc_max_bytes = 262144
+
+[agents]
+enabled = false
+
+[features]
+apps = false
+browser_use = false
+browser_use_external = false
+browser_use_full_cdp_access = false
+computer_use = false
+image_generation = false
+in_app_browser = false
+plugins = false
+remote_plugin = false
+goals = false
+defer_goal_tools = false
+collaboration_modes = false
+shell_tool = false
+unified_exec = false
+unified_exec_tty = false
+view_image = false
+hooks = false
+pets = false
+pets_creation = false
+sleep_tool = false
+tool_suggest = false
+skill_mcp_dependency_install = false
+in_app_local_automation = false
+realtime_conversation = false
+worktrees = false
+mentions_v2 = false
+code_mode_host = false
+model_catalog_lookup = false
