@@ -2,9 +2,18 @@
 
 *Because cryptography is everyone's responsibility now.*
 
-**Release 0.1.0 · December 2026**, the first public release of the guidance, the AI skill and the Claude Code plugin. **Release 0.2.0 is in preparation on `main`:** a family of task skills, with working-file templates and read-only prompt scripts. It ships only after it passes [adversarial testing](#what-has-been-tested), which it hasn't yet.
+**Contents**
 
-**Contents:** [Get help from the AI assistant](#get-help-from-the-ai-assistant) · [Start now. Don't panic.](#start-now-dont-panic) · [Three things to do now](#three-things-to-do-now) · [The reasons to wait](#the-reasons-to-wait-and-what-answered-them) · [From software to silicon](#from-software-to-silicon-make-pqc-practical) · [Modernize with the future in mind](#modernize-with-the-future-in-mind) · [What has been tested](#what-has-been-tested) · [Explore the project](#explore-the-project) · [The next questions](#the-next-questions-we-need-to-answer) · [Contribute](#contribute) · [License](#license)
+- [Get help from the AI assistant](#get-help-from-the-ai-assistant)
+- [Start now. Don't panic.](#start-now-dont-panic)
+- [Three things to do now](#three-things-to-do-now)
+- [The reasons to wait](#the-reasons-to-wait-and-what-answered-them)
+- [From software to silicon](#from-software-to-silicon-make-pqc-practical)
+- [Modernize with the future in mind](#modernize-with-the-future-in-mind)
+- [Explore the project](#explore-the-project)
+- [The next questions](#the-next-questions-we-need-to-answer)
+- [Contribute](#contribute)
+- [License](#license)
 
 ## Get help from the AI assistant
 
@@ -22,7 +31,7 @@ There's no single first step that fits every organization. The AI assistant help
 
 Not sure which question is yours? Start with [`pqc-start`](skills/pqc-start/SKILL.md). It works out what you're trying to accomplish, writes a short brief and routes you to the right skill. The skills use [working-file templates](templates/README.md) and [prompt scripts](prompt-scripts/README.md), which are instructions, never code.
 
-**Release status:** these skills ship in release 0.2.0, now in [testing](#what-has-been-tested); its links are pinned to `v0.2.0`, which isn't tagged yet. Until it is, the released [0.1.0 skill](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/v0.1.0/SKILLS.md) touches on all seven questions within one general skill.
+**Release status:** these skills ship in release 0.2.0, now in [testing](docs/testing.md); its links are pinned to `v0.2.0`, which isn't tagged yet. Until it is, the released [0.1.0 skill](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/v0.1.0/SKILLS.md) touches on all seven questions within one general skill.
 
 - **Any chatbot:** paste [`pqc-start`](skills/pqc-start/SKILL.md), which also works alone, into an AI assistant your organization approves. For depth, paste the whole [`assess`](SKILLS.md) skill. If the assistant can't retrieve linked resources, provide the relevant files.
 - **Agent Skills clients:** install the skills in [skills/](skills/README.md): `pqc-start`, the six task skills, and the assessment skill, packaged as [`post-quantum-cryptography-guidance`](skills/post-quantum-cryptography-guidance/SKILL.md).
@@ -105,30 +114,6 @@ Where you're already upgrading or renewing, address them together where practica
 [![Selected technology transitions from 2026 to 2048, including certificate lifetimes, continuous UTC, a carrier-specific 2G retirement, PQC milestones, NTP, Unix time and legacy GPS rollovers, with illustrative 10- and 20-year asset lifetimes](data/graphics/future-transitions.svg)](data/graphics/future-transitions.md)
 
 *Draft illustration. Scheduled changes, published targets and fixed technical boundaries are distinct; none implies universal failure. [Full-size SVG](data/graphics/future-transitions.svg) · [Sources, scope and limitations](data/graphics/future-transitions.md).*
-
-## What has been tested
-
-**Release 0.1.0** is a preview. Know its limits before relying on it:
-
-- **No independent review by a cryptographer yet.** The content was written with AI assistance and reviewed by other AI systems, including two adversarial reviews of this release (one by Claude, one by OpenAI Codex), whose findings were addressed before release.
-- **Its skill evaluation was self-run, not independent.** The AI that wrote 41 behavior cases answered them with a pre-0.1.0 draft, and a second AI graded them: 18 pass, 18 partial, 5 fail. The fixes are in 0.1.0 but weren't re-run. See the [evaluation cases](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/v0.1.0/examples/evaluation.md) and the [run](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/v0.1.0/examples/evaluation-runs/2026-12-07-self-run/README.md).
-- **The Claude Code plugin has not yet been tested in Claude Code.**
-
-**The 0.2.0 skills are being tested adversarially before release** ([#125](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/125)):
-- **Cases.** 40 development cases, built from questions people asked on Hacker News and Reddit, observed [misconceptions](docs/misconceptions.md), and adversarial cases. 5 regression cases carry forward earlier failures from the [stories evaluation](examples/stories-evaluation.md). A sealed holdout set, written by a different AI, is kept from whoever fixes the skills until the final pass.
-- **Method.** Each case runs in isolated, headless Claude and OpenAI Codex sessions, with the skill and without it. A separate AI grades each answer blind to the client and to whether the skill was used. See the [harness](evaluation/README.md).
-- **Release bar, fixed before testing.** On the final candidate, for each client separately: no critical failures, every regression case passed, and at least 80% passed on the development set and, separately, on the holdout. A local plugin loader test follows. See the [full criteria](docs/plans/2026-12-14-adversarial-skill-tests.md#exit-criteria-frozen-in-stage-0).
-- **Results so far (development set, with the skill).**
-  - Claude passed 50% of cases at first, then 65% after two batches of fixes, and 65% after a third. Without the skill it passed 20%.
-  - Codex passed 30% at first, then 40%, then 38%. Without the skill it passed 28%.
-  - Claude's critical answers across the development and regression sets fell from 15 to 7, then to 5.
-  - The third batch mainly corrected facts and closed safety gaps found by an adversarial review of the skill text by two model families ([#134](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/134)).
-  - These runs used the entry skill each case names (`pqc-start` or `assess`). The tuning runs reused the first baseline, ran each non-safety case once, and didn't separately measure batch 2's last small merged edit.
-  - **The bar isn't met yet.** See the [reference results](evaluation/results/2026-12-14-stage4-reference.md) [the first two batches of fixes](evaluation/results/2026-12-15-stage5-batches-1-2.md) and [the third](evaluation/results/2026-12-15-stage5-batch3.md).
-- **Under the [audited test criteria](evaluation/results/2026-12-15-criteria-audit.md)** ([#133](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/133)), development-set passes rose by one to three cases in every run, with and without the skill, and regression pass counts didn't change. After the third batch, Claude reaches 72% and Codex 40%. See [both rubrics side by side](evaluation/results/2026-12-15-audited-rubric-results.md).
-- **Next.** A fourth batch of fixes for the remaining critical answers.
-
-Report problems through [GitHub issues](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues).
 
 ## Explore the project
 
