@@ -15,16 +15,20 @@ ROOT = HERE.parent.parent
 NOTES = {"docs/questions-from-the-community.md", "docs/questions-from-the-news.md"}
 FORUM = {"hn_story", "hn_comment", "reddit_thread"}
 OTHER = {"news_article", "blog", "vendor_blog", "vendor_research", "government_guidance", "government_statement"}
-COVERAGE = {"question_extraction", "first_page_default_order", "cited_comment", "cited_by_name"}
+COVERAGE = {"hn_story": {"question_extraction"}, "hn_comment": {"cited_comment"},
+            "reddit_thread": {"first_page_default_order"}}
 ACCESS = {"full", "summary", "search_excerpt", "as_reported", "search_excerpt_as_reported", "cited_by_name"}
 REQUIRED = ("id", "kind", "title", "url", "published", "research_date", "used_in", "findings")
+INLINE = re.compile(r"\]\((https?://(?:[^()\s]|\([^()\s]*\))+)\)")
 URL = re.compile(r"https?://[^\s)<>\]\"'`]+")
-OWN = "github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance"
+OWN = re.compile(r"^https://(github\.com|raw\.githubusercontent\.com)/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance(?:[/?#]|$)")
 
 
 def links(text):
-    """External URLs in Markdown text, whether inline, reference-style, autolinked or bare."""
-    return {u.rstrip(".,;:*_") for u in URL.findall(text) if OWN not in u}
+    """External URLs in Markdown text: inline (balanced parentheses kept), reference-style, autolinked or bare."""
+    inline = set(INLINE.findall(text))
+    rest = {u.rstrip(".,;:*_") for u in URL.findall(INLINE.sub("]", text))}
+    return {u for u in inline | rest if not OWN.match(u)}
 
 
 def valid_date(v):
@@ -40,20 +44,27 @@ def valid_date(v):
 def check_record(r):
     rid = r.get("id", "?")
     errors = [f"{rid}: missing {k}" for k in REQUIRED if k not in r]
+    for k in ("id", "kind", "title", "url", "outlet", "platform", "subreddit", "note", "cited_as"):
+        if k in r and not isinstance(r[k], str):
+            errors.append(f"{rid}: {k} must be a string")
     kind = r.get("kind")
     if kind in FORUM:
-        if r.get("coverage") not in COVERAGE:
-            errors.append(f"{rid}: forum sources need coverage, one of {sorted(COVERAGE)}")
+        if r.get("coverage") not in COVERAGE[kind]:
+            errors.append(f"{rid}: {kind} needs coverage, one of {sorted(COVERAGE[kind])}")
     elif kind in OTHER:
         if r.get("access") not in ACCESS:
             errors.append(f"{rid}: sources other than forums need access, one of {sorted(ACCESS)}")
-        for f, a in r.get("finding_access", {}).items():
+        fa = r.get("finding_access", {})
+        if not isinstance(fa, dict):
+            errors.append(f"{rid}: finding_access must be an object")
+            fa = {}
+        for f, a in fa.items():
             if a not in ACCESS or f not in r.get("findings", []):
                 errors.append(f"{rid}: finding_access {f}: {a} must name one of its findings and a valid access")
     else:
         errors.append(f"{rid}: unknown kind {kind!r}")
-    if "cited_by_name" in (r.get("coverage"), r.get("access")) and not r.get("cited_as"):
-        errors.append(f"{rid}: a source cited by name needs cited_as, the name the note uses")
+    if (r.get("access") == "cited_by_name") != bool(r.get("cited_as")):
+        errors.append(f"{rid}: access cited_by_name and cited_as go together")
     for k in ("published", "research_date", "read_on"):
         v = r.get(k)
         if v is not None and not valid_date(v):
@@ -75,6 +86,8 @@ def check(doc, root=ROOT, notes_required=NOTES):
     notes = doc.get("notes", {}) if isinstance(doc, dict) else {}
     records = doc.get("records", []) if isinstance(doc, dict) else []
     errors += [f"{n}: required research note missing from notes" for n in sorted(set(notes_required) - set(notes))]
+    if isinstance(doc, dict) and not valid_date(doc.get("as_of")):
+        errors.append(f"as_of {doc.get('as_of')!r} isn't a real date")
     if not records:
         errors.append("no records")
     for r in records:

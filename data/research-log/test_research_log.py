@@ -17,7 +17,7 @@ def run(text, records, required=("note.md",)):
     with tempfile.TemporaryDirectory() as d:
         root = pathlib.Path(d)
         (root / "note.md").write_text(text)
-        return c.check({"notes": {"note.md": ""}, "records": records}, root, set(required))
+        return c.check({"as_of": "2026-12-15", "notes": {"note.md": ""}, "records": records}, root, set(required))
 
 
 class ResearchLogTest(unittest.TestCase):
@@ -26,6 +26,7 @@ class ResearchLogTest(unittest.TestCase):
 
     def test_empty_log_and_missing_notes_fail(self):
         self.assertTrue(c.check({}))
+        self.assertIn("as_of", " ".join(c.check(dict(LOG, as_of="2026-13-01"))))
         log = copy.deepcopy(LOG)
         del log["notes"]["docs/questions-from-the-news.md"]
         log["records"] = [r for r in log["records"] if "docs/questions-from-the-news.md" not in r["used_in"]]
@@ -34,25 +35,35 @@ class ResearchLogTest(unittest.TestCase):
     def test_unlogged_link_and_stale_record_are_both_reported(self):
         text = ("[a](https://example.org/a) [ref][r] <https://example.org/auto> https://example.org/bare.\n"
                 "[r]: https://example.org/ref\n[own](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/1) "
-                "[other](https://github.com/CloudSecurityAlliance/other-repo)\n")
+                "[other](https://github.com/CloudSecurityAlliance/other-repo) "
+                "[sib](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance-examples) "
+                "https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/main/SKILLS.md\n")
         errs = " ".join(run(text, [rec()]))
-        for u in ("example.org/a ", "example.org/ref", "example.org/auto", "example.org/bare ", "other-repo"):
+        for u in ("example.org/a ", "example.org/ref", "example.org/auto", "example.org/bare ", "other-repo", "Guidance-examples"):
             self.assertIn(u, errs + " ")
         self.assertIn("doesn't link https://example.org/b", errs)
         self.assertNotIn("issues/1", errs)
+        self.assertNotIn("SKILLS.md", errs)
+
+    def test_inline_link_with_parentheses_is_kept_whole(self):
+        url = "https://en.example.org/wiki/Nature_(journal)"
+        self.assertEqual(run(f"[n]({url}).\n", [rec(url=url)]), [])
 
     def test_source_cited_by_name_must_be_named(self):
         r = rec(access="cited_by_name", cited_as="NIST IR 8547")
         self.assertEqual(run("See NIST IR 8547.\n", [r]), [])
         self.assertIn("doesn't name", " ".join(run("Nothing here.\n", [r])))
+        self.assertIn("go together", " ".join(run("See NIST IR 8547.\n", [dict(r, access="full")])))
 
     def test_bad_records_are_reported(self):
         bad = [rec("x", kind="tweet"), rec("y", url="http://x"), rec("z", published="2026-02-30"),
                rec("w", findings="q1"), rec("v", access="question_extraction"), rec("u", kind="hn_story"),
-               rec("t", url="https://example.org/b"), rec("b"), rec("b", url="https://example.org/c"), rec("s", finding_access={"q9": "full"})]
+               rec("t", url="https://example.org/b"), rec("b"), rec("b", url="https://example.org/c"), rec("s", finding_access={"q9": "full"}), rec("r", title=5),
+               rec("q", kind="hn_story", coverage="first_page_default_order"), rec("p", finding_access=["x"])]
         errs = " ".join(run("[b](https://example.org/b)\n", bad))
         for want in ("unknown kind", "must be https", "isn't a real date", "must be a list", "need access",
-                     "need coverage", "same url", "duplicate id", "finding_access"):
+                     "needs coverage", "same url", "duplicate id", "finding_access q9", "title must be a string",
+                     "hn_story needs coverage", "finding_access must be an object"):
             self.assertIn(want, errs)
 
 

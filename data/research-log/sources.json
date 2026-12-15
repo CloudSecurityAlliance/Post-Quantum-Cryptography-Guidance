@@ -263,7 +263,7 @@
       "kind": "government_guidance",
       "title": "NIST IR 8547, section 3.2",
       "url": "https://csrc.nist.gov/pubs/ir/8547/final",
-      "published": null,
+      "published": "2026-10-27",
       "research_date": "2026-12-14",
       "access": "cited_by_name",
       "cited_as": "NIST IR 8547, section 3.2",
@@ -273,7 +273,7 @@
       "findings": [
         "community-misconception-stacking"
       ],
-      "note": "named in the note without a link; how much was read for the note wasn't recorded"
+      "note": "named in the note without a link; how much was read for the note wasn't recorded. Publication date from data/migration-timelines.json"
     },
     {
       "id": "reddit-sysadmin-1yboby6",
@@ -576,7 +576,7 @@
       "outlet": "ASD's ACSC",
       "title": "Post-Quantum Questions to Ask Your Vendors (full text)",
       "url": "https://www.cyber.gov.au/publication/post-quantum-questions-to-ask-your-vendors",
-      "published": "2026-11",
+      "published": "2026-07",
       "research_date": "2026-12-14",
       "access": "full",
       "used_in": [
@@ -585,7 +585,7 @@
       "findings": [
         "vendor-questions"
       ],
-      "note": "full text of the joint guidance: first published July 2026, last updated November 2026 (data/questionnaires/asd-cisa-nsa-vendor-questions.md). Unlabeled in the note, which by its convention means read in full"
+      "note": "full text of the joint guidance; last updated November 2026 (data/questionnaires/asd-cisa-nsa-vendor-questions.md). Unlabeled in the note, which by its convention means read in full"
     },
     {
       "id": "spiceworks-2026-12",

@@ -33,7 +33,7 @@ Other research already has its own records, with sources and dates:
 | `id` | Stable identifier. |
 | `kind` | `hn_story`, `hn_comment`, `reddit_thread`, `news_article`, `blog`, `vendor_blog`, `vendor_research`, `government_guidance` or `government_statement`. |
 | `title`, `url`, `outlet` or `platform`, `subreddit` | What the source is. No usernames are recorded. |
-| `published` | Publication date as precisely as the note or another record in this repository states it (`YYYY`, `YYYY-MM` or `YYYY-MM-DD`), or `null` if it wasn't recorded. Dates aren't inferred from URLs. |
+| `published` | Publication date as precisely as the note or another record in this repository states it (`YYYY`, `YYYY-MM` or `YYYY-MM-DD`), or `null` if it wasn't recorded. Dates aren't inferred from URLs. For an updated document it is the first publication date, with the update in `note`. |
 | `research_date` | The date of the research note. `read_on` is the exact read date, where it was recorded. |
 | `coverage` (forums) | How much was read, as the note records it. `question_extraction`: questions were extracted from the top two levels of comments, and small threads were read in full; the note doesn't say which threads counted as small. `first_page_default_order`: the first page of comments in Reddit's default order. `cited_comment`: one comment cited in the note. |
 | `access` (other sources) | `full`: read in full. The news note's convention is that unlabeled items were read in full; records that rely on that convention say so in `note`. `summary`: a summary was read. `search_excerpt`: only the search result's excerpt was read. `as_reported` and `search_excerpt_as_reported`: a claim a secondary source makes, not checked against the primary text. `cited_by_name`: named in the note without a link, and how much was read wasn't recorded; `cited_as` gives the name the note uses. |
@@ -45,7 +45,7 @@ Other research already has its own records, with sources and dates:
 
 ## Check
 
-Run `python3 -I data/research-log/check_research_log.py` after changing a note or the log. It makes no network requests. It reports malformed records, impossible dates, duplicate ids or links, a missing research note, and any disagreement between the log and the notes: a link in a note (inline, reference-style, autolinked or bare) that has no record, a record whose link its note no longer cites, or a named source the note no longer names. CI runs its tests. It can't tell whether a source says what the note says it does.
+Run `python3 -I data/research-log/check_research_log.py` after changing a note or the log. It makes no network requests. It reports malformed records, impossible dates, duplicate ids or links, a missing research note, and any disagreement between the log and the notes: a link in a note (inline, reference-style, autolinked or bare) that has no record, a record whose link its note no longer cites, or a named source the note no longer names. CI runs its tests. It can't tell whether a source says what the note says it does. It also can't find a source a note names without linking it, so keep a record for each such source by hand.
 
 ## Adding to it
 
