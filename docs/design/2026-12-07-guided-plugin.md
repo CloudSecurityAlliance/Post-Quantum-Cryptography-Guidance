@@ -145,7 +145,7 @@ On culture and risk appetite, the maintainer says it "asks the person politely, 
 
 **Who reads the result.** If the person reports to someone else, `start` asks who will read the output, what they need to decide, and by when. It aims to give them something usable that day, even with an incomplete inventory:
 - a short brief, using the existing skill's decision brief: recommendation, alternatives, rough effort, what isn't known yet, and the next action;
-- *(design author's proposal)* a "first 30 days" starter that maps each step in CSA's joint statement to their situation.
+- *(design author's proposal)* a "first 30 days" starter that maps each step in CSA's joint statement to their situation. *Superseded December 14, 2026 (#121): maintainer decision, no fixed starting prescription; `pqc-start` gives a fast starter plan shaped to the person's situation instead.*
 
 **Routing.** A narrow question goes straight to `assess`, with no forced intake.
 

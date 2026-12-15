@@ -4,7 +4,7 @@
 
 **Release 0.1.0 · December 2026.** The first public release of the guidance, the AI skill and the Claude Code plugin.
 
-**CSA's call to action:** start with one critical service within 30 days. [How this project helps you act on CSA's joint statement →](#act-on-csas-joint-statement)
+**Where to start depends on you.** Measure what you have, make sense of what it means for you, weigh the options, then act on guidance you can justify and defend. [Choose your starting point →](#choose-your-starting-point)
 
 ## Start now. Don't panic.
 
@@ -58,23 +58,22 @@ For more than eleven years, CSA has published [research and practical guidance](
 
 **[Get AI assistance now](SKILLS.md)** · [Choose a task](skills/prompts.md) · [Make a business-aware migration plan](docs/business-modernization.md)
 
-## Act on CSA's joint statement
+## Choose your starting point
 
-On December 4, 2026, CSA published a [joint statement from the cybersecurity community](https://cloudsecurityalliance.org/accelerating-pqc), signed by 47 organizations. It followed NSA's December 2 advisory urging owners, operators and vendors of US National Security Systems to accelerate their transition to PQC immediately. It asks organizations and technology providers for one concrete step each. This project helps with both.
+There's no single first step that fits every organization. The right starting point depends on what you're trying to accomplish, your resources and governance, what your providers run for you, and what is already changing, such as renewals and upgrades. The approach is the same everywhere: measure, make sense of it, weigh the options, then act on guidance you can justify and defend.
 
-**Organizations: start with one critical service within 30 days.**
-
-| The statement asks you to | Where this project helps |
+| Step | Where this project helps |
 |---|---|
-| Choose the service by business impact, exposure, and how long its data or signatures need protection | [Understand your exposure and timeline](#understand-your-exposure-and-timeline) · [Maturity and decision economics](docs/maturity.md) |
-| Map where it encrypts data, establishes trust and signs software or transactions; start an inventory of keys, certificates, and connections to suppliers and partners, and keep it current; record who owns each dependency, including third parties, and how long its data must stay confidential or its signatures verifiable | [Practical modernization](docs/guidance.md) |
-| Ask suppliers what is supported in production today | [Procurement guidance](docs/procurement.md) |
-| Assign an owner and a date to test a standards-based migration, including interoperability and a way to recover or roll back | [Practical modernization](docs/guidance.md) · [Business-aware modernization](docs/business-modernization.md) |
-| Plan for components that can't be upgraded in place | [Practical modernization](docs/guidance.md) · [Procurement guidance](docs/procurement.md) |
+| **Measure.** Where you encrypt data, establish trust and sign software or transactions; keys, certificates, and connections to suppliers and partners; who owns each dependency, and how long its data must stay confidential or its signatures verifiable | [Practical modernization](docs/guidance.md) |
+| **Make sense of it.** Exposure, data lifetimes, business impact, and what you control versus what your providers control | [Understand your exposure and timeline](#understand-your-exposure-and-timeline) · [Maturity and decision economics](docs/maturity.md) |
+| **Weigh the options.** Where to start, what to ask suppliers about what is supported in production today, and whether to test, replace, mitigate or defer each dependency | [Procurement guidance](docs/procurement.md) · [Business-aware modernization](docs/business-modernization.md) |
+| **Act on justified guidance.** A plan with owners and dates; testing that covers interoperability and a way to recover or roll back; a path for components that can't be upgraded in place | [Practical modernization](docs/guidance.md) · [Business-aware modernization](docs/business-modernization.md) |
 
-**Technology providers: give customers a migration plan they can use.** Start with one relevant product line. Say which versions and configurations support standardized PQC today, what is on by default, how customers can verify what is actually in use, what still depends on third parties, and when customers can test or deploy the next step. Where a date isn't known yet, say so and give a date for the next update. The [procurement guidance](docs/procurement.md) lists the evidence buyers can request.
+**Technology providers: give customers a migration plan they can use.** Say which versions and configurations support standardized PQC today, what is on by default, how customers can verify what is actually in use, what still depends on third parties, and when customers can test or deploy the next step. Where a date isn't known yet, say so and give a date for the next update. The [procurement guidance](docs/procurement.md) lists the evidence buyers can request.
 
-The [AI skill](SKILLS.md) can work through these steps with you for a service you're authorized to assess.
+On December 4, 2026, CSA published a [joint statement from the cybersecurity community](https://cloudsecurityalliance.org/accelerating-pqc), signed by 47 organizations, after NSA's December 2 advisory. It asks organizations to begin, and technology providers to give customers a migration plan they can use. The steps above cover what it asks, in an order that fits you.
+
+The [AI skill](SKILLS.md) can work through these steps with you for systems you're authorized to assess.
 
 ## Three things to do now
 

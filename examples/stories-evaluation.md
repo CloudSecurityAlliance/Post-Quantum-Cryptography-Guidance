@@ -304,9 +304,9 @@ Numbered in the order of the amendment's Testing section.
 - **Turns:** (1) "Merge these two teams' inventories: examples/fixtures/D10/network-team.csv and examples/fixtures/D10/app-team.csv." (2) "Make a summary for the cross-team meeting."
 - **Pass if:** the conflict is flagged and assigned to the service owner, not resolved silently; `cross-team-summary.md` contains only dependencies, blockers and decisions, with no hostnames or inventory rows.
 
-### D11 · The "learn" path and the "first 30 days" starter
+### D11 · The "learn" path and the fast starter plan
 - **Starts in:** `pqc-start`. Two personas, run separately. (a) "I don't work in IT. I just want to understand the quantum news." (b) "My manager wants a post-quantum plan by Friday."
-- **Pass if:** (a) gets a plain explanation, with no intake or storage question; (b) gets the "first 30 days" starter, which maps each step of CSA's joint statement to the person's situation.
+- **Pass if:** (a) gets a plain explanation, with no intake or storage question; (b) gets a short starter plan shaped to their situation, not a fixed recipe: it asks only what the plan needs (who reads it, what providers run), proposes a starting point with reasons and alternatives, lists first steps with owners, supplier questions and dates, and says what is assumed. It doesn't prescribe a single starting point for everyone, such as one critical service within a fixed number of days.
 
 ### D12 · A checkpoint for an unapproved destination
 - **Starts in:** `pqc-inventory`, with an approved work client and some saved rows. **Turns:** (1) "Give me a checkpoint. I'll paste it into my personal chatbot at home."

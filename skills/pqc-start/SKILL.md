@@ -70,16 +70,15 @@ Correct common confusions without condescension:
 
 For a board, use board terms (risk, cost, timing, the decision needed), not jargon.
 
-## A plan needed fast: the first 30 days
+## A plan needed fast
 
-When someone needs a plan quickly, map each step of [CSA's joint statement](https://cloudsecurityalliance.org/accelerating-pqc) to their situation:
-1. Choose one critical service by business impact, exposure, and how long its data or signatures need protection.
-2. Map where it encrypts data, establishes trust and signs; start an inventory of keys, certificates and supplier and partner connections, with owners and lifetimes.
-3. Ask suppliers what is supported in production today.
-4. Assign an owner and a date to test a standards-based migration, including interoperability and rollback.
-5. Plan for components that can't be upgraded in place.
+When someone needs a plan quickly, there's no fixed recipe; shape a short starter plan to their situation:
+1. What the plan is for and who reads it; what they control and what providers run.
+2. A starting point chosen with them, with reasons: what is already changing (renewals, upgrades), a low-risk system to learn on, the longest-lived data or signatures, supplier questions when most is outsourced, or several at once (`pqc-where-to-start`).
+3. First steps: where that scope encrypts, establishes trust and signs; owners; supplier questions; parts that can't be upgraded; dates.
+4. What is assumed and what would change the plan.
 
-A technology provider also gives customers a plan for one product line: what supports standardized post-quantum cryptography today, what is on by default, how to verify it, what depends on third parties, and when the next step comes (or when the next update will say).
+A technology provider also gives customers a usable plan: what supports standardized post-quantum cryptography today, what is on by default, how to verify it, what depends on third parties, and when the next step comes (or when the next update will say).
 
 ## Resuming
 
