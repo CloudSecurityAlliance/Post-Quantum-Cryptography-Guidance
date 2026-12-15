@@ -194,7 +194,7 @@ None of these is made by this note. Changes to the skills and the catalog go thr
 1. **Catalog (#159).** Widen MC09 (gap 7); add the rotation question to MC16 (gap 8); add registry status (gap 4); add the failure modes in gap 3 to MC19. Each needs primary-source corrections first.
 2. **Vendor questions.** Draft wording, to be checked against the standards before use:
    - **Private keys.** Which ML-KEM and ML-DSA private-key formats can the product import and export: seed, expanded key, or both? Are any keys non-exportable by design? Can a key generated here move to another vendor's device?
-   - **Signing a digest.** When the product is given a digest rather than a whole message, which does it do: pure ML-DSA over the digest as the message, HashML-DSA with which hash function, or pure ML-DSA with an externally computed μ? What must the verifier be told? Which context strings are supported?
+   - **Signing without the whole message.** What does each signing interface accept: a digest signed as the message with pure ML-DSA, a digest for HashML-DSA (with which hash function), or a precomputed μ? If μ, who computes it from the public key, context and message? What must the verifier be told? Which context strings are supported?
    - **Protocols.** Which TLS named groups does the product offer, by name and code point, and which SSH key-exchange methods, by the exact names it advertises? Are any of them draft or pre-standard, and when will those be removed?
    - **Client authentication.** Are post-quantum signatures supported for client authentication as well as server authentication, including keys held by the operating system or a hardware module?
    - **Stateful signatures.** For LMS and XMSS, how does signing continue if the device is lost? Which alternate key, or separately provisioned subtree, will verifiers trust? What prevents two signers from ever using the same one-time key?
@@ -207,4 +207,4 @@ None of these is made by this note. Changes to the skills and the catalog go thr
    - "Our signing service only receives SHA-512 digests. Can we use ML-DSA?"
    - "Our client and server both support post-quantum key exchange. Are our connections protected?"
    - "The IANA registry lists a hybrid group as `Recommended=N`. Does that mean we shouldn't use it?"
-5. **More community sources.** Reddit (27 of 41 threads captured), Cryptography Stack Exchange and others would likely repeat these findings. Claude's recommendation is to act on the gaps above before collecting more.
+5. **More community sources.** Reddit, Cryptography Stack Exchange and others would likely repeat these findings. Claude's recommendation is to act on the gaps above before collecting more.
