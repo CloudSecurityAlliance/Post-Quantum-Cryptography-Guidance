@@ -14,13 +14,14 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 NOTES = {"docs/questions-from-the-community.md", "docs/questions-from-the-news.md", "docs/hacker-news-threads.md",
          "docs/ietf-mailing-lists.md",
-         "docs/nist-pqc-forum.md"}
+         "docs/nist-pqc-forum.md", "docs/community-research-findings.md"}
 FORUM = {"hn_story", "hn_comment", "reddit_thread", "list_thread", "list_message"}
 OTHER = {"news_article", "blog", "vendor_blog", "vendor_research", "government_guidance", "government_statement",
          "linked_article"}
 COVERAGE = {"hn_story": {"question_extraction", "full_tree"}, "hn_comment": {"cited_comment"},
             "list_thread": {"digest_all_messages", "digest_sample"}, "list_message": {"cited_message"},
             "reddit_thread": {"first_page_default_order"}}
+LATER_ONLY = {"from_summary"}  # a later note that used only an earlier note's summary of the source
 ACCESS = {"full", "summary", "search_excerpt", "as_reported", "search_excerpt_as_reported", "cited_by_name",
           "excerpt", "not_retrieved", "sampled_digest"}
 REQUIRED = ("id", "kind", "title", "url", "published", "research_date", "used_in", "findings")
@@ -95,7 +96,7 @@ def check_record(r):
         if len(set(map(str, used))) != len(used):
             errors.append(f"{rid}: used_in names a note twice")
         for note, cov in later.items():
-            if note not in used[1:] or not isinstance(cov, str) or cov not in COVERAGE[kind]:
+            if note not in used[1:] or not isinstance(cov, str) or cov not in COVERAGE[kind] | LATER_ONLY:
                 errors.append(f"{rid}: later_coverage {note}: {cov!r} must name a later note in used_in and a coverage for {kind}")
         for note in used[1:]:
             if note not in later:

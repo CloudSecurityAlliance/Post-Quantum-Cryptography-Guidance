@@ -7,7 +7,8 @@
     "docs/questions-from-the-news.md": "Questions news coverage may prompt, the month to December 14, 2026.",
     "docs/hacker-news-threads.md": "Hacker News threads on post-quantum cryptography, 2010 to 2026: every comment in 121 stories collected and searched for questions, each thread summarized from a digest, December 15, 2026.",
     "docs/ietf-mailing-lists.md": "IETF and IRTF mailing-list threads on post-quantum cryptography, 2016 to 2026: 167 threads of 20 or more messages, each summarized from a digest, December 15, 2026.",
-    "docs/nist-pqc-forum.md": "NIST pqc-forum threads on post-quantum cryptography, 2016 to 2026: 184 threads of 10 or more messages, each summarized from a digest, December 15, 2026."
+    "docs/nist-pqc-forum.md": "NIST pqc-forum threads on post-quantum cryptography, 2016 to 2026: 184 threads of 10 or more messages, each summarized from a digest, December 15, 2026.",
+    "docs/community-research-findings.md": "What the community research means for this project: eight gaps between the questions in the Hacker News, IETF and pqc-forum notes and the project's guidance, with proposed changes, December 15, 2026."
   },
   "records": [
     {
@@ -129,16 +130,19 @@
       "coverage": "question_extraction",
       "used_in": [
         "docs/questions-from-the-community.md",
-        "docs/hacker-news-threads.md"
+        "docs/hacker-news-threads.md",
+        "docs/community-research-findings.md"
       ],
       "findings": [
         "community-q1",
-        "thread-summary"
+        "thread-summary",
+        "adopter-gap-evidence"
       ],
       "comments_approx": 3,
       "note": "publication date from the Hacker News API, collected December 15, 2026",
       "later_coverage": {
-        "docs/hacker-news-threads.md": "full_tree"
+        "docs/hacker-news-threads.md": "full_tree",
+        "docs/community-research-findings.md": "from_summary"
       }
     },
     {
@@ -1495,13 +1499,18 @@
       "read_on": "2026-12-15",
       "coverage": "full_tree",
       "used_in": [
-        "docs/hacker-news-threads.md"
+        "docs/hacker-news-threads.md",
+        "docs/community-research-findings.md"
       ],
       "findings": [
-        "thread-summary"
+        "thread-summary",
+        "adopter-gap-evidence"
       ],
       "comments_approx": 34,
-      "note": "47 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
+      "note": "47 points when read; every comment collected through the Algolia items API; top-level ranking from the official API",
+      "later_coverage": {
+        "docs/community-research-findings.md": "from_summary"
+      }
     },
     {
       "id": "hn-18141029-article",
@@ -2014,13 +2023,18 @@
       "read_on": "2026-12-15",
       "coverage": "full_tree",
       "used_in": [
-        "docs/hacker-news-threads.md"
+        "docs/hacker-news-threads.md",
+        "docs/community-research-findings.md"
       ],
       "findings": [
-        "thread-summary"
+        "thread-summary",
+        "adopter-gap-evidence"
       ],
       "comments_approx": 48,
-      "note": "117 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
+      "note": "117 points when read; every comment collected through the Algolia items API; top-level ranking from the official API",
+      "later_coverage": {
+        "docs/community-research-findings.md": "from_summary"
+      }
     },
     {
       "id": "hn-30272059-article",
@@ -2937,13 +2951,18 @@
       "read_on": "2026-12-15",
       "coverage": "full_tree",
       "used_in": [
-        "docs/hacker-news-threads.md"
+        "docs/hacker-news-threads.md",
+        "docs/community-research-findings.md"
       ],
       "findings": [
-        "thread-summary"
+        "thread-summary",
+        "adopter-gap-evidence"
       ],
       "comments_approx": 12,
-      "note": "15 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
+      "note": "15 points when read; every comment collected through the Algolia items API; top-level ranking from the official API",
+      "later_coverage": {
+        "docs/community-research-findings.md": "from_summary"
+      }
     },
     {
       "id": "hn-43132040",
@@ -3967,7 +3986,8 @@
         "thread-summary"
       ],
       "comments_approx": 33,
-      "note": "287 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
+      "note": "287 points when read; every comment collected through the Algolia items API; top-level ranking from the official API",
+      "later_coverage": {}
     },
     {
       "id": "hn-50734745-article",
@@ -4316,13 +4336,18 @@
       "read_on": "2026-12-15",
       "coverage": "full_tree",
       "used_in": [
-        "docs/hacker-news-threads.md"
+        "docs/hacker-news-threads.md",
+        "docs/community-research-findings.md"
       ],
       "findings": [
-        "thread-summary"
+        "thread-summary",
+        "adopter-gap-evidence"
       ],
       "comments_approx": 23,
-      "note": "202 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
+      "note": "202 points when read; every comment collected through the Algolia items API; top-level ranking from the official API",
+      "later_coverage": {
+        "docs/community-research-findings.md": "from_summary"
+      }
     },
     {
       "id": "hn-50770896-article",
@@ -8171,11 +8196,16 @@
       "read_on": "2026-12-15",
       "coverage": "cited_comment",
       "used_in": [
-        "docs/hacker-news-threads.md"
+        "docs/hacker-news-threads.md",
+        "docs/community-research-findings.md"
       ],
       "findings": [
-        "stand-out-comment"
-      ]
+        "stand-out-comment",
+        "adopter-gap-evidence"
+      ],
+      "later_coverage": {
+        "docs/community-research-findings.md": "from_summary"
+      }
     },
     {
       "id": "hn-comment-41385424",
@@ -13311,15 +13341,20 @@
       "read_on": "2026-12-15",
       "coverage": "digest_all_messages",
       "used_in": [
-        "docs/ietf-mailing-lists.md"
+        "docs/ietf-mailing-lists.md",
+        "docs/community-research-findings.md"
       ],
       "findings": [
-        "thread-summary"
+        "thread-summary",
+        "adopter-gap-evidence"
       ],
       "messages": 41,
       "participants": 15,
       "last_message": "2023-05-19",
-      "note": "collected through the archive's anonymous IMAP service; senders pseudonymized; title restated without names"
+      "note": "collected through the archive's anonymous IMAP service; senders pseudonymized; title restated without names",
+      "later_coverage": {
+        "docs/community-research-findings.md": "from_summary"
+      }
     },
     {
       "id": "ietf-msg-ogKLtiqZG5PWO5k-y11z0O1gTTU",
@@ -15386,15 +15421,20 @@
       "read_on": "2026-12-15",
       "coverage": "digest_sample",
       "used_in": [
-        "docs/ietf-mailing-lists.md"
+        "docs/ietf-mailing-lists.md",
+        "docs/community-research-findings.md"
       ],
       "findings": [
-        "thread-summary"
+        "thread-summary",
+        "adopter-gap-evidence"
       ],
       "messages": 40,
       "participants": 11,
       "last_message": "2024-09-04",
-      "note": "collected through the archive's anonymous IMAP service; senders pseudonymized; title restated without names"
+      "note": "collected through the archive's anonymous IMAP service; senders pseudonymized; title restated without names",
+      "later_coverage": {
+        "docs/community-research-findings.md": "from_summary"
+      }
     },
     {
       "id": "ietf-msg-_SCVY0wgSBD0i214xuMxuastu6I",
@@ -15686,15 +15726,20 @@
       "read_on": "2026-12-15",
       "coverage": "digest_sample",
       "used_in": [
-        "docs/ietf-mailing-lists.md"
+        "docs/ietf-mailing-lists.md",
+        "docs/community-research-findings.md"
       ],
       "findings": [
-        "thread-summary"
+        "thread-summary",
+        "adopter-gap-evidence"
       ],
       "messages": 29,
       "participants": 12,
       "last_message": "2024-10-31",
-      "note": "collected through the archive's anonymous IMAP service; senders pseudonymized; title restated without names"
+      "note": "collected through the archive's anonymous IMAP service; senders pseudonymized; title restated without names",
+      "later_coverage": {
+        "docs/community-research-findings.md": "from_summary"
+      }
     },
     {
       "id": "ietf-msg-4iLXyRL6EHd1n9LPf1yNMje2vCI",
@@ -16286,15 +16331,20 @@
       "read_on": "2026-12-15",
       "coverage": "digest_sample",
       "used_in": [
-        "docs/ietf-mailing-lists.md"
+        "docs/ietf-mailing-lists.md",
+        "docs/community-research-findings.md"
       ],
       "findings": [
-        "thread-summary"
+        "thread-summary",
+        "adopter-gap-evidence"
       ],
       "messages": 89,
       "participants": 24,
       "last_message": "2025-01-11",
-      "note": "collected through the archive's anonymous IMAP service; senders pseudonymized; title restated without names"
+      "note": "collected through the archive's anonymous IMAP service; senders pseudonymized; title restated without names",
+      "later_coverage": {
+        "docs/community-research-findings.md": "from_summary"
+      }
     },
     {
       "id": "ietf-msg-vQsrHb-dHcP_xQSuNKNy78WFiPE",
@@ -16605,15 +16655,20 @@
       "read_on": "2026-12-15",
       "coverage": "digest_sample",
       "used_in": [
-        "docs/ietf-mailing-lists.md"
+        "docs/ietf-mailing-lists.md",
+        "docs/community-research-findings.md"
       ],
       "findings": [
-        "thread-summary"
+        "thread-summary",
+        "adopter-gap-evidence"
       ],
       "messages": 127,
       "participants": 33,
       "last_message": "2025-02-05",
-      "note": "collected through the archive's anonymous IMAP service; senders pseudonymized; title restated without names"
+      "note": "collected through the archive's anonymous IMAP service; senders pseudonymized; title restated without names",
+      "later_coverage": {
+        "docs/community-research-findings.md": "from_summary"
+      }
     },
     {
       "id": "ietf-msg-ebsJvsNJSjs-vTylmFoMoPd9AJ8",
@@ -17780,15 +17835,20 @@
       "read_on": "2026-12-15",
       "coverage": "digest_sample",
       "used_in": [
-        "docs/ietf-mailing-lists.md"
+        "docs/ietf-mailing-lists.md",
+        "docs/community-research-findings.md"
       ],
       "findings": [
-        "thread-summary"
+        "thread-summary",
+        "adopter-gap-evidence"
       ],
       "messages": 93,
       "participants": 46,
       "last_message": "2025-08-24",
-      "note": "collected through the archive's anonymous IMAP service; senders pseudonymized; title restated without names"
+      "note": "collected through the archive's anonymous IMAP service; senders pseudonymized; title restated without names",
+      "later_coverage": {
+        "docs/community-research-findings.md": "from_summary"
+      }
     },
     {
       "id": "ietf-msg-1EVOo88cMR2xgwG52NYebbTNkWo",
@@ -18380,15 +18440,20 @@
       "read_on": "2026-12-15",
       "coverage": "digest_sample",
       "used_in": [
-        "docs/ietf-mailing-lists.md"
+        "docs/ietf-mailing-lists.md",
+        "docs/community-research-findings.md"
       ],
       "findings": [
-        "thread-summary"
+        "thread-summary",
+        "adopter-gap-evidence"
       ],
       "messages": 130,
       "participants": 35,
       "last_message": "2025-10-27",
-      "note": "collected through the archive's anonymous IMAP service; senders pseudonymized; title restated without names"
+      "note": "collected through the archive's anonymous IMAP service; senders pseudonymized; title restated without names",
+      "later_coverage": {
+        "docs/community-research-findings.md": "from_summary"
+      }
     },
     {
       "id": "ietf-msg-c5gEMi7Lv6glU-8dKEulz_X9FbI",
@@ -18800,15 +18865,20 @@
       "read_on": "2026-12-15",
       "coverage": "digest_sample",
       "used_in": [
-        "docs/ietf-mailing-lists.md"
+        "docs/ietf-mailing-lists.md",
+        "docs/community-research-findings.md"
       ],
       "findings": [
-        "thread-summary"
+        "thread-summary",
+        "adopter-gap-evidence"
       ],
       "messages": 109,
       "participants": 35,
       "last_message": "2026-02-28",
-      "note": "collected through the archive's anonymous IMAP service; senders pseudonymized; title restated without names"
+      "note": "collected through the archive's anonymous IMAP service; senders pseudonymized; title restated without names",
+      "later_coverage": {
+        "docs/community-research-findings.md": "from_summary"
+      }
     },
     {
       "id": "ietf-msg-9leGMn86l5pTWJCfDzfCppGPWCU",
@@ -19580,15 +19650,20 @@
       "read_on": "2026-12-15",
       "coverage": "digest_sample",
       "used_in": [
-        "docs/ietf-mailing-lists.md"
+        "docs/ietf-mailing-lists.md",
+        "docs/community-research-findings.md"
       ],
       "findings": [
-        "thread-summary"
+        "thread-summary",
+        "adopter-gap-evidence"
       ],
       "messages": 270,
       "participants": 61,
       "last_message": "2026-05-13",
-      "note": "collected through the archive's anonymous IMAP service; senders pseudonymized; title restated without names"
+      "note": "collected through the archive's anonymous IMAP service; senders pseudonymized; title restated without names",
+      "later_coverage": {
+        "docs/community-research-findings.md": "from_summary"
+      }
     },
     {
       "id": "ietf-msg-eCUMQ0iS9wJKPSYD7jMsd0rSFEY",
@@ -20019,15 +20094,20 @@
       "read_on": "2026-12-15",
       "coverage": "digest_all_messages",
       "used_in": [
-        "docs/ietf-mailing-lists.md"
+        "docs/ietf-mailing-lists.md",
+        "docs/community-research-findings.md"
       ],
       "findings": [
-        "thread-summary"
+        "thread-summary",
+        "adopter-gap-evidence"
       ],
       "messages": 35,
       "participants": 31,
       "last_message": "2026-05-26",
-      "note": "collected through the archive's anonymous IMAP service; senders pseudonymized; title restated without names"
+      "note": "collected through the archive's anonymous IMAP service; senders pseudonymized; title restated without names",
+      "later_coverage": {
+        "docs/community-research-findings.md": "from_summary"
+      }
     },
     {
       "id": "ietf-msg-aMSUCAkupMVhP4UBVyXkA4MX7I8",
@@ -22882,16 +22962,21 @@
       "read_on": "2026-12-15",
       "coverage": "digest_all_messages",
       "used_in": [
-        "docs/nist-pqc-forum.md"
+        "docs/nist-pqc-forum.md",
+        "docs/community-research-findings.md"
       ],
       "findings": [
-        "thread-summary"
+        "thread-summary",
+        "adopter-gap-evidence"
       ],
       "messages": 12,
       "messages_listed": 12,
       "participants": 11,
       "last_message": "2018-07-06",
-      "note": "server-rendered archive page; senders pseudonymized; title restated without names"
+      "note": "server-rendered archive page; senders pseudonymized; title restated without names",
+      "later_coverage": {
+        "docs/community-research-findings.md": "from_summary"
+      }
     },
     {
       "id": "pqc-forum-msg-Fsi_jjdRBAAJ",
@@ -25566,16 +25651,21 @@
       "read_on": "2026-12-15",
       "coverage": "digest_sample",
       "used_in": [
-        "docs/nist-pqc-forum.md"
+        "docs/nist-pqc-forum.md",
+        "docs/community-research-findings.md"
       ],
       "findings": [
-        "thread-summary"
+        "thread-summary",
+        "adopter-gap-evidence"
       ],
       "messages": 42,
       "messages_listed": 42,
       "participants": 13,
       "last_message": "2022-06-26",
-      "note": "server-rendered archive page; senders pseudonymized; title restated without names"
+      "note": "server-rendered archive page; senders pseudonymized; title restated without names",
+      "later_coverage": {
+        "docs/community-research-findings.md": "from_summary"
+      }
     },
     {
       "id": "pqc-forum-msg-_HV9FgdLAQAJ",
@@ -29363,16 +29453,21 @@
       "read_on": "2026-12-15",
       "coverage": "digest_all_messages",
       "used_in": [
-        "docs/nist-pqc-forum.md"
+        "docs/nist-pqc-forum.md",
+        "docs/community-research-findings.md"
       ],
       "findings": [
-        "thread-summary"
+        "thread-summary",
+        "adopter-gap-evidence"
       ],
       "messages": 23,
       "messages_listed": 23,
       "participants": 11,
       "last_message": "2025-01-02",
-      "note": "server-rendered archive page; senders pseudonymized; title restated without names"
+      "note": "server-rendered archive page; senders pseudonymized; title restated without names",
+      "later_coverage": {
+        "docs/community-research-findings.md": "from_summary"
+      }
     },
     {
       "id": "pqc-forum-msg-7TVn-J2DCAAJ",
@@ -29790,16 +29885,21 @@
       "read_on": "2026-12-15",
       "coverage": "digest_all_messages",
       "used_in": [
-        "docs/nist-pqc-forum.md"
+        "docs/nist-pqc-forum.md",
+        "docs/community-research-findings.md"
       ],
       "findings": [
-        "thread-summary"
+        "thread-summary",
+        "adopter-gap-evidence"
       ],
       "messages": 29,
       "messages_listed": 29,
       "participants": 9,
       "last_message": "2024-12-16",
-      "note": "server-rendered archive page; senders pseudonymized; title restated without names"
+      "note": "server-rendered archive page; senders pseudonymized; title restated without names",
+      "later_coverage": {
+        "docs/community-research-findings.md": "from_summary"
+      }
     },
     {
       "id": "pqc-forum-msg-KefHxZX2AAAJ",
@@ -29912,16 +30012,21 @@
       "read_on": "2026-12-15",
       "coverage": "digest_all_messages",
       "used_in": [
-        "docs/nist-pqc-forum.md"
+        "docs/nist-pqc-forum.md",
+        "docs/community-research-findings.md"
       ],
       "findings": [
-        "thread-summary"
+        "thread-summary",
+        "adopter-gap-evidence"
       ],
       "messages": 38,
       "messages_listed": 38,
       "participants": 15,
       "last_message": "2024-09-20",
-      "note": "server-rendered archive page; senders pseudonymized; title restated without names"
+      "note": "server-rendered archive page; senders pseudonymized; title restated without names",
+      "later_coverage": {
+        "docs/community-research-findings.md": "from_summary"
+      }
     },
     {
       "id": "pqc-forum-msg-KlAPsgHnAgAJ",
@@ -30217,16 +30322,21 @@
       "read_on": "2026-12-15",
       "coverage": "digest_all_messages",
       "used_in": [
-        "docs/nist-pqc-forum.md"
+        "docs/nist-pqc-forum.md",
+        "docs/community-research-findings.md"
       ],
       "findings": [
-        "thread-summary"
+        "thread-summary",
+        "adopter-gap-evidence"
       ],
       "messages": 10,
       "messages_listed": 10,
       "participants": 7,
       "last_message": "2024-11-01",
-      "note": "server-rendered archive page; senders pseudonymized; title restated without names"
+      "note": "server-rendered archive page; senders pseudonymized; title restated without names",
+      "later_coverage": {
+        "docs/community-research-findings.md": "from_summary"
+      }
     },
     {
       "id": "pqc-forum-msg-wVxvP2ZZAAAJ",
@@ -30278,16 +30388,21 @@
       "read_on": "2026-12-15",
       "coverage": "digest_sample",
       "used_in": [
-        "docs/nist-pqc-forum.md"
+        "docs/nist-pqc-forum.md",
+        "docs/community-research-findings.md"
       ],
       "findings": [
-        "thread-summary"
+        "thread-summary",
+        "adopter-gap-evidence"
       ],
       "messages": 42,
       "messages_listed": 42,
       "participants": 20,
       "last_message": "2026-05-20",
-      "note": "server-rendered archive page; senders pseudonymized; title restated without names"
+      "note": "server-rendered archive page; senders pseudonymized; title restated without names",
+      "later_coverage": {
+        "docs/community-research-findings.md": "from_summary"
+      }
     },
     {
       "id": "pqc-forum-msg-pJisKSOgAQAJ",
@@ -30522,16 +30637,21 @@
       "read_on": "2026-12-15",
       "coverage": "digest_all_messages",
       "used_in": [
-        "docs/nist-pqc-forum.md"
+        "docs/nist-pqc-forum.md",
+        "docs/community-research-findings.md"
       ],
       "findings": [
-        "thread-summary"
+        "thread-summary",
+        "adopter-gap-evidence"
       ],
       "messages": 31,
       "messages_listed": 31,
       "participants": 11,
       "last_message": "2024-12-05",
-      "note": "server-rendered archive page; senders pseudonymized; title restated without names"
+      "note": "server-rendered archive page; senders pseudonymized; title restated without names",
+      "later_coverage": {
+        "docs/community-research-findings.md": "from_summary"
+      }
     },
     {
       "id": "pqc-forum-msg-Q-GzZOeSAQAJ",
@@ -30949,16 +31069,21 @@
       "read_on": "2026-12-15",
       "coverage": "digest_all_messages",
       "used_in": [
-        "docs/nist-pqc-forum.md"
+        "docs/nist-pqc-forum.md",
+        "docs/community-research-findings.md"
       ],
       "findings": [
-        "thread-summary"
+        "thread-summary",
+        "adopter-gap-evidence"
       ],
       "messages": 15,
       "messages_listed": 15,
       "participants": 10,
       "last_message": "2025-02-24",
-      "note": "server-rendered archive page; senders pseudonymized; title restated without names"
+      "note": "server-rendered archive page; senders pseudonymized; title restated without names",
+      "later_coverage": {
+        "docs/community-research-findings.md": "from_summary"
+      }
     },
     {
       "id": "pqc-forum-msg-jYb2hWHSAAAJ",
@@ -31071,16 +31196,21 @@
       "read_on": "2026-12-15",
       "coverage": "digest_all_messages",
       "used_in": [
-        "docs/nist-pqc-forum.md"
+        "docs/nist-pqc-forum.md",
+        "docs/community-research-findings.md"
       ],
       "findings": [
-        "thread-summary"
+        "thread-summary",
+        "adopter-gap-evidence"
       ],
       "messages": 10,
       "messages_listed": 10,
       "participants": 8,
       "last_message": "2025-03-31",
-      "note": "server-rendered archive page; senders pseudonymized; title restated without names"
+      "note": "server-rendered archive page; senders pseudonymized; title restated without names",
+      "later_coverage": {
+        "docs/community-research-findings.md": "from_summary"
+      }
     },
     {
       "id": "pqc-forum-msg-w1on1-YbBQAJ",
@@ -31517,16 +31647,21 @@
       "read_on": "2026-12-15",
       "coverage": "digest_all_messages",
       "used_in": [
-        "docs/nist-pqc-forum.md"
+        "docs/nist-pqc-forum.md",
+        "docs/community-research-findings.md"
       ],
       "findings": [
-        "thread-summary"
+        "thread-summary",
+        "adopter-gap-evidence"
       ],
       "messages": 13,
       "messages_listed": 13,
       "participants": 11,
       "last_message": "2026-01-28",
-      "note": "server-rendered archive page; senders pseudonymized; title restated without names"
+      "note": "server-rendered archive page; senders pseudonymized; title restated without names",
+      "later_coverage": {
+        "docs/community-research-findings.md": "from_summary"
+      }
     },
     {
       "id": "pqc-forum-msg-F69kymu3AgAJ",

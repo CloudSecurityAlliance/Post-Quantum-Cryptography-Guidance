@@ -118,6 +118,9 @@ class ResearchLogTest(unittest.TestCase):
         self.assertIn("t: later_coverage note.md", errs)
         self.assertIn("u: later_coverage must be an object", errs)
         self.assertIn("v: later_coverage must give note.md", errs)
+        summary = dict(two, later_coverage={"note.md": "from_summary"})
+        self.assertEqual(two_notes([summary]), [])
+        self.assertIn("s: hn_story needs coverage", " ".join(two_notes([dict(summary, coverage="from_summary")])))
         twice = dict(two, used_in=["first.md", "first.md"], later_coverage={"first.md": "full_tree"})
         self.assertIn("used_in names a note twice", " ".join(two_notes([twice])))
 
