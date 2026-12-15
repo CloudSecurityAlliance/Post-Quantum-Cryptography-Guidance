@@ -49,7 +49,7 @@ Part of [#125](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptograph
 
 - **The skill cuts critical answers on the development and regression sets:** 6 with it, against 17 without (18 under the original rubric). On the holdout it made no difference: 4 against 4.
 - **It raises pass rates on the development set,** from 12 to 18 of 40 under the audited rubric and from 9 to 19 under the original, but not on the holdout (4 against 5 of 15). Fifteen cases is a small sample, but there's no evidence that the improvement generalizes to questions the fixer never saw.
-- **The midrange model scores well below the stronger model** batches 1 to 4 used. Batch 4 on Opus 5.5 passed 28 of 40 development cases.
+- **Not comparable with earlier batches.** Batch 4, on Opus 5.5 with earlier text, passed 28 of 40 development cases. Both the model and the text changed since, so the difference can't be attributed to either.
 - **DEV33 had no gradable answer in any run,** with or without the skill: every Claude call ended in an error. [#151](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/151) tracks how a platform-level block counts. It counts as a non-pass here.
 
 ## Exit criteria, Claude, entry arm

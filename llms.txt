@@ -2,7 +2,7 @@
 
 > Because cryptography is everyone's responsibility now. Evidence-backed decision support; not a compliance certification.
 
-Release 0.1.0 (December 2026), the first public release; the user-facing skill is version 0.1.0.
+Release 0.2.0 (December 15, 2026), a preview: eight skills sharing one block of rules, with working-file templates and prompt scripts. Release 0.1.0 (December 2026) was the first public release. See docs/testing.md for what has been tested.
 
 ## Use
 - [Standalone skill](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/main/SKILLS.md): paste into a chatbot.

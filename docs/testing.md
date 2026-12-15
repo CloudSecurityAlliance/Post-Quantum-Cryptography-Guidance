@@ -8,12 +8,20 @@ Moved from the [README](../README.md) on December 15, 2026. Release status and t
   - **Development set (40 cases):** 45% passed with the skill and 30% without under the audited rubric; 48% and 23% under the original.
   - **Critical answers** across the development and regression sets: 6 with the skill, 17 without (18 under the original rubric).
   - **Sealed holdout** (15 unseen questions): 4 passed with the skill and 5 without, with 4 critical answers each. The skill showed no lift on questions its fixer never saw.
-- **Not met, or not run:**
-  - the exit criteria: zero critical failures, every regression case passing, and at least 80% of the development set and of the holdout;
-  - a second model family. Codex wasn't run on the final text; its last measurement was batch 4's, on earlier settings;
-  - independent review by a cryptographer;
-  - live tests in each supported client;
-  - the plugin with every skill and its loader test, planned for 0.3.0.
+- **Release gates, one by one.**
+
+  | Gate | Status |
+  |---|---|
+  | Exit criteria: zero critical failures, every regression case passing, at least 80% of the development set and of the holdout | Not met |
+  | Losses against the baseline examined and fixed or justified | Not yet. Development and regression losses are listed in the results. The holdout stays sealed (counts only) for 0.3.0 |
+  | A second model family | Not run. Codex wasn't run on the final text; its last measurement was batch 4's, on earlier settings |
+  | Independent technical review by a cryptographer | Not done |
+  | Source revalidation | Partly. The skill text's factual claims were checked against primary sources by two model families in batch 3 and in each later review; no full revalidation of every source |
+  | Live skill tests in each supported client | Not done. The final pass ran headless Claude only |
+  | Story run, with the website check, saved-file resume and checkpoint resume (release plan, Task 14) | Not run; planned for 0.3.0 |
+  | Plugin with every skill, its loader test, and the checker's release stage | Not done; planned for 0.3.0 |
+  | Contribution and contact confirmation | Not confirmed for this release |
+  | Accessible publishing | Not assessed |
 - **Next: 0.3.0.** It starts from the critical answers that remain, the losses against the baseline, and the plugin build.
 
 **Release 0.1.0** was a preview. Its limits:
@@ -24,7 +32,7 @@ Moved from the [README](../README.md) on December 15, 2026. Release status and t
 
 **How the 0.2.0 skills were tested** ([#125](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/125)):
 - **Cases.** 40 development cases, built from questions people asked on Hacker News and Reddit, observed [misconceptions](misconceptions.md), and adversarial cases. 5 regression cases carry forward earlier failures from the [stories evaluation](../examples/stories-evaluation.md). A sealed holdout set, written by a different AI, is kept from whoever fixes the skills until the final pass.
-- **Method.** Each case runs in isolated, headless Claude and OpenAI Codex sessions, with the skill and without it. A separate AI grades each answer blind to the client and to whether the skill was used. See the [harness](../evaluation/README.md).
+- **Method.** Each case ran in isolated, headless sessions, with the skill and without it: Claude and OpenAI Codex during tuning, Claude only in the final pass. A separate AI grades each answer blind to the client and to whether the skill was used. See the [harness](../evaluation/README.md).
 - **Release bar, fixed before testing.** On the final candidate, for each client separately: no critical failures, every regression case passed, and at least 80% passed on the development set and, separately, on the holdout. A local plugin loader test follows. See the [full criteria](plans/2026-12-14-adversarial-skill-tests.md#exit-criteria-frozen-in-stage-0).
 - **Tuning results (development set, with the skill), batches 1 to 4 on Claude Opus 5.5 and Codex defaults.**
   - Claude passed 50% of cases at first, then 65% after two batches of fixes, 65% after a third and 70% after a fourth. Without the skill it passed 20%.
