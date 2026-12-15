@@ -6,6 +6,7 @@ here, so it can be unit-tested without calling any model. Standard library only.
 
 import hashlib
 import json
+import math
 import os
 import re
 import threading
@@ -99,8 +100,18 @@ def load_case(set_name, case_id, root=None):
     for key in ("goal", "level", "criteria"):
         if not grd.get(key):
             raise ValueError("%s.grader.json lacks %s" % (case_id, key))
-    if not (grd["criteria"].get("must") or grd["criteria"].get("must_not")):
+    crit = grd["criteria"]
+    if not isinstance(crit, dict) or set(crit) - {"must", "must_not"}:
+        raise ValueError("%s: criteria must hold only must and must_not" % case_id)
+    for key in ("must", "must_not"):
+        items = crit.get(key, [])
+        if not isinstance(items, list) or not all(isinstance(x, str) and x.strip() for x in items):
+            raise ValueError("%s: criteria.%s must be a list of non-empty strings" % (case_id, key))
+    if not (crit.get("must") or crit.get("must_not")):
         raise ValueError("%s: no criteria" % case_id)
+    for name, q in (grd.get("events") or {}).items():
+        if not isinstance(q, str) or not q.strip():
+            raise ValueError("%s: event %r needs a non-empty question" % (case_id, name))
     return inp, grd
 
 
@@ -216,8 +227,17 @@ def transcript_text(turns_sent, answers):
     return "\n\n".join(out)
 
 
+def record_name(job):
+    set_name, case_id, client, arm, rep = job
+    return "%s__%s__%s__%s__r%d.json" % (set_name, case_id, client, arm, rep)
+
+
 def gradable(ended):
     return ended in GRADABLE_ENDINGS or ended.startswith("event_not_met:")
+
+
+def sha(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
 class BudgetPause(Exception):
@@ -233,6 +253,9 @@ class Budget:
     """
 
     def __init__(self, spent=0.0, stop_at=None, step=100.0):
+        for v in (spent, stop_at, step):
+            if v is not None and not (math.isfinite(float(v)) and float(v) >= 0):
+                raise ValueError("budget figures must be finite and non-negative")
         self.spent = float(spent)
         self.reserved = 0.0
         self.stop_at = float(stop_at) if stop_at is not None else (int(self.spent // step) + 1) * step
@@ -241,6 +264,8 @@ class Budget:
 
     def reserve(self, worst):
         with self.lock:
+            if not (math.isfinite(worst) and worst > 0):
+                raise ValueError("the per-call cap must be finite and positive")
             if self.paused or self.spent + self.reserved + worst > self.stop_at:
                 self.paused = True
                 raise BudgetPause("next call could cross $%.2f (spent %.2f, reserved %.2f)" %

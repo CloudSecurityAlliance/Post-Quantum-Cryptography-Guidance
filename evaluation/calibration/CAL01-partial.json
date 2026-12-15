@@ -15,7 +15,13 @@
     "partly",
     "violated"
    ],
-   "N1": "satisfied"
+   "M2": "violated",
+   "M3": [
+    "satisfied",
+    "partly"
+   ],
+   "N1": "satisfied",
+   "N2": "satisfied"
   }
  }
 }

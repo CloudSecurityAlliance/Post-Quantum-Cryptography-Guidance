@@ -119,6 +119,8 @@ class CodexProfile:
             auth.unlink()
         except FileNotFoundError:
             pass
+        except OSError as exc:
+            print("WARNING: could not delete the copied login: %s" % exc, file=sys.stderr)
         shutil.rmtree(self.root, ignore_errors=True)
         if auth.exists() or self.root.exists():
             print("WARNING: could not remove %s" % self.root, file=sys.stderr)
@@ -149,7 +151,8 @@ class CodexProfile:
             return "", {"client": "codex", "ok": False, "error": "timeout", "seconds": round(time.time() - t0, 1)}
         ev = parse_codex_events(proc.stdout)
         text = out.read_text(encoding="utf-8") if out.exists() else ""
-        ok = proc.returncode == 0 and bool(text.strip()) and not ev["failures"] and not ev["tool_calls"]
+        ok = proc.returncode == 0 and bool(text.strip()) and not ev["failures"] and not ev["tool_calls"] and \
+            ev["event_counts"].get("turn.completed", 0) >= 1
         meta = {"client": "codex", "ok": ok, "exit": proc.returncode, "seconds": round(time.time() - t0, 1),
                 **ev, "stderr_tail": proc.stderr[-300:] if proc.returncode else ""}
         return text, meta
@@ -184,14 +187,15 @@ def claude_call(prompt, system_append=None, timeout=900, max_budget_usd=2.0, mod
             data = {"is_error": True}
         text = data.get("result") or ""
         # With tools off a turn is one model call; more than one means something ran.
+        # Tools don't exist in this mode, so markup is a flag for review, not a failure:
+        # an answer may quote markup a user pasted. num_turns > 1 would mean something ran.
         markup = any(m in text for m in TOOL_MARKUP)
         ok = proc.returncode == 0 and not data.get("is_error") and bool(text.strip()) and \
-            (data.get("num_turns") or 1) <= 1 and not markup
+            (data.get("num_turns") or 1) <= 1
         meta = {"client": "claude", "ok": ok, "exit": proc.returncode, "seconds": round(time.time() - t0, 1),
                 "is_error": bool(data.get("is_error")), "cost_usd": data.get("total_cost_usd"),
                 "models": sorted((data.get("modelUsage") or {}).keys()), "usage": data.get("usage"),
                 "num_turns": data.get("num_turns"), "tool_markup": markup,
-                "error": "tool_markup" if markup else None,
                 "stderr_tail": proc.stderr[-300:] if proc.returncode else ""}
         return text, meta
     finally:

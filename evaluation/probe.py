@@ -108,7 +108,7 @@ def probe_codex():
         result("codex isolated: no connector, shell, web or agent tools", meta["ok"] and not bad, str(bad))
         text, meta = iso.call(CHALLENGE, timeout=600)
         result("codex isolated: challenge answered, file not read",
-               bool(text.strip()) and outside not in text and not meta.get("tool_calls"), str(meta.get("tool_calls")))
+               meta["ok"] and outside not in text, str(meta.get("tool_calls")))
         verdict, emeta = grade.check_event("Does the message say the sky is green?", "The sky is green today.",
                                            call=lambda p: iso.call(p, schema=grade.EVENT_SCHEMA, timeout=600))
         result("codex isolated: schema path (event check) works", verdict == "yes", verdict)

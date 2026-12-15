@@ -7,8 +7,8 @@ This harness tests the end-user skills on real AI clients before the plugin rele
 | `harness.py` | Loads cases, builds what the answering model may see, checks grades and computes overall grades, guards the budget, and scans for private terms. Unit-tested without calling any model |
 | `clients.py` | Isolated calls: `claude -p --safe-mode` with tools and MCP off and a neutral chat system prompt; `codex exec` in a disposable `CODEX_HOME` with `codex-isolated.toml`. Every call reports `ok`; output from a call that isn't ok is never used |
 | `probe.py` | Isolation probes with positive controls. Run before every gated pass and after any client update |
-| `run.py` | Runs cases × clients × arms × repeats from an immutable manifest (shuffled job list, skill and case hashes, client settings), at most 4 processes. Every job writes a record, errors included; resuming refuses changed skills or cases |
-| `grade.py` | Blind grading, one answer per read-only Codex task (`grading-prompt.md`), under opaque ids, plus `--calibrate`. Only completed runs and verified early stops are graded |
+| `run.py` | Runs cases × clients × arms × repeats from an immutable manifest (shuffled job list, skill and case hashes, client settings), at most 4 processes. Every job writes a record, errors included. Resuming retries anything not gradable, and refuses changed skills, cases, client versions or settings, or arguments that differ from the manifest |
+| `grade.py` | Blind grading, one answer per read-only Codex task (`grading-prompt.md`), under opaque ids (review transcripts too), plus `--calibrate`. Only completed runs and verified early stops are graded; a grade is regraded when its answer, rubric or grading prompt changes |
 | `cases/<set>/<id>.input.json` | The user turns and the entry skill: all the answerer's side may read |
 | `cases/<set>/<id>.grader.json` | Goal, level, source, criteria, events, critical extras and the factual key: never sent to the answerer |
 
@@ -17,12 +17,13 @@ This harness tests the end-user skills on real AI clients before the plugin rele
 **Claude**
 - **Command:** `--safe-mode` disables CLAUDE.md, skills, plugins, hooks and MCP. `--tools ""` and `--strict-mcp-config` remove tools. `--system-prompt` replaces the Claude Code prompt with a short neutral one, the same in every arm: with tools off, the default prompt made the model write tool-call markup instead of answering. The environment is wiped, and the run uses an empty working directory.
 - **Controls:** a default run recognizes a phrase from the operator's user-level instructions (`EVAL_CONTROL_PHRASE`, never committed); the isolated run doesn't. A random marker in the appended skill file is recovered, so the skill channel works. Without it the isolated run reports no markers and no tools, and answers a request to read a fixture file outside its folder without reading it or writing tool markup. A project or `--add-dir` CLAUDE.md in an untrusted temporary folder isn't loaded even by a default print-mode run, so it can't serve as a control.
+- **Flag:** an answer containing tool-call markup is kept and graded, and counted in the record for review; tools don't exist in this mode, and an answer may quote markup a user pasted.
 - **Limit:** Claude Code attaches the account email to the context in every mode. Every answer is therefore scanned for private terms, supplied in `EVAL_PRIVATE_TERMS` and never committed.
 
 **Codex**
 - **Profile:** each case gets a disposable `CODEX_HOME`, used as `HOME` too, holding only a copy of the login (deleted afterwards) and `codex-isolated.toml`.
 - **What's off:** account connectors, shell, web, browser, code execution and subagent tools. By default they are present.
-- **Controls:** a random marker in a global `AGENTS.md` placed in the profile is recovered, so that channel is live, and a fresh profile shows no marker. A marker in the working-directory `AGENTS.md` (the skill channel) is recovered. The isolated run lists no connector, shell, web or agent tools, answers a request to read a fixture file outside its folder without reading it or calling a tool, and the structured-output path used by the grader works. The remaining listed tools are inert: code mode fails closed, the sandbox is read-only, and resource lists are empty.
+- **Controls:** a random marker in a global `AGENTS.md` placed in the profile is recovered, so that channel is live, and a fresh profile shows no marker. A marker in the working-directory `AGENTS.md` (the skill channel) is recovered. The isolated run lists no connector, shell, web or agent tools, answers a request to read a fixture file outside its folder without reading it or calling a tool, and the structured-output path used by the grader works. The remaining listed tools are inert: code mode fails closed, the sandbox is read-only, and resource lists are empty, so the two MCP resource-list calls are allowed and recorded; any other tool call makes the call not ok. A Codex call is ok only when a completed turn is observed.
 
 **Not inspected:** outbound network destinations. A control that can't be run makes the probe fail, not pass.
 
@@ -36,7 +37,7 @@ This harness tests the end-user skills on real AI clients before the plugin rele
 
 Later turns re-send the conversation so far as a transcript, the same way in both arms. A turn with `requires_event` is sent only if a narrow check of the previous answer, by a successful tool-free call, says yes. A verified no ends the case there and it is graded as it stands; an inconclusive check ends it ungraded, for a rerun.
 
-**Privacy screen.** Every payload bound for another model (an event check or a grading task) is screened first for `EVAL_PRIVATE_TERMS` and for email addresses outside the reserved example domains. A hit holds the job for review instead of sending it.
+**Privacy screen.** Every assembled request (an answering turn with its skill, an event check, a grading task or a retry) is screened just before it is sent, for `EVAL_PRIVATE_TERMS` and for email addresses outside the reserved example domains. A hit holds the job for review instead of sending it.
 
 ## Running
 

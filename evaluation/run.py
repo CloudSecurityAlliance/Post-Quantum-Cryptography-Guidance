@@ -15,6 +15,7 @@ the skill for its arm and the user turns up to the current one.
 import argparse
 import datetime
 import json
+import math
 import random
 import sys
 import threading
@@ -29,18 +30,20 @@ from grade import check_event  # noqa: E402
 STOP = threading.Event()
 
 
-def record_name(job):
-    set_name, case_id, client, arm, rep = job
-    return "%s__%s__%s__%s__r%d.json" % (set_name, case_id, client, arm, rep)
 
 
-def valid_record(path, manifest):
+def done_record(path, manifest):
+    """True when a record exists for this manifest and ended in a gradable state.
+
+    Errors, pauses, privacy holds and inconclusive events are retried on resume.
+    """
     try:
         rec = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return False
     return rec.get("skill_hash") == manifest["skill_hash"] and \
-        rec.get("case_hash") == manifest["case_hashes"].get("%s/%s" % (rec.get("set"), rec.get("case")))
+        rec.get("case_hash") == manifest["case_hashes"].get("%s/%s" % (rec.get("set"), rec.get("case"))) and \
+        harness.gradable(rec.get("ended", ""))
 
 
 def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn=None):
@@ -48,10 +51,11 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
     set_name, case_id, client, arm, rep = job
     answer_fn = answer_fn or default_answer
     event_fn = event_fn or check_event
-    inp, grd = harness.load_case(set_name, case_id)
-    turns, answers, metas, ended = inp["turns"], [], [], "completed"
+    inp, turns, answers, metas, ended = {"entry": None}, [], [], [], "completed"
     profile = None
     try:
+        inp, grd = harness.load_case(set_name, case_id)
+        turns = inp["turns"]
         if client == "codex":
             profile = clients.CodexProfile(harness.skill_text(arm, inp["entry"]))
         for i, turn in enumerate(turns):
@@ -73,6 +77,9 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
                     ended = "event_inconclusive:%s" % ev
                     break
             prompt = harness.build_prompt(turns, answers)
+            if harness.privacy_hits(prompt + "\n" + (harness.skill_text(arm, inp["entry"]) or "")):
+                ended = "privacy_review"
+                break
             reserved = budget.reserve(max_budget) if client == "claude" else 0.0
             meta = None
             try:
@@ -94,15 +101,19 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
         metas.append({"exception": repr(exc)[:300]})
     finally:
         if profile:
-            profile.close()
+            try:
+                profile.close()
+            except Exception as exc:  # noqa: BLE001
+                metas.append({"cleanup_error": repr(exc)[:200]})
     rec = {"case": case_id, "set": set_name, "client": client, "arm": arm, "repeat": rep,
            "entry": inp["entry"], "skill_hash": manifest["skill_hash"],
-           "case_hash": manifest["case_hashes"]["%s/%s" % (set_name, case_id)],
+           "case_hash": manifest["case_hashes"].get("%s/%s" % (set_name, case_id)),
            "turns_sent": [t["text"] for t in turns[: len(answers)]], "answers": answers,
            "ended": ended, "meta": metas,
            "privacy_hits": len(harness.privacy_hits("\n".join(answers))),
+           "tool_markup": sum(1 for m in metas if m.get("tool_markup")),
            "finished": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
-    name = record_name(job)
+    name = harness.record_name(job)
     harness.atomic_write(out_dir / "answers" / name, json.dumps(rec, indent=1, ensure_ascii=False))
     return name, ended
 
@@ -129,11 +140,20 @@ def build_manifest(a, ids):
         raise SystemExit("no jobs: check --set, --cases and the repeat counts")
     random.Random(seed).shuffle(jobs)
     return {"set": a.set, "seed": seed, "jobs": jobs, "skill_hash": harness.skill_hash(),
+            "selection": selection(a, ids),
             "case_hashes": {"%s/%s" % (a.set, c): harness.case_hash(a.set, c) for c in ids},
-            "clients": a.clients, "arms": a.arms, "claude_model": clients.CLAUDE_MODEL,
-            "codex_config": (clients.CODEX_CONFIG).read_text(encoding="utf-8"),
-            "versions": clients.versions(),
+            "client_settings": client_settings(),
             "created": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
+
+
+def selection(a, ids):
+    return {"set": a.set, "cases": list(ids), "clients": a.clients, "arms": a.arms,
+            "repeats": a.repeats, "repeat_safety": a.repeat_safety}
+
+
+def client_settings():
+    return {"claude_model": clients.CLAUDE_MODEL, "neutral_system": clients.NEUTRAL_SYSTEM,
+            "codex_config": clients.CODEX_CONFIG.read_text(encoding="utf-8"), "versions": clients.versions()}
 
 
 def main(argv=None):
@@ -157,6 +177,12 @@ def main(argv=None):
         ap.error("1 to 4 concurrent processes")
     if a.repeats < 1 or a.repeat_safety < 0:
         ap.error("repeats must be positive")
+    for name in ("max_budget_per_call", "spent", "stop_at"):
+        v = getattr(a, name)
+        if v is not None and not (math.isfinite(v) and v >= 0):
+            ap.error("--%s must be a finite, non-negative number" % name.replace("_", "-"))
+    if a.max_budget_per_call <= 0:
+        ap.error("--max-budget-per-call must be positive")
     if set(a.clients) - set(harness.CLIENTS) or set(a.arms) - set(harness.ARMS) or not a.clients or not a.arms:
         ap.error("clients from %s, arms from %s" % (harness.CLIENTS, harness.ARMS))
     out = Path(a.out)
@@ -166,6 +192,12 @@ def main(argv=None):
         manifest = json.loads(mpath.read_text(encoding="utf-8"))
         if manifest["skill_hash"] != harness.skill_hash():
             raise SystemExit("skills changed since this run started; use a new --out")
+        sel = manifest["selection"]
+        wanted = selection(a, [c for c in a.cases.split(",") if c] or sel["cases"])
+        if wanted != sel:
+            raise SystemExit("these arguments differ from the run's manifest %s; use a new --out" % sel)
+        if client_settings() != manifest["client_settings"]:
+            raise SystemExit("client versions or settings changed since this run started; use a new --out")
         for key, h in manifest["case_hashes"].items():
             s, c = key.split("/", 1)
             if harness.case_hash(s, c) != h:
@@ -175,20 +207,19 @@ def main(argv=None):
         manifest = build_manifest(a, ids)
         harness.atomic_write(mpath, json.dumps(manifest, indent=1))
     todo = [tuple(j) for j in manifest["jobs"]
-            if not valid_record(out / "answers" / record_name(tuple(j)), manifest)]
+            if not done_record(out / "answers" / harness.record_name(tuple(j)), manifest)]
     budget = harness.Budget(spent=a.spent, stop_at=a.stop_at)
     print("jobs: %d of %d to run, seed %d" % (len(todo), len(manifest["jobs"]), manifest["seed"]), flush=True)
-    problems = 0
     with ThreadPoolExecutor(max_workers=a.workers) as ex:
         futs = {ex.submit(run_job, j, out, manifest, budget, a.max_budget_per_call): j for j in todo}
         for f in as_completed(futs):
             name, ended = f.result()
-            if not harness.gradable(ended):
-                problems += 1
             print("%-28s %s" % (ended, name), flush=True)
+    problems = sum(1 for j in manifest["jobs"] if not done_record(out / "answers" / harness.record_name(tuple(j)), manifest))
     print("spent (Claude, API-equivalent): $%.2f; reserved after run: $%.2f%s" %
           (budget.spent, budget.reserved, "; PAUSED at the approved boundary" if budget.paused else ""))
-    print("jobs not gradable (errors, pauses, privacy review, inconclusive events): %d" % problems)
+    print("manifest jobs without a gradable record (errors, pauses, privacy holds, inconclusive events): %d"
+          % problems)
     return 0 if problems == 0 else 2
 
 

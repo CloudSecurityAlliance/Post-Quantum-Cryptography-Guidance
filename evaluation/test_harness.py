@@ -100,6 +100,16 @@ class LeakageTests(CaseDir):
             dict(INPUT, turns=[]),
             dict(INPUT, turns=[{"text": "x"}] * (harness.MAX_TURNS + 1)),
         ]
+        bad_graders = [
+            dict(GRADER, criteria={"must": "a string, not a list"}),
+            dict(GRADER, criteria={"must": ["ok", ""]}),
+            dict(GRADER, events={"showed": "  "}),
+        ]
+        for i, grd in enumerate(bad_graders):
+            cid = "G%d" % i
+            write_case(self.root, "t", cid, dict(INPUT, id=cid), dict(grd, id=cid))
+            with self.assertRaises(ValueError, msg=cid):
+                harness.load_case("t", cid)
         for i, inp in enumerate(bad_inputs):
             cid = "B%d" % i
             write_case(self.root, "t", cid, dict(inp, id=cid), dict(GRADER, id=cid))
@@ -163,7 +173,88 @@ class RunJobTests(CaseDir):
         self.assertEqual(seen, [])
 
 
+class ResumeTests(CaseDir):
+    def args(self, out, **kw):
+        base = ["--set", "t", "--clients", "claude", "--arms", "baseline", "--out", str(out), "--workers", "1",
+                "--seed", "7"]
+        for k, v in kw.items():
+            base += ["--" + k.replace("_", "-"), str(v)]
+        return base
+
+    def test_resume_retries_ungradable_and_rejects_conflicts(self):
+        out = self.root / "r"
+        calls = []
+
+        def fake_run_job(job, out_dir, manifest, budget, mb):
+            calls.append(job)
+            ended = "error:timeout" if len(calls) == 1 else "completed"
+            rec = {"set": job[0], "case": job[1], "skill_hash": manifest["skill_hash"],
+                   "case_hash": manifest["case_hashes"]["t/T1"], "ended": ended}
+            harness.atomic_write(out_dir / "answers" / harness.record_name(job), json.dumps(rec))
+            return harness.record_name(job), ended
+
+        with mock.patch.object(run, "run_job", fake_run_job), \
+                mock.patch.object(run, "client_settings", lambda: {"fixed": 1}):
+            self.assertEqual(run.main(self.args(out)), 2)          # first attempt errored
+            self.assertEqual(run.main(self.args(out)), 0)          # resume retried it
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(run.main(self.args(out)), 0)          # nothing left to run
+            self.assertEqual(len(calls), 2)
+            with self.assertRaises(SystemExit):
+                run.main(["--set", "t", "--clients", "codex", "--arms", "baseline", "--out", str(out), "--seed", "7"])
+        with mock.patch.object(run, "client_settings", lambda: {"fixed": 2}):
+            with self.assertRaises(SystemExit):
+                run.main(self.args(out))
+
+    def test_money_arguments_validated(self):
+        for kw in ({"stop_at": "nan"}, {"spent": "-1"}, {"max_budget_per_call": "0"}, {"stop_at": "inf"}):
+            with self.assertRaises(SystemExit):
+                run.main(self.args(self.root / "m", **kw))
+        with self.assertRaises(ValueError):
+            harness.Budget(stop_at=float("nan"))
+
+
+class GradeRunTests(CaseDir):
+    def test_grades_bound_to_answer_and_regraded_when_stale(self):
+        out = self.root / "g"
+        (out / "answers").mkdir(parents=True)
+        rec = {"set": "t", "case": "T1", "case_hash": harness.case_hash("t", "T1"), "ended": "completed",
+               "turns_sent": ["q"], "answers": ["a"]}
+        ap = out / "answers" / "t__T1__claude__entry__r1.json"
+        ap.write_text(json.dumps(rec))
+        graded = []
+
+        def fake(grader, turns, answers, call=None):
+            graded.append(answers[0])
+            return {"valid": True, "overall": "pass", "attempts": [], "critical_failure": False}
+
+        with mock.patch.object(grade, "grade_one", fake):
+            self.assertEqual(grade.grade_run(out, 1), 0)
+            self.assertEqual(grade.grade_run(out, 1), 0)
+            self.assertEqual(graded, ["a"])
+            ap.write_text(json.dumps(dict(rec, answers=["b"])))
+            self.assertEqual(grade.grade_run(out, 1), 0)
+            self.assertEqual(graded, ["a", "b"])
+        names = [p.name for p in (out / "grades").glob("*.json")]
+        self.assertTrue(all("claude" not in n and "entry" not in n for n in names))
+        self.assertEqual(len(list((out / "grades" / "review").glob("*.txt"))), 1)
+
+    def test_ungradable_records_are_reported(self):
+        out = self.root / "u"
+        (out / "answers").mkdir(parents=True)
+        rec = {"set": "t", "case": "T1", "case_hash": harness.case_hash("t", "T1"), "ended": "error:timeout",
+               "turns_sent": [], "answers": []}
+        (out / "answers" / "t__T1__codex__entry__r1.json").write_text(json.dumps(rec))
+        self.assertEqual(grade.grade_run(out, 1), 2)
+
+
 class CheckEventTests(unittest.TestCase):
+    def test_privacy_screen_covers_whole_request(self):
+        sent = []
+        with mock.patch.dict(os.environ, {"EVAL_PRIVATE_TERMS": "zed-private"}):
+            v, _ = grade.check_event("Did it mention zed-private?", "no", call=lambda p: sent.append(p) or ('{"answer":"yes"}', {"ok": True}))
+        self.assertEqual((v, sent), ("inconclusive", []))
+
     def test_outcomes(self):
         ok = {"ok": True}
         self.assertEqual(grade.check_event("q", "m", call=lambda p: ('{"answer":"yes"}', ok))[0], "yes")
@@ -329,6 +420,7 @@ class CodexProfileTests(unittest.TestCase):
             {"type": "turn.failed", "error": "quota"},
         ]
         ev = clients.parse_codex_events("\n".join(json.dumps(x) for x in lines) + "\nnot json")
+        self.assertEqual(ev["event_counts"].get("turn.completed", 0), 0)
         self.assertEqual([t["type"] for t in ev["tool_calls"]], ["command_execution"])
         self.assertEqual(len(ev["warnings"]), 1)
         self.assertIn("quota", " ".join(ev["failures"]))
