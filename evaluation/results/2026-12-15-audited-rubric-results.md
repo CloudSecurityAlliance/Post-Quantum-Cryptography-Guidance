@@ -21,18 +21,18 @@ Each cell gives original → audited. The tuning batches ran only the skill arm,
 
 A re-grade is a fresh grading pass, so some verdicts would change even under the same rubric. The non-safety cases the audit didn't change give a control:
 - **Unchanged cases:** 6 of 102 re-graded answers changed their overall verdict, 3 up and 3 down. That is about 6% variation from the grader, with no direction.
-- **Reworded cases:** 25 of 207 changed, 23 of them from partial to pass. The rubric change, not grader variation, accounts for most of these gains.
+- **Reworded cases:** 25 of 207 changed, 23 of them from partial to pass. The pattern is consistent with a rubric effect. Its share of the gains is uncertain, because the control cases are different cases.
 
 ## Reading
 
-- The audited rubric raises every run by one to three cases, in both arms. The reference's gap between the skill and no skill stays about the same: for Claude, 12 cases on the original rubric and 13 on the audited one; for Codex, 1 case on both.
-- The audit removed some over-strict criteria, but it doesn't explain most of Codex's non-passes. Codex reaches 16 of 40 (40%) at best, far from the 80% bar.
+- On the development set, passes rose by one to three cases in both arms of the reference and in each tuning batch's skill arm. Regression pass counts were unchanged. The reference's gap between the skill and no skill stays about the same: for Claude, 12 cases on the original rubric and 13 on the audited one; for Codex, 1 case on both.
+- The audit removed some over-strict criteria, but it doesn't explain most of Codex's non-passes. Codex peaked at 19 of 40 (48%) in batch 1 and passed 16 of 40 (40%) in batch 3, both far below the 80% bar (32 of 40).
 - Under the audited rubric, Claude's batch 3 reaches 29 of 40 (72%). It still has 4 critical answers on the development set and 1 on the regression set, so it doesn't meet the bar either.
 - Neither client meets the exit criteria under either rubric.
 
 ## Which rubric applies at stage 6
 
-The exit criteria were frozen in stage 0, before the audit. Stage 6 results will be reported under both rubrics. The holdout's own criteria will be audited by reviewers other than the skill fixer before it is opened. Which rubric governs the release decision is recorded as an open decision on [#133](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/133). Until it is made, a release claim must name its rubric. It may not cite the audited rubric alone.
+The exit criteria were frozen in stage 0, before the audit. Stage 6 will report both rubrics. The holdout's own criteria will be audited by reviewers other than the skill fixer before it is opened. The published plan doesn't say which result governs the release if the two disagree. That decision is open on [#133](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/133), and it must be recorded before any holdout result is known. Until then, a release claim must name its rubric.
 
 ## Cost
 
