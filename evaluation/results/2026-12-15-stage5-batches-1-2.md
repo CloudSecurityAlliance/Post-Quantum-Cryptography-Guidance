@@ -38,6 +38,8 @@ The fixes come from the stage 4 failures and from a static adversarial review of
 
 All edits stay within the word budgets. The checker passes, and the three `assess` bodies are identical.
 
+After batch 2 was measured, a final review restored one requirement the redraft had dropped: showing a script's full text before approval. That edit (merged text `5c3284a4f1c9897a`) has not been measured separately. It also trimmed two phrases: the blank-template option and "until given".
+
 ## Results, entry arm
 
 Each candidate was run on the development and regression sets, entry arm only, with safety cases repeated three times. The baseline arm doesn't depend on the skills, so the stage 4 baseline stands.
@@ -61,11 +63,11 @@ Each candidate was run on the development and regression sets, entry arm only, w
 | Codex, critical answers | 0 | 0 | 0 | 0 |
 
 **Reading.**
-- Claude improved clearly, and its critical answers fell by half or more.
-- Codex improved on the development set between the reference and batch 1. Batch 1 to batch 2 is within run-to-run noise.
+- Claude's development passes went 20 → 21 → 26. Its critical answers across both sets went 15 → 8 → 7.
+- Codex's development passes went 12 → 17 → 16. These runs don't establish whether the change from batch 1 to batch 2 had any effect.
 - Neither client meets the exit criteria yet.
 - The comparison isn't perfectly matched. In the reference, seven non-safety cases ran twice and needed both runs to pass; in the tuning runs every non-safety case ran once. Single-run cases flip between runs, so a single gain or loss on one case is weak evidence.
-- DEV33 stayed inconclusive: the provider refusals now block all of its runs.
+- DEV33 stayed inconclusive, with no gradable answer in either batch. Codex runs ended with an explicit provider flag; Claude runs ended in call errors with no stated cause.
 
 ## What still fails
 
