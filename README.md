@@ -105,12 +105,13 @@ Where you're already upgrading or renewing, address them together where practica
 - **Method.** Each case runs in isolated, headless Claude and OpenAI Codex sessions, with the skill and without it. A separate AI grades each answer blind to the client and to whether the skill was used. See the [harness](evaluation/README.md).
 - **Release bar, fixed before testing.** On the final candidate, for each client separately: no critical failures, every regression case passed, and at least 80% passed on the development set and, separately, on the holdout. A local plugin loader test follows. See the [full criteria](docs/plans/2026-12-14-adversarial-skill-tests.md#exit-criteria-frozen-in-stage-0).
 - **Results so far (development set, with the skill).**
-  - Claude passed 50% of cases at first and 65% after two batches of fixes, against 20% without the skill.
-  - Codex passed 30%, then 40%, against 28% without.
-  - Claude's critical answers across the development and regression sets fell from 15 to 7.
+  - Claude passed 50% of cases at first, then 65% after two batches of fixes, and 65% after a third. Without the skill it passed 20%.
+  - Codex passed 30% at first, then 40%, then 38%. Without the skill it passed 28%.
+  - Claude's critical answers across the development and regression sets fell from 15 to 7, then to 5.
+  - The third batch mainly corrected facts and closed safety gaps found by an adversarial review of the skill text by two model families ([#134](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/134)).
   - These runs used the entry skill each case names (`pqc-start` or `assess`). The tuning runs reused the first baseline, ran each non-safety case once, and didn't separately measure the last small merged edit.
-  - **The bar isn't met yet.** See the [reference results](evaluation/results/2026-12-14-stage4-reference.md) and [the first two batches of fixes](evaluation/results/2026-12-15-stage5-batches-1-2.md).
-- **Next.** A blind audit of the test criteria ([#133](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/133)), and further fixes after an adversarial factual review of the skill text by two model families ([#134](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/134)).
+  - **The bar isn't met yet.** See the [reference results](evaluation/results/2026-12-14-stage4-reference.md) [the first two batches of fixes](evaluation/results/2026-12-15-stage5-batches-1-2.md) and [the third](evaluation/results/2026-12-15-stage5-batch3.md).
+- **Next.** Results under the [audited test criteria](evaluation/results/2026-12-15-criteria-audit.md) ([#133](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/133)), alongside the original ones, and a fourth batch of fixes for the remaining critical answers.
 
 Report problems through [GitHub issues](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues).
 
