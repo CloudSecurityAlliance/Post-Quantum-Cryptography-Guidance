@@ -38,13 +38,15 @@
 - Nothing a skill needs requires an API key, a paid service or an account beyond the person's AI client.
 - `SKILLS.md` stays the canonical `assess` body. Its packaged copy stays byte-identical after front matter (AGENTS.md rule 6).
 - **Word budgets** (the design author's call, set as the design asks):
-  - the shared block ≤ 620 words;
+  - the shared block ≤ 662 words;
   - each `skills/pqc-*/SKILL.md` ≤ 1,700 words, including the shared block;
-  - `SKILLS.md` ≤ 4,140 words.
+  - `SKILLS.md` ≤ 4,157 words.
 
   Raised on December 15, 2026 from 550, 1,600 and 3,950 (#134). Three rounds of adversarial factual review of the skill text, by two model families, found errors and safety gaps whose fixes didn't fit. Safety and correctness come before length in the project's order of goals. No passage was removed to meet the new budgets.
 
   Raised again on December 15, 2026, to 620, 1,700 and 4,140 (#149). Batch 4 trimmed text to fit its fixes into the old budgets. Adversarial review by Codex and an isolated Claude session then found that several trims had removed safety and privacy meaning: where a checkpoint may go and what it carries, when an override is written to a file, asking before every command, the basis and confidence labels, and that paid tools are optional rather than banned. Restoring that meaning, after tightening the new wording, took the shared block from 590 to 620 words; the largest task skill uses 1,699 words and `SKILLS.md` 4,138. Safety and privacy come before length in the project's order of goals.
+
+  The shared block was raised again on December 15, 2026, to 662, and `SKILLS.md` to 4,157 (#154), for batch 5's fixes and their adversarial review: rule 11 now leads with the answer and why, then the check and what it can't establish (Codex's answers left these out); drafts follow rules 9 and 10 (three of Claude's five batch 4 critical answers were claims in drafts); and traffic could be decrypted as well as recorded. The reviews by Codex and an isolated Claude session settled rule 11's order: the questions rules 2–5 require (or a missing target) first, then, in the same reply, the answer and why, the check and its limits, and only questions that change the next decision. They also had rule 2 apply before requesting real details and as soon as any arrive, rule 3 alias only non-public names until approval, and rule 10 list "affected". To make room, `assess` lost lines repeating rules 5 and 11, and `pqc-start` lost lines now covered by rules 2, 9, 10 and 12 (the storage-question timing and the brief's list of banned claims). The task-skill budget didn't change.
 
   They are confirmed against complete drafts (Task 5 for `assess`, Task 10 for the densest new skill), not estimates. A budget changes only with a recorded reason, after re-running the cases that cover any passage removed to meet it.
 - **Every skill carries the same release line:** `Release 0.2.0 (December 2026)`. Each skill also says to warn when the timeline data it relies on is more than about three months old.
