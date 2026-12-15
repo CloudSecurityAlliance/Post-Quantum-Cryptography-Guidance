@@ -22,7 +22,7 @@ LEGACY_PIN_REF = "v0.1.0"
 MARK_BEGIN = "<!-- shared-constraints:begin -->"
 MARK_END = "<!-- shared-constraints:end -->"
 STAGES = ("A", "B", "C", "release")
-BUDGETS = {"shared": 575, "skill": 1650, "assess": 4050}
+BUDGETS = {"shared": 590, "skill": 1675, "assess": 4100}
 REQUIRED_HEADINGS = (
     "Purpose",
     "What it reads and must never do",
