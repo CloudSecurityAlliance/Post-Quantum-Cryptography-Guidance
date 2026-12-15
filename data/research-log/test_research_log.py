@@ -20,6 +20,15 @@ def run(text, records, required=("note.md",)):
         return c.check({"as_of": "2026-12-15", "notes": {"note.md": ""}, "records": records}, root, set(required))
 
 
+def two_notes(records):
+    with tempfile.TemporaryDirectory() as d:
+        root = pathlib.Path(d)
+        text = "".join(f"[x]({r['url']})\n" for r in records)
+        for n in ("first.md", "note.md"):
+            (root / n).write_text(text)
+        return c.check({"as_of": "2026-12-15", "notes": {"first.md": "", "note.md": ""}, "records": records}, root, set())
+
+
 class ResearchLogTest(unittest.TestCase):
     def test_repository_log_is_clean(self):
         self.assertEqual(c.check(LOG), [])
@@ -73,6 +82,27 @@ class ResearchLogTest(unittest.TestCase):
         self.assertIn("go together", " ".join(run("See NIST IR 8547.\n", [dict(r, access="full")])))
         self.assertIn("distinctive", " ".join(run("See NIST IR 8547.\n", [dict(r, cited_as=" ")])))
         self.assertEqual(run("CRYSTALS-Kyber\n", [dict(r, cited_as="CRYSTALS-Kyber")]), [])
+
+    def test_full_trees_linked_articles_and_later_coverage(self):
+        story = rec("s", kind="hn_story", coverage="full_tree")
+        art = rec("a", url="https://example.org/a", kind="linked_article", access="excerpt")
+        gone = rec("g", url="https://example.org/g", kind="linked_article", access="not_retrieved")
+        text = "[b](https://example.org/b) [a](https://example.org/a) [g](https://example.org/g)\n"
+        self.assertEqual(run(text, [story, art, gone]), [])
+        two = rec("s", kind="hn_story", coverage="question_extraction", used_in=["first.md", "note.md"],
+                  later_coverage={"note.md": "full_tree"})
+        self.assertEqual(two_notes([two]), [])
+        bad = [dict(two, later_coverage={"first.md": "full_tree"}),
+               dict(two, id="t", url="https://example.org/t", later_coverage={"note.md": "first_page_default_order"}),
+               dict(two, id="u", url="https://example.org/u", later_coverage=[]),
+               dict(two, id="v", url="https://example.org/v", later_coverage={})]
+        errs = " ".join(two_notes(bad))
+        self.assertIn("s: later_coverage first.md", errs)
+        self.assertIn("t: later_coverage note.md", errs)
+        self.assertIn("u: later_coverage must be an object", errs)
+        self.assertIn("v: later_coverage must give note.md", errs)
+        twice = dict(two, used_in=["first.md", "first.md"], later_coverage={"first.md": "full_tree"})
+        self.assertIn("used_in names a note twice", " ".join(two_notes([twice])))
 
     def test_bad_records_are_reported(self):
         bad = [rec("x", kind="tweet"), rec("y", url="http://x"), rec("z", published="2026-02-30"),

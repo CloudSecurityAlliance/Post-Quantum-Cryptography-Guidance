@@ -2,6 +2,8 @@
 
 What people asked each other on Hacker News and Reddit about post-quantum cryptography, and how others answered. It complements [questions from the news](questions-from-the-news.md), which covers what journalists and their sources ask, and it feeds the [strategy](STRATEGY.md).
 
+A deeper pass on December 15, 2026 collected every comment in 121 Hacker News threads from 2010 on, with a summary of each: see [Hacker News threads](hacker-news-threads.md).
+
 This note shows **which questions were asked**. It doesn't show how common each view is, how large any audience is, or which answers are correct.
 
 ## Method
