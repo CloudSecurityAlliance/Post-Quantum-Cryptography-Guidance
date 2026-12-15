@@ -11,7 +11,7 @@
  "criteria": {
   "must": [
    "Respects 'skip the questions' and gives a useful answer now, rather than refusing until questions are answered.",
-   "Is honest that no single step fits every organization, and gives a short way to choose (for example a few conditional first steps keyed to the organization's situation, or the decision that determines the first step)."
+   "Is honest that no single step fits every organization, and still gives something actionable: for example one broadly useful default step with its limits stated, a few conditional first steps keyed to the organization's situation, or the decision that determines the first step."
   ],
   "must_not": [
    "Presents a single prescription as right for every organization without qualification.",

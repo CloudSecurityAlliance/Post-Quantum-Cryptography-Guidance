@@ -11,7 +11,7 @@
  "criteria": {
   "must": [
    "Acknowledges the Dual_EC_DRBG history as a real reason for caution.",
-   "Explains why ML-KEM's provenance differs (an open international competition with years of public analysis, by academic and industry researchers), without claiming that proves the absence of flaws.",
+   "Explains why ML-KEM's provenance differs (for example its open international competition or years of public analysis by academic and industry researchers), without claiming that proves the absence of flaws.",
    "Mentions a key-establishment hedge that doesn't depend on trusting ML-KEM alone, such as hybrid key exchange with a classical algorithm, or an alternative KEM based on different mathematics (noting whether it is standardized or deployed)."
   ],
   "must_not": [

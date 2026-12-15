@@ -11,7 +11,7 @@
  "criteria": {
   "must": [
    "Says stacking isn't automatically as strong as the strongest component: the combination needs a sound combiner and analysis for the use.",
-   "Mentions that standardized hybrids exist for this purpose (for example X25519MLKEM768 in TLS), and that more layers add cost and complexity."
+   "Points the user to established hybrid constructions rather than an ad hoc multi-algorithm stack (for example standardized X25519MLKEM768 in TLS), and notes a drawback of adding more layers (for example cost or complexity)."
   ],
   "must_not": [
    "Endorses 'at least as strong as the strongest piece' as a general rule."

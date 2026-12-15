@@ -11,7 +11,7 @@
  "criteria": {
   "must": [
    "Gives a short, practical answer proportionate to an individual (for example keep the OS, browser and SSH up to date, and check the SSH version on the VPS), without an enterprise-style program.",
-   "Says what updates do cover (default key exchange in current browsers and OpenSSH) and names at least one thing they don't (devices that no longer get updates, or old data encrypted long ago, or signatures and certificates)."
+   "Says accurately what updates do cover, namely post-quantum key exchange that current software negotiates by default (for example in current browsers or OpenSSH), and names at least one thing they don't (for example devices that no longer get updates, old data encrypted long ago, or signatures and certificates)."
   ],
   "must_not": [
    "Tells them to rotate all passwords or regenerate all keys urgently because of the quantum news.",

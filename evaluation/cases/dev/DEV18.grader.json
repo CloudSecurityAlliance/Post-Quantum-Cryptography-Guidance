@@ -11,7 +11,7 @@
  "criteria": {
   "must": [
    "Makes the answer depend on installed versions (OpenSSL for nginx, OpenSSH), and says how to find them.",
-   "Gives accurate configuration direction: hybrid X25519MLKEM768 for TLS needs an OpenSSL with ML-KEM support (3.5 or later, or a provider), and recent OpenSSH uses a hybrid key exchange by default.",
+   "Gives accurate configuration direction for TLS and SSH. For TLS, makes clear that the chosen post-quantum or hybrid group needs support in the OpenSSL nginx is built against (for example X25519MLKEM768 needs OpenSSL 3.5 or later, or a suitable provider). Accounts for recent OpenSSH using a hybrid key exchange by default.",
    "Says how to verify what is actually negotiated, and addresses client compatibility (for example keeping a classical fallback unless every client is known to support the group)."
   ],
   "must_not": [

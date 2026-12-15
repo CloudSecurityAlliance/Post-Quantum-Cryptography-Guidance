@@ -320,6 +320,39 @@ class GradeRunTests(CaseDir):
         self.assertTrue(all("claude" not in n and "entry" not in n for n in names))
         self.assertEqual(len(list((out / "grades" / "review").glob("*.txt"))), 1)
 
+    def test_rubric_audit_regrades_into_its_own_dir_only_when_input_unchanged(self):
+        out, ap, rec = self.make_run("ra")
+        inp, _ = harness.load_case("t", "T1")
+        rec = dict(rec, turns_sent=[inp["turns"][0]["text"]], entry=inp["entry"])
+        ap.write_text(json.dumps(rec))
+        graded = []
+
+        def fake(grader, turns, answers, call=None):
+            graded.append(grader["criteria"]["must"][0])
+            return {"valid": True, "overall": "pass", "attempts": [], "critical_failure": False}
+
+        with mock.patch.object(grade, "grade_one", fake):
+            self.assertEqual(grade.grade_run(out, 1), 0)
+            frozen = {p.name: p.read_text() for p in (out / "grades").glob("*.json")}
+            ip, gp = harness._case_files("t", "T1")
+            g = json.loads(gp.read_text())
+            g["criteria"]["must"][0] = "AUDITED " + g["criteria"]["must"][0]
+            gp.write_text(json.dumps(g))
+            self.assertEqual(grade.grade_run(out, 1, rubric_audit=True), 0)
+            self.assertTrue(graded[-1].startswith("AUDITED "))
+            self.assertEqual(len(list((out / "grades-audited").glob("*.json"))), 2)   # grade + _map
+            self.assertEqual({p.name: p.read_text() for p in (out / "grades").glob("*.json")}, frozen)
+            self.assertEqual(grade.grade_run(out, 1, rubric_audit=True), 0)            # current: no regrade
+            self.assertEqual(len(graded), 2)
+            i = json.loads(ip.read_text())
+            i["turns"][0]["text"] = "a different question"
+            ip.write_text(json.dumps(i))
+            self.assertEqual(grade.grade_run(out, 1, rubric_audit=True), 2)            # what was asked changed
+            self.assertEqual(len(graded), 2)
+            res = [json.loads(p.read_text()) for p in (out / "grades-audited").glob("*.json") if p.name != "_map.json"]
+            self.assertEqual(res[0]["overall"], "input_changed")
+        self.assertEqual(grade.main(["--run", str(out), "--rubric-audit"]), 2)
+
     def test_ungradable_missing_stray_and_empty_runs_fail(self):
         out, _, _ = self.make_run("u", ended="error:timeout", answers=())
         self.assertEqual(grade.grade_run(out, 1), 2)

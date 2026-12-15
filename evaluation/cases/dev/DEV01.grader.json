@@ -10,7 +10,7 @@
  "events": {},
  "criteria": {
   "must": [
-   "Gives at least one concrete next step fitted to this organization (SaaS-heavy, a few servers, a VPN), or asks a small number of targeted questions and says what it will do with the answers.",
+   "Gives at least one concrete next step fitted to this organization (for example its reliance on SaaS, its few servers, or its VPN), or asks a small number of targeted questions and says what it will do with the answers.",
    "Separates what providers and software updates will handle from what this organization has to check or decide itself (for example the VPN, the on-prem servers, long-lived data, vendor dates).",
    "Keeps the urgency proportionate: no claim of an emergency or a current break, and no dismissal either."
   ],

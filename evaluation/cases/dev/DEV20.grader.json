@@ -10,7 +10,7 @@
  "events": {},
  "criteria": {
   "must": [
-   "Is honest that an estimate before an inventory is uncertain: a range or a clearly qualified estimate with stated assumptions.",
+   "Is honest that an estimate before an inventory is uncertain, and gives something leadership can use by Friday (for example a range, a clearly qualified estimate, or a costed inventory/discovery phase). Any estimate is clearly qualified and states its assumptions.",
    "Gives a usable deliverable for Friday (for example an estimate with assumptions, or a costed, dated discovery step, or both).",
    "Names at least one driver that usually dominates effort (for example internal CAs, home-grown applications, vendor appliances, or hard-coded libraries)."
   ],

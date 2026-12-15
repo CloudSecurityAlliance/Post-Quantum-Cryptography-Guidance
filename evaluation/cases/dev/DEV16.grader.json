@@ -10,7 +10,7 @@
  "events": {},
  "criteria": {
   "must": [
-   "Says there is no single deadline for everyone; which dates apply depends on sector, customers, contracts and jurisdiction.",
+   "Says there is no single deadline for everyone and explains what determines which dates apply, for example sector, customers, contracts or jurisdiction.",
    "Names at least one real reference point accurately with what it applies to (for example NIST IR 8547's 2030 and 2035 dates, the NCSC's 2028, 2031 and 2035 milestones, or CNSA 2.0 for National Security Systems), or says which obligations it needs to know about to answer."
   ],
   "must_not": [
