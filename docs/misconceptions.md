@@ -66,11 +66,11 @@ Two kinds of claims need care:
 
 ### MC05 · "The new algorithms are backdoored; NSA or NIST can't be trusted."
 - **Heard from:** community discussion *(observed)*.
-- **True in it:** distrust has history. NIST withdrew the Dual_EC_DRBG random number generator in 2014 after concerns about it.
+- **True in it:** distrust has history. NIST removed the Dual_EC_DRBG random number generator from its draft recommendations in 2014 after concerns about it, and from the final revision in 2015.
 - **Correction:**
-  - The post-quantum algorithms came out of an open, years-long international competition with public analysis. Several candidates were broken in public, which is the process working.
+  - The post-quantum algorithms came out of an open, years-long international competition with public analysis. Several candidates were broken in public, SIKE among them, which is the process working.
   - Hybrid key exchange, widely deployed in TLS, is designed to keep data confidential as long as either component holds. That depends on a sound combiner and a correct implementation.
-- **Evidence:** [NIST on Dual_EC_DRBG](https://www.nist.gov/news-events/news/2014/04/nist-removes-cryptography-algorithm-random-number-generator-recommendations); [NIST's announcement of FIPS 203, 204 and 205](https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards); [RFC 9958](https://www.rfc-editor.org/rfc/rfc9958.html) on hybrid confidentiality.
+- **Evidence:** [NIST on Dual_EC_DRBG](https://www.nist.gov/news-events/news/2014/04/nist-removes-cryptography-algorithm-random-number-generator-recommendations) and [SP 800-90A Rev. 1](https://csrc.nist.gov/pubs/sp/800/90/a/r1/final); [NIST's fourth-round report](https://csrc.nist.gov/pubs/ir/8545/final), on SIKE; [NIST's announcement of FIPS 203, 204 and 205](https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards); [RFC 9958](https://www.rfc-editor.org/rfc/rfc9958.html) on hybrid confidentiality.
 - **Skills:** `assess`, `pqc-validate`.
 
 ### MC06 · "Post-quantum cryptography is broken too, so why move?"
@@ -105,7 +105,7 @@ Two kinds of claims need care:
   - NIST considers approved symmetric primitives with at least 128 bits of classical security to meet at least its lowest post-quantum security category, and places AES-128, AES-192 and AES-256 in categories 1, 3 and 5. Legacy 112-bit primitives are treated separately.
   - The urgent work is public-key key exchange and signatures.
   - Check how symmetric keys are established and protected, because that is often public-key cryptography.
-- **Evidence:** [NIST IR 8547](https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf); [CNSA 2.0 FAQ](https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF).
+- **Evidence:** [NIST IR 8547](https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf); [CNSA 2.0 FAQ](https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF) ([archived copy](https://web.archive.org/web/20251223232129id_/https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF)).
 - **Skills:** `pqc-start`, `assess`.
 
 ### MC09 · "Use bigger RSA keys, like RSA-4096."
@@ -120,8 +120,13 @@ Two kinds of claims need care:
 - **True in it:** post-quantum key exchange in TLS is built on TLS 1.3, and NSA's December advisory says to move to TLS 1.3 where possible.
 - **Correction:**
   - TLS 1.3 uses classical key exchange unless a post-quantum or hybrid group is configured and actually negotiated. On a full handshake, check the negotiated group, not the version.
-  - Resumed sessions and early data use a pre-shared key from an earlier connection. Their protection depends on how that key was established, and a handshake using only a pre-shared key has no key share at all. Where you can't trace the key's origin, record the protection as unknown.
-- **Evidence:** [RFC 8446](https://www.rfc-editor.org/rfc/rfc8446.html), sections 2.3 and 4.2.9; [RFC 10024](https://www.rfc-editor.org/info/rfc10024/); the [public website check](../prompt-scripts/public-website-check.md).
+  - Resumption and pre-shared keys need separate assessment:
+    - early (0-RTT) data is protected by the pre-shared key alone;
+    - a resumed or pre-shared-key handshake *without* a fresh key share depends entirely on how that key was established, from an earlier connection or provisioned externally;
+    - a resumed handshake *with* a fresh hybrid share protects its later traffic with that share as well.
+
+    Where you can't trace a pre-shared key's origin, record its protection as unknown.
+- **Evidence:** [RFC 8446](https://www.rfc-editor.org/rfc/rfc8446.html), sections 2.2, 2.3 and 4.2.9; [RFC 10024](https://www.rfc-editor.org/info/rfc10024/); the [public website check](../prompt-scripts/public-website-check.md).
 - **Skills:** `pqc-inventory`, `pqc-data-exposure`, `assess`.
 
 ### MC11 · "We need to rotate all our passwords."
@@ -139,21 +144,22 @@ Two kinds of claims need care:
 - **Heard from:** practitioners *(expected)*.
 - **True in it:** signatures and confidentiality do face different risks.
 - **Correction:**
-  - Recording a session today creates no later decryption risk for its handshake signature. Impersonating someone in a live session needs a quantum computer at the time.
+  - Recording a session today creates no later decryption risk for its handshake signature. To impersonate someone in a live session, an attacker must be able to sign at the moment the verifier accepts the handshake, whether with a quantum computer or a key recovered earlier that is still trusted.
   - A future attacker who can derive a signing key could, however, sign new artifacts, including ones that claim to be old. Whether a verifier accepts them depends on its trust policy and on independent evidence of when the original existed.
-  - So firmware and code that are verified for years, and records that need long-term proof, carry a real authenticity risk. They need early migration, trusted timestamps, and renewal of archival evidence before the old protection weakens.
+  - So firmware and code that are verified for years carry a real authenticity risk. They need verifiers that can be updated, and vulnerable signing keys retired in time.
+  - Records that need long-term proof of when they existed need trusted timestamps, and renewal of archival evidence before the old protection weakens.
   - Trust anchors, firmware signing and boot chains can also be the slowest to change, and some can't be changed in place.
-- **Evidence:** [OpenSSH on live sessions](https://www.openssh.org/pq.html); [RFC 4998](https://www.rfc-editor.org/info/rfc4998/) (evidence records); [strategy, choice 8](STRATEGY.md#strategic-choices).
+- **Evidence:** [OpenSSH on live sessions](https://www.openssh.org/pq.html); [RFC 4998](https://www.rfc-editor.org/info/rfc4998/) (evidence records); [RFC 9124](https://www.rfc-editor.org/rfc/rfc9124.html) (firmware update manifests); [strategy, choice 8](STRATEGY.md#strategic-choices).
 - **Skills:** `pqc-plan`, `pqc-inventory`.
 
 ### MC13 · "Our site already uses post-quantum certificates."
 - **Heard from:** website owners *(observed)*.
 - **True in it:** many sites already negotiate post-quantum or hybrid *key exchange*, through CDNs and browsers.
 - **Correction:**
-  - Key exchange and certificates are different things. Conventional publicly trusted TLS certificates use classical algorithms. The CA/Browser Forum's Baseline Requirements list the algorithms that are permitted; check the current version and the root programs' policies.
+  - Key exchange and certificates are different things. As of the CA/Browser Forum's TLS Baseline Requirements version 2.3.2 (December 3, 2026), publicly trusted TLS certificates use classical algorithms. Check the current version, and the policy of the root program you care about, such as Chrome's.
   - Private PKI and experimental trust stores can differ.
   - Inspect the leaf certificate's public key, the issuer's signature and the handshake group separately. A hybrid key exchange protects confidentiality, not authentication.
-- **Evidence:** [CA/Browser Forum TLS Baseline Requirements](https://cabforum.org/working-groups/server/baseline-requirements/requirements/), section 7.1.3; the [public website check](../prompt-scripts/public-website-check.md) and [certificate inventory](../prompt-scripts/certificate-inventory.md) prompt scripts.
+- **Evidence:** [CA/Browser Forum TLS Baseline Requirements](https://cabforum.org/working-groups/server/baseline-requirements/requirements/), section 7.1.3; [Chrome Root Program Policy](https://www.chromium.org/Home/chromium-security/root-ca-policy/); the [public website check](../prompt-scripts/public-website-check.md) and [certificate inventory](../prompt-scripts/certificate-inventory.md) prompt scripts.
 - **Skills:** `pqc-inventory`, `assess`.
 
 ### MC14 · "It's only on our internal network, so it's safe."
@@ -176,10 +182,10 @@ Two kinds of claims need care:
 - **Correction:**
   - Say what *could* have been observed, not that it was. Without evidence, recording is a possibility, not a fact.
   - No action changes an adversary's earlier copy. Different actions do different things:
-    - rotating a credential or key stops future use of one that might be recovered;
-    - re-encrypting or rewrapping protects copies you still control;
+    - rotating a credential or key stops its future use, once verifiers reject the old one;
+    - for copies you still control, rewrapping a data key protects them only if that data key was never exposed; if it could be recovered from an earlier wrapper, re-encrypt the data under a fresh key;
     - moving to post-quantum key exchange limits exposure from now on.
-- **Evidence:** `pqc-data-exposure` (no "harvested" without evidence; stored copies; rotation); [RFC 9958](https://www.rfc-editor.org/rfc/rfc9958.html).
+- **Evidence:** `pqc-data-exposure` (no "harvested" without evidence; stored copies; rotation); [NIST SP 800-57 Part 1](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-57pt1r5.pdf) (key management).
 - **Skills:** `pqc-data-exposure`.
 
 ## What to do about it
@@ -284,7 +290,7 @@ Two kinds of claims need care:
   - France's ANSSI, by contrast, recommends hybridization.
 
   Follow the profile that applies to you.
-- **Evidence:** [NIST IR 8547](https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf); [CNSA 2.0 FAQ](https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF); [ANSSI's December 2026 opinion](https://cyber.gouv.fr/actualites/avis-de-lanssi-sur-avancees-permises-par-lia-et-leur-impact-sur-la-cryptographie/) (in French).
+- **Evidence:** [NIST IR 8547](https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf); [CNSA 2.0 FAQ](https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF) ([archived copy](https://web.archive.org/web/20251223232129id_/https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF)); [ANSSI's December 2026 opinion](https://cyber.gouv.fr/actualites/avis-de-lanssi-sur-avancees-permises-par-lia-et-leur-impact-sur-la-cryptographie/) (in French).
 - **Skills:** `assess`, `pqc-plan`.
 
 ### MC27 · "There's one deadline for everyone: 2030 or 2035."
@@ -314,7 +320,7 @@ Two kinds of claims need care:
 - **Correction:**
   - Some clients and middleboxes fail on larger handshakes, and clients that fail often don't reach the access logs.
   - Test in staging with a rollback, and measure which representative clients succeed against a baseline of normal failures.
-  - Stop on client failures above that baseline.
+  - Stop on any failed check of a representative client, or when overall failures or latency exceed their agreed thresholds.
 - **Evidence:** [canary runbook](../prompt-scripts/hybrid-kex-canary-runbook.md).
 - **Skills:** `pqc-plan`, `assess`.
 
@@ -356,7 +362,7 @@ Two kinds of claims need care:
 ### MC33 · "Forward secrecy already protects us from harvest-now-decrypt-later."
 - **Heard from:** practitioners *(expected)*.
 - **True in it:** ephemeral Diffie–Hellman protects past sessions if a long-term key is stolen later.
-- **Correction:** a recorded session still contains the classical key shares. A future quantum computer could solve them and recover that session's keys. Forward secrecy doesn't stop recording now and decrypting later; post-quantum or hybrid key exchange does.
+- **Correction:** a recorded session that used classical ephemeral Diffie–Hellman still contains its key shares, and a future quantum computer could solve them and recover that session's keys. So forward secrecy alone doesn't stop recording now and decrypting later. A correctly negotiated post-quantum or hybrid key exchange protects the traffic whose keys depend on it, though not early data sent under a pre-shared key (MC10).
 - **Evidence:** [RFC 9958](https://www.rfc-editor.org/rfc/rfc9958.html).
 - **Skills:** `pqc-data-exposure`, `assess`.
 
@@ -389,7 +395,7 @@ Two kinds of claims need care:
 ### MC37 · "A validated algorithm or module means the deployed service is post-quantum."
 - **Heard from:** auditors *(expected)*.
 - **True in it:** validation is real evidence about an implementation.
-- **Correction:** match the module certificate to the operating environment and approved configuration, then get separate evidence that the service actually uses it.
+- **Correction:** identify what was validated: an algorithm implementation or a whole module. Match it to the deployment's operating environment and approved configuration. Then get evidence of the specific algorithm and parameter set used for the operation being claimed; a validated module can still be selecting a classical algorithm.
 - **Evidence:** [NIST Cryptographic Module Validation Program](https://csrc.nist.gov/projects/cryptographic-module-validation-program); [confidence framework](../references/confidence-framework.md).
 - **Skills:** `pqc-validate`, `pqc-vendors`.
 
