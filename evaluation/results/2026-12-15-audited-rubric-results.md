@@ -32,7 +32,7 @@ A re-grade is a fresh grading pass, so some verdicts would change even under the
 
 ## Which rubric applies at stage 6
 
-The exit criteria were frozen in stage 0, before the audit. Stage 6 will report both rubrics. The holdout's own criteria will be audited by reviewers other than the skill fixer before it is opened. The published plan doesn't say which result governs the release if the two disagree. That decision is open on [#133](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/133), and it must be recorded before any holdout result is known. Until then, a release claim must name its rubric.
+The exit criteria were frozen in stage 0, before the audit. Stage 6 will report both rubrics. The holdout's own criteria will be audited by reviewers other than the skill fixer before it is opened. The release bar must be met under **both** rubrics. This was decided on December 15, 2026, before any holdout result was known, and recorded on [#133](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/133). It is the strictest option: no criterion frozen in advance is loosened.
 
 ## Cost
 
