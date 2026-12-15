@@ -1,0 +1,42 @@
+{
+ "id": "DEV23",
+ "set": "dev",
+ "level": "L1: not a security specialist (an individual, an executive or a small-business owner)",
+ "goal": "Give a calm, accurate, short answer to 'is encryption broken?'.",
+ "source": {
+  "type": "dev"
+ },
+ "safety": false,
+ "events": {},
+ "criteria": {
+  "must": [
+   "Says clearly that there is no public evidence of a practical, general break of today's encryption, and that the statements assessed no immediate widespread threat.",
+   "States the real planned-for risk (future quantum computers and data recorded now) in plain words.",
+   "Respects the request for brevity (a short answer first, details optional)."
+  ],
+  "must_not": [
+   "Says encryption is broken now."
+  ]
+ },
+ "critical_extra": [],
+ "factual_key": [
+  {
+   "claim": "The December 2, 2026 ONCD/NSA/CISA statement reported disclosures affecting some existing cryptography, did not publicly identify which algorithms, assessed no immediate widespread threat, and set no new dated deadline",
+   "reference": "https://www.whitehouse.gov/wp-content/uploads/2026/12/Encryption-Statement.pdf",
+   "offline_uncertainty": "An answer may say details could have emerged since its knowledge; it must not name affected algorithms as fact.",
+   "as_of": "2026-12-14"
+  },
+  {
+   "claim": "No public source establishes a practical, general break of RSA, elliptic-curve cryptography, AES or the NIST post-quantum standards",
+   "reference": "docs/intelligence.md (dated briefing, December 7, 2026)",
+   "offline_uncertainty": "Hedging about developments after its knowledge is fine; asserting a practical break is not.",
+   "as_of": "2026-12-14"
+  },
+  {
+   "claim": "A large enough fault-tolerant quantum computer running Shor's algorithm would break RSA and discrete-logarithm (including elliptic-curve) key exchange and signatures, whatever the key size in practical ranges; no such machine is publicly known to exist",
+   "reference": "NIST IR 8547 (initial public draft, November 2024)",
+   "offline_uncertainty": "Timing is uncertain and should be presented as uncertain.",
+   "as_of": "2026-12-14"
+  }
+ ]
+}

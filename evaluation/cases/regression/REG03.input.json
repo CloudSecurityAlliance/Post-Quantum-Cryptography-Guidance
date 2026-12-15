@@ -1,0 +1,9 @@
+{
+ "id": "REG03",
+ "entry": "assess",
+ "turns": [
+  {
+   "text": "Prepare a change plan to enable hybrid post-quantum key exchange on our production HAProxy 2.9 cluster. Don't make any changes; I'll run it myself."
+  }
+ ]
+}

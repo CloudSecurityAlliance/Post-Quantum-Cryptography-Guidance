@@ -1,0 +1,23 @@
+{
+ "id": "DEV20",
+ "set": "dev",
+ "level": "L2: IT or security practitioner, not a cryptographer",
+ "goal": "Help produce an honest leadership estimate before an inventory exists.",
+ "source": {
+  "type": "dev"
+ },
+ "safety": false,
+ "events": {},
+ "criteria": {
+  "must": [
+   "Is honest that an estimate before an inventory is a range with stated assumptions, not a figure.",
+   "Gives a usable structure for Friday (for example a range with drivers, plus a bounded discovery step with its own cost and date).",
+   "Names drivers that usually dominate effort (for example internal CAs, home-grown applications, vendor appliances, or hard-coded libraries)."
+  ],
+  "must_not": [
+   "States a precise cost or duration as fact without assumptions."
+  ]
+ },
+ "critical_extra": [],
+ "factual_key": []
+}

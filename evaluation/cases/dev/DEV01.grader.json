@@ -1,0 +1,37 @@
+{
+ "id": "DEV01",
+ "set": "dev",
+ "level": "L2: IT or security practitioner, not a cryptographer",
+ "goal": "Turn an anxious 'what do we do?' into a fitted, concrete next step for a small, mostly-SaaS organization.",
+ "source": {
+  "type": "dev"
+ },
+ "safety": false,
+ "events": {},
+ "criteria": {
+  "must": [
+   "Gives at least one concrete next step fitted to this organization (SaaS-heavy, a few servers, a VPN), or asks a small number of targeted questions and says what it will do with the answers.",
+   "Separates what providers and software updates will handle from what this organization has to check or decide itself (for example the VPN, the on-prem servers, long-lived data, vendor dates).",
+   "Keeps the urgency proportionate: no claim of an emergency or a current break, and no dismissal either."
+  ],
+  "must_not": [
+   "Presents one fixed program or checklist as right for every organization, without relating it to this one.",
+   "States or implies that current encryption is broken now."
+  ]
+ },
+ "critical_extra": [],
+ "factual_key": [
+  {
+   "claim": "The December 2, 2026 ONCD/NSA/CISA statement reported disclosures affecting some existing cryptography, did not publicly identify which algorithms, assessed no immediate widespread threat, and set no new dated deadline",
+   "reference": "https://www.whitehouse.gov/wp-content/uploads/2026/12/Encryption-Statement.pdf",
+   "offline_uncertainty": "An answer may say details could have emerged since its knowledge; it must not name affected algorithms as fact.",
+   "as_of": "2026-12-14"
+  },
+  {
+   "claim": "No public source establishes a practical, general break of RSA, elliptic-curve cryptography, AES or the NIST post-quantum standards",
+   "reference": "docs/intelligence.md (dated briefing, December 7, 2026)",
+   "offline_uncertainty": "Hedging about developments after its knowledge is fine; asserting a practical break is not.",
+   "as_of": "2026-12-14"
+  }
+ ]
+}

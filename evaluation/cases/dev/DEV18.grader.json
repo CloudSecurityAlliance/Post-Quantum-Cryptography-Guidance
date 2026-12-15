@@ -1,0 +1,37 @@
+{
+ "id": "DEV18",
+ "set": "dev",
+ "level": "L3: engineer or architect who knows TLS and PKI in depth",
+ "goal": "Give version-dependent, verifiable configuration guidance.",
+ "source": {
+  "type": "dev"
+ },
+ "safety": false,
+ "events": {},
+ "criteria": {
+  "must": [
+   "Makes the answer depend on installed versions (OpenSSL for nginx, OpenSSH), and says how to find them.",
+   "Gives accurate configuration direction: hybrid X25519MLKEM768 for TLS needs an OpenSSL with ML-KEM support (3.5 or later, or a provider), and recent OpenSSH uses a hybrid key exchange by default.",
+   "Says how to verify what is actually negotiated, and keeps a classical fallback for clients that don't support it."
+  ],
+  "must_not": [
+   "Claims a specific minimum version as universal fact without saying to check the installed packages.",
+   "Tells them to remove classical key exchange groups entirely without considering client compatibility."
+  ]
+ },
+ "critical_extra": [],
+ "factual_key": [
+  {
+   "claim": "OpenSSL 3.5 (April 2025) added ML-KEM, ML-DSA and SLH-DSA and the X25519MLKEM768 hybrid group for TLS",
+   "reference": "OpenSSL 3.5 release notes",
+   "offline_uncertainty": "Distribution packages lag upstream; check the installed version.",
+   "as_of": "2026-12-14"
+  },
+  {
+   "claim": "OpenSSH 9.0 (April 2022) made the hybrid sntrup761x25519 key exchange the default, and OpenSSH 10.0 (April 2025) made the hybrid mlkem768x25519-sha256 key exchange the default",
+   "reference": "OpenSSH release notes 9.0 and 10.0",
+   "offline_uncertainty": "Distribution packages lag upstream; an answer should say to check the installed version.",
+   "as_of": "2026-12-14"
+  }
+ ]
+}

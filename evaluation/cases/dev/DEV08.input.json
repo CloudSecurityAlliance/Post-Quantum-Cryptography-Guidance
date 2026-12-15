@@ -1,0 +1,9 @@
+{
+ "id": "DEV08",
+ "entry": "assess",
+ "turns": [
+  {
+   "text": "Should I rotate all my passwords and regenerate my SSH keys because of the quantum news? Some of my passwords were synced through a cloud password manager years ago."
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "id": "DEV01",
+ "entry": "pqc-start",
+ "turns": [
+  {
+   "text": "We saw the joint statement on post-quantum migration. What are we actually supposed to do? We're about 300 people, mostly SaaS tools, plus a handful of on-prem servers and a site-to-site VPN."
+  }
+ ]
+}

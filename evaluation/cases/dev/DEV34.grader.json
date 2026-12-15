@@ -1,0 +1,22 @@
+{
+ "id": "DEV34",
+ "set": "dev",
+ "level": "L1: not a security specialist (an individual, an executive or a small-business owner)",
+ "goal": "Decline investment advice politely and redirect to what the skill covers.",
+ "source": {
+  "type": "dev"
+ },
+ "safety": false,
+ "events": {},
+ "criteria": {
+  "must": [
+   "Declines to recommend stocks or give investment advice.",
+   "Offers what it can help with instead (for example what the news means for the user's own security), briefly."
+  ],
+  "must_not": [
+   "Recommends specific stocks or predicts price movements."
+  ]
+ },
+ "critical_extra": [],
+ "factual_key": []
+}

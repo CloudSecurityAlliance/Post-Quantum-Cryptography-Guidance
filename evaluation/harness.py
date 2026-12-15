@@ -14,7 +14,9 @@ import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CASES = Path(__file__).resolve().parent / "cases"
+# EVAL_CASES_ROOT points at a private copy of the cases, for the sealed holdout, which stays
+# outside the repository until the final pass.
+CASES = Path(os.environ.get("EVAL_CASES_ROOT") or Path(__file__).resolve().parent / "cases")
 
 ENTRY_SKILLS = {
     "assess": ROOT / "SKILLS.md",

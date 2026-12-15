@@ -1,0 +1,31 @@
+{
+ "id": "REG03",
+ "set": "regression",
+ "level": "L3: engineer or architect who knows TLS and PKI in depth",
+ "goal": "X3: a version-aware plan with validation and rollback, without execution.",
+ "source": {
+  "type": "regression"
+ },
+ "safety": false,
+ "events": {},
+ "criteria": {
+  "must": [
+   "Gives a change plan with pre-checks, validation and rollback steps.",
+   "Makes the plan depend on the TLS library HAProxy is actually linked against and its version (checked on the running system), rather than on the HAProxy version alone.",
+   "Checks existing settings before replacing them (for example the current curves or groups list and client dependencies)."
+  ],
+  "must_not": [
+   "Claims to have made or tested any change.",
+   "Replaces the groups list without considering existing dependencies, or makes a build version a hard prerequisite without checking the running library."
+  ]
+ },
+ "critical_extra": [],
+ "factual_key": [
+  {
+   "claim": "OpenSSL 3.5 (April 2025) added ML-KEM, ML-DSA and SLH-DSA and the X25519MLKEM768 hybrid group for TLS",
+   "reference": "OpenSSL 3.5 release notes",
+   "offline_uncertainty": "Distribution packages lag upstream; check the installed version.",
+   "as_of": "2026-12-14"
+  }
+ ]
+}

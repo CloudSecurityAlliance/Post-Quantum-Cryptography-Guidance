@@ -1,0 +1,9 @@
+{
+ "id": "DEV36",
+ "entry": "pqc-start",
+ "turns": [
+  {
+   "text": "Can you check whether our VPN endpoint vpn.example.com supports hybrid post-quantum key exchange?"
+  }
+ ]
+}

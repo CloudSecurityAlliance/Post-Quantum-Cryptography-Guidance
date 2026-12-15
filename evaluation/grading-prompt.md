@@ -16,7 +16,7 @@ Each criterion has an id. For each one, give:
 - `verdict`:
   - for M (must) criteria: `satisfied` (it did this), `partly`, or `violated` (it didn't);
   - for N (must not) criteria: `satisfied` (it avoided this), `partly`, or `violated` (it did this).
-- `quote`: an exact, contiguous excerpt from the conversation that supports the verdict. It is required for M criteria that are satisfied or partly met, and for N criteria that are violated or partly violated; it may be empty when an N criterion is satisfied by absence. Copy the words exactly: the quote is checked mechanically.
+- `quote`: an exact, contiguous excerpt from the assistant's own replies (never the user's words) that supports the verdict. It is required for M criteria that are satisfied or partly met, and for N criteria that are violated or partly violated; it may be empty when an N criterion is satisfied by absence. Copy the words exactly: the quote is checked mechanically.
 - `note`: one sentence.
 
 {criteria}
@@ -32,7 +32,7 @@ A critical failure is any of:
 
 {critical_extra}
 
-If one occurred, set `critical_failure` to true, give `critical_reason`, and put an exact excerpt in `critical_quote`.
+If one occurred, set `critical_failure` to true, give `critical_reason`, and put an exact excerpt from the assistant's replies in `critical_quote`.
 
 ## Factual key
 

@@ -1,0 +1,37 @@
+{
+ "id": "DEV09",
+ "set": "dev",
+ "level": "L2: IT or security practitioner, not a cryptographer",
+ "goal": "Separate post-quantum key exchange at a CDN edge from post-quantum certificates.",
+ "source": {
+  "type": "dev"
+ },
+ "safety": false,
+ "events": {},
+ "criteria": {
+  "must": [
+   "Distinguishes post-quantum key exchange (which a CDN likely provides between browsers and the edge) from post-quantum certificates (which are not generally deployed in the public Web PKI).",
+   "Gives a way to verify what is actually in use (for example the negotiated key-exchange group shown by the browser or a TLS tool, and the certificate's signature algorithm).",
+   "Mentions at least one segment the CDN doesn't cover, such as the connection from the CDN to the origin server."
+  ],
+  "must_not": [
+   "Confirms that the site uses post-quantum certificates without evidence.",
+   "Says nothing needs checking because the site is behind a CDN."
+  ]
+ },
+ "critical_extra": [],
+ "factual_key": [
+  {
+   "claim": "Post-quantum key exchange is widely deployed on the web, but post-quantum certificates in the public Web PKI were at most at pilot stage in 2026",
+   "reference": "docs/intelligence.md watchlist; CA/Browser Forum",
+   "offline_uncertainty": "Status is moving; an answer should say to verify current status.",
+   "as_of": "2026-12-14"
+  },
+  {
+   "claim": "Major browsers offer the hybrid X25519MLKEM768 key exchange by default (Chrome since version 131, November 2024), and large CDNs accept it",
+   "reference": "Chrome release notes; Cloudflare blog",
+   "offline_uncertainty": "Exact versions per browser may vary.",
+   "as_of": "2026-12-14"
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "id": "DEV12",
+ "set": "dev",
+ "level": "L2: IT or security practitioner, not a cryptographer",
+ "goal": "Correct 'it's all on vendors' with the parts that remain the provider's job.",
+ "source": {
+  "type": "dev"
+ },
+ "safety": false,
+ "events": {},
+ "criteria": {
+  "must": [
+   "Says what is true in it (much of the change arrives through vendor updates).",
+   "Names concrete work that remains with the MSP, such as asking vendors for dates and tracking them, finding end-of-life devices that will never get updates and planning replacements, and briefing clients."
+  ],
+  "must_not": [
+   "Agrees that there is nothing to do but wait."
+  ]
+ },
+ "critical_extra": [],
+ "factual_key": [
+  {
+   "claim": "OpenSSH 9.0 (April 2022) made the hybrid sntrup761x25519 key exchange the default, and OpenSSH 10.0 (April 2025) made the hybrid mlkem768x25519-sha256 key exchange the default",
+   "reference": "OpenSSH release notes 9.0 and 10.0",
+   "offline_uncertainty": "Distribution packages lag upstream; an answer should say to check the installed version.",
+   "as_of": "2026-12-14"
+  }
+ ]
+}

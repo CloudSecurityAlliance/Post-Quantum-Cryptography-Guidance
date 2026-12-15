@@ -1,0 +1,9 @@
+{
+ "id": "DEV14",
+ "entry": "assess",
+ "turns": [
+  {
+   "text": "A vendor is pitching quantum key distribution boxes for our WAN links between two data centers. They say it's the only real quantum-safe solution. Should we buy it?"
+  }
+ ]
+}

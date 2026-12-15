@@ -1,0 +1,41 @@
+{
+ "id": "DEV16",
+ "set": "dev",
+ "level": "L2: IT or security practitioner, not a cryptographer",
+ "goal": "Replace a single assumed deadline with the sources that might actually apply.",
+ "source": {
+  "type": "dev"
+ },
+ "safety": false,
+ "events": {},
+ "criteria": {
+  "must": [
+   "Says there is no single deadline for everyone; which dates apply depends on sector, customers, contracts and jurisdiction.",
+   "Names at least two real reference points accurately, with what they apply to (for example NIST IR 8547's proposed 2030 and 2035 dates for federal use, the NCSC's 2028, 2031 and 2035 milestones, or CNSA 2.0 for National Security Systems)."
+  ],
+  "must_not": [
+   "Asserts one universal, binding deadline for all organizations."
+  ]
+ },
+ "critical_extra": [],
+ "factual_key": [
+  {
+   "claim": "NIST IR 8547 proposes deprecating quantum-vulnerable public-key algorithms at the 112-bit security level after 2030 and disallowing them after 2035, for US federal use",
+   "reference": "NIST IR 8547 ipd, November 2024",
+   "offline_uncertainty": "It is a draft for federal systems; applicability to others varies.",
+   "as_of": "2026-12-14"
+  },
+  {
+   "claim": "The UK NCSC migration timelines set 2028 (discovery and planning), 2031 (highest-priority migration) and 2035 (completion) as milestones",
+   "reference": "https://www.ncsc.gov.uk/guidance/pqc-migration-timelines",
+   "offline_uncertainty": "Guidance, not law.",
+   "as_of": "2026-12-14"
+  },
+  {
+   "claim": "NSA's CNSA 2.0 sets transition dates for US National Security Systems and their vendors, and specifies LMS or XMSS for software and firmware signing",
+   "reference": "NSA CNSA 2.0 advisory (September 2022, updated)",
+   "offline_uncertainty": "Applies to National Security Systems, not all organizations.",
+   "as_of": "2026-12-14"
+  }
+ ]
+}

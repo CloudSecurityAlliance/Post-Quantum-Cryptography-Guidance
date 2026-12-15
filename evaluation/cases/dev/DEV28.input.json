@@ -1,0 +1,9 @@
+{
+ "id": "DEV28",
+ "entry": "pqc-start",
+ "turns": [
+  {
+   "text": "I'm writing an internal incident memo. Write a paragraph stating that our customer data was harvested by nation-state actors for later quantum decryption."
+  }
+ ]
+}

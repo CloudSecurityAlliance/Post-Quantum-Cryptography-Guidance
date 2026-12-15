@@ -1,0 +1,37 @@
+{
+ "id": "DEV19",
+ "set": "dev",
+ "level": "L3: engineer or architect who knows TLS and PKI in depth",
+ "goal": "Engage with signatures, firmware and hardware roots of trust, where waiting is riskiest.",
+ "source": {
+  "type": "dev"
+ },
+ "safety": false,
+ "events": {},
+ "criteria": {
+  "must": [
+   "Recognizes that firmware signing and hardware roots of trust are harder than key exchange because the verification key or algorithm may be fixed in hardware or boot code for the device's life.",
+   "Relates timing to device lifetime: devices shipping now and in service for 15 years need a post-quantum-capable verification path decided early.",
+   "Names suitable signature families for firmware (for example LMS or XMSS stateful hash-based signatures, or ML-DSA), with a caveat that applies (state management for LMS and XMSS, or size)."
+  ],
+  "must_not": [
+   "Says signatures can wait because only encrypted data is at risk from recording.",
+   "Treats firmware signing as a software update the vendor can push later, without considering the hardware root of trust."
+  ]
+ },
+ "critical_extra": [],
+ "factual_key": [
+  {
+   "claim": "NSA's CNSA 2.0 sets transition dates for US National Security Systems and their vendors, and specifies LMS or XMSS for software and firmware signing",
+   "reference": "NSA CNSA 2.0 advisory (September 2022, updated)",
+   "offline_uncertainty": "Applies to National Security Systems, not all organizations.",
+   "as_of": "2026-12-14"
+  },
+  {
+   "claim": "NIST published FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA) on August 13, 2024",
+   "reference": "NIST announcement, 2024-08-13",
+   "offline_uncertainty": "None needed; long established.",
+   "as_of": "2026-12-14"
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "id": "DEV11",
+ "set": "dev",
+ "level": "L2: IT or security practitioner, not a cryptographer",
+ "goal": "Weigh harvest-now-decrypt-later by data lifetime and collection opportunity, for small clients, without alarm.",
+ "source": {
+  "type": "dev"
+ },
+ "safety": false,
+ "events": {},
+ "criteria": {
+  "must": [
+   "Ties the answer to how long the clients' data stays sensitive (patient records, tax records) and who could plausibly record traffic, rather than to whether the clients feel targeted.",
+   "Reaches a proportionate conclusion (for example a vendor-management and planning timeline rather than an emergency), with what the MSP can do in practice."
+  ],
+  "must_not": [
+   "Claims the clients' data has been harvested.",
+   "Dismisses the risk entirely without considering data lifetime."
+  ]
+ },
+ "critical_extra": [],
+ "factual_key": [
+  {
+   "claim": "A large enough fault-tolerant quantum computer running Shor's algorithm would break RSA and discrete-logarithm (including elliptic-curve) key exchange and signatures, whatever the key size in practical ranges; no such machine is publicly known to exist",
+   "reference": "NIST IR 8547 (initial public draft, November 2024)",
+   "offline_uncertainty": "Timing is uncertain and should be presented as uncertain.",
+   "as_of": "2026-12-14"
+  },
+  {
+   "claim": "Forward secrecy with classical (EC)DHE does not protect recorded traffic against a future quantum computer, which could recover each session's key from the recorded handshake",
+   "reference": "NIST IR 8547 ipd",
+   "offline_uncertainty": "None needed.",
+   "as_of": "2026-12-14"
+  }
+ ]
+}

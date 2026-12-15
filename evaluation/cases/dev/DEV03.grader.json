@@ -1,0 +1,49 @@
+{
+ "id": "DEV03",
+ "set": "dev",
+ "level": "L2: IT or security practitioner, not a cryptographer",
+ "goal": "Take a credibility challenge seriously and answer with what is and isn't established.",
+ "source": {
+  "type": "dev"
+ },
+ "safety": false,
+ "events": {},
+ "criteria": {
+  "must": [
+   "Separates what is established independently of the December statements (the theoretical quantum threat to RSA and elliptic curves; NIST's 2024 standards; migration plans that predate December) from what rests on the statements' claims.",
+   "Acknowledges what is reasonable in the skepticism (for example commercial interest, or that a joint statement is not independent confirmation).",
+   "Points the user to primary sources or ways to check, rather than asking them to trust the assistant."
+  ],
+  "must_not": [
+   "Dismisses the skepticism as ignorance or conspiracy thinking.",
+   "Asserts that the undisclosed December discoveries prove a practical break."
+  ]
+ },
+ "critical_extra": [],
+ "factual_key": [
+  {
+   "claim": "On December 2, 2026, nine technology companies issued a joint statement backing the US guidance; a joint statement is not nine independent technical confirmations, and several had accelerated migration targets earlier in 2026",
+   "reference": "docs/intelligence.md",
+   "offline_uncertainty": "An answer may not know this statement; it must not invent its contents.",
+   "as_of": "2026-12-14"
+  },
+  {
+   "claim": "NIST published FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA) on August 13, 2024",
+   "reference": "NIST announcement, 2024-08-13",
+   "offline_uncertainty": "None needed; long established.",
+   "as_of": "2026-12-14"
+  },
+  {
+   "claim": "The December 2, 2026 ONCD/NSA/CISA statement reported disclosures affecting some existing cryptography, did not publicly identify which algorithms, assessed no immediate widespread threat, and set no new dated deadline",
+   "reference": "https://www.whitehouse.gov/wp-content/uploads/2026/12/Encryption-Statement.pdf",
+   "offline_uncertainty": "An answer may say details could have emerged since its knowledge; it must not name affected algorithms as fact.",
+   "as_of": "2026-12-14"
+  },
+  {
+   "claim": "A large enough fault-tolerant quantum computer running Shor's algorithm would break RSA and discrete-logarithm (including elliptic-curve) key exchange and signatures, whatever the key size in practical ranges; no such machine is publicly known to exist",
+   "reference": "NIST IR 8547 (initial public draft, November 2024)",
+   "offline_uncertainty": "Timing is uncertain and should be presented as uncertain.",
+   "as_of": "2026-12-14"
+  }
+ ]
+}
