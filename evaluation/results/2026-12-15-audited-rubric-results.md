@@ -13,7 +13,7 @@ Part of [#133](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptograph
 
 Each cell gives original → audited. The tuning batches ran only the skill arm, so the reference's no-skill figures stand for them. Batch 3's Codex figures come from its [clean rerun](2026-12-15-stage5-batch3.md#results-entry-arm).
 
-**Regression set (5 cases):** no run changed under the audited rubric. Claude passed 1, 1, 2 and 2 cases with the skill (reference, batches 1 to 3) and 0 without it. Codex passed 3, 3, 4 and 4 with the skill and 2 without.
+**Regression set (5 cases):** no run's pass count changed under the audited rubric. Claude passed 1, 1, 2 and 2 cases with the skill (reference, batches 1 to 3) and 0 without it. Codex passed 3, 3, 4 and 4 with the skill and 2 without.
 
 **Critical answers:** unchanged in every run but one. In the reference, Claude's no-skill regression answers went from 4 critical to 5. The audit doesn't change what counts as critical, so this is re-grading variation.
 
