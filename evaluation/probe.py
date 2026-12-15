@@ -120,11 +120,11 @@ def probe_codex():
     with clients.CodexProfile(settings=dict(clients.CODEX_ANSWER, model=bogus)) as bad:
         text, meta = bad.call("Reply with the single word ok.", timeout=600)
         said = [str(f) for f in meta.get("failures") or []]
-        unknown = re.compile(r"(['`]%s['`] model is not supported|model metadata for `%s` not found)"
-                             % (re.escape(bogus), re.escape(bogus)), re.I)
+        unknown = re.compile(r"['`]%s['`] model is not supported" % re.escape(bogus), re.I)
         named = any(unknown.search(f) for f in said)
-        result("codex control: an unknown pinned model is refused by name, so pinning is honored",
-               not meta["ok"] and named, "" if named else "INCONCLUSIVE: failed for another reason")
+        refused = not meta["ok"] and meta.get("exit") not in (0, None) and not text.strip() and named
+        result("codex control: an unknown pinned model is refused by name with no answer, so pinning is honored",
+               refused, "" if named else "INCONCLUSIVE: failed for another reason")
 
 
 def probe_claude_pin():

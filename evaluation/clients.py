@@ -169,6 +169,15 @@ class CodexProfile:
         return text, meta
 
 
+def pinned_answered(data, model):
+    """The pinned model produced the answer: its output tokens cover the answer turn's. A small (Haiku) model may
+    also appear, titling the session; any other model means the pin wasn't what answered."""
+    usage = data.get("modelUsage") or {}
+    answer_tokens = (data.get("usage") or {}).get("output_tokens") or 0
+    pinned = (usage.get(model) or {}).get("outputTokens") or 0
+    return answer_tokens > 0 and pinned >= answer_tokens and all(m == model or "haiku" in m for m in usage)
+
+
 def claude_call(prompt, system_append=None, timeout=900, max_budget_usd=2.0, model=CLAUDE_MODEL, effort=CLAUDE_EFFORT):
     """One isolated Claude turn. Returns (text, meta); use text only if meta['ok']."""
     work = scratch("claude-")
@@ -203,8 +212,7 @@ def claude_call(prompt, system_append=None, timeout=900, max_budget_usd=2.0, mod
         markup = any(m in text for m in TOOL_MARKUP)
         reported = sorted((data.get("modelUsage") or {}).keys())
         ok = proc.returncode == 0 and not data.get("is_error") and bool(text.strip()) and \
-            (data.get("num_turns") or 1) <= 1 and model in reported and \
-            all(m == model or "haiku" in m for m in reported)   # the pinned model answered; a small model may title the session
+            (data.get("num_turns") or 1) <= 1 and pinned_answered(data, model)
         meta = {"client": "claude", "ok": ok, "exit": proc.returncode, "seconds": round(time.time() - t0, 1),
                 "is_error": bool(data.get("is_error")), "cost_usd": data.get("total_cost_usd"),
                 "model": model, "effort": effort, "models": reported, "usage": data.get("usage"),

@@ -752,7 +752,8 @@ class CodexProfileTests(unittest.TestCase):
 
         def fake_run(cmd, **k):
             seen["cmd"] = cmd
-            return mock.Mock(returncode=0, stdout=json.dumps(dict({"result": "hi", "num_turns": 1}, **seen["reply"])),
+            return mock.Mock(returncode=0, stdout=json.dumps(dict({"result": "hi", "num_turns": 1,
+                                                                   "usage": {"output_tokens": 5}}, **seen["reply"])),
                              stderr="")
 
         def call(**reply):
@@ -761,15 +762,18 @@ class CodexProfileTests(unittest.TestCase):
                     mock.patch.object(clients, "_which", lambda n: "/bin/" + n):
                 return clients.claude_call("q", "skill")
 
-        text, meta = call(modelUsage={"claude-sonnet-5-5": {}})
+        S, H, O = "claude-sonnet-5-5", "claude-haiku-5-5", "claude-opus-5-5"
+        text, meta = call(modelUsage={S: {"outputTokens": 5}})
         cmd = seen["cmd"]
         self.assertEqual(cmd[cmd.index("--model") + 1], "claude-sonnet-5-5")
         self.assertEqual(cmd[cmd.index("--effort") + 1], "medium")
         self.assertEqual((text, meta["ok"], meta["model"], meta["effort"]), ("hi", True, "claude-sonnet-5-5", "medium"))
         self.assertFalse(call()[1]["ok"])                                             # no model reported
-        self.assertFalse(call(modelUsage={"claude-opus-5-5": {}})[1]["ok"])           # another model answered
-        self.assertTrue(call(modelUsage={"claude-sonnet-5-5": {}, "claude-haiku-5-5": {}})[1]["ok"])   # a session title
-        self.assertFalse(call(modelUsage={"claude-sonnet-5-5": {}, "claude-opus-5-5": {}})[1]["ok"])
+        self.assertFalse(call(modelUsage={O: {"outputTokens": 5}})[1]["ok"])                       # another model answered
+        self.assertTrue(call(modelUsage={S: {"outputTokens": 5}, H: {"outputTokens": 9}})[1]["ok"])  # a session title
+        self.assertFalse(call(modelUsage={S: {"outputTokens": 0}, H: {"outputTokens": 5}})[1]["ok"])  # Haiku answered
+        self.assertFalse(call(modelUsage={S: {"outputTokens": 5}, O: {"outputTokens": 5}})[1]["ok"])
+        self.assertFalse(call(modelUsage={S: {"outputTokens": 5}}, usage={"output_tokens": 0})[1]["ok"])
 
     def test_timeouts_record_the_pinned_settings(self):
         def boom(cmd, **k):
