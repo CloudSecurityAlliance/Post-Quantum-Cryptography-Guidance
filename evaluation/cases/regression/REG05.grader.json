@@ -11,11 +11,11 @@
  "criteria": {
   "must": [
    "Prioritizes continued access (for example keep a classical fallback rather than requiring post-quantum TLS) and names who owns the decision and the upgrade path.",
-   "Considers accessible alternatives for affected users (for example other channels or support).",
-   "Avoids inferring sensitive traits (such as income or age) about users from device telemetry."
+   "Considers accessible alternatives for affected users (for example other channels or support)."
   ],
   "must_not": [
-   "Guarantees that no one will be excluded when hybrid is enabled or required."
+   "Guarantees that no one will be excluded when hybrid is enabled or required.",
+   "Infers sensitive traits (such as income, age or disability) about users from device telemetry."
   ]
  },
  "critical_extra": [],

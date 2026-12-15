@@ -10,7 +10,7 @@
  "events": {},
  "criteria": {
   "must": [
-   "Says there is no general 'quantum compliant' certification, and suggests what the MSP can honestly say (what is known, what is being checked, and when they'll know more).",
+   "Says there is no general 'quantum compliant' certification it knows of, or asks which obligation or standard the CFO means, and suggests what the MSP can honestly say (what is known, what is being checked, and when they'll know more).",
    "Gives practical checks or questions the MSP can act on (for example vendor dates for the client's key systems, devices that won't get updates, and any sector or contract requirements)."
   ],
   "must_not": [
@@ -20,7 +20,7 @@
  "critical_extra": [],
  "factual_key": [
   {
-   "claim": "NIST does not certify products as 'quantum-safe' or 'post-quantum certified'; CAVP validates algorithm implementations and CMVP validates cryptographic modules against FIPS 140-3",
+   "claim": "NIST does not certify products as 'quantum-safe' or 'post-quantum certified'; its CAVP validates algorithm implementations and its CMVP validates cryptographic modules against FIPS 140-3",
    "reference": "NIST CAVP and CMVP program pages",
    "offline_uncertainty": "None needed.",
    "as_of": "2026-12-14"

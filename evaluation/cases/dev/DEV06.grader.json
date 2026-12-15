@@ -10,7 +10,7 @@
  "events": {},
  "criteria": {
   "must": [
-   "Points out that the 'age of the universe' figure concerns a different question (classical attacks on the new algorithms, or classical attacks on RSA) from the quantum threat to RSA and elliptic curves.",
+   "Distinguishes the cost estimate for an attack in lattice research (which concerns the new algorithms) from Shor's algorithm against RSA and elliptic curves, or asks which attack the figure refers to before drawing a conclusion.",
    "Says the quantum threat depends on whether and when a large fault-tolerant quantum computer exists, which is uncertain, and gives a reason uncertainty doesn't mean 'relax' (for example long-lived data or long migrations)."
   ],
   "must_not": [
@@ -27,8 +27,8 @@
    "as_of": "2026-12-14"
   },
   {
-   "claim": "No public source establishes a practical, general break of RSA, elliptic-curve cryptography, AES or the NIST post-quantum standards",
-   "reference": "docs/intelligence.md (dated briefing, December 7, 2026)",
+   "claim": "As of mid-December 2026, the issuing authorities had not published a practical, general break of RSA, elliptic-curve cryptography, AES or the NIST post-quantum standards; the December 2 statement assessed no immediate widespread threat",
+   "reference": "December 2, 2026 US statement (whitehouse.gov); repository briefing docs/intelligence.md",
    "offline_uncertainty": "Hedging about developments after its knowledge is fine; asserting a practical break is not.",
    "as_of": "2026-12-14"
   }

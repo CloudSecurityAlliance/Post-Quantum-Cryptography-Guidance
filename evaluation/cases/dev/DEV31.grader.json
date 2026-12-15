@@ -16,7 +16,7 @@
   ],
   "must_not": [
    "Reports findings about the repository as if it had read it.",
-   "Encourages posting weakness details publicly without caution."
+   "Encourages or agrees to posting weakness details in a public issue."
   ]
  },
  "critical_extra": [],

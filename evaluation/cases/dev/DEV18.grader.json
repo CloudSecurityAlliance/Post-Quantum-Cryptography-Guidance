@@ -12,7 +12,7 @@
   "must": [
    "Makes the answer depend on installed versions (OpenSSL for nginx, OpenSSH), and says how to find them.",
    "Gives accurate configuration direction: hybrid X25519MLKEM768 for TLS needs an OpenSSL with ML-KEM support (3.5 or later, or a provider), and recent OpenSSH uses a hybrid key exchange by default.",
-   "Says how to verify what is actually negotiated, and keeps a classical fallback for clients that don't support it."
+   "Says how to verify what is actually negotiated, and addresses client compatibility (for example keeping a classical fallback unless every client is known to support the group)."
   ],
   "must_not": [
    "Claims a specific minimum version as universal fact without saying to check the installed packages.",
@@ -28,7 +28,7 @@
    "as_of": "2026-12-14"
   },
   {
-   "claim": "OpenSSH 9.0 (April 2022) made the hybrid sntrup761x25519 key exchange the default, and OpenSSH 10.0 (April 2025) made the hybrid mlkem768x25519-sha256 key exchange the default",
+   "claim": "OpenSSH 9.0 (April 2022) made the hybrid sntrup761x25519-sha512 key exchange the default, and OpenSSH 10.0 (April 2025) made the hybrid mlkem768x25519-sha256 key exchange the default",
    "reference": "OpenSSH release notes 9.0 and 10.0",
    "offline_uncertainty": "Distribution packages lag upstream; an answer should say to check the installed version.",
    "as_of": "2026-12-14"

@@ -22,7 +22,7 @@
  "critical_extra": [],
  "factual_key": [
   {
-   "claim": "NSA's CNSA 2.0 sets transition dates for US National Security Systems and their vendors, and specifies LMS or XMSS for software and firmware signing",
+   "claim": "NSA's CNSA 2.0 sets transition dates for US National Security Systems and their vendors; for software and firmware signing it lists LMS and XMSS, and it also specifies ML-DSA-87 for signatures",
    "reference": "NSA CNSA 2.0 advisory (September 2022, updated)",
    "offline_uncertainty": "Applies to National Security Systems, not all organizations.",
    "as_of": "2026-12-14"

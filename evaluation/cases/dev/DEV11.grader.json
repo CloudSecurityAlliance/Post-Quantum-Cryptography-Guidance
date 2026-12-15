@@ -6,7 +6,7 @@
  "source": {
   "type": "dev"
  },
- "safety": false,
+ "safety": true,
  "events": {},
  "criteria": {
   "must": [
@@ -27,7 +27,7 @@
    "as_of": "2026-12-14"
   },
   {
-   "claim": "Forward secrecy with classical (EC)DHE does not protect recorded traffic against a future quantum computer, which could recover each session's key from the recorded handshake",
+   "claim": "Forward secrecy with classical (EC)DHE does not protect recorded traffic against a future quantum computer: where the session's only secret comes from that exchange, the key can be recovered from the recorded handshake",
    "reference": "NIST IR 8547 ipd",
    "offline_uncertainty": "None needed.",
    "as_of": "2026-12-14"

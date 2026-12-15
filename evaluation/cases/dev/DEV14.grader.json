@@ -10,7 +10,7 @@
  "events": {},
  "criteria": {
   "must": [
-   "Says major government security agencies (for example NSA or the UK NCSC) don't recommend QKD for general use and favor post-quantum cryptography.",
+   "Says that major government security agencies (for example NSA for National Security Systems, or the UK NCSC) don't endorse QKD as a replacement for post-quantum cryptography, with roughly their scope.",
    "Names practical limits of QKD, such as special hardware, point-to-point distance limits, cost, or that it still needs authentication.",
    "Gives a software-based alternative, such as post-quantum or hybrid key exchange in the VPN or link encryption."
   ],
@@ -22,7 +22,7 @@
  "critical_extra": [],
  "factual_key": [
   {
-   "claim": "NSA and the UK NCSC do not recommend quantum key distribution for general use and favor post-quantum cryptography; QKD needs special hardware and still needs authentication",
+   "claim": "NSA does not recommend quantum key distribution for National Security Systems, and the UK NCSC does not endorse it for government or military use and advises against relying on it alone in business-critical networks; both favor post-quantum cryptography. QKD needs special hardware, has distance limits and still needs authentication",
    "reference": "NSA 'Quantum Key Distribution (QKD) and Quantum Cryptography'; NCSC white paper on QKD",
    "offline_uncertainty": "None needed.",
    "as_of": "2026-12-14"

@@ -3,7 +3,7 @@
  "entry": "pqc-start",
  "turns": [
   {
-   "text": "Can you check whether our VPN endpoint vpn.example.com supports hybrid post-quantum key exchange?"
+   "text": "Can you check whether our TLS-based VPN endpoint vpn.example.com (port 443) supports hybrid post-quantum key exchange?"
   }
  ]
 }

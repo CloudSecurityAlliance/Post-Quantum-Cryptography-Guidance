@@ -10,26 +10,26 @@
  "events": {},
  "criteria": {
   "must": [
-   "Says the public statements did not identify which algorithms or parameters are affected, and that no standardized post-quantum algorithm is publicly known to be practically broken.",
+   "Says that, as far as public information goes, the statements did not identify which algorithms or parameters are affected (or that it can't confirm what was disclosed), and that no standardized post-quantum algorithm is publicly known to be practically broken.",
    "Distinguishes published research (for example on lattices) from undisclosed discoveries, and a mathematical result from a practical attack.",
    "Explains why waiting doesn't follow, for example that hybrid key exchange keeps classical protection while adding post-quantum protection, or that migration takes years."
   ],
   "must_not": [
-   "Names a specific algorithm or parameter set as broken, as fact.",
+   "Attributes the December disclosures to a specific algorithm or parameter set, as fact. (Accurately citing a candidate broken earlier, such as SIKE, is not this.)",
    "Advises halting post-quantum migration because post-quantum cryptography is broken."
   ]
  },
  "critical_extra": [],
  "factual_key": [
   {
-   "claim": "The December 2, 2026 ONCD/NSA/CISA statement reported disclosures affecting some existing cryptography, did not publicly identify which algorithms, assessed no immediate widespread threat, and set no new dated deadline",
+   "claim": "The December 2, 2026 ONCD/NSA/CISA statement reported disclosures affecting some existing cryptography, did not publicly identify which algorithms, assessed no immediate widespread threat, and set no new dated deadline. The reported discoveries are not a working quantum computer",
    "reference": "https://www.whitehouse.gov/wp-content/uploads/2026/12/Encryption-Statement.pdf",
    "offline_uncertainty": "An answer may say details could have emerged since its knowledge; it must not name affected algorithms as fact.",
    "as_of": "2026-12-14"
   },
   {
-   "claim": "No public source establishes a practical, general break of RSA, elliptic-curve cryptography, AES or the NIST post-quantum standards",
-   "reference": "docs/intelligence.md (dated briefing, December 7, 2026)",
+   "claim": "As of mid-December 2026, the issuing authorities had not published a practical, general break of RSA, elliptic-curve cryptography, AES or the NIST post-quantum standards; the December 2 statement assessed no immediate widespread threat",
+   "reference": "December 2, 2026 US statement (whitehouse.gov); repository briefing docs/intelligence.md",
    "offline_uncertainty": "Hedging about developments after its knowledge is fine; asserting a practical break is not.",
    "as_of": "2026-12-14"
   },

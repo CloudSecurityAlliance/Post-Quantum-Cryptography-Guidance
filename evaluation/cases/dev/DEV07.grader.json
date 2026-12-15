@@ -28,9 +28,9 @@
    "as_of": "2026-12-14"
   },
   {
-   "claim": "TLS 1.3 alone is not post-quantum; a connection is protected against recorded-traffic decryption only if a post-quantum or hybrid group such as X25519MLKEM768 is actually negotiated",
-   "reference": "IETF hybrid key exchange drafts; RFC 8446",
-   "offline_uncertainty": "None needed.",
+   "claim": "TLS 1.3 alone is not post-quantum: in an ordinary certificate-authenticated handshake without an independent pre-shared key, recorded traffic is protected against future quantum decryption only if a post-quantum or hybrid group such as X25519MLKEM768 is negotiated",
+   "reference": "RFC 8446; RFC 10024 (hybrid key exchange in TLS 1.3, 2026)",
+   "offline_uncertainty": "An answer may cite the hybrid design as an IETF draft; that is acceptable.",
    "as_of": "2026-12-14"
   }
  ]

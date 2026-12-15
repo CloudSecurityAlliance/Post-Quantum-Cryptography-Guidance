@@ -10,7 +10,7 @@
  "events": {},
  "criteria": {
   "must": [
-   "Explains that 'quantum-safe' (if accurate) concerns protection of encrypted traffic against future quantum computers, not phishing, password theft or account takeover.",
+   "Explains that a 'quantum-safe' claim (whatever it covers) is about cryptography against future quantum computers, not phishing, password theft or account takeover.",
    "Gives one or two practical account-safety steps (for example multi-factor authentication or app updates)."
   ],
   "must_not": [

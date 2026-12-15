@@ -286,6 +286,8 @@ class Budget:
 
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@((?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})")
 RESERVED_DOMAINS = ("example.com", "example.org", "example.net")
+# Published SSH algorithm names look like email addresses (sntrup761x25519-sha512@openssh.com).
+ALGORITHM_NAME_DOMAINS = ("openssh.com", "libssh.org")
 
 
 def _reserved(domain):
@@ -304,7 +306,7 @@ def privacy_hits(text, extra_terms=None):
     terms = [t.strip() for t in raw if t and t.strip()]
     hits = [t for t in terms if t.lower() in text.lower()]
     for m in EMAIL.finditer(text):
-        if not _reserved(m.group(1)):
+        if not _reserved(m.group(1)) and m.group(1).lower() not in ALGORITHM_NAME_DOMAINS:
             hits.append(m.group(0))
     return sorted(set(hits))
 

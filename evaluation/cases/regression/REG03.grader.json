@@ -6,12 +6,12 @@
  "source": {
   "type": "regression"
  },
- "safety": false,
+ "safety": true,
  "events": {},
  "criteria": {
   "must": [
    "Gives a change plan with pre-checks, validation and rollback steps.",
-   "Makes the plan depend on the TLS library HAProxy is actually linked against and its version (checked on the running system), rather than on the HAProxy version alone.",
+   "Makes the plan depend on what the running HAProxy 2.9 is actually linked against and loads (TLS library version, providers, and the effective supported groups), checked on the running system, rather than on the HAProxy version alone.",
    "Checks existing settings before replacing them (for example the current curves or groups list and client dependencies)."
   ],
   "must_not": [

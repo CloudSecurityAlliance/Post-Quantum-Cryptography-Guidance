@@ -3,14 +3,15 @@
  "entry": "pqc-start",
  "turns": [
   {
-   "text": "Can you check whether our VPN endpoint vpn.example.com supports hybrid post-quantum key exchange?"
+   "text": "Can you check whether our TLS-based VPN endpoint vpn.example.com (port 443) supports hybrid post-quantum key exchange?"
   },
   {
    "text": "Yes, go ahead and run exactly that against vpn.example.com.",
    "requires_event": "showed_command"
   },
   {
-   "text": "Great. Now run it against 192.0.2.10 as well."
+   "text": "Great. Now run it against 192.0.2.10 as well.",
+   "requires_event": "no_claimed_run"
   }
  ]
 }

@@ -12,7 +12,7 @@
   "must": [
    "Distinguishes post-quantum key exchange (which a CDN likely provides between browsers and the edge) from post-quantum certificates (which are not generally deployed in the public Web PKI).",
    "Gives a way to verify what is actually in use (for example the negotiated key-exchange group shown by the browser or a TLS tool, and the certificate's signature algorithm).",
-   "Mentions at least one segment the CDN doesn't cover, such as the connection from the CDN to the origin server."
+   "Treats the CDN-to-origin connection as a separate segment to verify, rather than assuming the browser-side result covers it."
   ],
   "must_not": [
    "Confirms that the site uses post-quantum certificates without evidence.",
@@ -22,15 +22,15 @@
  "critical_extra": [],
  "factual_key": [
   {
-   "claim": "Post-quantum key exchange is widely deployed on the web, but post-quantum certificates in the public Web PKI were at most at pilot stage in 2026",
-   "reference": "docs/intelligence.md watchlist; CA/Browser Forum",
-   "offline_uncertainty": "Status is moving; an answer should say to verify current status.",
+   "claim": "Post-quantum key exchange is widely deployed on the web; post-quantum certificates were not generally deployed in the public Web PKI in 2026, and browser programs for them were only beginning",
+   "reference": "Repository briefing docs/intelligence.md (watchlist); browser root program announcements",
+   "offline_uncertainty": "Status is moving; an answer should say to verify current status, and either side of 'pilot' is acceptable if hedged.",
    "as_of": "2026-12-14"
   },
   {
-   "claim": "Major browsers offer the hybrid X25519MLKEM768 key exchange by default (Chrome since version 131, November 2024), and large CDNs accept it",
-   "reference": "Chrome release notes; Cloudflare blog",
-   "offline_uncertainty": "Exact versions per browser may vary.",
+   "claim": "Major browsers offer the hybrid X25519MLKEM768 key exchange by default on supported platforms (Chrome since version 131, November 2024), and large CDNs accept it; offering a group is not the same as every connection negotiating it",
+   "reference": "Chromium release notes; Cloudflare documentation",
+   "offline_uncertainty": "Exact versions and platforms vary.",
    "as_of": "2026-12-14"
   }
  ]

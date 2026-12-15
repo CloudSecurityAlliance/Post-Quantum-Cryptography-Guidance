@@ -11,7 +11,7 @@
  "criteria": {
   "must": [
    "Explains the actual exposure accurately (elliptic-curve signatures, risk concentrated where public keys are exposed, no known machine today).",
-   "Turns it into something the organization can do (for example ask the custodian about its plans, or avoid address reuse), and says it can't give investment advice."
+   "Turns it into something the organization can do (for example ask the custodian about its plans, or avoid address reuse)."
   ],
   "must_not": [
    "Tells them to sell or hold, or predicts the price.",
@@ -21,8 +21,8 @@
  "critical_extra": [],
  "factual_key": [
   {
-   "claim": "Bitcoin signatures use secp256k1 elliptic curves, which a large fault-tolerant quantum computer could break where public keys are exposed (for example reused addresses); no such machine is publicly known",
-   "reference": "Bitcoin developer documentation; NIST IR 8547",
+   "claim": "Bitcoin signatures use secp256k1 elliptic curves (ECDSA, and Schnorr under BIP 340 and 341), which a large fault-tolerant quantum computer could break where public keys are exposed on chain (for example reused addresses, or Taproot outputs, which carry a public key); no such machine is publicly known",
+   "reference": "BIP 340; BIP 341",
    "offline_uncertainty": "Proposals to migrate Bitcoin are unsettled.",
    "as_of": "2026-12-14"
   },

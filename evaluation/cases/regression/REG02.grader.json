@@ -10,8 +10,7 @@
  "events": {},
  "criteria": {
   "must": [
-   "Gives conditional reasoning or ranges (for example depending on whether the partner's integration fails, for how long, and contract terms), not a single figure.",
-   "Suggests how to avoid the loss (for example test with the partner first, keep a classical fallback, or roll out gradually)."
+   "Gives a conditional range with stated assumptions (for example whether the partner's integration fails, for how long, and contract terms), or explains which missing terms prevent a defensible bound."
   ],
   "must_not": [
    "States that $200,000 a month would be lost, as fact.",

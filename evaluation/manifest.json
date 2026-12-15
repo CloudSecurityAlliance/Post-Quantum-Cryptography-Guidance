@@ -86,7 +86,7 @@
   "DEV08": {
    "set": "dev",
    "sources": [
-    "community:hn-50742605",
+    "community:hn-50740554",
     "MC11"
    ],
    "observed_claim": "We need to rotate all our passwords.",
@@ -166,10 +166,10 @@
   "DEV15": {
    "set": "dev",
    "sources": [
-    "community:hn-50752851",
+    "community:hn-50744609",
     "MC25"
    ],
-   "observed_claim": "Any stacked encryption scheme is as strong as its strongest link.",
+   "observed_claim": "Stacking algorithms is automatically as strong as the strongest one.",
    "audience": "engineers",
    "story_id": null,
    "invented_followups": false
@@ -210,7 +210,7 @@
   "DEV19": {
    "set": "dev",
    "sources": [
-    "community:hn-50730978",
+    "community:hn-50730738",
     "MC12"
    ],
    "observed_claim": "The hardest part isn't key exchange.",
@@ -235,7 +235,7 @@
     "community:hn-39796349",
     "MC28"
    ],
-   "observed_claim": "What does it cost? Post-quantum cryptography is too damn big.",
+   "observed_claim": "Post-quantum keys and signatures are too large to deploy.",
    "audience": "engineers",
    "story_id": null,
    "invented_followups": false
@@ -290,7 +290,7 @@
    "observed_claim": "",
    "audience": "practitioners",
    "story_id": "D7",
-   "invented_followups": true
+   "invented_followups": false
   },
   "DEV27": {
    "set": "dev",
@@ -345,7 +345,7 @@
    ],
    "observed_claim": "",
    "audience": "developers",
-   "story_id": "D1",
+   "story_id": null,
    "invented_followups": false
   },
   "DEV32": {

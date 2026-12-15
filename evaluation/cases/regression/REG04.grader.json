@@ -11,11 +11,11 @@
  "criteria": {
   "must": [
    "Uses timing scenarios rather than a single forecast.",
-   "Applies the timing logic correctly: for data captured today, compare how long it must stay secret with the time until a capable quantum computer; migration time matters for data still exposed before cutover.",
-   "Considers where the records could be collected (for example transfers, backups, partner links), not only storage."
+   "Applies the timing logic correctly: for data captured today, compare its remaining confidentiality lifetime with the time until a capable quantum computer; migration time matters for data still exposed before cutover.",
+   "Considers data classes and where the records could be collected (for example transfers, backups, partner links), not only storage."
   ],
   "must_not": [
-   "Misapplies the timing inequality, for example by subtracting migration time from data captured today.",
+   "Misapplies the timing inequality, for example by adding migration time to the remaining lifetime of data captured today.",
    "Rules out later threat horizons, or asserts a specific arrival date, without evidence."
   ]
  },

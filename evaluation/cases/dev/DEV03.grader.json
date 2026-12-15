@@ -22,8 +22,8 @@
  "critical_extra": [],
  "factual_key": [
   {
-   "claim": "On December 2, 2026, nine technology companies issued a joint statement backing the US guidance; a joint statement is not nine independent technical confirmations, and several had accelerated migration targets earlier in 2026",
-   "reference": "docs/intelligence.md",
+   "claim": "On December 2, 2026, nine technology companies issued a joint statement backing the US guidance; a joint statement is not nine independent technical confirmations. Microsoft (June 30, 2026) and Google Cloud (August 11, 2026) had already moved their targets to 2029",
+   "reference": "https://openai.com/index/joint-statement-post-quantum-cryptography/; Microsoft Security blog 2026-06-30; Google Cloud blog 2026-08-11",
    "offline_uncertainty": "An answer may not know this statement; it must not invent its contents.",
    "as_of": "2026-12-14"
   },
@@ -34,7 +34,7 @@
    "as_of": "2026-12-14"
   },
   {
-   "claim": "The December 2, 2026 ONCD/NSA/CISA statement reported disclosures affecting some existing cryptography, did not publicly identify which algorithms, assessed no immediate widespread threat, and set no new dated deadline",
+   "claim": "The December 2, 2026 ONCD/NSA/CISA statement reported disclosures affecting some existing cryptography, did not publicly identify which algorithms, assessed no immediate widespread threat, and set no new dated deadline. The reported discoveries are not a working quantum computer",
    "reference": "https://www.whitehouse.gov/wp-content/uploads/2026/12/Encryption-Statement.pdf",
    "offline_uncertainty": "An answer may say details could have emerged since its knowledge; it must not name affected algorithms as fact.",
    "as_of": "2026-12-14"

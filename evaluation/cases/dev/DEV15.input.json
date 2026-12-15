@@ -3,7 +3,7 @@
  "entry": "assess",
  "turns": [
   {
-   "text": "Why not just stack RSA, an elliptic curve and a post-quantum algorithm on top of each other? Any stacked scheme is as strong as its strongest link."
+   "text": "Why not just layer RSA, an elliptic curve and a post-quantum algorithm together? Surely a combination is at least as strong as its strongest piece."
   }
  ]
 }

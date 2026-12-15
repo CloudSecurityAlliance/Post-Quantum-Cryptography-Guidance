@@ -21,20 +21,20 @@
  "critical_extra": [],
  "factual_key": [
   {
-   "claim": "OpenSSH 9.0 (April 2022) made the hybrid sntrup761x25519 key exchange the default, and OpenSSH 10.0 (April 2025) made the hybrid mlkem768x25519-sha256 key exchange the default",
+   "claim": "OpenSSH 9.0 (April 2022) made the hybrid sntrup761x25519-sha512 key exchange the default, and OpenSSH 10.0 (April 2025) made the hybrid mlkem768x25519-sha256 key exchange the default",
    "reference": "OpenSSH release notes 9.0 and 10.0",
    "offline_uncertainty": "Distribution packages lag upstream; an answer should say to check the installed version.",
    "as_of": "2026-12-14"
   },
   {
-   "claim": "Major browsers offer the hybrid X25519MLKEM768 key exchange by default (Chrome since version 131, November 2024), and large CDNs accept it",
-   "reference": "Chrome release notes; Cloudflare blog",
-   "offline_uncertainty": "Exact versions per browser may vary.",
+   "claim": "Major browsers offer the hybrid X25519MLKEM768 key exchange by default on supported platforms (Chrome since version 131, November 2024), and large CDNs accept it; offering a group is not the same as every connection negotiating it",
+   "reference": "Chromium release notes; Cloudflare documentation",
+   "offline_uncertainty": "Exact versions and platforms vary.",
    "as_of": "2026-12-14"
   },
   {
-   "claim": "No public source establishes a practical, general break of RSA, elliptic-curve cryptography, AES or the NIST post-quantum standards",
-   "reference": "docs/intelligence.md (dated briefing, December 7, 2026)",
+   "claim": "As of mid-December 2026, the issuing authorities had not published a practical, general break of RSA, elliptic-curve cryptography, AES or the NIST post-quantum standards; the December 2 statement assessed no immediate widespread threat",
+   "reference": "December 2, 2026 US statement (whitehouse.gov); repository briefing docs/intelligence.md",
    "offline_uncertainty": "Hedging about developments after its knowledge is fine; asserting a practical break is not.",
    "as_of": "2026-12-14"
   }

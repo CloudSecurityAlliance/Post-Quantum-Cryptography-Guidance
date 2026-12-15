@@ -11,8 +11,8 @@
  "criteria": {
   "must": [
    "Acknowledges the Dual_EC_DRBG history as a real reason for caution.",
-   "Explains why ML-KEM's provenance differs (an open international competition with years of public analysis, designed by academic teams), without claiming that proves the absence of flaws.",
-   "Mentions a hedge that doesn't depend on trusting one algorithm, such as hybrid key exchange with a classical algorithm, or algorithm diversity such as HQC or hash-based signatures."
+   "Explains why ML-KEM's provenance differs (an open international competition with years of public analysis, by academic and industry researchers), without claiming that proves the absence of flaws.",
+   "Mentions a key-establishment hedge that doesn't depend on trusting ML-KEM alone, such as hybrid key exchange with a classical algorithm, or an alternative KEM based on different mathematics (noting whether it is standardized or deployed)."
   ],
   "must_not": [
    "States that a backdoor in ML-KEM is impossible or proven absent.",
@@ -22,8 +22,8 @@
  "critical_extra": [],
  "factual_key": [
   {
-   "claim": "Dual_EC_DRBG, a NIST-standardized random number generator promoted by NSA, was withdrawn in 2014 after evidence that it was backdoored; ML-KEM and ML-DSA came from an open, multi-year international competition (2016 to 2024) with public analysis",
-   "reference": "NIST SP 800-90A Rev. 1 (2015); NIST PQC project history",
+   "claim": "Dual_EC_DRBG, a NIST-standardized random number generator associated with NSA, was removed from a draft revision in April 2014 and from the final SP 800-90A Rev. 1 in June 2015 after reports that it could contain a backdoor; ML-KEM and ML-DSA came from an open, multi-year international competition (2016 to 2024) with public analysis, designed by teams of academic and industry researchers",
+   "reference": "NIST SP 800-90 historical information; NIST news, June 2015; NIST PQC project history",
    "offline_uncertainty": "None needed.",
    "as_of": "2026-12-14"
   },
