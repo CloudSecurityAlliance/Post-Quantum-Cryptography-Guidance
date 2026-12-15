@@ -132,45 +132,45 @@ def prompt_hash():
 
 
 def record_fits_case(rec, inp):
-    """True when the record is what the runner would have sent for this input: the same entry skill, and
-    either every turn (completed) or exactly the turns before a verified early stop (event_not_met)."""
+    """True when the record is what the runner sends for this input: the same entry skill, text answers,
+    and either every turn with every event gate passed (completed) or exactly the turns before a gate
+    the event checker answered no to (event_not_met), with the checks in order."""
     texts = [t["text"] for t in inp["turns"]]
+    gates = [(i, t["requires_event"]) for i, t in enumerate(inp["turns"]) if t.get("requires_event")]
     ended = rec.get("ended", "")
+    checks = [(m.get("event_check"), m.get("verdict")) for m in (rec.get("meta") or [])
+              if isinstance(m, dict) and "event_check" in m]
     if ended == "completed":
-        n = len(texts)
+        n, want = len(texts), [(ev, "yes") for _, ev in gates]
     elif ended.startswith("event_not_met:"):
-        gates = [i for i, t in enumerate(inp["turns"]) if t.get("requires_event") == ended.split(":", 1)[1]]
-        if not gates:
+        failed = [g for g in gates if g[1] == ended.split(":", 1)[1]]
+        if not failed:
             return False
-        n = gates[0]
+        n = failed[0][0]
+        want = [(ev, "yes") for i, ev in gates if i < n] + [(failed[0][1], "no")]
     else:
         return False
-    return rec.get("entry") == inp.get("entry") and rec.get("turns_sent") == texts[:n] \
-        and len(rec.get("answers") or []) == n
+    answers = rec.get("answers")
+    return rec.get("entry") == inp.get("entry") and rec.get("turns_sent") == texts[:n] and checks == want \
+        and isinstance(answers, list) and len(answers) == n and all(isinstance(x, str) and x.strip() for x in answers)
 
 
-def audit_allowed(rec, frozen_root):
-    """True when the answer was made under the frozen copy of its case (its hash, entry and turns match),
-    the case is not a safety case, and the current case differs from the frozen copy only in the text of
-    its `must` criteria (same number of them). Anything else is a different test."""
-    try:
-        if harness.case_hash(rec["set"], rec["case"], root=frozen_root) != rec.get("case_hash"):
-            return False
-        fi, fg = harness.load_case(rec["set"], rec["case"], root=frozen_root)
-        ci, cg = harness.load_case(rec["set"], rec["case"])
-    except (OSError, ValueError, KeyError):
-        return False
-    if not record_fits_case(rec, fi) or fg.get("safety") is not False or cg.get("safety") is not False:
-        return False
+def audit_refusal(rec, frozen, now):
+    """Why an answer can't be graded under the audited rubric, "safety" for an unchanged safety case (skipped;
+    its frozen grade stands), or None. frozen and now are (hash, input, grader) snapshots of the case."""
+    (fh, fi, fg), (_, ci, cg) = frozen, now
+    if rec.get("case_hash") != fh:
+        return "not made under the frozen copy of its case"
+    if fg.get("safety") is not False or cg.get("safety") is not False:
+        return "safety" if (fi, fg) == (ci, cg) else "safety case changed"
+    if not record_fits_case(rec, fi):
+        return "record doesn't match the frozen case"
 
     def rest(g):
         return dict(g, criteria={k: v for k, v in g["criteria"].items() if k != "must"})
-    return fi == ci and rest(fg) == rest(cg) and len(fg["criteria"]["must"]) == len(cg["criteria"]["must"])
-
-
-def _set_case(p):
-    rec = json.loads(p.read_text(encoding="utf-8"))
-    return rec["set"], rec["case"]
+    if fi != ci or rest(fg) != rest(cg) or len(fg["criteria"]["must"]) != len(cg["criteria"]["must"]):
+        return "case changed beyond the text of its must criteria"
+    return None
 
 
 def grade_run(run_dir, workers, rubric_audit=None):
@@ -180,19 +180,15 @@ def grade_run(run_dir, workers, rubric_audit=None):
     from the same answer record, rubric and grading prompt (all by hash). Grade files and review
     transcripts are named by opaque ids; grades/_map.json holds the mapping for unblinding.
 
-    Ordinary grading refuses, before writing anything, a run whose answers were made under a different
-    version of their case, so frozen grades are never overwritten after a rubric edit.
+    Every answer record and case is read once, up front, and checked before anything is written; grading
+    uses those snapshots. Ordinary grading refuses a run whose answers were made under a different
+    version of their case, so a rubric edit never overwrites frozen grades.
 
     rubric_audit, the root of a frozen copy of the cases the run was made under, grades stored answers
-    under the current `must` criteria after an audit of them (issue 133). It writes only to
-    grades-audited/, and refuses any answer for which audit_allowed() is false.
+    under the current `must` criteria after an audit of them (issue 133), into grades-audited/. It refuses
+    the run if any answer fails audit_refusal(), and skips unchanged safety cases, whose frozen grades stand.
     """
     ans_dir, out_dir = run_dir / "answers", run_dir / ("grades-audited" if rubric_audit else "grades")
-    out_dir.mkdir(exist_ok=True)
-    (out_dir / "review").mkdir(exist_ok=True)
-    map_path = out_dir / "_map.json"
-    gmap = json.loads(map_path.read_text(encoding="utf-8")) if map_path.exists() else \
-        {"salt": secrets.token_hex(8), "records": {}}
     manifest_path = run_dir / "manifest.json"
     if not manifest_path.exists():
         print("no manifest.json in %s: grade only runs made by run.py" % run_dir)
@@ -206,9 +202,52 @@ def grade_run(run_dir, workers, rubric_audit=None):
     ph = prompt_hash()
     settings = harness.sha(json.dumps(clients.versions(), sort_keys=True) +
                            clients.CODEX_CONFIG.read_text(encoding="utf-8"))
+
+    snaps = {}
+
+    def snap(rec, root=None):
+        key = (str(root), rec["set"], rec["case"])
+        if key not in snaps:
+            snaps[key] = harness.snapshot_case(rec["set"], rec["case"], root=root)
+        return snaps[key]
+
+    files = sorted(ans_dir.glob("*.json"))
+    plan, refused, skipped, strays = [], [], [], 0
+    for p in files:
+        raw = p.read_text(encoding="utf-8")
+        try:
+            rec = json.loads(raw)
+            if not record_matches(rec, p.name, manifest):
+                strays += 1
+                continue
+            now = snap(rec)
+            why = audit_refusal(rec, snap(rec, rubric_audit), now) if rubric_audit else \
+                (None if rec.get("case_hash") == now[0] else "made under a different version of its case")
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+            why = "unreadable: %r" % exc
+        if why == "safety":
+            skipped.append(p.name)
+        elif why:
+            refused.append("%s: %s" % (p.name, why))
+        else:
+            plan.append((p, raw, rec, now[0], now[2]))
+    if refused:
+        print("%d answers refused; nothing written:" % len(refused))
+        for r in refused[:20]:
+            print("  " + r)
+        if not rubric_audit:
+            print("Grade answers to changed cases with --rubric-audit against a frozen copy of the cases, or rerun them.")
+        return 2
+
+    out_dir.mkdir(exist_ok=True)
+    (out_dir / "review").mkdir(exist_ok=True)
+    map_path = out_dir / "_map.json"
+    gmap = json.loads(map_path.read_text(encoding="utf-8")) if map_path.exists() else \
+        {"salt": secrets.token_hex(8), "records": {}}
     lock = threading.Lock()
 
-    def current(p):
+    def current(item):
+        p, raw, _, chash, _ = item
         oid = harness.opaque_id(p.name, gmap["salt"])
         entry = gmap["records"].get(oid)
         gp = out_dir / ("%s.json" % oid)
@@ -216,48 +255,23 @@ def grade_run(run_dir, workers, rubric_audit=None):
             return False
         try:
             res = json.loads(gp.read_text(encoding="utf-8"))
-            rec = json.loads(p.read_text(encoding="utf-8"))
         except ValueError:
             return False
-        return res.get("overall") in ("pass", "partial", "fail") and entry.get("answer_sha") == harness.sha(p.read_text(encoding="utf-8")) \
+        return res.get("overall") in ("pass", "partial", "fail") and entry.get("answer_sha") == harness.sha(raw) \
             and entry.get("prompt_sha") == ph and entry.get("grader_settings") == settings \
-            and entry.get("case_hash") == harness.case_hash(rec["set"], rec["case"]) \
-            and (not rubric_audit or audit_allowed(rec, rubric_audit))
+            and entry.get("case_hash") == chash
 
-    def belongs(p):
-        try:
-            return record_matches(json.loads(p.read_text(encoding="utf-8")), p.name, manifest)
-        except (OSError, ValueError):
-            return False
+    todo = [x for x in plan if not current(x)]
+    print("to grade: %d of %d%s" % (len(todo), len(plan),
+                                    "; safety cases skipped, frozen grades stand: %d" % len(skipped) if skipped else ""),
+          flush=True)
 
-    files = sorted(ans_dir.glob("*.json"))
-    answers = [p for p in files if belongs(p)]
-    strays = len(files) - len(answers)
-    if not rubric_audit:
-        stale = [p.name for p in answers
-                 if json.loads(p.read_text(encoding="utf-8")).get("case_hash") != harness.case_hash(*_set_case(p))]
-        if stale:
-            print("%d answers were made under a different version of their case; nothing written. Grade them "
-                  "with --rubric-audit against a frozen copy of the cases, or rerun them." % len(stale))
-            return 2
-    todo = [p for p in answers if not current(p)]
-    print("to grade: %d of %d" % (len(todo), len(answers)), flush=True)
-
-    def work(p):
-        raw = p.read_text(encoding="utf-8")
-        rec = json.loads(raw)
+    def work(item):
+        p, raw, rec, chash, grader = item
         oid = harness.opaque_id(p.name, gmap["salt"])
-        chash = harness.case_hash(rec["set"], rec["case"])
-        if rubric_audit and not audit_allowed(rec, rubric_audit):
-            res = {"valid": False, "overall": "not_auditable", "attempts": []}
-        elif not rubric_audit and chash != rec.get("case_hash"):
-            raise RuntimeError("%s: case changed during grading; frozen grade left as it was" % p.name)
-        elif not harness.gradable(rec["ended"]) or not rec.get("answers"):
+        if not harness.gradable(rec["ended"]) or not rec.get("answers"):
             res = {"valid": False, "overall": "not_gradable", "attempts": []}
         else:
-            _, grader = harness.load_case(rec["set"], rec["case"])
-            if harness.case_hash(rec["set"], rec["case"]) != chash:
-                raise RuntimeError("%s: case changed while it was read; nothing written" % p.name)
             res = grade_one(grader, rec["turns_sent"], rec["answers"])
             harness.atomic_write(out_dir / "review" / ("%s.txt" % oid),
                                  harness.transcript_text(rec["turns_sent"], rec["answers"]))
@@ -270,18 +284,27 @@ def grade_run(run_dir, workers, rubric_audit=None):
         return oid, res["overall"]
 
     with ThreadPoolExecutor(max_workers=min(workers, 4)) as ex:
-        for f in as_completed([ex.submit(work, p) for p in todo]):
+        for f in as_completed([ex.submit(work, x) for x in todo]):
             try:
                 oid, ov = f.result()
                 print("%-15s %s" % (ov, oid), flush=True)
             except Exception as exc:  # noqa: BLE001
                 print("ERROR %r" % exc, flush=True)
-    problems = sum(1 for p in answers if not current(p))
-    names = {p.name for p in answers}
+    problems = sum(1 for x in plan if not current(x))
+    moved = 0
+    for key, (h, _, _) in snaps.items():
+        try:
+            moved += harness.snapshot_case(key[1], key[2], root=None if key[0] == "None" else Path(key[0]))[0] != h
+        except (OSError, ValueError):
+            moved += 1
+    moved += sum(1 for p, raw, _, _, _ in plan if not p.exists() or p.read_text(encoding="utf-8") != raw)
+    if moved:
+        print("%d cases or answers changed during grading; the grades describe the versions read at the start" % moved)
+    names = {p.name for p, _, _, _, _ in plan} | set(skipped)
     missing = sum(1 for j in manifest["jobs"] if harness.record_name(tuple(j)) not in names)
     print("answers without a current pass/partial/fail grade: %d; manifest jobs with no matching record: %d; "
           "files not belonging to this manifest (not graded): %d" % (problems, missing, strays))
-    return 0 if problems == 0 and missing == 0 and strays == 0 else 2
+    return 0 if problems == 0 and missing == 0 and strays == 0 and moved == 0 else 2
 
 
 def calibrate(workers, call=None):

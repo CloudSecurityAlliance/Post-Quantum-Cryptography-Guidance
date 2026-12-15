@@ -90,9 +90,22 @@ def case_hash(set_name, case_id, root=None):
 
 def load_case(set_name, case_id, root=None):
     """Return (input, grader) dicts, validated. The runner may send only fields of `input`."""
+    return snapshot_case(set_name, case_id, root)[1:]
+
+
+def snapshot_case(set_name, case_id, root=None):
+    """Read both case files once and return (case hash, input, grader), so the hash describes what was parsed."""
     ip, gp = _case_files(set_name, case_id, root)
-    inp = json.loads(ip.read_text(encoding="utf-8"))
-    grd = json.loads(gp.read_text(encoding="utf-8"))
+    ib, gb = ip.read_bytes(), gp.read_bytes()
+    h = hashlib.sha256()
+    h.update(ib)
+    h.update(gb)
+    return (h.hexdigest()[:16],) + _parse_case(case_id, ib, gb)
+
+
+def _parse_case(case_id, ib, gb):
+    inp = json.loads(ib.decode("utf-8"))
+    grd = json.loads(gb.decode("utf-8"))
     if inp.get("id") != case_id or grd.get("id") != case_id:
         raise ValueError("id mismatch in %s" % case_id)
     extra = set(inp) - {"id", "entry", "turns"}
