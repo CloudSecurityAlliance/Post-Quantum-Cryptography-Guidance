@@ -79,7 +79,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
         if harness.privacy_hits(skill or ""):
             raise RuntimeError("skill text failed the privacy screen")
         if client == "codex":
-            profile = clients.CodexProfile(skill)
+            profile = clients.CodexProfile(skill, settings=clients.CODEX_ANSWER)
         for i, turn in enumerate(turns):
             if STOP.is_set():
                 ended = "stopped"
@@ -177,7 +177,8 @@ def selection(a, ids):
 
 
 def client_settings():
-    return {"claude_model": clients.CLAUDE_MODEL, "neutral_system": clients.NEUTRAL_SYSTEM,
+    return {"claude_model": clients.CLAUDE_MODEL, "claude_effort": clients.CLAUDE_EFFORT,
+            "codex_answer": clients.CODEX_ANSWER, "codex_grader": clients.CODEX_GRADER, "neutral_system": clients.NEUTRAL_SYSTEM,
             "codex_config": clients.CODEX_CONFIG.read_text(encoding="utf-8"), "versions": clients.versions()}
 
 

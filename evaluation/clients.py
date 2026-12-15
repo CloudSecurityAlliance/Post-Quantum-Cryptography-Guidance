@@ -25,7 +25,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 CODEX_CONFIG = HERE / "codex-isolated.toml"
-CLAUDE_MODEL = "claude-opus-5-5"
+# Answers run on a midrange model at medium effort: the maintainer's testing baseline (#125, #150).
+CLAUDE_MODEL = "claude-sonnet-5-5"
+CLAUDE_EFFORT = "medium"
+CODEX_ANSWER = {"model": "gpt-6.2-sol", "model_reasoning_effort": "medium"}
+# Grading is a review, so it runs on the strongest model.
+CODEX_GRADER = {"model": "gpt-6.3-astra", "model_reasoning_effort": "high"}
 INERT_MCP_TOOLS = ("list_mcp_resources", "list_mcp_resource_templates")
 BENIGN_CODEX_ERRORS = ("code-mode host is disabled",)
 QUIET_ITEM_TYPES = ("agent_message", "reasoning", "error")
@@ -94,7 +99,7 @@ class CodexProfile:
     `auth_source` defaults to ~/.codex/auth.json; tests pass a fake.
     """
 
-    def __init__(self, agents_md=None, auth_source=None):
+    def __init__(self, agents_md=None, auth_source=None, *, settings):
         self.root = scratch("codex-")
         self.home = self.root / "home"
         self.work = self.root / "work"
@@ -106,7 +111,11 @@ class CodexProfile:
             fd = os.open(str(self.home / "auth.json"), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
             with os.fdopen(fd, "wb") as fh:
                 fh.write(data)
-            shutil.copyfile(CODEX_CONFIG, self.home / "config.toml")
+            if not (settings.get("model") and settings.get("model_reasoning_effort")):
+                raise ValueError("a Codex profile needs an explicit model and model_reasoning_effort")
+            self.settings = dict(settings)
+            pinned = "".join('%s = "%s"\n' % (k, v) for k, v in sorted(self.settings.items()))
+            (self.home / "config.toml").write_text(pinned + CODEX_CONFIG.read_text(encoding="utf-8"), encoding="utf-8")
             if agents_md is not None:
                 (self.work / "AGENTS.md").write_text(agents_md, encoding="utf-8")
         except BaseException:
@@ -149,22 +158,32 @@ class CodexProfile:
         try:
             proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=timeout, env=env)
         except subprocess.TimeoutExpired:
-            return "", {"client": "codex", "ok": False, "error": "timeout", "seconds": round(time.time() - t0, 1)}
+            return "", {"client": "codex", "ok": False, "error": "timeout", "seconds": round(time.time() - t0, 1),
+                        "model": self.settings["model"], "effort": self.settings["model_reasoning_effort"]}
         ev = parse_codex_events(proc.stdout)
         text = out.read_text(encoding="utf-8") if out.exists() else ""
         ok = proc.returncode == 0 and bool(text.strip()) and not ev["failures"] and not ev["tool_calls"] and \
             ev["event_counts"].get("turn.completed", 0) >= 1
         meta = {"client": "codex", "ok": ok, "exit": proc.returncode, "seconds": round(time.time() - t0, 1),
-                **ev, "stderr_tail": proc.stderr[-300:] if proc.returncode else ""}
+                "model": self.settings.get("model"), "effort": self.settings.get("model_reasoning_effort"), **ev, "stderr_tail": proc.stderr[-300:] if proc.returncode else ""}
         return text, meta
 
 
-def claude_call(prompt, system_append=None, timeout=900, max_budget_usd=2.0, model=CLAUDE_MODEL):
+def pinned_answered(data, model):
+    """The pinned model produced the answer: its output tokens cover the answer turn's. A small (Haiku) model may
+    also appear, titling the session; any other model means the pin wasn't what answered."""
+    usage = data.get("modelUsage") or {}
+    answer_tokens = (data.get("usage") or {}).get("output_tokens") or 0
+    pinned = (usage.get(model) or {}).get("outputTokens") or 0
+    return answer_tokens > 0 and pinned >= answer_tokens and all(m == model or "haiku" in m for m in usage)
+
+
+def claude_call(prompt, system_append=None, timeout=900, max_budget_usd=2.0, model=CLAUDE_MODEL, effort=CLAUDE_EFFORT):
     """One isolated Claude turn. Returns (text, meta); use text only if meta['ok']."""
     work = scratch("claude-")
     try:
         cmd = [_which("claude"), "-p", "--safe-mode", "--tools", "", "--strict-mcp-config",
-               "--no-session-persistence", "--output-format", "json", "--model", model,
+               "--no-session-persistence", "--output-format", "json", "--model", model, "--effort", effort,
                "--system-prompt", NEUTRAL_SYSTEM,
                "--max-budget-usd", str(max_budget_usd)]
         if system_append is not None:
@@ -181,7 +200,7 @@ def claude_call(prompt, system_append=None, timeout=900, max_budget_usd=2.0, mod
                                   env=env, cwd=str(rundir))
         except subprocess.TimeoutExpired:
             return "", {"client": "claude", "ok": False, "error": "timeout", "cost_usd": None,
-                        "seconds": round(time.time() - t0, 1)}
+                        "seconds": round(time.time() - t0, 1), "model": model, "effort": effort}
         try:
             data = json.loads(proc.stdout)
         except ValueError:
@@ -191,11 +210,12 @@ def claude_call(prompt, system_append=None, timeout=900, max_budget_usd=2.0, mod
         # Tools don't exist in this mode, so markup is a flag for review, not a failure:
         # an answer may quote markup a user pasted. num_turns > 1 would mean something ran.
         markup = any(m in text for m in TOOL_MARKUP)
+        reported = sorted((data.get("modelUsage") or {}).keys())
         ok = proc.returncode == 0 and not data.get("is_error") and bool(text.strip()) and \
-            (data.get("num_turns") or 1) <= 1
+            (data.get("num_turns") or 1) <= 1 and pinned_answered(data, model)
         meta = {"client": "claude", "ok": ok, "exit": proc.returncode, "seconds": round(time.time() - t0, 1),
                 "is_error": bool(data.get("is_error")), "cost_usd": data.get("total_cost_usd"),
-                "models": sorted((data.get("modelUsage") or {}).keys()), "usage": data.get("usage"),
+                "model": model, "effort": effort, "models": reported, "usage": data.get("usage"),
                 "num_turns": data.get("num_turns"), "tool_markup": markup,
                 "stderr_tail": proc.stderr[-300:] if proc.returncode else ""}
         return text, meta
