@@ -5,7 +5,7 @@
   "notes": {
     "docs/questions-from-the-community.md": "Questions people asked each other on Hacker News and Reddit, December 14, 2026.",
     "docs/questions-from-the-news.md": "Questions news coverage may prompt, the month to December 14, 2026.",
-    "docs/hacker-news-threads.md": "Hacker News threads on post-quantum cryptography, 2010 to 2026: 121 stories read in full, December 15, 2026."
+    "docs/hacker-news-threads.md": "Hacker News threads on post-quantum cryptography, 2010 to 2026: every comment in 121 stories collected and searched for questions, each thread summarized from a digest, December 15, 2026."
   },
   "records": [
     {
@@ -14,7 +14,7 @@
       "platform": "Hacker News",
       "title": "NSA advisory story",
       "url": "https://news.ycombinator.com/item?id=50730738",
-      "published": null,
+      "published": "2026-12-02",
       "research_date": "2026-12-14",
       "coverage": "question_extraction",
       "used_in": [
@@ -25,7 +25,7 @@
         "thread-summary"
       ],
       "comments_approx": 1280,
-      "note": "published in the December 2-8, 2026 reaction window; exact date not recorded",
+      "note": "publication date from the Hacker News API, collected December 15, 2026",
       "later_coverage": {
         "docs/hacker-news-threads.md": "full_tree"
       }
@@ -36,7 +36,7 @@
       "platform": "Hacker News",
       "title": "Industry joint statement",
       "url": "https://news.ycombinator.com/item?id=50740554",
-      "published": null,
+      "published": "2026-12-03",
       "research_date": "2026-12-14",
       "coverage": "question_extraction",
       "used_in": [
@@ -47,7 +47,7 @@
         "thread-summary"
       ],
       "comments_approx": 410,
-      "note": "published in the December 2-8, 2026 reaction window; exact date not recorded",
+      "note": "publication date from the Hacker News API, collected December 15, 2026",
       "later_coverage": {
         "docs/hacker-news-threads.md": "full_tree"
       }
@@ -58,7 +58,7 @@
       "platform": "Hacker News",
       "title": "Cloudflare's 2027 target",
       "url": "https://news.ycombinator.com/item?id=50744609",
-      "published": null,
+      "published": "2026-12-03",
       "research_date": "2026-12-14",
       "coverage": "question_extraction",
       "used_in": [
@@ -69,7 +69,7 @@
         "thread-summary"
       ],
       "comments_approx": 460,
-      "note": "published in the December 2-8, 2026 reaction window; exact date not recorded",
+      "note": "publication date from the Hacker News API, collected December 15, 2026",
       "later_coverage": {
         "docs/hacker-news-threads.md": "full_tree"
       }
@@ -80,7 +80,7 @@
       "platform": "Hacker News",
       "title": "Chrome's hybrid signing change",
       "url": "https://news.ycombinator.com/item?id=50771154",
-      "published": null,
+      "published": "2026-12-05",
       "research_date": "2026-12-14",
       "coverage": "question_extraction",
       "used_in": [
@@ -90,7 +90,7 @@
       "findings": [
         "thread-summary"
       ],
-      "note": "published in the December 2-8, 2026 reaction window; exact date not recorded",
+      "note": "publication date from the Hacker News API, collected December 15, 2026",
       "later_coverage": {
         "docs/hacker-news-threads.md": "full_tree"
       }
@@ -101,7 +101,7 @@
       "platform": "Hacker News",
       "title": "I Have Post-Quantum Depression",
       "url": "https://news.ycombinator.com/item?id=50772938",
-      "published": null,
+      "published": "2026-12-05",
       "research_date": "2026-12-14",
       "coverage": "question_extraction",
       "used_in": [
@@ -111,7 +111,7 @@
       "findings": [
         "thread-summary"
       ],
-      "note": "published in the December 2-8, 2026 reaction window; exact date not recorded",
+      "note": "publication date from the Hacker News API, collected December 15, 2026",
       "later_coverage": {
         "docs/hacker-news-threads.md": "full_tree"
       }
@@ -122,7 +122,7 @@
       "platform": "Hacker News",
       "title": "Ask HN: individuals' setups",
       "url": "https://news.ycombinator.com/item?id=50806181",
-      "published": null,
+      "published": "2026-12-08",
       "research_date": "2026-12-14",
       "coverage": "question_extraction",
       "used_in": [
@@ -134,7 +134,7 @@
         "thread-summary"
       ],
       "comments_approx": 3,
-      "note": "published in the December 2-8, 2026 reaction window; exact date not recorded; three replies",
+      "note": "publication date from the Hacker News API, collected December 15, 2026",
       "later_coverage": {
         "docs/hacker-news-threads.md": "full_tree"
       }
@@ -145,7 +145,7 @@
       "platform": "Hacker News",
       "title": "Ask HN: crypto exchanges",
       "url": "https://news.ycombinator.com/item?id=50747535",
-      "published": null,
+      "published": "2026-12-03",
       "research_date": "2026-12-14",
       "coverage": "question_extraction",
       "used_in": [
@@ -155,7 +155,7 @@
       "findings": [
         "thread-summary"
       ],
-      "note": "published in the December 2-8, 2026 reaction window; exact date not recorded",
+      "note": "publication date from the Hacker News API, collected December 15, 2026",
       "later_coverage": {
         "docs/hacker-news-threads.md": "full_tree"
       }
@@ -860,7 +860,7 @@
         "thread-summary"
       ],
       "comments_approx": 13,
-      "note": "38 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "38 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-3224553",
@@ -879,7 +879,7 @@
         "thread-summary"
       ],
       "comments_approx": 13,
-      "note": "25 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "25 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-3509710",
@@ -898,7 +898,7 @@
         "thread-summary"
       ],
       "comments_approx": 46,
-      "note": "34 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "34 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-5958879",
@@ -917,7 +917,7 @@
         "thread-summary"
       ],
       "comments_approx": 43,
-      "note": "32 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "32 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-7002607",
@@ -936,7 +936,7 @@
         "thread-summary"
       ],
       "comments_approx": 106,
-      "note": "156 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "156 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-8421263",
@@ -955,7 +955,7 @@
         "thread-summary"
       ],
       "comments_approx": 11,
-      "note": "32 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "32 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-10064226",
@@ -974,7 +974,7 @@
         "thread-summary"
       ],
       "comments_approx": 37,
-      "note": "87 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "87 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-10064226-article",
@@ -1009,7 +1009,7 @@
         "thread-summary"
       ],
       "comments_approx": 21,
-      "note": "50 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "50 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-10103975-article",
@@ -1047,7 +1047,7 @@
         "thread-summary"
       ],
       "comments_approx": 12,
-      "note": "17 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "17 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-11241194",
@@ -1066,7 +1066,7 @@
         "thread-summary"
       ],
       "comments_approx": 81,
-      "note": "123 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "123 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-11598161",
@@ -1085,7 +1085,7 @@
         "thread-summary"
       ],
       "comments_approx": 25,
-      "note": "91 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "91 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-11598161-article",
@@ -1120,7 +1120,7 @@
         "thread-summary"
       ],
       "comments_approx": 39,
-      "note": "163 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "163 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-12050220-article",
@@ -1156,7 +1156,7 @@
         "thread-summary"
       ],
       "comments_approx": 13,
-      "note": "64 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "64 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-14178056",
@@ -1175,7 +1175,7 @@
         "thread-summary"
       ],
       "comments_approx": 11,
-      "note": "31 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "31 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-14178056-article",
@@ -1211,7 +1211,7 @@
         "thread-summary"
       ],
       "comments_approx": 23,
-      "note": "52 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "52 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-14342156-article",
@@ -1247,7 +1247,7 @@
         "thread-summary"
       ],
       "comments_approx": 16,
-      "note": "71 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "71 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-14406874-article",
@@ -1283,7 +1283,7 @@
         "thread-summary"
       ],
       "comments_approx": 17,
-      "note": "61 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "61 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-15152364",
@@ -1302,7 +1302,7 @@
         "thread-summary"
       ],
       "comments_approx": 18,
-      "note": "107 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "107 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-15152364-article",
@@ -1338,7 +1338,7 @@
         "thread-summary"
       ],
       "comments_approx": 14,
-      "note": "24 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "24 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-15289397-article",
@@ -1373,7 +1373,7 @@
         "thread-summary"
       ],
       "comments_approx": 48,
-      "note": "130 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "130 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-16014628-article",
@@ -1408,7 +1408,7 @@
         "thread-summary"
       ],
       "comments_approx": 39,
-      "note": "85 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "85 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-16369987",
@@ -1427,7 +1427,7 @@
         "thread-summary"
       ],
       "comments_approx": 49,
-      "note": "64 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "64 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-16369987-article",
@@ -1463,7 +1463,7 @@
         "thread-summary"
       ],
       "comments_approx": 20,
-      "note": "87 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "87 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-17993170-article",
@@ -1499,7 +1499,7 @@
         "thread-summary"
       ],
       "comments_approx": 34,
-      "note": "47 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "47 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-18141029-article",
@@ -1535,7 +1535,7 @@
         "thread-summary"
       ],
       "comments_approx": 97,
-      "note": "101 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "101 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-18262212-article",
@@ -1570,7 +1570,7 @@
         "thread-summary"
       ],
       "comments_approx": 11,
-      "note": "70 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "70 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-18280572-article",
@@ -1606,7 +1606,7 @@
         "thread-summary"
       ],
       "comments_approx": 14,
-      "note": "20 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "20 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-18783226",
@@ -1625,7 +1625,7 @@
         "thread-summary"
       ],
       "comments_approx": 16,
-      "note": "62 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "62 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-18783226-article",
@@ -1661,7 +1661,7 @@
         "thread-summary"
       ],
       "comments_approx": 55,
-      "note": "116 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "116 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-19149696-article",
@@ -1697,7 +1697,7 @@
         "thread-summary"
       ],
       "comments_approx": 21,
-      "note": "38 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "38 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-21100983-article",
@@ -1733,7 +1733,7 @@
         "thread-summary"
       ],
       "comments_approx": 14,
-      "note": "73 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "73 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-21536168-article",
@@ -1769,7 +1769,7 @@
         "thread-summary"
       ],
       "comments_approx": 111,
-      "note": "123 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "123 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-21586996-article",
@@ -1804,7 +1804,7 @@
         "thread-summary"
       ],
       "comments_approx": 34,
-      "note": "57 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "57 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-21699767-article",
@@ -1839,7 +1839,7 @@
         "thread-summary"
       ],
       "comments_approx": 75,
-      "note": "107 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "107 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-23938736-article",
@@ -1875,7 +1875,7 @@
         "thread-summary"
       ],
       "comments_approx": 10,
-      "note": "21 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "21 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-26348685-article",
@@ -1911,7 +1911,7 @@
         "thread-summary"
       ],
       "comments_approx": 51,
-      "note": "123 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "123 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-28311935-article",
@@ -1946,7 +1946,7 @@
         "thread-summary"
       ],
       "comments_approx": 52,
-      "note": "87 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "87 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-29093903-article",
@@ -1982,7 +1982,7 @@
         "thread-summary"
       ],
       "comments_approx": 16,
-      "note": "44 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "44 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-30127785-article",
@@ -2018,7 +2018,7 @@
         "thread-summary"
       ],
       "comments_approx": 48,
-      "note": "117 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "117 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-30272059-article",
@@ -2053,7 +2053,7 @@
         "thread-summary"
       ],
       "comments_approx": 39,
-      "note": "75 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "75 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-30971052-article",
@@ -2089,7 +2089,7 @@
         "thread-summary"
       ],
       "comments_approx": 126,
-      "note": "182 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "182 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-31990276-article",
@@ -2125,7 +2125,7 @@
         "thread-summary"
       ],
       "comments_approx": 56,
-      "note": "176 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "176 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-31990696-article",
@@ -2161,7 +2161,7 @@
         "thread-summary"
       ],
       "comments_approx": 33,
-      "note": "87 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "87 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-32273327-article",
@@ -2197,7 +2197,7 @@
         "thread-summary"
       ],
       "comments_approx": 53,
-      "note": "122 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "122 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-32317865-article",
@@ -2233,7 +2233,7 @@
         "thread-summary"
       ],
       "comments_approx": 425,
-      "note": "974 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "974 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-32384425",
@@ -2252,7 +2252,7 @@
         "thread-summary"
       ],
       "comments_approx": 11,
-      "note": "42 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "42 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-32384425-article",
@@ -2288,7 +2288,7 @@
         "thread-summary"
       ],
       "comments_approx": 176,
-      "note": "370 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "370 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-32523584-article",
@@ -2324,7 +2324,7 @@
         "thread-summary"
       ],
       "comments_approx": 152,
-      "note": "259 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "259 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-34235350-article",
@@ -2360,7 +2360,7 @@
         "thread-summary"
       ],
       "comments_approx": 24,
-      "note": "75 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "75 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-34917164-article",
@@ -2396,7 +2396,7 @@
         "thread-summary"
       ],
       "comments_approx": 80,
-      "note": "285 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "285 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-34969760-article",
@@ -2432,7 +2432,7 @@
         "thread-summary"
       ],
       "comments_approx": 5,
-      "note": "13 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "13 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-37571919",
@@ -2451,7 +2451,7 @@
         "thread-summary"
       ],
       "comments_approx": 129,
-      "note": "292 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "292 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-37571919-article",
@@ -2487,7 +2487,7 @@
         "thread-summary"
       ],
       "comments_approx": 199,
-      "note": "468 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "468 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-37756656-article",
@@ -2525,7 +2525,7 @@
         "thread-summary"
       ],
       "comments_approx": 55,
-      "note": "267 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "267 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-37984404-article",
@@ -2561,7 +2561,7 @@
         "thread-summary"
       ],
       "comments_approx": 14,
-      "note": "35 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "35 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-38788948-article",
@@ -2597,7 +2597,7 @@
         "thread-summary"
       ],
       "comments_approx": 93,
-      "note": "315 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "315 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-39214743-article",
@@ -2633,7 +2633,7 @@
         "thread-summary"
       ],
       "comments_approx": 10,
-      "note": "32 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "32 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-39464490-article",
@@ -2669,7 +2669,7 @@
         "thread-summary"
       ],
       "comments_approx": 73,
-      "note": "255 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "255 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-39672583-article",
@@ -2721,7 +2721,7 @@
         "thread-summary"
       ],
       "comments_approx": 67,
-      "note": "110 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "110 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-40845945-article",
@@ -2757,7 +2757,7 @@
         "thread-summary"
       ],
       "comments_approx": 24,
-      "note": "62 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "62 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-41213387-article",
@@ -2793,7 +2793,7 @@
         "thread-summary"
       ],
       "comments_approx": 32,
-      "note": "87 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "87 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-41239571-article",
@@ -2829,7 +2829,7 @@
         "thread-summary"
       ],
       "comments_approx": 49,
-      "note": "109 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "109 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-41254094-article",
@@ -2864,7 +2864,7 @@
         "thread-summary"
       ],
       "comments_approx": 45,
-      "note": "47 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "47 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-41383843-article",
@@ -2900,7 +2900,7 @@
         "thread-summary"
       ],
       "comments_approx": 17,
-      "note": "70 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "70 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-42521905-article",
@@ -2936,7 +2936,7 @@
         "thread-summary"
       ],
       "comments_approx": 12,
-      "note": "15 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "15 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-43132040",
@@ -2955,7 +2955,7 @@
         "thread-summary"
       ],
       "comments_approx": 29,
-      "note": "48 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "48 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-43132040-article",
@@ -2991,7 +2991,7 @@
         "thread-summary"
       ],
       "comments_approx": 17,
-      "note": "4 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "4 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-43290791",
@@ -3010,7 +3010,7 @@
         "thread-summary"
       ],
       "comments_approx": 13,
-      "note": "5 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "5 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-43332944",
@@ -3029,7 +3029,7 @@
         "thread-summary"
       ],
       "comments_approx": 57,
-      "note": "164 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "164 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-43332944-article",
@@ -3065,7 +3065,7 @@
         "thread-summary"
       ],
       "comments_approx": 20,
-      "note": "28 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "28 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-43952396-article",
@@ -3101,7 +3101,7 @@
         "thread-summary"
       ],
       "comments_approx": 21,
-      "note": "59 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "59 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-44684212",
@@ -3120,7 +3120,7 @@
         "thread-summary"
       ],
       "comments_approx": 11,
-      "note": "39 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "39 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-44684212-article",
@@ -3156,7 +3156,7 @@
         "thread-summary"
       ],
       "comments_approx": 127,
-      "note": "446 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "446 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-44863242-article",
@@ -3192,7 +3192,7 @@
         "thread-summary"
       ],
       "comments_approx": 197,
-      "note": "340 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "340 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-45082587-article",
@@ -3230,7 +3230,7 @@
         "thread-summary"
       ],
       "comments_approx": 285,
-      "note": "637 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "637 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-45451527-article",
@@ -3266,7 +3266,7 @@
         "thread-summary"
       ],
       "comments_approx": 53,
-      "note": "11 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "11 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-45740214",
@@ -3285,7 +3285,7 @@
         "thread-summary"
       ],
       "comments_approx": 91,
-      "note": "215 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "215 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-45740214-article",
@@ -3321,7 +3321,7 @@
         "thread-summary"
       ],
       "comments_approx": 11,
-      "note": "11 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "11 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-45999912-article",
@@ -3373,7 +3373,7 @@
         "thread-summary"
       ],
       "comments_approx": 35,
-      "note": "68 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "68 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-46075219-article",
@@ -3408,7 +3408,7 @@
         "thread-summary"
       ],
       "comments_approx": 25,
-      "note": "119 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "119 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-47183396-article",
@@ -3444,7 +3444,7 @@
         "thread-summary"
       ],
       "comments_approx": 35,
-      "note": "88 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "88 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-47582418-article",
@@ -3480,7 +3480,7 @@
         "thread-summary"
       ],
       "comments_approx": 248,
-      "note": "551 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "551 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-47662234-article",
@@ -3516,7 +3516,7 @@
         "thread-summary"
       ],
       "comments_approx": 108,
-      "note": "386 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "386 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-47675625-article",
@@ -3552,7 +3552,7 @@
         "thread-summary"
       ],
       "comments_approx": 57,
-      "note": "174 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "174 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-47907018-article",
@@ -3588,7 +3588,7 @@
         "thread-summary"
       ],
       "comments_approx": 23,
-      "note": "49 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "49 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-48025828-article",
@@ -3623,7 +3623,7 @@
         "thread-summary"
       ],
       "comments_approx": 13,
-      "note": "23 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "23 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-48144410-article",
@@ -3659,7 +3659,7 @@
         "thread-summary"
       ],
       "comments_approx": 19,
-      "note": "183 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "183 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-48318624-article",
@@ -3711,7 +3711,7 @@
         "thread-summary"
       ],
       "comments_approx": 10,
-      "note": "10 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "10 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-48986762-article",
@@ -3747,7 +3747,7 @@
         "thread-summary"
       ],
       "comments_approx": 61,
-      "note": "106 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "106 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-48994116-article",
@@ -3783,7 +3783,7 @@
         "thread-summary"
       ],
       "comments_approx": 32,
-      "note": "111 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "111 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-50055409-article",
@@ -3819,7 +3819,7 @@
         "thread-summary"
       ],
       "comments_approx": 13,
-      "note": "40 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "40 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-50583134-article",
@@ -3855,7 +3855,7 @@
         "thread-summary"
       ],
       "comments_approx": 25,
-      "note": "47 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "47 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-50591024-article",
@@ -3907,7 +3907,7 @@
         "thread-summary"
       ],
       "comments_approx": 440,
-      "note": "815 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "815 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-50707834-article",
@@ -3960,7 +3960,7 @@
         "thread-summary"
       ],
       "comments_approx": 33,
-      "note": "287 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "287 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-50734745-article",
@@ -3996,7 +3996,7 @@
         "thread-summary"
       ],
       "comments_approx": 226,
-      "note": "1009 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "1009 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-50736464-article",
@@ -4048,7 +4048,7 @@
         "thread-summary"
       ],
       "comments_approx": 15,
-      "note": "59 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "59 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-50744304-article",
@@ -4100,7 +4100,7 @@
         "thread-summary"
       ],
       "comments_approx": 100,
-      "note": "517 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "517 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-50750276-article",
@@ -4136,7 +4136,7 @@
         "thread-summary"
       ],
       "comments_approx": 18,
-      "note": "51 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "51 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-50754649-article",
@@ -4172,7 +4172,7 @@
         "thread-summary"
       ],
       "comments_approx": 175,
-      "note": "339 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "339 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-50759568-article",
@@ -4208,7 +4208,7 @@
         "thread-summary"
       ],
       "comments_approx": 236,
-      "note": "521 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "521 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-50767100-article",
@@ -4244,7 +4244,7 @@
         "thread-summary"
       ],
       "comments_approx": 29,
-      "note": "58 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "58 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-50767154-article",
@@ -4280,7 +4280,7 @@
         "thread-summary"
       ],
       "comments_approx": 81,
-      "note": "215 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "215 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-50770294-article",
@@ -4315,7 +4315,7 @@
         "thread-summary"
       ],
       "comments_approx": 23,
-      "note": "202 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "202 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-50770896-article",
@@ -4385,7 +4385,7 @@
         "thread-summary"
       ],
       "comments_approx": 32,
-      "note": "99 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "99 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-50772972-article",
@@ -4421,7 +4421,7 @@
         "thread-summary"
       ],
       "comments_approx": 55,
-      "note": "50 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "50 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-50780464-article",
@@ -4457,7 +4457,7 @@
         "thread-summary"
       ],
       "comments_approx": 178,
-      "note": "437 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "437 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-50781297-article",
@@ -4493,7 +4493,7 @@
         "thread-summary"
       ],
       "comments_approx": 197,
-      "note": "181 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "181 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-50821821-article",
@@ -4529,7 +4529,7 @@
         "thread-summary"
       ],
       "comments_approx": 13,
-      "note": "34 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "34 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-50831784-article",
@@ -4564,7 +4564,7 @@
         "thread-summary"
       ],
       "comments_approx": 10,
-      "note": "61 points when read; every comment read through the Algolia items API; top-level ranking from the official API"
+      "note": "61 points when read; every comment collected through the Algolia items API; top-level ranking from the official API"
     },
     {
       "id": "hn-comment-1658842",

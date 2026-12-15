@@ -9,7 +9,7 @@
 | Research note | Sources logged |
 |---|---|
 | [Questions from the community](../../docs/questions-from-the-community.md) | 12 Hacker News stories (about 2,805 comments), 4 comments cited from them, 4 Reddit threads (first page of comments), and 1 reference named without a link |
-| [Hacker News threads](../../docs/hacker-news-threads.md) | 121 Hacker News stories from 2010 to December 2026, every comment collected (9,675), the 397 comments the summaries cite, and the 99 articles the stories link over https (78 excerpts read, 21 not retrieved; 15 more plain-http links are named by domain in the note, not linked or logged), December 15, 2026 |
+| [Hacker News threads](../../docs/hacker-news-threads.md) | 121 Hacker News stories from 2010 to December 2026, every comment collected (9,675), the 397 comments the summaries cite, and the 99 articles the stories link over https (78 excerpts read, 21 not retrieved; 12 more stories link plain-http pages, named by domain in the note, not linked or logged), December 15, 2026 |
 | [Questions from the news](../../docs/questions-from-the-news.md) | 24 articles, blog posts and government statements, found by searching the month to December 14, 2026 (a few, such as the CISA vendor questions, were published earlier) |
 
 ## Already researched elsewhere in this repository

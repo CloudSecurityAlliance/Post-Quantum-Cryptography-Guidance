@@ -88,6 +88,8 @@ def check_record(r):
             errors.append(f"{rid}: later_coverage must be an object")
             later = {}
         used = r.get("used_in") if isinstance(r.get("used_in"), list) else []
+        if len(set(map(str, used))) != len(used):
+            errors.append(f"{rid}: used_in names a note twice")
         for note, cov in later.items():
             if note not in used[1:] or not isinstance(cov, str) or cov not in COVERAGE[kind]:
                 errors.append(f"{rid}: later_coverage {note}: {cov!r} must name a later note in used_in and a coverage for {kind}")

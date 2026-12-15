@@ -101,6 +101,8 @@ class ResearchLogTest(unittest.TestCase):
         self.assertIn("t: later_coverage note.md", errs)
         self.assertIn("u: later_coverage must be an object", errs)
         self.assertIn("v: later_coverage must give note.md", errs)
+        twice = dict(two, used_in=["first.md", "first.md"], later_coverage={"first.md": "full_tree"})
+        self.assertIn("used_in names a note twice", " ".join(two_notes([twice])))
 
     def test_bad_records_are_reported(self):
         bad = [rec("x", kind="tweet"), rec("y", url="http://x"), rec("z", published="2026-02-30"),
