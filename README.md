@@ -31,14 +31,14 @@ There's no single first step that fits every organization. The AI assistant help
 
 Not sure which question is yours? Start with [`pqc-start`](skills/pqc-start/SKILL.md). It works out what you're trying to accomplish, writes a short brief and routes you to the right skill. The skills use [working-file templates](templates/README.md) and [prompt scripts](prompt-scripts/README.md), which are instructions, never code.
 
-**Release status:** these skills ship in release 0.2.0, now in [testing](docs/testing.md); its links are pinned to `v0.2.0`, which isn't tagged yet. Until it is, the released [0.1.0 skill](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/v0.1.0/SKILLS.md) touches on all seven questions within one general skill.
+**Release status:** these skills are [release 0.2.0](CHANGELOG.md), a preview. Some release gates aren't met yet; see [what has been tested](docs/testing.md).
 
 - **Any chatbot:** paste [`pqc-start`](skills/pqc-start/SKILL.md), which also works alone, into an AI assistant your organization approves. For depth, paste the whole [`assess`](SKILLS.md) skill. If the assistant can't retrieve linked resources, provide the relevant files.
 - **Agent Skills clients:** install the skills in [skills/](skills/README.md): `pqc-start`, the six task skills, and the assessment skill, packaged as [`post-quantum-cryptography-guidance`](skills/post-quantum-cryptography-guidance/SKILL.md).
-- **Claude Code:** the [plugin](demo-plugin/README.md) packages `assess` today; packaging every skill is part of the 0.2.0 release. The plugin hasn't yet been tested in Claude Code.
-- **Released 0.1.0:** the [standalone skill](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/v0.1.0/SKILLS.md) ([raw text](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.1.0/SKILLS.md)), the [packaged skill](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/v0.1.0/skills/post-quantum-cryptography-guidance/SKILL.md) and the [plugin](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/v0.1.0/demo-plugin/README.md).
+- **Claude Code:** the [plugin](demo-plugin/README.md) packages `assess`, updated to 0.2.0; packaging every skill is planned for 0.3.0. The plugin hasn't yet been tested in Claude Code.
+- **Earlier release 0.1.0:** the [standalone skill](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/v0.1.0/SKILLS.md) ([raw text](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.1.0/SKILLS.md)), the [packaged skill](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/v0.1.0/skills/post-quantum-cryptography-guidance/SKILL.md) and the [plugin](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/v0.1.0/demo-plugin/README.md).
 
-Then ask a question, [choose a task](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/v0.1.0/skills/prompts.md), or try the [fictional business-impact demonstration](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/v0.1.0/examples/business-impact.md). No installation is needed for advice or preparation. The skill is instructions, not software. In 0.1.0 it tells the assistant to work only on systems you're authorized to assess, to stay read-only by default, to take each specific action only with your explicit approval, and never to ask for credentials. The 0.2.0 skills add stricter rules: non-public data stays in your own environment, and each run or changed target needs its own yes. This is evidence-based decision support, not certification or a guarantee of security.
+Then ask a question, [choose a task](skills/prompts.md), or try the [fictional business-impact demonstration](examples/business-impact.md). No installation is needed for advice or preparation. The skill is instructions, not software. In 0.1.0 it tells the assistant to work only on systems you're authorized to assess, to stay read-only by default, to take each specific action only with your explicit approval, and never to ask for credentials. The 0.2.0 skills add stricter rules: non-public data stays in your own environment, and each run or changed target needs its own yes. This is evidence-based decision support, not certification or a guarantee of security.
 
 ## Start now. Don't panic.
 
@@ -119,7 +119,7 @@ Where you're already upgrading or renewing, address them together where practica
 
 | Resource | Purpose |
 |---|---|
-| [Skills for 0.2.0](skills/README.md) · [Templates](templates/README.md) · [Prompt scripts](prompt-scripts/README.md) | Task skills, working files and read-only checks, in preparation for release 0.2.0 |
+| [Skills for 0.2.0](skills/README.md) · [Templates](templates/README.md) · [Prompt scripts](prompt-scripts/README.md) | Task skills, working files and read-only checks, release 0.2.0 |
 | [Evaluation harness](evaluation/README.md) · [Results](evaluation/results/) | Adversarial tests of the skills on real AI clients, with published results |
 | [Migration evidence](data/README.md) · [Research watchlist](docs/research-watchlist.md) | Timeline, open questions and research opportunities |
 | [Current situation](docs/intelligence.md) | A dated briefing on the December 2026 developments, separating facts, statements and research leads |
