@@ -5,55 +5,109 @@
 Usage: python3 -I data/research-log/check_research_log.py
 Standard library only; makes no network requests. Exit code 1 means something needs fixing.
 It checks that every external link in each research note has a record, and that every record's
-link appears in the notes it names. It can't tell whether a source says what the note says it does.
+link (or, for a source named without a link, its name) appears in the notes it names.
+It can't tell whether a source says what the note says it does.
 """
-import json, pathlib, re, sys
+import datetime, json, pathlib, re, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-KINDS = {"hn_story", "hn_comment", "reddit_thread", "news_article", "blog", "vendor_blog", "vendor_research",
-         "government_guidance", "government_statement"}
-READ = {"full", "top_two_levels", "first_page_default_order", "cited_comment", "search_excerpt", "summary",
-        "as_reported", "search_excerpt_as_reported", "linked"}
+NOTES = {"docs/questions-from-the-community.md", "docs/questions-from-the-news.md"}
+FORUM = {"hn_story", "hn_comment", "reddit_thread"}
+OTHER = {"news_article", "blog", "vendor_blog", "vendor_research", "government_guidance", "government_statement"}
+COVERAGE = {"question_extraction", "first_page_default_order", "cited_comment", "cited_by_name"}
+ACCESS = {"full", "summary", "search_excerpt", "as_reported", "search_excerpt_as_reported", "cited_by_name"}
 REQUIRED = ("id", "kind", "title", "url", "published", "research_date", "used_in", "findings")
-DATE = re.compile(r"^\d{4}(-\d{2}(-\d{2})?)?$")
-LINK = re.compile(r"\]\((https?://[^)\s]+)\)")
-OWN = "github.com/CloudSecurityAlliance/"
+URL = re.compile(r"https?://[^\s)<>\]\"'`]+")
+OWN = "github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance"
 
 
-def check(doc, root=ROOT):
-    errors, seen, by_note = [], set(), {}
-    notes = doc.get("notes", {})
-    for r in doc.get("records", []):
-        rid = r.get("id", "?")
-        errors += [f"{rid}: missing {k}" for k in REQUIRED if k not in r]
-        if rid in seen:
+def links(text):
+    """External URLs in Markdown text, whether inline, reference-style, autolinked or bare."""
+    return {u.rstrip(".,;:*_") for u in URL.findall(text) if OWN not in u}
+
+
+def valid_date(v):
+    for fmt in ("%Y-%m-%d", "%Y-%m", "%Y"):
+        try:
+            datetime.datetime.strptime(v, fmt)
+            return len(v) == len(datetime.datetime.strptime(v, fmt).strftime(fmt))
+        except (TypeError, ValueError):
+            continue
+    return False
+
+
+def check_record(r):
+    rid = r.get("id", "?")
+    errors = [f"{rid}: missing {k}" for k in REQUIRED if k not in r]
+    kind = r.get("kind")
+    if kind in FORUM:
+        if r.get("coverage") not in COVERAGE:
+            errors.append(f"{rid}: forum sources need coverage, one of {sorted(COVERAGE)}")
+    elif kind in OTHER:
+        if r.get("access") not in ACCESS:
+            errors.append(f"{rid}: sources other than forums need access, one of {sorted(ACCESS)}")
+        for f, a in r.get("finding_access", {}).items():
+            if a not in ACCESS or f not in r.get("findings", []):
+                errors.append(f"{rid}: finding_access {f}: {a} must name one of its findings and a valid access")
+    else:
+        errors.append(f"{rid}: unknown kind {kind!r}")
+    if "cited_by_name" in (r.get("coverage"), r.get("access")) and not r.get("cited_as"):
+        errors.append(f"{rid}: a source cited by name needs cited_as, the name the note uses")
+    for k in ("published", "research_date", "read_on"):
+        v = r.get(k)
+        if v is not None and not valid_date(v):
+            errors.append(f"{rid}: {k} {v!r} isn't a real date as YYYY, YYYY-MM or YYYY-MM-DD")
+    if r.get("research_date") is None and "research_date" in r:
+        errors.append(f"{rid}: research_date can't be null")
+    if not str(r.get("url", "")).startswith("https://"):
+        errors.append(f"{rid}: url must be https")
+    for k in ("used_in", "findings"):
+        if k in r and not (isinstance(r[k], list) and all(isinstance(x, str) for x in r[k])):
+            errors.append(f"{rid}: {k} must be a list of strings")
+    if not r.get("used_in"):
+        errors.append(f"{rid}: used_in can't be empty")
+    return errors
+
+
+def check(doc, root=ROOT, notes_required=NOTES):
+    errors, ids, urls, linked_by_note, named = [], set(), {}, {}, []
+    notes = doc.get("notes", {}) if isinstance(doc, dict) else {}
+    records = doc.get("records", []) if isinstance(doc, dict) else []
+    errors += [f"{n}: required research note missing from notes" for n in sorted(set(notes_required) - set(notes))]
+    if not records:
+        errors.append("no records")
+    for r in records:
+        if not isinstance(r, dict):
+            errors.append(f"record isn't an object: {r!r}")
+            continue
+        errors += check_record(r)
+        rid, url = r.get("id", "?"), r.get("url")
+        if rid in ids:
             errors.append(f"{rid}: duplicate id")
-        seen.add(rid)
-        if r.get("kind") not in KINDS:
-            errors.append(f"{rid}: unknown kind {r.get('kind')!r}")
-        how = r.get("coverage", r.get("access"))
-        if how not in READ:
-            errors.append(f"{rid}: coverage or access must be one of {sorted(READ)}")
-        for k in ("published", "research_date", "read_on"):
-            v = r.get(k)
-            if v is not None and not DATE.match(str(v)):
-                errors.append(f"{rid}: {k} {v!r} isn't YYYY, YYYY-MM or YYYY-MM-DD")
-        if not str(r.get("url", "")).startswith("https://"):
-            errors.append(f"{rid}: url must be https")
-        for note in r.get("used_in", []):
+        ids.add(rid)
+        if url in urls:
+            errors.append(f"{rid}: same url as {urls[url]}")
+        urls.setdefault(url, rid)
+        for note in r.get("used_in", []) if isinstance(r.get("used_in"), list) else []:
             if note not in notes:
                 errors.append(f"{rid}: used_in {note!r} isn't listed in notes")
-            by_note.setdefault(note, set()).add(r.get("url"))
+            if r.get("cited_as"):
+                named.append((rid, note, r["cited_as"]))
+            else:
+                linked_by_note.setdefault(note, set()).add(url)
     for note in notes:
         path = root / note
         if not path.exists():
             errors.append(f"{note}: research note not found")
             continue
-        linked = {u for u in LINK.findall(path.read_text()) if OWN not in u}
-        logged = by_note.get(note, set())
+        text = path.read_text()
+        linked, logged = links(text), linked_by_note.get(note, set())
+        if not logged and not any(n == note for _, n, _ in named):
+            errors.append(f"{note}: no records cite this note")
         errors += [f"{note}: links {u} but no record says it was used there" for u in sorted(linked - logged)]
         errors += [f"{note}: a record says it was used here, but the note doesn't link {u}" for u in sorted(logged - linked)]
+        errors += [f"{rid}: {note} doesn't name {name!r}" for rid, n, name in named if n == note and name not in text]
     return errors
 
 

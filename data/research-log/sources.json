@@ -1,7 +1,7 @@
 {
   "schema_version": "0.1.0",
   "as_of": "2026-12-15",
-  "description": "What was read for the project's community and news research, so later work can build on it instead of redoing it. Each record is one source: where it is, when it was read, how much was read, and which findings in the research note it supports. A record shows that a source was read; it isn't evidence that the source is right.",
+  "description": "Every source cited by the project's community and news research notes, so later work can build on it instead of redoing it. Each record says where the source is, how much of it the note says was read, and which findings it supports. A record isn't evidence that the source is right.",
   "notes": {
     "docs/questions-from-the-community.md": "Questions people asked each other on Hacker News and Reddit, December 14, 2026.",
     "docs/questions-from-the-news.md": "Questions news coverage may prompt, the month to December 14, 2026."
@@ -15,7 +15,7 @@
       "url": "https://news.ycombinator.com/item?id=50730738",
       "published": null,
       "research_date": "2026-12-14",
-      "coverage": "top_two_levels",
+      "coverage": "question_extraction",
       "used_in": [
         "docs/questions-from-the-community.md"
       ],
@@ -31,7 +31,7 @@
       "url": "https://news.ycombinator.com/item?id=50740554",
       "published": null,
       "research_date": "2026-12-14",
-      "coverage": "top_two_levels",
+      "coverage": "question_extraction",
       "used_in": [
         "docs/questions-from-the-community.md"
       ],
@@ -47,7 +47,7 @@
       "url": "https://news.ycombinator.com/item?id=50744609",
       "published": null,
       "research_date": "2026-12-14",
-      "coverage": "top_two_levels",
+      "coverage": "question_extraction",
       "used_in": [
         "docs/questions-from-the-community.md"
       ],
@@ -63,7 +63,7 @@
       "url": "https://news.ycombinator.com/item?id=50771154",
       "published": null,
       "research_date": "2026-12-14",
-      "coverage": "top_two_levels",
+      "coverage": "question_extraction",
       "used_in": [
         "docs/questions-from-the-community.md"
       ],
@@ -78,7 +78,7 @@
       "url": "https://news.ycombinator.com/item?id=50772938",
       "published": null,
       "research_date": "2026-12-14",
-      "coverage": "top_two_levels",
+      "coverage": "question_extraction",
       "used_in": [
         "docs/questions-from-the-community.md"
       ],
@@ -93,7 +93,7 @@
       "url": "https://news.ycombinator.com/item?id=50806181",
       "published": null,
       "research_date": "2026-12-14",
-      "coverage": "full",
+      "coverage": "question_extraction",
       "used_in": [
         "docs/questions-from-the-community.md"
       ],
@@ -101,7 +101,7 @@
         "community-q1"
       ],
       "comments_approx": 3,
-      "note": "published in the December 2-8, 2026 reaction window; exact date not recorded; small thread, read in full"
+      "note": "published in the December 2-8, 2026 reaction window; exact date not recorded; three replies"
     },
     {
       "id": "hn-50747535",
@@ -111,13 +111,11 @@
       "url": "https://news.ycombinator.com/item?id=50747535",
       "published": null,
       "research_date": "2026-12-14",
-      "coverage": "top_two_levels",
+      "coverage": "question_extraction",
       "used_in": [
         "docs/questions-from-the-community.md"
       ],
-      "findings": [
-        "community-q11"
-      ],
+      "findings": [],
       "note": "published in the December 2-8, 2026 reaction window; exact date not recorded"
     },
     {
@@ -128,7 +126,7 @@
       "url": "https://news.ycombinator.com/item?id=39796349",
       "published": "2024-03",
       "research_date": "2026-12-14",
-      "coverage": "top_two_levels",
+      "coverage": "question_extraction",
       "used_in": [
         "docs/questions-from-the-community.md"
       ],
@@ -143,7 +141,7 @@
       "url": "https://news.ycombinator.com/item?id=46074183",
       "published": "2025-11",
       "research_date": "2026-12-14",
-      "coverage": "top_two_levels",
+      "coverage": "question_extraction",
       "used_in": [
         "docs/questions-from-the-community.md"
       ],
@@ -158,7 +156,7 @@
       "url": "https://news.ycombinator.com/item?id=48385114",
       "published": "2026-06",
       "research_date": "2026-12-14",
-      "coverage": "top_two_levels",
+      "coverage": "question_extraction",
       "used_in": [
         "docs/questions-from-the-community.md"
       ],
@@ -173,7 +171,7 @@
       "url": "https://news.ycombinator.com/item?id=50693569",
       "published": "2026-11-29",
       "research_date": "2026-12-14",
-      "coverage": "top_two_levels",
+      "coverage": "question_extraction",
       "used_in": [
         "docs/questions-from-the-community.md"
       ],
@@ -188,7 +186,7 @@
       "url": "https://news.ycombinator.com/item?id=50709585",
       "published": "2026-12-01",
       "research_date": "2026-12-14",
-      "coverage": "top_two_levels",
+      "coverage": "question_extraction",
       "used_in": [
         "docs/questions-from-the-community.md"
       ],
@@ -231,7 +229,7 @@
       "id": "hn-50730978",
       "kind": "hn_comment",
       "platform": "Hacker News",
-      "title": "Comment: hybrid key exchange ships in updates; firmware signatures and roots of trust don't",
+      "title": "Comment: hybrid key exchange ships in updates; firmware signatures and hardware roots of trust can't easily be changed",
       "url": "https://news.ycombinator.com/item?id=50730978",
       "published": null,
       "research_date": "2026-12-14",
@@ -259,6 +257,23 @@
         "community-misconception-stacking",
         "MC25"
       ]
+    },
+    {
+      "id": "nist-ir-8547-s3-2",
+      "kind": "government_guidance",
+      "title": "NIST IR 8547, section 3.2",
+      "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+      "published": null,
+      "research_date": "2026-12-14",
+      "access": "cited_by_name",
+      "cited_as": "NIST IR 8547, section 3.2",
+      "used_in": [
+        "docs/questions-from-the-community.md"
+      ],
+      "findings": [
+        "community-misconception-stacking"
+      ],
+      "note": "named in the note without a link; how much was read for the note wasn't recorded"
     },
     {
       "id": "reddit-sysadmin-1yboby6",
@@ -457,7 +472,7 @@
       "outlet": "shattered.io",
       "title": "Post-quantum cryptography deadlines: NIST vs NSA vs BSI",
       "url": "https://shattered.io/post-quantum-cryptography-deadlines-nist-vs-nsa-vs-bsi-dec-10/",
-      "published": "2026-12-10",
+      "published": null,
       "research_date": "2026-12-14",
       "access": "search_excerpt",
       "used_in": [
@@ -465,7 +480,8 @@
       ],
       "findings": [
         "which-deadline"
-      ]
+      ],
+      "note": "publication date not recorded; the URL ends in dec-10"
     },
     {
       "id": "reuters-2026-12-03",
@@ -498,7 +514,11 @@
       "findings": [
         "suppliers-and-contracts",
         "what-first"
-      ]
+      ],
+      "finding_access": {
+        "suppliers-and-contracts": "search_excerpt",
+        "what-first": "summary"
+      }
     },
     {
       "id": "hospitalitynet-2026-12",
@@ -532,7 +552,7 @@
       "findings": [
         "provider-roadmap"
       ],
-      "note": "cited for a supplier requirement as reported by Hospitality Net; that claim was not checked against this post. The announcement date comes from data/README.md"
+      "note": "cited for a supplier requirement as reported by Hospitality Net, which was itself read as a search excerpt; the requirement wasn't checked against this post. The announcement date comes from data/README.md"
     },
     {
       "id": "cisa-vendor-questions-2026-11-05",
@@ -556,16 +576,16 @@
       "outlet": "ASD's ACSC",
       "title": "Post-Quantum Questions to Ask Your Vendors (full text)",
       "url": "https://www.cyber.gov.au/publication/post-quantum-questions-to-ask-your-vendors",
-      "published": "2026-11-05",
+      "published": "2026-11",
       "research_date": "2026-12-14",
-      "access": "linked",
+      "access": "full",
       "used_in": [
         "docs/questions-from-the-news.md"
       ],
       "findings": [
         "vendor-questions"
       ],
-      "note": "full-text copy of the joint guidance; transcribed in data/questionnaires/"
+      "note": "full text of the joint guidance: first published July 2026, last updated November 2026 (data/questionnaires/asd-cisa-nsa-vendor-questions.md). Unlabeled in the note, which by its convention means read in full"
     },
     {
       "id": "spiceworks-2026-12",
@@ -597,7 +617,8 @@
       ],
       "findings": [
         "insurer-inventory-and-plan"
-      ]
+      ],
+      "note": "the note marks the insurers' expectations and the effect on claims as reported"
     },
     {
       "id": "postquantum-fdic-2026-12",
@@ -671,13 +692,14 @@
       "url": "https://www.ncsc.gov.uk/news/ncsc-statement-on-recent-post-quantum-cryptography-research",
       "published": null,
       "research_date": "2026-12-14",
-      "access": "linked",
+      "access": "full",
       "used_in": [
         "docs/questions-from-the-news.md"
       ],
       "findings": [
         "is-new-crypto-safe"
-      ]
+      ],
+      "note": "unlabeled in the note, which by its convention means read in full; not in the method's list of full reads"
     },
     {
       "id": "blocksandfiles-2026-12-11",
@@ -735,13 +757,14 @@
       "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/",
       "published": "2026-12",
       "research_date": "2026-12-14",
-      "access": "linked",
+      "access": "full",
       "used_in": [
         "docs/questions-from-the-news.md"
       ],
       "findings": [
         "context"
-      ]
+      ],
+      "note": "quoted in the note's introduction; unlabeled, which by the note's convention means read in full"
     }
   ]
 }
