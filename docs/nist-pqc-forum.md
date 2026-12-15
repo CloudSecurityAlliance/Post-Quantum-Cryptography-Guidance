@@ -90,8 +90,8 @@ The busiest years, 2023 and 2024, cover NIST's draft and final standards (FIPS 2
 
   These arguments run through the additional-signature process and the request for SLH-DSA parameters that allow fewer signatures per key.
 - **The details of the standards.** Long threads on FIPS 203–206, SP 800-227 and SP 800-208 discuss both requirements and proposals:
-  - **Requirements:**
-    - keys stored as seeds;
+  - **What the published standards require or permit:**
+    - seeds as an accepted private-key format for ML-KEM and ML-DSA;
     - prehashing (HashML-DSA) versus signing a digest with pure ML-DSA;
     - implicit rejection in ML-KEM.
   - **Proposals:**

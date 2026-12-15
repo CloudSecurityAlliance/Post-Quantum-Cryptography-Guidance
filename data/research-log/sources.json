@@ -2110,9 +2110,9 @@
         "post-summary",
         "thread-summary"
       ],
-      "note": "first ~900 words of the fetched page read; also summarized in docs/nist-pqc-forum.md from a sampled digest of the 55 collected messages, December 15, 2026; the excerpt access above applies to the Hacker News note",
+      "note": "first ~900 words of the fetched page read; also summarized in docs/nist-pqc-forum.md from a sampled digest of the 55 collected messages, December 15, 2026; access excerpt applies to the Hacker News note, sampled_digest to the forum note",
       "finding_access": {
-        "thread-summary": "excerpt"
+        "thread-summary": "sampled_digest"
       }
     },
     {

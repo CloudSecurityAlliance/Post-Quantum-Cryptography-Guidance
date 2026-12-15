@@ -22,7 +22,7 @@ COVERAGE = {"hn_story": {"question_extraction", "full_tree"}, "hn_comment": {"ci
             "list_thread": {"digest_all_messages", "digest_sample"}, "list_message": {"cited_message"},
             "reddit_thread": {"first_page_default_order"}}
 ACCESS = {"full", "summary", "search_excerpt", "as_reported", "search_excerpt_as_reported", "cited_by_name",
-          "excerpt", "not_retrieved"}
+          "excerpt", "not_retrieved", "sampled_digest"}
 REQUIRED = ("id", "kind", "title", "url", "published", "research_date", "used_in", "findings")
 AUTO = re.compile(r"<(https?://[^>\s]+)>")
 URL = re.compile(r"https?://[^\s)<>\]\"'`]+")
