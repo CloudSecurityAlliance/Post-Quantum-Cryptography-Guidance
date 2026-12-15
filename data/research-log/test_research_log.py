@@ -83,6 +83,16 @@ class ResearchLogTest(unittest.TestCase):
         self.assertIn("distinctive", " ".join(run("See NIST IR 8547.\n", [dict(r, cited_as=" ")])))
         self.assertEqual(run("CRYSTALS-Kyber\n", [dict(r, cited_as="CRYSTALS-Kyber")]), [])
 
+    def test_mailing_list_threads_and_messages(self):
+        full = rec("t1", url="https://example.org/t1", kind="list_thread", coverage="digest_all_messages")
+        part = rec("t2", url="https://example.org/t2", kind="list_thread", coverage="digest_sample")
+        msg = rec("m1", url="https://example.org/m1", kind="list_message", coverage="cited_message")
+        text = "[a](https://example.org/t1) [b](https://example.org/t2) [c](https://example.org/m1)\n"
+        self.assertEqual(run(text, [full, part, msg]), [])
+        errs = " ".join(run(text, [dict(full, coverage="full_tree"), part, dict(msg, coverage="digest_sample")]))
+        self.assertIn("t1: list_thread needs coverage", errs)
+        self.assertIn("m1: list_message needs coverage", errs)
+
     def test_full_trees_linked_articles_and_later_coverage(self):
         story = rec("s", kind="hn_story", coverage="full_tree")
         art = rec("a", url="https://example.org/a", kind="linked_article", access="excerpt")

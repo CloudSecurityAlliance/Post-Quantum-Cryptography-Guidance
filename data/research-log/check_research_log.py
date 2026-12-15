@@ -12,11 +12,13 @@ import datetime, json, pathlib, re, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-NOTES = {"docs/questions-from-the-community.md", "docs/questions-from-the-news.md", "docs/hacker-news-threads.md"}
-FORUM = {"hn_story", "hn_comment", "reddit_thread"}
+NOTES = {"docs/questions-from-the-community.md", "docs/questions-from-the-news.md", "docs/hacker-news-threads.md",
+         "docs/ietf-mailing-lists.md"}
+FORUM = {"hn_story", "hn_comment", "reddit_thread", "list_thread", "list_message"}
 OTHER = {"news_article", "blog", "vendor_blog", "vendor_research", "government_guidance", "government_statement",
          "linked_article"}
 COVERAGE = {"hn_story": {"question_extraction", "full_tree"}, "hn_comment": {"cited_comment"},
+            "list_thread": {"digest_all_messages", "digest_sample"}, "list_message": {"cited_message"},
             "reddit_thread": {"first_page_default_order"}}
 ACCESS = {"full", "summary", "search_excerpt", "as_reported", "search_excerpt_as_reported", "cited_by_name",
           "excerpt", "not_retrieved"}
