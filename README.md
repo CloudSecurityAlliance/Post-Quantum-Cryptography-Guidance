@@ -71,7 +71,7 @@ There's no single first step that fits every organization. The right starting po
 
 **Technology providers: give customers a migration plan they can use.** Say which versions and configurations support standardized PQC today, what is on by default, how customers can verify what is actually in use, what still depends on third parties, and when customers can test or deploy the next step. Where a date isn't known yet, say so and give a date for the next update. The [procurement guidance](docs/procurement.md) lists the evidence buyers can request.
 
-On December 4, 2026, CSA published a [joint statement from the cybersecurity community](https://cloudsecurityalliance.org/accelerating-pqc), signed by 47 organizations, after NSA's December 2 advisory. It asks organizations to begin, and technology providers to give customers a migration plan they can use. The steps above cover what it asks, in an order that fits you.
+On December 4, 2026, after NSA's December 2 advisory, CSA published a [joint statement from the cybersecurity community](https://cloudsecurityalliance.org/accelerating-pqc). It asks organizations to start with one critical service within 30 days, and technology providers to give customers a migration plan for one product line. This project helps each organization choose and justify its own starting point.
 
 The [AI skill](SKILLS.md) can work through these steps with you for systems you're authorized to assess.
 

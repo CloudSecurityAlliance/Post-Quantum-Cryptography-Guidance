@@ -8,7 +8,7 @@ Quotations marked "maintainer" are the project maintainer's words, verbatim, fro
 
 ## Why
 
-Press releases, reports and joint statements say *what* to do. CSA's [December 4 joint statement](https://cloudsecurityalliance.org/accelerating-pqc) asks organizations to start with one critical service within 30 days and to build an inventory. That is right, and on its own it doesn't help someone who has just been told to "deal with this PQC thing".
+Press releases, reports and joint statements say *what* to do. CSA's [December 4 joint statement](https://cloudsecurityalliance.org/accelerating-pqc) asks organizations to start with one critical service within 30 days and to build an inventory. That is right, and on its own it doesn't help someone who has just been told to "deal with this PQC thing". *(Superseded December 14, 2026, #121: maintainer decision, no fixed starting prescription. The plugin helps the person choose a starting point that fits their organization.)*
 
 The maintainer: "we need to give better tooling, actionable tooling, plugins, and guidance and context aware systems that leverage AI, that people can use to actually do this work sensibly."
 
