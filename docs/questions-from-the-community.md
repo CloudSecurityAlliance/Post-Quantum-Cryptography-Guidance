@@ -49,7 +49,7 @@ Comments and scores were read on December 14, 2026 through a third-party Reddit 
 
 ## What people asked
 
-1. **"So what are we supposed to do exactly?"** This question scored 70 in the r/sysadmin thread when read. The Ask HN post on individuals' setups (three replies) said most guidance so far targets enterprises and certificate authorities. People wanted a concrete next step for their own situation.
+1. **What are we supposed to do, exactly?** A question to this effect scored 70 in the r/sysadmin thread when read. The Ask HN post on individuals' setups (three replies) said most guidance so far targets enterprises and certificate authorities. People wanted a concrete next step for their own situation.
 2. **Is this real, or marketing?** Many comments in the December threads asked whether the statements were marketing, a stock play or politics. Others:
    - some distrusted NSA advice, citing the Dual_EC_DRBG history;
    - some feared a backdoor in the new algorithms;
