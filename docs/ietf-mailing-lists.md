@@ -2821,7 +2821,7 @@ tls · 2023-11-06 to 2023-11-09 · 35 messages · 16 participants
 - A participant proposed starting with one ML-KEM-768 hybrid and treating handshake signatures and the future of AuthKEM as separate decisions. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/tcHgqOhTeWU93Vva3hLfjlNECp8))
 - A participant who preferred generic negotiation recalled earlier working-group consensus for named combinations and questioned reopening it. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/QGQ57RK1lFY_cGRShJrHAlSN9y8))
 
-**Outcome in the digest.** Participants recalled an earlier preference for named hybrids but reached no new decision on registrations or a TLS migration plan.
+**Outcome in the digest.** Participants recalled an earlier preference for named hybrids but the digest records no new decision on registrations or a TLS migration plan.
 
 **For adopters.**
 
