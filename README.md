@@ -58,7 +58,7 @@ For more than eleven years, CSA has published [research and practical guidance](
 
 **Build readiness. Strengthen your decision-making.** Technical correctness and security are the foundations. We bring together business, financial, procurement and operational expertise, adapting assistance to your knowledge, needs and resources—from a single technical question to a full migration program.
 
-**[Get AI assistance now](SKILLS.md)** · [Choose a task](skills/prompts.md) · [Make a business-aware migration plan](docs/business-modernization.md) · [Skills in preparation for 0.2.0](skills/README.md)
+**[Get AI assistance now](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/v0.1.0/SKILLS.md)** (release 0.1.0) · [Choose a task](skills/prompts.md) · [Make a business-aware migration plan](docs/business-modernization.md) · [Skills in preparation for 0.2.0](skills/README.md)
 
 ## Choose your starting point
 
@@ -93,7 +93,7 @@ Assess who depends on each service, who controls upgrades and the consequences o
 
 ## Use the expertise
 
-1. Copy the entire [standalone skill](SKILLS.md) ([raw text](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/main/SKILLS.md)) into an authorized AI assistant. If it cannot retrieve linked resources, provide the relevant files.
+1. Copy the entire [standalone skill](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/v0.1.0/SKILLS.md) ([raw text](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.1.0/SKILLS.md)), as released in 0.1.0, into an authorized AI assistant. The copy on `main` is the untested 0.2.0 preview. If it cannot retrieve linked resources, provide the relevant files.
 2. Ask a question, [choose a task](skills/prompts.md), or try the [fictional business-impact demonstration](examples/business-impact.md). Select the assistance and depth you need.
 3. Compatible clients can use the [packaged skill](skills/post-quantum-cryptography-guidance/SKILL.md). The [Claude Code plugin](demo-plugin/README.md) packages the same skill; it has not yet been tested in Claude Code.
 4. **In preparation for 0.2.0:** [`pqc-start`](skills/pqc-start/SKILL.md) asks what you're trying to accomplish, writes a short brief and routes you to [seven task skills](skills/README.md): providers, checking someone's work, inventory, where to start, plans, data that could be recorded now and decrypted later, and `assess` for depth. They use [working-file templates](templates/README.md) and [prompt scripts](prompt-scripts/README.md), which are instructions, never code. They are on `main` and under test; their links are pinned to 0.2.0, which isn't tagged yet.
@@ -109,10 +109,10 @@ No installation is needed for advice or preparation. The entire cryptographic se
 - **The Claude Code plugin has not yet been tested in Claude Code.**
 
 **The 0.2.0 skills are being tested adversarially before release** ([#125](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/125)):
-- **Cases.** 40 development cases and 5 regression cases, built from questions people asked on Hacker News and Reddit, observed [misconceptions](docs/misconceptions.md), and adversarial cases. A sealed holdout set, written by a different AI, is kept from whoever fixes the skills until the final pass.
+- **Cases.** 40 development cases, built from questions people asked on Hacker News and Reddit, observed [misconceptions](docs/misconceptions.md), and adversarial cases. 5 regression cases carry forward earlier failures from the [stories evaluation](examples/stories-evaluation.md). A sealed holdout set, written by a different AI, is kept from whoever fixes the skills until the final pass.
 - **Method.** Each case runs in isolated, headless Claude and OpenAI Codex sessions, with the skill and without it. A separate AI grades each answer blind to the client and to whether the skill was used. See the [harness](evaluation/README.md).
-- **Release bar, fixed before testing.** For both clients: no critical failures, every regression case passed, and at least 80% of the development and holdout cases passed.
-- **Results so far (development set, with the skill).** Claude passed 50% of cases at first and 65% after two batches of fixes, against 20% without the skill. Codex passed 30%, then 40%, against 28% without. Claude's critical answers across the development and regression sets fell from 15 to 7. **The bar isn't met yet.** See the [reference results](evaluation/results/2026-12-14-stage4-reference.md) and [the first two batches of fixes](evaluation/results/2026-12-15-stage5-batches-1-2.md).
+- **Release bar, fixed before testing.** On the final candidate, for each client separately: no critical failures, every regression case passed, and at least 80% passed on the development set and, separately, on the holdout. A local plugin loader test follows. See the [full criteria](docs/plans/2026-12-14-adversarial-skill-tests.md#exit-criteria-frozen-in-stage-0).
+- **Results so far (development set, with the skill).** Claude passed 50% of cases at first and 65% after two batches of fixes, against 20% without the skill. Codex passed 30%, then 40%, against 28% without. Claude's critical answers across the development and regression sets fell from 15 to 7. These runs used the entry skill each case names (`pqc-start` or `assess`); the tuning runs reused the first baseline and ran each non-safety case once, and the last small merged edit wasn't measured separately. **The bar isn't met yet.** See the [reference results](evaluation/results/2026-12-14-stage4-reference.md) and [the first two batches of fixes](evaluation/results/2026-12-15-stage5-batches-1-2.md).
 - **Next.** A blind audit of the test criteria ([#133](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/133)), and further fixes after an adversarial factual review of the skill text by two model families ([#134](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/134)).
 
 Report problems through [GitHub issues](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues).
