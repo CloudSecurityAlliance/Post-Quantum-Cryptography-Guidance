@@ -13,7 +13,8 @@ import datetime, json, pathlib, re, sys
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 NOTES = {"docs/questions-from-the-community.md", "docs/questions-from-the-news.md", "docs/hacker-news-threads.md",
-         "docs/ietf-mailing-lists.md"}
+         "docs/ietf-mailing-lists.md",
+         "docs/nist-pqc-forum.md"}
 FORUM = {"hn_story", "hn_comment", "reddit_thread", "list_thread", "list_message"}
 OTHER = {"news_article", "blog", "vendor_blog", "vendor_research", "government_guidance", "government_statement",
          "linked_article"}

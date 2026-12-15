@@ -127,6 +127,7 @@ Where you're already upgrading or renewing, address them together where practica
 | [Questions the news is prompting](docs/questions-from-the-news.md) | Questions the December 2026 news may prompt from leaders, boards, customers, insurers and vendors |
 | [Misconceptions](docs/misconceptions.md) | Common misconceptions, what is true in each, and the correction, with sources |
 | [Questions from the community](docs/questions-from-the-community.md) | What people asked on Hacker News and Reddit around the December 2026 statements, and confusions to correct |
+| [NIST pqc-forum](docs/nist-pqc-forum.md) | 184 threads from NIST's public post-quantum discussion list, 2016 to 2026: attacks, parameters, patents and the details of the standards, with the questions that matter to adopters |
 | [IETF mailing lists](docs/ietf-mailing-lists.md) | 167 IETF and IRTF mailing-list threads on post-quantum cryptography, 2016 to 2026: what standards participants argued about, the outcomes the threads state, and the questions that matter to adopters |
 | [Hacker News threads](docs/hacker-news-threads.md) | 121 Hacker News threads on post-quantum cryptography, 2010 to 2026, every comment collected: each post, stand-out comments, questions and misconceptions |
 | [Published questionnaires](data/questionnaires/README.md) | Published question sets, including the ASD, CISA and NSA vendor questions and Singapore's Quantum Readiness Index |

@@ -4,12 +4,13 @@
 
 ## What is logged here
 
-[sources.json](sources.json) covers the sources behind four research notes, as of December 15, 2026:
+[sources.json](sources.json) covers the sources behind five research notes, as of December 15, 2026:
 
 | Research note | Sources logged |
 |---|---|
 | [Questions from the community](../../docs/questions-from-the-community.md) | 12 Hacker News stories (about 2,805 comments), 4 comments cited from them, 4 Reddit threads (first page of comments), and 1 reference named without a link |
 | [Hacker News threads](../../docs/hacker-news-threads.md) | 121 Hacker News stories from 2010 to December 2026, every comment collected (9,675), the 397 comments the summaries cite, and the 99 articles the stories link over https (78 excerpts read, 21 not retrieved; 12 more stories link plain-http pages, named by domain in the note, not linked or logged), December 15, 2026 |
+| [NIST pqc-forum](../../docs/nist-pqc-forum.md) | 184 pqc-forum threads from 2016 to December 2026 (3,840 messages collected), and the messages the summaries cite, December 15, 2026. One thread was already logged as an article linked from Hacker News; that record lists both notes |
 | [IETF mailing lists](../../docs/ietf-mailing-lists.md) | 167 IETF and IRTF mailing-list threads from 2016 to December 2026 (8,017 messages), and the 347 further messages the summaries cite, December 15, 2026 |
 | [Questions from the news](../../docs/questions-from-the-news.md) | 24 articles, blog posts and government statements, found by searching the month to December 14, 2026 (a few, such as the CISA vendor questions, were published earlier) |
 
@@ -33,7 +34,7 @@ Other research already has its own records, with sources and dates:
 | Field | Meaning |
 |---|---|
 | `id` | Stable identifier. |
-| `kind` | `hn_story`, `hn_comment`, `reddit_thread`, `news_article`, `blog`, `vendor_blog`, `vendor_research`, `government_guidance`, `government_statement` or `linked_article` (an article a forum story links, read for the story's summary), `list_thread` or `list_message` (IETF and IRTF mailing lists). |
+| `kind` | `hn_story`, `hn_comment`, `reddit_thread`, `news_article`, `blog`, `vendor_blog`, `vendor_research`, `government_guidance`, `government_statement` or `linked_article` (an article a forum story links, read for the story's summary), `list_thread` or `list_message` (IETF and IRTF mailing lists, and the NIST pqc-forum). |
 | `title`, `url`, `outlet` or `platform`, `subreddit` | What the source is. No usernames of forum commenters are recorded; a source's own link can contain an account name, such as a social media post or a code repository. |
 | `published` | Publication date as precisely as the note or another record in this repository states it (`YYYY`, `YYYY-MM` or `YYYY-MM-DD`), or `null` if it wasn't recorded. Dates aren't inferred from URLs. For an updated document it is the first publication date, with the update in `note`. |
 | `research_date` | The date of the research note. `read_on` is the exact read date, where it was recorded. |
