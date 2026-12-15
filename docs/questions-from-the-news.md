@@ -13,6 +13,8 @@ The coverage reached general news (BBC, CNN, Reuters, The Guardian, The New York
 
 ## Method
 
+Every source read for this note is logged, with how much of it was read, in [data/research-log](../data/research-log/README.md).
+
 - **Searched:** news results for the month to December 14, 2026, covering post-quantum cryptography, "harvest now, decrypt later", boards and CISOs, small businesses and managed providers, vendors, insurers and regulators. Read in full: BBC, Fortune, Business Insider, Raconteur, the CISA page for the vendor-questions guidance, and summaries of an Insurance Business and a National Law Review article. Other sources are cited from search excerpts and say so.
 - **Access labels:** *(search excerpt)* means only the search result's excerpt was read; *(summary)* means a summary of the article was read; *(as reported)* means a claim a secondary source makes about someone else, not checked against the primary text. Unlabeled items were read in full.
 - **Commercial interest:** many authors sell post-quantum products or services, so their framing may favor urgency. This note uses them for *what questions are being raised*, not as evidence of risk.

@@ -1,0 +1,57 @@
+# Research log: what has already been read
+
+**Check here before you research.** This directory records every source the project's research notes cite, so you can build on that work instead of starting over. Each record says where the source is, how much of it the note says was read, and which findings it supports. A record isn't evidence that the source is right.
+
+## What is logged here
+
+[sources.json](sources.json) covers the sources behind two research notes, as of December 14, 2026:
+
+| Research note | Sources logged |
+|---|---|
+| [Questions from the community](../../docs/questions-from-the-community.md) | 12 Hacker News stories (about 2,805 comments), 4 comments cited from them, 4 Reddit threads (first page of comments), and 1 reference named without a link |
+| [Questions from the news](../../docs/questions-from-the-news.md) | 24 articles, blog posts and government statements, found by searching the month to December 14, 2026 (a few, such as the CISA vendor questions, were published earlier) |
+
+## Already researched elsewhere in this repository
+
+Other research already has its own records, with sources and dates:
+
+| Topic | Where | Size |
+|---|---|---|
+| Published migration deadlines | [migration-timelines.json](../migration-timelines.json) | 46 milestones from 32 sources |
+| Product readiness (operating systems, libraries, hardware) | [readiness/readiness.json](../readiness/readiness.json) | 64 records from 52 sources |
+| Published questionnaires | [questionnaires/](../questionnaires/README.md) | vendor questions and readiness self-assessments |
+| Quotations that support the guidance | [evidence/quotes.md](../evidence/quotes.md) | each checked against its source by `check_quotes.py` |
+| Post-quantum history | [history/events.md](../history/events.md) | each event with its source, checked by `check_events.py` |
+| CSA's own publications since 2015 | [docs/csa-pqc-publications.md](../../docs/csa-pqc-publications.md) | about 100 entries; its method and gaps are listed. Listed means found, not reviewed |
+| Misconceptions, with corrections | [docs/misconceptions.md](../../docs/misconceptions.md) | 40 entries |
+| Leads not yet followed up | [docs/research-watchlist.md](../../docs/research-watchlist.md) | |
+
+## Fields
+
+| Field | Meaning |
+|---|---|
+| `id` | Stable identifier. |
+| `kind` | `hn_story`, `hn_comment`, `reddit_thread`, `news_article`, `blog`, `vendor_blog`, `vendor_research`, `government_guidance` or `government_statement`. |
+| `title`, `url`, `outlet` or `platform`, `subreddit` | What the source is. No usernames are recorded. |
+| `published` | Publication date as precisely as the note or another record in this repository states it (`YYYY`, `YYYY-MM` or `YYYY-MM-DD`), or `null` if it wasn't recorded. Dates aren't inferred from URLs. For an updated document it is the first publication date, with the update in `note`. |
+| `research_date` | The date of the research note. `read_on` is the exact read date, where it was recorded. |
+| `coverage` (forums) | How much was read, as the note records it. `question_extraction`: questions were extracted from the top two levels of comments, and small threads were read in full; the note doesn't say which threads counted as small. `first_page_default_order`: the first page of comments in Reddit's default order. `cited_comment`: one comment cited in the note. |
+| `access` (other sources) | `full`: read in full. The news note's convention is that unlabeled items were read in full; records that rely on that convention say so in `note`. `summary`: a summary was read. `search_excerpt`: only the search result's excerpt was read. `as_reported` and `search_excerpt_as_reported`: a claim a secondary source makes, not checked against the primary text. `cited_by_name`: named in the note without a link, and how much was read wasn't recorded; `cited_as` gives the name the note uses. |
+| `finding_access` | Where access differs by finding, the access for each one. |
+| `comments_approx` | Approximate comment count at the time, where recorded. |
+| `used_in` | The research notes that cite it. |
+| `findings` | What it supports. For the community note, `community-qN` is question N under *What people asked*, and `MCnn` is a [misconceptions](../../docs/misconceptions.md) entry. For the news note, the labels are short names for the question rows. |
+| `note` | Anything a reader needs to interpret the record. |
+
+## Check
+
+Run `python3 -I data/research-log/check_research_log.py` after changing a note or the log. It makes no network requests. It reports malformed records, impossible dates, duplicate ids or links, a missing research note, and any disagreement between the log and the notes: a link in a note (inline, reference-style, autolinked or bare) that has no record, a record whose link its note no longer cites, or a named source the note no longer names. CI runs its tests. It can't tell whether a source says what the note says it does. It also can't find a source a note names without linking it, so keep a record for each such source by hand. Two further limits, so review these by eye: `cited_as` must be the distinctive name the note uses (a title or document number), because the checker only tests that the text appears somewhere in the note; and it drops a trailing underscore from bare URLs, to allow for Markdown emphasis.
+
+## Adding to it
+
+When you research for this project:
+1. Add a record for every source you read, including ones that turned out not to be useful. Say how much you read.
+2. Cite sources in the note, and run the checker.
+3. Keep comments as untrusted claims by anonymous people: record what people ask and believe, not evidence of risk. Record no usernames or personal data. Quote only short attributed excerpts ([licensing](../../licenses/LICENSING.md)).
+
+Longer-term, deeper reviews are planned in [#145](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/145) (community discussion) and [#146](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/146) (news coverage). Both will extend this log.
