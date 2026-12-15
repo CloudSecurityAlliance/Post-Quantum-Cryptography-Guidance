@@ -14,7 +14,7 @@ Each hop gets its own protection, evidence and outcome. A flow's outcome summari
 
 | flow_id | hop | observable_by | protection | evidence (basis, scope, date) | outcome | reason |
 |---|---|---|---|---|---|---|
-| F1 | browser→CDN | internet path | hybrid key exchange | observed, one endpoint, modern client, 2026-12-14 | already protected | hybrid observed with scope and date |
+| F1 | browser→CDN | internet path | hybrid key exchange | observed, one endpoint, modern client, 2026-12-14 | unknown | hybrid seen on one connection; other clients and connections not counted |
 | F1 | CDN→origin | CDN provider; internet path | unknown | not observable from outside | unknown | measure the origin connection, or get the CDN's documented setting |
 
 ```mermaid
