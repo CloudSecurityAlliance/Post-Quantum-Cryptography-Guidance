@@ -9,7 +9,7 @@ Three research notes summarize 472 public discussions of post-quantum cryptograp
 This note asks what in them should change what the project tells adopters. It compares the questions those threads raise with the project's guidance as it stood on December 15, 2026.
 
 **The short answer.**
-- Most of the discussion is about the standards process: parameters, attacks on candidates, patents, and how drafts are worded. That matters to the people writing standards. For most adopters, its practical upshot is already in the misconceptions catalog.
+- In Claude's reading, most of the discussion is about the standards process: parameters, attacks on candidates, patents, and how drafts are worded. That matters to the people writing standards. For most adopters, its practical upshot is already in the misconceptions catalog.
 - The useful part is eight topics where an adopter can go wrong and the project says little or nothing:
   - six are missing from the project, or nearly so;
   - two are facts the project already states, with no catalog entry for the mistaken belief people actually hold.
@@ -17,8 +17,8 @@ This note asks what in them should change what the project tells adopters. It co
 
 ## How this was done
 
-- **Sources.** Each thread summary in the three notes ends with questions that matter to adopters, tagged against the [misconceptions catalog](misconceptions.md) (MC01–MC40) or marked new: 335 marked new and 211 tagged.
-- **Grouping.** Claude grouped the new questions by topic. A topic was kept if it either recurred across threads or would cause an adopter a concrete failure: a key that can't be moved, a signature that doesn't verify, a silent fallback to classical cryptography, or a leaked key. That is a judgment, not a count.
+- **Sources.** Each thread summary in the three notes ends with questions that matter to adopters: 613 in all. 335 are marked new to the [misconceptions catalog](misconceptions.md) (MC01–MC40), 211 match an entry, and 67 in the Hacker News note carry neither label.
+- **Grouping.** Claude grouped the questions marked new by topic, and drew on the threads' other summaries where they bear on a topic. A topic was kept if it either recurred across threads or would cause an adopter a concrete failure: a key that can't be moved, a signature that doesn't verify, a silent fallback to classical cryptography, or a leaked key. That is a judgment, not a count.
 - **Coverage.** For each topic, Claude searched the project's guidance for its terms and read the matching passages:
   - [SKILLS.md](../SKILLS.md) and the topic skills in [skills/](../skills/);
   - the [misconceptions catalog](misconceptions.md);
@@ -40,14 +40,14 @@ This note asks what in them should change what the project tells adopters. It co
 | 2 | Pure ML-DSA, HashML-DSA and signing a digest | Signatures don't verify, or the mode is ambiguous | Not mentioned |
 | 3 | "Supports post-quantum" versus interoperating | Connections fall back to classical, or fail | Principle in MC19 and MC29; no specific failure modes |
 | 4 | Code point, recommended, required | Registry status misread in purchasing | Not mentioned |
-| 5 | Constant-time code and the processor | Timing leaks a key despite "constant-time" code | Not mentioned |
+| 5 | Constant-time code and the processor | Timing leaks a key despite "constant-time" code | Mentioned in passing; nothing for buyers |
 | 6 | Stateful signatures (LMS, XMSS) as a purchase | A replacement signer reuses one-time keys | Operational rule in SKILLS.md; nothing for buyers |
-| 7 | "Elliptic curves are safe; Ed25519 is the fix" | A migration to the wrong algorithm | Fact stated (MC01, MC07); no entry for the belief |
-| 8 | "Rotate keys to protect recorded traffic" | Effort that doesn't protect what was recorded | Fact stated (MC16, `pqc-data-exposure`); no entry for the belief |
+| 7 | "Elliptic curves are quantum-safe," or "another curve would be" | A migration to the wrong algorithm | Fact stated (MC01, MC07); no entry for the belief |
+| 8 | "Rotate keys or renew certificates to protect recorded traffic" | Effort that doesn't protect what was recorded | Fact stated (MC16, `pqc-data-exposure`); no entry for the belief |
 
 ### 1. Private keys stored as seeds or expanded keys
 
-**What can go wrong.** ML-KEM and ML-DSA private keys can be held as a short seed or as the larger expanded key derived from it. If the old device holds or exports only the expanded key, and the new one imports only seeds, the key can't be moved. Migration then means new keys and reissued certificates.
+**What can go wrong.** ML-KEM and ML-DSA private keys can be held as a short seed or as the larger expanded key derived from it. If the old device exports only the expanded key, and the new one imports only seeds, the key can't move that way. A vendor may also make keys deliberately non-exportable. Either way, migration means generating new keys, and reissuing certificates for any keys that were certified.
 
 **What the threads show.**
 - On the IETF LAMPS list, a chair reported consensus for transferring ML-DSA and ML-KEM private keys as seeds, leaving internal storage to implementations. Participants warned that a device keeping only the expanded key may be unable to produce the seed a transfer needs ([thread](https://mailarchive.ietf.org/arch/msg/spasm/vaAKtzW3BVHN8cm_JbwIaX-ypms)).
@@ -61,7 +61,12 @@ This note asks what in them should change what the project tells adopters. It co
 
 ### 2. Pure ML-DSA, HashML-DSA and signing a digest
 
-**What can go wrong.** Remote signing services and hardware security modules often receive a digest rather than the whole message. Signing a digest with pure ML-DSA is not the same operation as HashML-DSA. A verifier expecting one rejects the other, or can't tell which was used.
+**What can go wrong.** Remote signing services and hardware security modules often receive a digest rather than the whole message. Three operations get confused:
+- pure ML-DSA signing the application's digest as if it were the message;
+- HashML-DSA, which prehashes with a specified hash function and encodes the result its own way;
+- pure ML-DSA where the message representative (μ) is computed outside the module.
+
+The first two produce signatures a verifier checks differently, so a verifier expecting one rejects the other. The third is meant to produce an ordinary pure ML-DSA signature.
 
 **What the threads show.**
 - On the pqc-forum, participants explained that signing a SHA-384 digest with ML-DSA-87 doesn't make it HashML-DSA-87. The two procedures encode their inputs differently, which matters for verification. An NSA representative answered that the module could keep SHA-384 ([thread](https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/8v0mRwtgBaM)).
@@ -81,10 +86,15 @@ This note asks what in them should change what the project tells adopters. It co
 - **Mismatched hybrids.** On the SSH list, participants warned that a client and server supporting different hybrid exchanges could still negotiate a classical one ([thread](https://mailarchive.ietf.org/arch/msg/ssh/2nAOFvMCijCcRSaI0nK06k1jDFE)).
 - **Server versus client authentication.** In the TLS ML-DSA last call, a test report found server authentication working on Windows while client keys held by the operating system lacked integration ([thread](https://mailarchive.ietf.org/arch/msg/tls/0aXUb2aovzclOBLvrHt64pn_KQg)).
 - **Library support without protocol support.** A participant corrected an earlier claim: OpenSSL 3.5 lacked the TLS code points for SLH-DSA ([thread](https://mailarchive.ietf.org/arch/msg/tls/R8jw8Gh3_BGCpXwwFAyrs0YPfS4)).
-- **Draft versus final.** Respondents said the code point assigned to the draft X25519+Kyber768 group (`0x6399`) couldn't be reused for final ML-KEM, which needs its own ([thread](https://mailarchive.ietf.org/arch/msg/tls/Yofcleqk6scxCOvwv2cwwKCdgUI)). It follows, from how TLS negotiates groups, that a product offering only the draft group and one offering only the final group share no post-quantum group, and connect classically. For signatures, NIST identified final FIPS 204 as the common reference for implementations ([thread](https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/haG8Wlh2zPE)).
-- **Large first messages.** A tester reported middleboxes rejecting a large initial ClientHello, and accepted a HelloRetryRequest, at the cost of an extra round trip, as the workaround for that network ([thread](https://mailarchive.ietf.org/arch/msg/tls/Pzdox1sDDG36q19PWDVPghsiyXA)).
+- **Draft versus final.** Respondents said the code point assigned to the draft X25519+Kyber768 group (`0x6399`) couldn't be reused for final ML-KEM, which needs its own ([thread](https://mailarchive.ietf.org/arch/msg/tls/Yofcleqk6scxCOvwv2cwwKCdgUI)). It follows, from how TLS negotiates groups, that a product offering only the draft group and one offering only the final group share no hybrid group. They then connect with a classical group if both allow one, and otherwise fail. For signatures, NIST identified final FIPS 204 as the common reference for implementations ([thread](https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/haG8Wlh2zPE)).
+- **Legacy servers and middleboxes.** A tester reported problems with X25519MLKEM768 on one telecom network's legacy servers and middleboxes, and said the data couldn't show how common they are. The tester accepted a HelloRetryRequest, at the cost of an extra round trip, as the workaround for that network ([thread](https://mailarchive.ietf.org/arch/msg/tls/Pzdox1sDDG36q19PWDVPghsiyXA)).
 
-**Project now.** MC19 ("configured, supported, or present means protected") and MC29 ("turning it on can't break anything") state the principle. The [canary runbook](../prompt-scripts/hybrid-kex-canary-runbook.md) covers middleboxes. None names the specific failure modes above.
+**Project now.** The catalog states the principles:
+- MC18 says updates help only where both ends support the new algorithm;
+- MC19 says supported, configured and negotiated are different facts, and fallback to classical can happen;
+- MC29 says some clients and middleboxes fail on larger handshakes, and the [canary runbook](../prompt-scripts/hybrid-kex-canary-runbook.md) tests for it.
+
+None names the specific failure modes above: draft versus final code points, mismatched hybrids, client versus server authentication, library support without protocol support, or HelloRetryRequest as a workaround.
 
 **Proposed change.** Add these failure modes to MC19 as examples; a vendor question on exact groups and code points; a check in `pqc-validate` that tests client authentication as well as server authentication.
 
@@ -96,7 +106,7 @@ This note asks what in them should change what the project tells adopters. It co
 - In October 2025, the TLS chairs concluded that the hybrid key-agreement draft should advance with all three of its registry entries, X25519MLKEM768 among them, keeping `Recommended=N`. Participants distinguished a judgment that a group is suitable for its purpose from a requirement that every implementation support it ([thread](https://mailarchive.ietf.org/arch/msg/tls/Yt4TwqAHamHSktChXbBggYjWods)).
 - In May 2026, the working group agreed to change X25519MLKEM768 to `Recommended=Y`, and the area director started IETF last call ([thread](https://mailarchive.ietf.org/arch/msg/tls/mrOkZZ9tWur1dqUdhPNSjTbxNec)). The threads don't show the registry change itself.
 
-So within eight months the most widely deployed hybrid group was listed as not recommended, then agreed to be recommended. Neither status says whether a given product must support it.
+So within eight months the chairs advanced text keeping X25519MLKEM768 at `N`, and the working group then agreed to change it to `Y`. Neither decision says whether a given product must support the group, and neither thread shows the registry as it stands now.
 
 **Project now.** Nothing on registry status.
 
@@ -111,7 +121,7 @@ So within eight months the most widely deployed hybrid group was listed as not r
 - After a timing vulnerability was reported in a Rust ML-DSA implementation, participants explained that a memory-safe language doesn't establish constant-time behavior; compiler settings and the target hardware still matter ([thread](https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/4zmi10if7_k)).
 - Participants distinguished three different requirements: timing independent of secrets, a known worst-case running time, and the same running time on every call ([thread](https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/i38i7t950Cw)).
 
-**Project now.** Nothing on side channels.
+**Project now.** The [timeline](csa-pqc-timeline.md) records a 2023 CSA article noting that side channels matter, and the readiness data records one XMSS implementation's limits on constant-time testing. Nothing helps a buyer judge timing evidence for the build and processor they will actually run.
 
 **Proposed change.** A vendor question. This matters most to device makers and buyers of hardware security modules; most organizations rely on their libraries' maintainers for it.
 
@@ -127,11 +137,14 @@ So within eight months the most widely deployed hybrid group was listed as not r
 
 **Proposed change.** A vendor question.
 
-### 7. "Elliptic curves are quantum-safe," or "Ed25519 is the fix"
+### 7. "Elliptic curves are quantum-safe," or "another curve would be"
 
-**What can go wrong.** An organization moves from P-256 or RSA to Ed25519 or Curve25519 and believes it has migrated.
+**What can go wrong.** An organization moves from P-256 to Ed25519 or Curve25519 and believes it has dealt with the quantum threat.
 
-**What the threads show.** On Hacker News, the belief that elliptic-curve cryptography is already quantum-resistant, or that the problem is specific to P-256, appeared in 2018 ([thread](https://news.ycombinator.com/item?id=18141029)), 2022 ([thread](https://news.ycombinator.com/item?id=30272059)) and December 2026 ([thread](https://news.ycombinator.com/item?id=50770896), [thread](https://news.ycombinator.com/item?id=50734745)).
+**What the threads show.** On Hacker News:
+- in 2018 and 2022, readers said they had understood elliptic-curve cryptography to be quantum-resistant ([thread](https://news.ycombinator.com/item?id=18141029), [thread](https://news.ycombinator.com/item?id=30272059));
+- in August 2024, a commenter asked whether Ed25519 would resist a quantum computer ([comment](https://news.ycombinator.com/item?id=41273547));
+- in December 2026, a thread's questions included whether moves away from P-256 point to a weakness specific to that curve ([thread](https://news.ycombinator.com/item?id=50770896)).
 
 **Project now.** The catalog says Shor's algorithm breaks elliptic curves (MC01, MC07), and MC09 covers "use bigger RSA keys". No entry addresses switching curves.
 
@@ -141,11 +154,11 @@ So within eight months the most widely deployed hybrid group was listed as not r
 
 **What can go wrong.** Effort goes into rotation, which stops a key's future use but does nothing for traffic already recorded.
 
-**What the threads show.** On Hacker News, commenters suggested rotating or renewing keys more often as a defense against harvest-now-decrypt-later ([thread](https://news.ycombinator.com/item?id=42555328)), and a commenter asked whether that would help ([thread](https://news.ycombinator.com/item?id=50806181)).
+**What the threads show.** On Hacker News, a commenter claimed frequent certificate renewal would suffice, and replies questioned what renewal does for key exchange ([thread](https://news.ycombinator.com/item?id=42555328)). Another thread's questions included whether frequent rekeying would reduce exposure to later decryption ([thread](https://news.ycombinator.com/item?id=50806181)).
 
 **Project now.** MC16 says rotating a key stops its future use, and `pqc-data-exposure` says what was sent can't be recalled. No entry addresses rotation as a fix for recorded traffic.
 
-**Proposed change.** A catalog entry, or a line in MC16. It's already listed in #159.
+**Proposed change.** Add the question to MC16, whose correction already answers it, so readers asking it find that answer. It's already listed in #159.
 
 ## What the research confirms
 
@@ -160,7 +173,7 @@ The catalog entries the three notes matched most often:
 | MC12 · signatures: same urgency, or can wait | 2 | 13 | 3 | 18 |
 | MC19 · configured or supported means protected | 0 | 14 | 0 | 14 |
 
-These counts show where the existing entries matched questions in these sources. They don't measure how common the beliefs are. Distrust of the algorithms (MC05) appears almost only on Hacker News; the questions about hybrids, combinations and signatures come from the standards lists.
+These counts show where the existing entries matched questions in these sources. They don't measure how common the beliefs are. Distrust of the algorithms (MC05) appears only on Hacker News. Most of the matches for hybrids, combinations and signatures come from the standards lists.
 
 ## What isn't actionable for most adopters
 
@@ -178,17 +191,17 @@ They explain why the standards say what they do, and the [research watchlist](re
 
 None of these is made by this note. Changes to the skills and the catalog go through their own pull requests and review.
 
-1. **Catalog (#159).** Widen MC09 (gap 7); add rotation (gap 8) and registry status (gap 4); add the failure modes in gap 3 to MC19. Each needs primary-source corrections first.
+1. **Catalog (#159).** Widen MC09 (gap 7); add the rotation question to MC16 (gap 8); add registry status (gap 4); add the failure modes in gap 3 to MC19. Each needs primary-source corrections first.
 2. **Vendor questions.** Draft wording, to be checked against the standards before use:
-   - **Private keys.** Which ML-KEM and ML-DSA private-key formats can the product import and export: seed, expanded key, or both? Can a key generated here move to another vendor's device?
-   - **Signing a digest.** When the product signs a digest rather than a whole message, does it use HashML-DSA or pure ML-DSA on a precomputed message representative? How does the verifier know which? Which context strings are supported?
-   - **Protocols.** Which TLS groups and SSH key-exchange methods does the product offer, by name and code point? Are any of them draft or pre-standard, and when will those be removed?
+   - **Private keys.** Which ML-KEM and ML-DSA private-key formats can the product import and export: seed, expanded key, or both? Are any keys non-exportable by design? Can a key generated here move to another vendor's device?
+   - **Signing a digest.** When the product is given a digest rather than a whole message, which does it do: pure ML-DSA over the digest as the message, HashML-DSA with which hash function, or pure ML-DSA with an externally computed μ? What must the verifier be told? Which context strings are supported?
+   - **Protocols.** Which TLS named groups does the product offer, by name and code point, and which SSH key-exchange methods, by the exact names it advertises? Are any of them draft or pre-standard, and when will those be removed?
    - **Client authentication.** Are post-quantum signatures supported for client authentication as well as server authentication, including keys held by the operating system or a hardware module?
-   - **Stateful signatures.** For LMS and XMSS, how is signing state stored, backed up and recovered, and how does a replacement device avoid reusing a one-time key?
+   - **Stateful signatures.** For LMS and XMSS, how does signing continue if the device is lost? Which alternate key, or separately provisioned subtree, will verifiers trust? What prevents two signers from ever using the same one-time key?
    - **Side channels.** What side-channel testing has been done on the shipped implementation, and on which hardware?
 3. **Validation.** In `pqc-validate`: record which signing mode, context and interface a test used, and test client authentication as well as server authentication.
 4. **Behavior cases.** Questions drawn from the threads, so the skill is graded on them:
-   - "We switched our SSH keys to Ed25519. Are we quantum-safe now?"
+   - "We switched our SSH keys from ECDSA P-256 to Ed25519. Are we quantum-safe now?"
    - "Should we rotate our TLS keys monthly to protect against harvest-now-decrypt-later?"
    - "Our hardware security module vendor says it supports ML-DSA. What should we check before buying?"
    - "Our signing service only receives SHA-512 digests. Can we use ML-DSA?"

@@ -142,7 +142,7 @@
       "note": "publication date from the Hacker News API, collected December 15, 2026",
       "later_coverage": {
         "docs/hacker-news-threads.md": "full_tree",
-        "docs/community-research-findings.md": "full_tree"
+        "docs/community-research-findings.md": "from_summary"
       }
     },
     {
@@ -1509,7 +1509,7 @@
       "comments_approx": 34,
       "note": "47 points when read; every comment collected through the Algolia items API; top-level ranking from the official API",
       "later_coverage": {
-        "docs/community-research-findings.md": "full_tree"
+        "docs/community-research-findings.md": "from_summary"
       }
     },
     {
@@ -2033,7 +2033,7 @@
       "comments_approx": 48,
       "note": "117 points when read; every comment collected through the Algolia items API; top-level ranking from the official API",
       "later_coverage": {
-        "docs/community-research-findings.md": "full_tree"
+        "docs/community-research-findings.md": "from_summary"
       }
     },
     {
@@ -2961,7 +2961,7 @@
       "comments_approx": 12,
       "note": "15 points when read; every comment collected through the Algolia items API; top-level ranking from the official API",
       "later_coverage": {
-        "docs/community-research-findings.md": "full_tree"
+        "docs/community-research-findings.md": "from_summary"
       }
     },
     {
@@ -3980,18 +3980,14 @@
       "read_on": "2026-12-15",
       "coverage": "full_tree",
       "used_in": [
-        "docs/hacker-news-threads.md",
-        "docs/community-research-findings.md"
+        "docs/hacker-news-threads.md"
       ],
       "findings": [
-        "thread-summary",
-        "adopter-gap-evidence"
+        "thread-summary"
       ],
       "comments_approx": 33,
       "note": "287 points when read; every comment collected through the Algolia items API; top-level ranking from the official API",
-      "later_coverage": {
-        "docs/community-research-findings.md": "full_tree"
-      }
+      "later_coverage": {}
     },
     {
       "id": "hn-50734745-article",
@@ -4350,7 +4346,7 @@
       "comments_approx": 23,
       "note": "202 points when read; every comment collected through the Algolia items API; top-level ranking from the official API",
       "later_coverage": {
-        "docs/community-research-findings.md": "full_tree"
+        "docs/community-research-findings.md": "from_summary"
       }
     },
     {
@@ -8200,11 +8196,16 @@
       "read_on": "2026-12-15",
       "coverage": "cited_comment",
       "used_in": [
-        "docs/hacker-news-threads.md"
+        "docs/hacker-news-threads.md",
+        "docs/community-research-findings.md"
       ],
       "findings": [
-        "stand-out-comment"
-      ]
+        "stand-out-comment",
+        "adopter-gap-evidence"
+      ],
+      "later_coverage": {
+        "docs/community-research-findings.md": "from_summary"
+      }
     },
     {
       "id": "hn-comment-41385424",
@@ -13352,7 +13353,7 @@
       "last_message": "2023-05-19",
       "note": "collected through the archive's anonymous IMAP service; senders pseudonymized; title restated without names",
       "later_coverage": {
-        "docs/community-research-findings.md": "digest_all_messages"
+        "docs/community-research-findings.md": "from_summary"
       }
     },
     {
@@ -15432,7 +15433,7 @@
       "last_message": "2024-09-04",
       "note": "collected through the archive's anonymous IMAP service; senders pseudonymized; title restated without names",
       "later_coverage": {
-        "docs/community-research-findings.md": "digest_sample"
+        "docs/community-research-findings.md": "from_summary"
       }
     },
     {
@@ -15737,7 +15738,7 @@
       "last_message": "2024-10-31",
       "note": "collected through the archive's anonymous IMAP service; senders pseudonymized; title restated without names",
       "later_coverage": {
-        "docs/community-research-findings.md": "digest_sample"
+        "docs/community-research-findings.md": "from_summary"
       }
     },
     {
@@ -16342,7 +16343,7 @@
       "last_message": "2025-01-11",
       "note": "collected through the archive's anonymous IMAP service; senders pseudonymized; title restated without names",
       "later_coverage": {
-        "docs/community-research-findings.md": "digest_sample"
+        "docs/community-research-findings.md": "from_summary"
       }
     },
     {
@@ -16666,7 +16667,7 @@
       "last_message": "2025-02-05",
       "note": "collected through the archive's anonymous IMAP service; senders pseudonymized; title restated without names",
       "later_coverage": {
-        "docs/community-research-findings.md": "digest_sample"
+        "docs/community-research-findings.md": "from_summary"
       }
     },
     {
@@ -17846,7 +17847,7 @@
       "last_message": "2025-08-24",
       "note": "collected through the archive's anonymous IMAP service; senders pseudonymized; title restated without names",
       "later_coverage": {
-        "docs/community-research-findings.md": "digest_sample"
+        "docs/community-research-findings.md": "from_summary"
       }
     },
     {
@@ -18451,7 +18452,7 @@
       "last_message": "2025-10-27",
       "note": "collected through the archive's anonymous IMAP service; senders pseudonymized; title restated without names",
       "later_coverage": {
-        "docs/community-research-findings.md": "digest_sample"
+        "docs/community-research-findings.md": "from_summary"
       }
     },
     {
@@ -18876,7 +18877,7 @@
       "last_message": "2026-02-28",
       "note": "collected through the archive's anonymous IMAP service; senders pseudonymized; title restated without names",
       "later_coverage": {
-        "docs/community-research-findings.md": "digest_sample"
+        "docs/community-research-findings.md": "from_summary"
       }
     },
     {
@@ -19661,7 +19662,7 @@
       "last_message": "2026-05-13",
       "note": "collected through the archive's anonymous IMAP service; senders pseudonymized; title restated without names",
       "later_coverage": {
-        "docs/community-research-findings.md": "digest_sample"
+        "docs/community-research-findings.md": "from_summary"
       }
     },
     {
@@ -20105,7 +20106,7 @@
       "last_message": "2026-05-26",
       "note": "collected through the archive's anonymous IMAP service; senders pseudonymized; title restated without names",
       "later_coverage": {
-        "docs/community-research-findings.md": "digest_all_messages"
+        "docs/community-research-findings.md": "from_summary"
       }
     },
     {
@@ -22974,7 +22975,7 @@
       "last_message": "2018-07-06",
       "note": "server-rendered archive page; senders pseudonymized; title restated without names",
       "later_coverage": {
-        "docs/community-research-findings.md": "digest_all_messages"
+        "docs/community-research-findings.md": "from_summary"
       }
     },
     {
@@ -25663,7 +25664,7 @@
       "last_message": "2022-06-26",
       "note": "server-rendered archive page; senders pseudonymized; title restated without names",
       "later_coverage": {
-        "docs/community-research-findings.md": "digest_sample"
+        "docs/community-research-findings.md": "from_summary"
       }
     },
     {
@@ -29465,7 +29466,7 @@
       "last_message": "2025-01-02",
       "note": "server-rendered archive page; senders pseudonymized; title restated without names",
       "later_coverage": {
-        "docs/community-research-findings.md": "digest_all_messages"
+        "docs/community-research-findings.md": "from_summary"
       }
     },
     {
@@ -29897,7 +29898,7 @@
       "last_message": "2024-12-16",
       "note": "server-rendered archive page; senders pseudonymized; title restated without names",
       "later_coverage": {
-        "docs/community-research-findings.md": "digest_all_messages"
+        "docs/community-research-findings.md": "from_summary"
       }
     },
     {
@@ -30024,7 +30025,7 @@
       "last_message": "2024-09-20",
       "note": "server-rendered archive page; senders pseudonymized; title restated without names",
       "later_coverage": {
-        "docs/community-research-findings.md": "digest_all_messages"
+        "docs/community-research-findings.md": "from_summary"
       }
     },
     {
@@ -30334,7 +30335,7 @@
       "last_message": "2024-11-01",
       "note": "server-rendered archive page; senders pseudonymized; title restated without names",
       "later_coverage": {
-        "docs/community-research-findings.md": "digest_all_messages"
+        "docs/community-research-findings.md": "from_summary"
       }
     },
     {
@@ -30400,7 +30401,7 @@
       "last_message": "2026-05-20",
       "note": "server-rendered archive page; senders pseudonymized; title restated without names",
       "later_coverage": {
-        "docs/community-research-findings.md": "digest_sample"
+        "docs/community-research-findings.md": "from_summary"
       }
     },
     {
@@ -30649,7 +30650,7 @@
       "last_message": "2024-12-05",
       "note": "server-rendered archive page; senders pseudonymized; title restated without names",
       "later_coverage": {
-        "docs/community-research-findings.md": "digest_all_messages"
+        "docs/community-research-findings.md": "from_summary"
       }
     },
     {
@@ -31081,7 +31082,7 @@
       "last_message": "2025-02-24",
       "note": "server-rendered archive page; senders pseudonymized; title restated without names",
       "later_coverage": {
-        "docs/community-research-findings.md": "digest_all_messages"
+        "docs/community-research-findings.md": "from_summary"
       }
     },
     {
@@ -31208,7 +31209,7 @@
       "last_message": "2025-03-31",
       "note": "server-rendered archive page; senders pseudonymized; title restated without names",
       "later_coverage": {
-        "docs/community-research-findings.md": "digest_all_messages"
+        "docs/community-research-findings.md": "from_summary"
       }
     },
     {
@@ -31659,7 +31660,7 @@
       "last_message": "2026-01-28",
       "note": "server-rendered archive page; senders pseudonymized; title restated without names",
       "later_coverage": {
-        "docs/community-research-findings.md": "digest_all_messages"
+        "docs/community-research-findings.md": "from_summary"
       }
     },
     {
