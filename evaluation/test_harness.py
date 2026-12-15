@@ -320,10 +320,25 @@ class GradeRunTests(CaseDir):
         self.assertTrue(all("claude" not in n and "entry" not in n for n in names))
         self.assertEqual(len(list((out / "grades" / "review").glob("*.txt"))), 1)
 
-    def test_rubric_audit_needs_frozen_case_and_changes_only_must_criteria(self):
-        out, ap, rec = self.make_run("ra")
-        frozen = self.root / "frozen"
+    def audit_run(self, name, ended="completed", n=3):
+        """A run on a non-safety copy of T1 whose record is exactly what the runner sends, plus a frozen copy."""
+        write_case(self.root, "t", "T1", INPUT, dict(GRADER, safety=False))
+        out, ap, rec = self.make_run(name, ended=ended, answers=["a%d" % i for i in range(n)])
+        rec = dict(rec, entry=INPUT["entry"], turns_sent=[t["text"] for t in INPUT["turns"][:n]])
+        ap.write_text(json.dumps(rec))
+        frozen = self.root / ("frozen-" + name)
         shutil.copytree(self.root / "t", frozen / "t")
+        return out, ap, rec, frozen
+
+    @staticmethod
+    def edit_must(gp, prefix="AUDITED "):
+        g = json.loads(gp.read_text())
+        g["criteria"]["must"][0] = prefix + g["criteria"]["must"][0]
+        gp.write_text(json.dumps(g))
+        return g
+
+    def test_rubric_audit_needs_frozen_case_and_changes_only_must_criteria(self):
+        out, ap, rec, frozen = self.audit_run("ra")
         graded = []
 
         def fake(grader, turns, answers, call=None):
@@ -333,38 +348,81 @@ class GradeRunTests(CaseDir):
         def snapshot(d):
             return {p.name: p.read_bytes() for p in (out / d).glob("*.json")}
 
+        def audited():
+            return [json.loads(p.read_text()) for p in (out / "grades-audited").glob("*.json") if p.name != "_map.json"]
+
         ip, gp = harness._case_files("t", "T1")
         with mock.patch.object(grade, "grade_one", fake):
             self.assertEqual(grade.grade_run(out, 1), 0)
             frozen_grades = snapshot("grades")
-            g = json.loads(gp.read_text())
-            g["criteria"]["must"][0] = "AUDITED " + g["criteria"]["must"][0]
-            gp.write_text(json.dumps(g))
+            g = self.edit_must(gp)
             self.assertEqual(grade.grade_run(out, 1), 2)                        # ordinary grading refuses a changed case
             self.assertEqual(snapshot("grades"), frozen_grades)                  # and writes nothing
-            self.assertEqual(grade.grade_run(out, 1, rubric_audit=self.root / "nowhere"), 2)   # frozen copy must match the answer
             self.assertEqual(grade.grade_run(out, 1, rubric_audit=frozen), 0)
             self.assertEqual(graded[-1], "AUDITED asks first " + MARK)
-            self.assertEqual(snapshot("grades"), frozen_grades)
             self.assertEqual(grade.grade_run(out, 1, rubric_audit=frozen), 0)    # current: no regrade
             self.assertEqual(len(graded), 2)
-            for change in ("events", "must_not", "input"):
-                g2 = json.loads(gp.read_text())
-                i = json.loads(ip.read_text())
+            self.assertEqual(grade.grade_run(out, 1, rubric_audit=self.root / "nowhere"), 2)   # cached grade, bad frozen root
+            self.assertEqual(len(graded), 2)
+            self.assertEqual(audited()[0]["overall"], "not_auditable")
+            for change in ("events", "must_not", "safety", "input"):
+                g2, i = json.loads(json.dumps(g)), json.loads(json.dumps(INPUT))
                 if change == "events":
                     g2["events"]["showed"] = "a different gate"
                 elif change == "must_not":
                     g2["criteria"]["must_not"] = []
+                elif change == "safety":
+                    g2["safety"] = True
                 else:
                     i["turns"].append({"text": "a new turn"})
-                gp.write_text(json.dumps(g2)) if change != "input" else ip.write_text(json.dumps(i))
+                gp.write_text(json.dumps(g2))
+                ip.write_text(json.dumps(i))
                 self.assertEqual(grade.grade_run(out, 1, rubric_audit=frozen), 2, change)
-                self.assertEqual(len(graded), 2, change)
-                res = [json.loads(p.read_text()) for p in (out / "grades-audited").glob("*.json") if p.name != "_map.json"]
-                self.assertEqual(res[0]["overall"], "case_changed", change)
+                self.assertEqual(audited()[0]["overall"], "not_auditable", change)
                 gp.write_text(json.dumps(g))
                 ip.write_text(json.dumps(INPUT))
+            self.assertEqual(len(graded), 2)
         self.assertEqual(snapshot("grades"), frozen_grades)
+
+    def test_rubric_audit_checks_the_record_against_the_frozen_case(self):
+        ok = {"valid": True, "overall": "pass", "attempts": [], "critical_failure": False}
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: ok):
+            out, _, _, frozen = self.audit_run("early", ended="event_not_met:showed", n=1)
+            self.edit_must(harness._case_files("t", "T1")[1])
+            self.assertEqual(grade.grade_run(out, 1, rubric_audit=frozen), 0)    # a verified early stop
+            for name, ended, n, tweak in (("short", "completed", 1, {}), ("late", "event_not_met:showed", 2, {}),
+                                          ("entry", "completed", 3, {"entry": "assess"}),
+                                          ("turns", "completed", 3, {"turns_sent": ["q", "q", "q"]})):
+                out, ap, rec, frozen = self.audit_run(name, ended=ended, n=n)
+                ap.write_text(json.dumps(dict(rec, **tweak)))
+                self.edit_must(harness._case_files("t", "T1")[1])
+                self.assertEqual(grade.grade_run(out, 1, rubric_audit=frozen), 2, name)
+
+    def test_case_change_mid_grading_never_overwrites_a_frozen_grade(self):
+        out, _, _ = self.make_run("mid")
+
+        def fake(grader, turns, answers, call=None):
+            return {"valid": True, "overall": "pass", "attempts": [], "critical_failure": False}
+
+        with mock.patch.object(grade, "grade_one", fake):
+            self.assertEqual(grade.grade_run(out, 1), 0)
+        before = {p.name: p.read_bytes() for p in (out / "grades").glob("*.json")}
+        (out / "grades" / "_map.json").write_text(json.dumps(dict(json.loads((out / "grades" / "_map.json").read_text()), records={})))
+        real = harness.case_hash
+        calls = []
+
+        def drifting(*a, **k):                                   # the preflight sees the old case; the worker a new one
+            calls.append(1)
+            return real(*a, **k) if len(calls) == 1 else "0" * 16
+        with mock.patch.object(grade, "grade_one", fake), mock.patch.object(harness, "case_hash", drifting):
+            self.assertEqual(grade.grade_run(out, 1), 2)
+        after = {p.name: p.read_bytes() for p in (out / "grades").glob("*.json") if p.name != "_map.json"}
+        self.assertEqual(after, {k: v for k, v in before.items() if k != "_map.json"})
+
+    def test_rubric_audit_cli_is_explicit(self):
+        for argv in (["--run", "x", "--rubric-audit", ""], ["--calibrate", "--rubric-audit", "f"], ["--rubric-audit", "f"]):
+            with self.assertRaises(SystemExit):
+                grade.main(argv)
 
     def test_ungradable_missing_stray_and_empty_runs_fail(self):
         out, _, _ = self.make_run("u", ended="error:timeout", answers=())

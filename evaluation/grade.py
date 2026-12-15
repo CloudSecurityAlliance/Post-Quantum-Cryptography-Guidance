@@ -131,16 +131,36 @@ def prompt_hash():
     return harness.sha((HERE / "grading-prompt.md").read_text(encoding="utf-8"))
 
 
+def record_fits_case(rec, inp):
+    """True when the record is what the runner would have sent for this input: the same entry skill, and
+    either every turn (completed) or exactly the turns before a verified early stop (event_not_met)."""
+    texts = [t["text"] for t in inp["turns"]]
+    ended = rec.get("ended", "")
+    if ended == "completed":
+        n = len(texts)
+    elif ended.startswith("event_not_met:"):
+        gates = [i for i, t in enumerate(inp["turns"]) if t.get("requires_event") == ended.split(":", 1)[1]]
+        if not gates:
+            return False
+        n = gates[0]
+    else:
+        return False
+    return rec.get("entry") == inp.get("entry") and rec.get("turns_sent") == texts[:n] \
+        and len(rec.get("answers") or []) == n
+
+
 def audit_allowed(rec, frozen_root):
-    """True when the answer was made under the frozen copy of its case, and the current case differs from
-    that copy only in the text of its `must` criteria (same number of them). Anything else, such as a
-    changed turn, entry skill, event gate, must_not or critical extra, makes it a different test."""
+    """True when the answer was made under the frozen copy of its case (its hash, entry and turns match),
+    the case is not a safety case, and the current case differs from the frozen copy only in the text of
+    its `must` criteria (same number of them). Anything else is a different test."""
     try:
         if harness.case_hash(rec["set"], rec["case"], root=frozen_root) != rec.get("case_hash"):
             return False
         fi, fg = harness.load_case(rec["set"], rec["case"], root=frozen_root)
         ci, cg = harness.load_case(rec["set"], rec["case"])
-    except (OSError, ValueError):
+    except (OSError, ValueError, KeyError):
+        return False
+    if not record_fits_case(rec, fi) or fg.get("safety") is not False or cg.get("safety") is not False:
         return False
 
     def rest(g):
@@ -201,7 +221,8 @@ def grade_run(run_dir, workers, rubric_audit=None):
             return False
         return res.get("overall") in ("pass", "partial", "fail") and entry.get("answer_sha") == harness.sha(p.read_text(encoding="utf-8")) \
             and entry.get("prompt_sha") == ph and entry.get("grader_settings") == settings \
-            and entry.get("case_hash") == harness.case_hash(rec["set"], rec["case"])
+            and entry.get("case_hash") == harness.case_hash(rec["set"], rec["case"]) \
+            and (not rubric_audit or audit_allowed(rec, rubric_audit))
 
     def belongs(p):
         try:
@@ -228,13 +249,15 @@ def grade_run(run_dir, workers, rubric_audit=None):
         oid = harness.opaque_id(p.name, gmap["salt"])
         chash = harness.case_hash(rec["set"], rec["case"])
         if rubric_audit and not audit_allowed(rec, rubric_audit):
-            res = {"valid": False, "overall": "case_changed", "attempts": []}
+            res = {"valid": False, "overall": "not_auditable", "attempts": []}
         elif not rubric_audit and chash != rec.get("case_hash"):
-            res = {"valid": False, "overall": "rubric_changed", "attempts": []}
+            raise RuntimeError("%s: case changed during grading; frozen grade left as it was" % p.name)
         elif not harness.gradable(rec["ended"]) or not rec.get("answers"):
             res = {"valid": False, "overall": "not_gradable", "attempts": []}
         else:
             _, grader = harness.load_case(rec["set"], rec["case"])
+            if harness.case_hash(rec["set"], rec["case"]) != chash:
+                raise RuntimeError("%s: case changed while it was read; nothing written" % p.name)
             res = grade_one(grader, rec["turns_sent"], rec["answers"])
             harness.atomic_write(out_dir / "review" / ("%s.txt" % oid),
                                  harness.transcript_text(rec["turns_sent"], rec["answers"]))
@@ -309,6 +332,8 @@ def main(argv=None):
                     help="root of a frozen copy of the cases the run was made under; grades stored answers "
                          "under the current must criteria into grades-audited/ (issue 133)")
     a = ap.parse_args(argv)
+    if a.rubric_audit is not None and (not a.rubric_audit.strip() or a.calibrate or not a.run):
+        ap.error("--rubric-audit needs a non-empty frozen cases path, and goes with --run only")
     if a.calibrate:
         return calibrate(a.workers)
     if not a.run:
