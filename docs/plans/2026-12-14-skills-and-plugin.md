@@ -38,9 +38,11 @@
 - Nothing a skill needs requires an API key, a paid service or an account beyond the person's AI client.
 - `SKILLS.md` stays the canonical `assess` body. Its packaged copy stays byte-identical after front matter (AGENTS.md rule 6).
 - **Word budgets** (the design author's call, set as the design asks):
-  - the shared block ≤ 550 words;
-  - each `skills/pqc-*/SKILL.md` ≤ 1,600 words, including the shared block;
-  - `SKILLS.md` ≤ 3,950 words.
+  - the shared block ≤ 590 words;
+  - each `skills/pqc-*/SKILL.md` ≤ 1,675 words, including the shared block;
+  - `SKILLS.md` ≤ 4,100 words.
+
+  Raised on December 15, 2026 from 550, 1,600 and 3,950 (#134). Three rounds of adversarial factual review of the skill text, by two model families, found errors and safety gaps whose fixes didn't fit. Safety and correctness come before length in the project's order of goals. No passage was removed to meet the new budgets.
 
   They are confirmed against complete drafts (Task 5 for `assess`, Task 10 for the densest new skill), not estimates. A budget changes only with a recorded reason, after re-running the cases that cover any passage removed to meet it.
 - **Every skill carries the same release line:** `Release 0.2.0 (December 2026)`. Each skill also says to warn when the timeline data it relies on is more than about three months old.
