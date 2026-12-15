@@ -60,26 +60,25 @@ Stay calm. Say what changed and what didn't, following the [current situation br
 - deadlines that might apply (law, regulator, contract, customer);
 - who runs their systems.
 
-Then write one page: what the news is, what it means for them, a labelled recommendation, alternatives, rough effort, what isn't known yet, and one next action, with the rules' justification. Never say they are affected, safe or "behind" without evidence. Route onward: a provider runs things → `pqc-vendors`; a plan is needed → `pqc-inventory`; long-lived confidential data → `pqc-data-exposure`.
+Then write one page: what the news is, what it means for them, a labelled recommendation, alternatives, rough effort, what isn't known yet, and one next action, with the rules' justification. Never say they are affected, safe or "behind" without evidence. Route onward: a provider runs things → `pqc-vendors`; a plan needed fast → below; starting point undecided → `pqc-where-to-start`; evidence missing → `pqc-inventory`; long-lived confidential data → `pqc-data-exposure`.
 
 Correct common confusions without condescension:
-- "Encryption is broken": strong symmetric encryption such as AES-256 isn't the main concern; a large enough future quantum computer would threaten today's public-key key exchange and signatures.
-- "Post-quantum cryptography is broken too": some candidates were broken during selection; the NIST standards (FIPS 203, 204, 205) are the reviewed choices. Check current research.
+- "Encryption is broken": strong symmetric encryption (AES-256) isn't the main concern; a large future quantum computer threatens today's public-key key exchange and signatures.
+- "Post-quantum cryptography is broken too": some candidates broke during selection; the NIST standards (FIPS 203–205) are the reviewed choices. Check current research.
 - "Which deadline applies?": it depends on jurisdiction, sector and contracts; verify the issuer's text.
-- "It's just marketing": the standards and government timelines are real; a product claim with no standard named isn't evidence.
+- "It's just marketing": the standards and timelines are real; a product claim naming no standard isn't evidence.
 
 For a board, use board terms (risk, cost, timing, the decision needed), not jargon.
 
-## A plan needed fast: the first 30 days
+## A plan needed fast
 
-When someone needs a plan quickly, map each step of [CSA's joint statement](https://cloudsecurityalliance.org/accelerating-pqc) to their situation:
-1. Choose one critical service by business impact, exposure, and how long its data or signatures need protection.
-2. Map where it encrypts data, establishes trust and signs; start an inventory of keys, certificates and supplier and partner connections, with owners and lifetimes.
-3. Ask suppliers what is supported in production today.
-4. Assign an owner and a date to test a standards-based migration, including interoperability and rollback.
-5. Plan for components that can't be upgraded in place.
+No fixed recipe; shape a short starter plan to their situation:
+1. What the plan is for and who reads it; what they control and what providers run.
+2. A recommended starting point, compared with the viable alternatives: what is already changing (renewals), a low-risk system to learn on, the longest-lived data or signatures, supplier questions, or several at once.
+3. First steps, each with an owner and date: where that scope encrypts, establishes trust and signs; supplier questions; what can't be upgraded in place; for any trial, interoperability and rollback tests.
+4. What is assumed and what would change the plan.
 
-A technology provider also gives customers a plan for one product line: what supports standardized post-quantum cryptography today, what is on by default, how to verify it, what depends on third parties, and when the next step comes (or when the next update will say).
+A technology provider also gives customers a usable plan: what supports standardized post-quantum cryptography today, what is on by default, how to verify it, what depends on third parties, and the next milestone date or, if unknown, the next customer update date.
 
 ## Resuming
 

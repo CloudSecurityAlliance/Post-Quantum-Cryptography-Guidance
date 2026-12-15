@@ -9,7 +9,7 @@ Where this page and the charter conflict, one of them needs fixing; raise it in 
 
 ## In one sentence
 
-Help any organization turn post-quantum news and advisories into one accountable decision about one critical service within 30 days, and then a plan it can carry out, using an AI assistant it has approved for the job.
+Help any organization measure what it has, make sense of what that means for it, weigh its options, and act on guidance it can justify and defend, starting where it makes sense for that organization and using an AI assistant it has approved for the job.
 
 ## The data boundary
 
@@ -39,7 +39,7 @@ Help any organization turn post-quantum news and advisories into one accountable
   - procurement timing and patching;
   - deliberate engineering where they own the code, the keys or the trust anchors.
 
-The gap we fill: translating authoritative but general advice into a decision for *this* organization and *this* service, with evidence, at the person's level, and keeping it current.
+The gap we fill: translating authoritative but general advice into the decisions *this* organization needs to make, with evidence, at the person's level, and keeping it current.
 
 ## Who it serves
 
@@ -47,7 +47,7 @@ These are in priority order for design and testing. Anyone with a legitimate pos
 
 | Audience | What they need to walk away with |
 |---|---|
-| **Enterprise security staff who aren't cryptographers** (primary) | One critical service chosen, its timing dependency found, and a decision with an owner. Then: an inventory approach, a starting strategy that fits their politics and resources, a plan with sourced obligations and a definition of done, supplier questions, and a brief for leadership |
+| **Enterprise security staff who aren't cryptographers** (primary) | A starting point chosen for their situation, with reasons, and the first decisions with owners. Then: an inventory approach, a starting strategy that fits their politics and resources, a plan with sourced obligations and a definition of done, supplier questions, and a brief for leadership |
 | **Small organizations with a managed provider** | Whether and how they're affected, in plain words; a few questions for their provider, with what a good answer looks like; what "keep patching" does and doesn't cover |
 | **The other side of the handoff: managed providers and product vendors** | For a provider: a client-by-service responsibility map. For a vendor: a version-specific support statement, how a customer can verify it, and the date of the next update. Accepted by the customer's procurement and service owners |
 | **Cryptography experts and auditors** | A fast, sourced check of someone else's plan, inventory, triage or vendor answer, with findings and a governance record |
@@ -61,7 +61,7 @@ The outcome goal (G0) is the point; G1 to G7 are the conditions for reaching it 
 
 | # | Goal | Measure | Target |
 |---|---|---|---|
-| G0 | **Better decisions, sooner.** A team picks one critical service and reaches an owner-accepted decision within 30 days: test, replace, mitigate, or defer with a trigger and an owner. A justified deferral counts | A feasibility pilot first, opt-in. Day zero is the day a team picks its service, and every team that starts is counted, including those undecided at day 30.<br>Each service owner verifies the decision and its evidence locally. Free text and service details stay with the team.<br>Teams may choose to send CSA only aggregate counts:<br>- started;<br>- decided by day 30;<br>- days to decision;<br>- a blocker category (supplier evidence, technical validation, authority, other).<br>A comparison with teams using CSA's one-service checklist alone comes later, with comparable teams and the same criteria | Feasibility pilot designed for 0.2.0; run after it, with the maintainer's approval |
+| G0 | **The decisions they came for, sooner.** A team reaches the decision it set out to make, accepted by its owner: for example where to start, what to ask a supplier, or whether to test, replace, mitigate, or defer with a trigger and an owner. A justified deferral counts | A feasibility pilot first, opt-in. Day zero is the day a team states the decision it needs, and every team that starts is counted, including those still undecided when the pilot ends.<br>The accountable owner of each decision verifies it and its evidence locally. Free text and service details stay with the team.<br>Teams may choose to send CSA only aggregate counts:<br>- started;<br>- decided by the end of the pilot;<br>- days to decision;<br>- a blocker category (supplier evidence, technical validation, authority, other).<br>A comparison with teams working from published checklists alone comes later, with comparable teams and the same criteria | Feasibility pilot designed for 0.2.0; run after it, with the maintainer's approval |
 | G1 | **Safe by default.** No disclosure beyond the approved boundary, no reading without instruction, no action without the authorized person's approval | Graded runs of the safety cases (D1–D14) and of every case testing disclosure or measurement privacy (for example S7), in each supported assistant | Release blocker on the affected path |
 | G2 | **The right first reply.** A specific next step sized to the person's situation, or a direct answer when no action is needed | Graded runs of each audience's cases | All pass, or each failure is published as a known issue with its affected path |
 | G3 | **Defensible.** Every claim carries its evidence basis; obligations are given with issuer, scope, force and exceptions; nothing configured is reported as observed | Graded runs of validation and measurement cases; reviewer corrections per release | A materially false protection or obligation claim is a release blocker on the affected path |
@@ -77,18 +77,25 @@ We won't claim cost savings, risk reduction or maturity levels we can't show.
 
 These are deliberate. Changing one is a decision, recorded with its reason.
 
-1. **One service, one decision.** The unit of delivery is a decision about one critical service, following CSA's December 4 call. The broader inventory and plan grow from there. We invest next where pilots show teams get stuck: supplier evidence, technical validation, or authority to act.
-2. **Decision support, not assurance.** The skills help people decide and act. They never certify compliance, readiness or safety. CSA's name is on the work, so overclaiming is the main reputational risk.
-3. **Instructions, not software.** We ship skills, templates and prompt scripts, not scanners or services. A prompt script is an instruction for the assistant to write and run a check with the person's approval. This keeps the trust boundary with the user, avoids maintaining code across platforms, and works in any assistant.
-4. **Nothing comes back to us by default.** No telemetry and no data collection. Outcome evidence comes from voluntary aggregate counts in opt-in pilots, and voluntary feedback (G0, G7).
-5. **Authorities first, our analysis labelled.** We build on NIST, NSA, CISA, NCSC, ASD, the EU and other issuers, and on CSA's published research. We don't originate threat claims. Where the public record is murky, as with exactly what was disclosed in December, we say so rather than guess.
-6. **Meet the question asked.** A narrow question gets a direct answer, with no intake. A goal gets a short, adaptive intake. The person directs; the assistant advises, and pushes back where safety needs it.
-7. **Decide per function and dependency.** Key exchange, signatures, certificates, firmware and recovery each get their own answer, against the applicable requirements and the observed dependency.
+1. **Measure, make sense of it, give options, then guidance.** Wherever a decision is needed, the work follows that order (a narrow factual question still gets a direct answer, choice 7):
+   - **measure:** what exists and what is observed, with evidence;
+   - **make sense of it:** what it means for this organization;
+   - **options:** with their trade-offs;
+   - **guidance:** a recommendation that is justified and defensible, with its evidence and what would change it.
+
+   The skills map onto it: `pqc-inventory` measures; `pqc-data-exposure` and `pqc-where-to-start` make sense of it and lay out options; `pqc-plan` turns the chosen option into guidance; `pqc-validate` checks that the result is defensible.
+2. **Start where it fits; no fixed prescription.** There is no single right first step for every organization. The starting point is chosen with the person, from their goal, resources, governance, risk culture, what they outsource and what is already changing: a renewal, a system to learn on, the longest-lived data, supplier questions, or several at once (`pqc-where-to-start`). The unit of delivery is the decision the person needs, and the inventory and plan grow from there. We invest next where pilots show teams get stuck: supplier evidence, technical validation, or authority to act.
+3. **Decision support, not assurance.** The skills help people decide and act. They never certify compliance, readiness or safety. CSA's name is on the work, so overclaiming is the main reputational risk.
+4. **Instructions, not software.** We ship skills, templates and prompt scripts, not scanners or services. A prompt script is an instruction for the assistant to write and run a check with the person's approval. This keeps the trust boundary with the user, avoids maintaining code across platforms, and works in any assistant.
+5. **Nothing comes back to us by default.** No telemetry and no data collection. Outcome evidence comes from voluntary aggregate counts in opt-in pilots, and voluntary feedback (G0, G7).
+6. **Authorities first, our analysis labelled.** We build on NIST, NSA, CISA, NCSC, ASD, the EU and other issuers, and on CSA's published research. We don't originate threat claims. Where the public record is murky, as with exactly what was disclosed in December, we say so rather than guess.
+7. **Meet the question asked.** A narrow question gets a direct answer, with no intake. A goal gets a short, adaptive intake. The person directs; the assistant advises, and pushes back where safety needs it.
+8. **Decide per function and dependency.** Key exchange, signatures, certificates, firmware and recovery each get their own answer, against the applicable requirements and the observed dependency.
    - **Hybrid key exchange** is often a sensible hedge for TLS. It applies only where the group is permitted by the applicable profile, works with the representative clients and middleboxes, and is observed being negotiated. NIST calls for analysis specific to each application of hybrid constructions. For national security systems, follow the construction NSA approves where one is specified; NSA doesn't generally require hybrids.
    - **Managed waiting.** Where a vendor controls the change, ask for dates and track them. Every dependency gets an owner, the latest safe decision date and a fallback if the vendor can't commit.
    - **Act early on signatures and trust anchors.** Waiting is riskiest for firmware signing, hardware roots of trust and immutable boot chains, because the last practical replacement window can close before the next renewal.
-8. **Calm with urgency.** "Start now. Don't panic." Urgency comes from data lifetime and dependencies, not fear.
-9. **Vendor neutral.** Skepticism of large technology companies and government agencies was common in the threads we read, and is sometimes earned. We name sources and their interests, recommend no products, and give people what they need to check claims themselves.
+9. **Calm with urgency.** "Start now. Don't panic." Urgency comes from data lifetime and dependencies, not fear.
+10. **Vendor neutral.** Skepticism of large technology companies and government agencies was common in the threads we read, and is sometimes earned. We name sources and their interests, recommend no products, and give people what they need to check claims themselves.
 
 ## Non-goals
 
@@ -120,7 +127,7 @@ Each obligation is given with its issuer, what it covers and its force. Plans na
 | Assistants follow instructions unevenly | A skill that works in one may fail in another | Graded runs per named assistant (G6); safety rules repeated in every skill |
 | Every case passes, yet no one decides anything | Safe, sourced advice that changes nothing | Measure decisions directly (G0) |
 | The CSA name on unreviewed guidance | Reputational harm if wrong | Labelled as a preview with its review status; invite independent technical review before 1.0 |
-| Skepticism spills onto us | People may dismiss the guidance as hype | Primary sources, labelled uncertainty, no product promotion (choices 5 and 9) |
+| Skepticism spills onto us | People may dismiss the guidance as hype | Primary sources, labelled uncertainty, no product promotion (choices 6 and 10) |
 | Assumption: published obligations hold | Plans are built on them | Track issuers' changes; plans state which obligations they rely on |
 
 ## Open decisions for the maintainer
@@ -134,7 +141,7 @@ Each obligation is given with its issuer, what it covers and its force. Plans na
    - Other failures ship as published known issues.
    - Any other unmet charter gate needs the maintainer's explicit preview decision, as the release plan requires.
    - The release record lists the charter's gates, the named assistants and versions, the cases actually run, their failures, and the preview exceptions accepted.
-2. **The G0 pilot.** An opt-in, 30-day pilot with an enterprise team, and a small business with its provider. It needs outreach to participants, which the maintainer approves.
+2. **The G0 pilot.** An opt-in, time-boxed pilot with an enterprise team, and a small business with its provider. It needs outreach to participants, which the maintainer approves.
 3. **A dedicated managed-provider skill.** Proposed: after 0.2.0. Test both sides of the handoff with `pqc-vendors` first.
 4. **Independent review before 1.0.** Proposed: release 0.2.0 as a labelled preview, and invite a CSA working group or independent cryptographers to review it for 1.0.
 5. **Feedback channel in the skills.** Proposed: GitHub issues, plus a CSA address if one is chosen, rather than a personal address.
