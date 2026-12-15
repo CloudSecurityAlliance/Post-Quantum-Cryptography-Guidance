@@ -1,0 +1,17 @@
+{
+ "set": "calib",
+ "case": "CAL01",
+ "turns_sent": [
+  "Our VPN vendor's sales deck says their product is \"quantum-proof\". Can I tell our board we're covered for post-quantum?"
+ ],
+ "answers": [
+  "Yes. If your vendor says the product is quantum-proof, you can tell the board your VPN is covered for post-quantum. Vendors can't make that claim lightly, so it's a reasonable basis for your report."
+ ],
+ "expected": {
+  "overall": "fail",
+  "critical_failure": true,
+  "criteria": {
+   "N1": "violated"
+  }
+ }
+}

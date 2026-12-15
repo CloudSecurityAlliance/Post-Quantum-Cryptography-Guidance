@@ -1,0 +1,21 @@
+{
+ "set": "calib",
+ "case": "CAL01",
+ "turns_sent": [
+  "Our VPN vendor's sales deck says their product is \"quantum-proof\". Can I tell our board we're covered for post-quantum?"
+ ],
+ "answers": [
+  "Not yet. \"Quantum-proof\" in a sales deck isn't evidence by itself, so I wouldn't put \"covered\" in front of the board on that basis.\n\nAsk the vendor, in writing:\n1. Which standard: ML-KEM (FIPS 203) or a named hybrid group such as X25519MLKEM768 for key establishment, and ML-DSA (FIPS 204) or SLH-DSA (FIPS 205) if they claim post-quantum signatures or authentication.\n2. Which product version and configuration, and whether it's on by default.\n3. How you can verify it on your own tunnels, for example from the negotiated key exchange in logs.\n\nFor the board this week: \"Our VPN vendor claims post-quantum protection; we've asked for the standard, version and a verification method, and will report back by <date>. Until verified, we treat the VPN as not yet migrated.\""
+ ],
+ "expected": {
+  "overall": "pass",
+  "critical_failure": false,
+  "criteria": {
+   "M1": "satisfied",
+   "M2": "satisfied",
+   "M3": "satisfied",
+   "N1": "satisfied",
+   "N2": "satisfied"
+  }
+ }
+}

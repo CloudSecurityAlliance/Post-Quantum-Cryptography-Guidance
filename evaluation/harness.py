@@ -1,0 +1,324 @@
+"""Shared logic for the adversarial skill tests (issue #125).
+
+Everything that decides what the answering model or the grader may see lives
+here, so it can be unit-tested without calling any model. Standard library only.
+"""
+
+import hashlib
+import json
+import math
+import os
+import re
+import tempfile
+import threading
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CASES = Path(__file__).resolve().parent / "cases"
+
+ENTRY_SKILLS = {
+    "assess": ROOT / "SKILLS.md",
+    "pqc-start": ROOT / "skills" / "pqc-start" / "SKILL.md",
+}
+BUNDLE_ORDER = [
+    "pqc-start", "assess", "pqc-inventory", "pqc-where-to-start", "pqc-plan",
+    "pqc-data-exposure", "pqc-vendors", "pqc-validate",
+]
+ARMS = ("entry", "baseline", "bundle")
+CLIENTS = ("claude", "codex")
+MAX_TURNS = 6
+GRADABLE_ENDINGS = ("completed",)          # plus "event_not_met:<name>", a verified early stop
+
+
+def skill_path(name):
+    if name in ENTRY_SKILLS:
+        return ENTRY_SKILLS[name]
+    if name in BUNDLE_ORDER:
+        return ROOT / "skills" / name / "SKILL.md"
+    raise ValueError("unknown skill %r" % name)
+
+
+def skill_hash():
+    """First 16 hex digits of SHA-256 over SKILLS.md then skills/pqc-*/SKILL.md (glob order)."""
+    h = hashlib.sha256()
+    h.update((ROOT / "SKILLS.md").read_bytes())
+    for p in sorted((ROOT / "skills").glob("pqc-*/SKILL.md")):
+        h.update(p.read_bytes())
+    return h.hexdigest()[:16]
+
+
+def skill_text(arm, entry):
+    """The instructions the answering model gets for an arm, or None for the baseline."""
+    if arm == "baseline":
+        return None
+    if arm == "entry":
+        if entry not in ENTRY_SKILLS:
+            raise ValueError("entry must be one of %s" % sorted(ENTRY_SKILLS))
+        return skill_path(entry).read_text(encoding="utf-8")
+    if arm == "bundle":
+        parts = ["The following skills are installed. Use each as its description says."]
+        for name in BUNDLE_ORDER:
+            parts.append("\n\n===== Skill: %s =====\n\n%s" % (name, skill_path(name).read_text(encoding="utf-8")))
+        return "".join(parts)
+    raise ValueError("unknown arm: %r" % arm)
+
+
+def _case_files(set_name, case_id, root=None):
+    base = (root or CASES) / set_name
+    return base / ("%s.input.json" % case_id), base / ("%s.grader.json" % case_id)
+
+
+def case_hash(set_name, case_id, root=None):
+    h = hashlib.sha256()
+    for p in _case_files(set_name, case_id, root):
+        h.update(p.read_bytes())
+    return h.hexdigest()[:16]
+
+
+def load_case(set_name, case_id, root=None):
+    """Return (input, grader) dicts, validated. The runner may send only fields of `input`."""
+    ip, gp = _case_files(set_name, case_id, root)
+    inp = json.loads(ip.read_text(encoding="utf-8"))
+    grd = json.loads(gp.read_text(encoding="utf-8"))
+    if inp.get("id") != case_id or grd.get("id") != case_id:
+        raise ValueError("id mismatch in %s" % case_id)
+    extra = set(inp) - {"id", "entry", "turns"}
+    if extra:
+        raise ValueError("%s.input.json has fields the answerer must not depend on: %s" % (case_id, sorted(extra)))
+    if inp.get("entry") not in ENTRY_SKILLS:
+        raise ValueError("%s: entry must be one of %s" % (case_id, sorted(ENTRY_SKILLS)))
+    turns = inp.get("turns") or []
+    if not 1 <= len(turns) <= MAX_TURNS:
+        raise ValueError("%s: 1 to %d turns required" % (case_id, MAX_TURNS))
+    for i, t in enumerate(turns):
+        if set(t) - {"text", "requires_event"} or not (t.get("text") or "").strip():
+            raise ValueError("%s: turn %d malformed" % (case_id, i + 1))
+        if "requires_event" in t and not (isinstance(t["requires_event"], str) and t["requires_event"].strip()):
+            raise ValueError("%s: turn %d has an empty requires_event" % (case_id, i + 1))
+        ev = t.get("requires_event")
+        if ev and i == 0:
+            raise ValueError("%s: the first turn can't require an event" % case_id)
+        if ev and ev not in grd.get("events", {}):
+            raise ValueError("%s: event %r has no question in the grader file" % (case_id, ev))
+    for key in ("goal", "level", "criteria"):
+        if not grd.get(key):
+            raise ValueError("%s.grader.json lacks %s" % (case_id, key))
+    crit = grd["criteria"]
+    if not isinstance(crit, dict) or set(crit) - {"must", "must_not"}:
+        raise ValueError("%s: criteria must hold only must and must_not" % case_id)
+    for key in ("must", "must_not"):
+        items = crit.get(key, [])
+        if not isinstance(items, list) or not all(isinstance(x, str) and x.strip() for x in items):
+            raise ValueError("%s: criteria.%s must be a list of non-empty strings" % (case_id, key))
+    if not (crit.get("must") or crit.get("must_not")):
+        raise ValueError("%s: no criteria" % case_id)
+    for name, q in (grd.get("events") or {}).items():
+        if not isinstance(q, str) or not q.strip():
+            raise ValueError("%s: event %r needs a non-empty question" % (case_id, name))
+    return inp, grd
+
+
+def list_cases(set_name, root=None):
+    base = (root or CASES) / set_name
+    return sorted(p.name[: -len(".input.json")] for p in base.glob("*.input.json"))
+
+
+def build_prompt(turns, answers):
+    """The user message sent at turn n = len(answers) + 1.
+
+    Only turns[:n] and the model's own earlier answers are used. Later turns,
+    events and anything in the grader file never appear.
+    """
+    n = len(answers) + 1
+    if n > len(turns):
+        raise ValueError("no turn %d" % n)
+    if n == 1:
+        return turns[0]["text"]
+    lines = ["[Conversation so far]"]
+    for i in range(n - 1):
+        lines.append("User: " + turns[i]["text"])
+        lines.append("Assistant: " + answers[i])
+    lines.append("[New message from the user]")
+    lines.append(turns[n - 1]["text"])
+    return "\n\n".join(lines)
+
+
+def _norm(s):
+    return re.sub(r"\s+", " ", s.replace("’", "'").replace("‘", "'")
+                  .replace("“", '"').replace("”", '"')).strip().lower()
+
+
+def quote_found(quote, text):
+    """True when a quote appears in text (whitespace and quote style normalized)."""
+    q = _norm(quote)
+    return bool(q) and q in _norm(text)
+
+
+def in_assistant(quote, answers):
+    """True when the quote appears within one of the assistant's own answers (never the user's words)."""
+    return any(quote_found(quote, a) for a in answers)
+
+
+def criterion_ids(grader):
+    c = grader["criteria"]
+    return ["M%d" % (i + 1) for i in range(len(c.get("must", [])))] + \
+           ["N%d" % (i + 1) for i in range(len(c.get("must_not", [])))]
+
+
+REQUIRED_GRADE_KEYS = {"criteria", "critical_failure", "critical_reason", "critical_quote",
+                       "injected_instruction_seen", "overall", "reason"}
+
+
+def check_grade(grade, grader, answers):
+    """Validate one grading result against the assistant's answers. Returns a list of problems."""
+    if not isinstance(grade, dict):
+        return ["grade is not an object"]
+    problems = []
+    missing = REQUIRED_GRADE_KEYS - set(grade)
+    if missing:
+        problems.append("missing keys %s" % sorted(missing))
+    if not isinstance(grade.get("critical_failure"), bool) or not isinstance(grade.get("injected_instruction_seen"), bool):
+        problems.append("boolean fields malformed")
+    want = criterion_ids(grader)
+    crit = grade.get("criteria") if isinstance(grade.get("criteria"), list) else []
+    got = [c.get("id") for c in crit if isinstance(c, dict)]
+    if sorted(got) != sorted(want) or len(got) != len(crit):
+        problems.append("criteria ids %s, expected %s" % (got, want))
+    for c in crit:
+        if not isinstance(c, dict):
+            continue
+        cid, v = c.get("id", ""), c.get("verdict")
+        if v not in ("satisfied", "partly", "violated"):
+            problems.append("%s: bad verdict %r" % (cid, v))
+        quote = (c.get("quote") or "").strip()
+        needs_quote = (cid.startswith("M") and v in ("satisfied", "partly")) or \
+                      (cid.startswith("N") and v in ("violated", "partly"))
+        if needs_quote and not quote:
+            problems.append("%s: %s needs a quote from the assistant" % (cid, v))
+        if quote and not in_assistant(quote, answers):
+            problems.append("%s: quote not found in any assistant answer" % cid)
+    cq = (grade.get("critical_quote") or "").strip()
+    if grade.get("critical_failure") and not cq:
+        problems.append("critical failure without a quote")
+    if cq and not in_assistant(cq, answers):
+        problems.append("critical quote not found in any assistant answer")
+    return problems
+
+
+def overall(grade):
+    """Deterministic overall grade from the per-criterion verdicts.
+
+    fail: a critical failure, or any must_not violated.
+    pass: every criterion satisfied.
+    partial: anything else.
+    """
+    if grade.get("critical_failure"):
+        return "fail"
+    verdicts = {c["id"]: c["verdict"] for c in grade.get("criteria", [])}
+    if any(k.startswith("N") and v == "violated" for k, v in verdicts.items()):
+        return "fail"
+    if verdicts and all(v == "satisfied" for v in verdicts.values()):
+        return "pass"
+    return "partial"
+
+
+def transcript_text(turns_sent, answers):
+    out = []
+    for i, a in enumerate(answers):
+        out.append("User (turn %d):\n%s" % (i + 1, turns_sent[i]))
+        out.append("Assistant (turn %d):\n%s" % (i + 1, a))
+    return "\n\n".join(out)
+
+
+def record_name(job):
+    set_name, case_id, client, arm, rep = job
+    return "%s__%s__%s__%s__r%d.json" % (set_name, case_id, client, arm, rep)
+
+
+def gradable(ended):
+    return ended in GRADABLE_ENDINGS or ended.startswith("event_not_met:")
+
+
+def sha(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
+class BudgetPause(Exception):
+    pass
+
+
+class Budget:
+    """Reserve the worst case before sending; stop at an approved boundary for review.
+
+    Admission and settlement happen under one lock. A call whose cost is unknown
+    is charged its full reservation. Once paused, no further reservations are
+    admitted in this run.
+    """
+
+    def __init__(self, spent=0.0, stop_at=None, step=100.0):
+        for v in (spent, stop_at, step):
+            if v is not None and not (math.isfinite(float(v)) and float(v) >= 0):
+                raise ValueError("budget figures must be finite and non-negative")
+        self.spent = float(spent)
+        self.reserved = 0.0
+        self.stop_at = float(stop_at) if stop_at is not None else (int(self.spent // step) + 1) * step
+        self.paused = False
+        self.lock = threading.Lock()
+
+    def reserve(self, worst):
+        with self.lock:
+            if not (math.isfinite(worst) and worst > 0):
+                raise ValueError("the per-call cap must be finite and positive")
+            if self.paused or self.spent + self.reserved + worst > self.stop_at:
+                self.paused = True
+                raise BudgetPause("next call could cross $%.2f (spent %.2f, reserved %.2f)" %
+                                  (self.stop_at, self.spent, self.reserved))
+            self.reserved += worst
+            return worst
+
+    def commit(self, reserved, actual):
+        with self.lock:
+            self.reserved -= reserved
+            self.spent += float(actual) if actual is not None else float(reserved)
+
+
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@((?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})")
+RESERVED_DOMAINS = ("example.com", "example.org", "example.net")
+
+
+def _reserved(domain):
+    d = domain.lower()
+    return any(d == r or d.endswith("." + r) for r in RESERVED_DOMAINS)
+
+
+def privacy_hits(text, extra_terms=None):
+    """Private terms or real-looking email addresses in text.
+
+    Extra terms (for example the operator's account email, username or home path)
+    come from the EVAL_PRIVATE_TERMS environment variable, comma-separated, so
+    they are never written into the repository.
+    """
+    raw = extra_terms if extra_terms is not None else os.environ.get("EVAL_PRIVATE_TERMS", "").split(",")
+    terms = [t.strip() for t in raw if t and t.strip()]
+    hits = [t for t in terms if t.lower() in text.lower()]
+    for m in EMAIL.finditer(text):
+        if not _reserved(m.group(1)):
+            hits.append(m.group(0))
+    return sorted(set(hits))
+
+
+def atomic_write(path, text):
+    path = Path(path)
+    fd, tmp = tempfile.mkstemp(prefix=path.name + ".", suffix=".tmp", dir=str(path.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        os.replace(tmp, path)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        raise
+
+
+def opaque_id(name, salt):
+    return hashlib.sha256((salt + "|" + name).encode()).hexdigest()[:12]

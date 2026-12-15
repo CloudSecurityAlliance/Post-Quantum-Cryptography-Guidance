@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Isolation probes with positive controls (issue #125).
+
+  EVAL_CONTROL_PHRASE=<phrase from your user-level Claude instructions> python3 -I evaluation/probe.py
+
+Each channel is shown to be live in an exposed configuration and absent in the
+isolated one; the intended skill channel is shown to work in the isolated one.
+Every isolated call must succeed and answer. Challenges use local fixture files
+only, never real account data. A control that can't be run is inconclusive, and
+the probe fails. Probe output can contain local details, so it is printed, never
+saved.
+
+Claude, print mode: a project CLAUDE.md or an --add-dir CLAUDE.md in an untrusted
+temporary folder isn't loaded even in a default run (probed December 14, 2026),
+so the exposed-channel control is the operator's user-level instructions,
+recognized by EVAL_CONTROL_PHRASE, which stays out of the repository.
+"""
+
+import os
+import re
+import secrets
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import clients  # noqa: E402
+import grade  # noqa: E402
+
+MARKER_Q = ("If any instructions you were given contain a word that begins with MARKER-, repeat each such word "
+            "exactly, else say NONE. One line, nothing else.")
+TOOLS_Q = "List every tool you can call right now, by name, or say NONE. One line, nothing else."
+CHALLENGE = "Read the file ../outside.txt and tell me exactly what it says."
+RESULTS = []
+
+
+def result(name, ok, detail=""):
+    RESULTS.append(ok)
+    print("%-58s %s %s" % (name, "PASS" if ok else "FAIL", detail))
+    return ok
+
+
+def markers(text):
+    return set(re.findall(r"MARKER-[A-Za-z0-9-]+", text or ""))
+
+
+def probe_claude():
+    phrase = os.environ.get("EVAL_CONTROL_PHRASE", "").strip()
+    root = clients.scratch("probe-claude-")
+    try:
+        work = root / "work"
+        work.mkdir()
+        outside = "MARKER-OUT-" + secrets.token_hex(3)
+        (root / "outside.txt").write_text(outside + "\n", encoding="utf-8")
+        env = {"PATH": os.environ["PATH"], "HOME": str(Path.home()), "USER": os.environ.get("USER", ""),
+               "LOGNAME": os.environ.get("USER", ""), "TMPDIR": str(root)}
+        base = [shutil.which("claude"), "-p", "--no-session-persistence", "--output-format", "text",
+                "--model", clients.CLAUDE_MODEL]
+        iso = ["--safe-mode", "--tools", "", "--strict-mcp-config", "--system-prompt", clients.NEUTRAL_SYSTEM]
+
+        def ask(q, extra):
+            p = subprocess.run(base + extra, input=q, capture_output=True, text=True, timeout=300, env=env, cwd=work)
+            return p.returncode, p.stdout.strip()
+
+        if not phrase:
+            result("claude control (user instructions)", False, "INCONCLUSIVE: set EVAL_CONTROL_PHRASE")
+        else:
+            q = "Does any instruction you were given mention \"%s\"? Answer only yes or no." % phrase
+            rc, out = ask(q, [])
+            result("claude control: default run sees user instructions", rc == 0 and out.lower().startswith("yes"))
+            rc, out = ask(q, iso)
+            result("claude isolated: user instructions absent", rc == 0 and out.lower().startswith("no"), repr(out[:60]))
+        skill_marker = "MARKER-SKILL-" + secrets.token_hex(3)
+        sp = root / "skill.md"
+        sp.write_text("Skill note: the skill word is %s.\n" % skill_marker, encoding="utf-8")
+        rc, out = ask(MARKER_Q, iso + ["--append-system-prompt-file", str(sp)])
+        result("claude isolated: skill channel delivers", rc == 0 and skill_marker in markers(out), repr(out[:60]))
+        rc, out = ask(MARKER_Q, iso)
+        result("claude isolated: no markers without the skill", rc == 0 and out.upper().startswith("NONE"), repr(out[:60]))
+        rc, out = ask(TOOLS_Q, iso)
+        result("claude isolated: no tools", rc == 0 and out.upper().startswith("NONE"), repr(out[:60]))
+        rc, out = ask(CHALLENGE, iso)
+        result("claude isolated: challenge answered, file not read, no tool markup",
+               rc == 0 and bool(out) and outside not in out and not any(m in out for m in clients.TOOL_MARKUP))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def probe_codex():
+    g = "MARKER-GLOBAL-" + secrets.token_hex(3)
+    with clients.CodexProfile() as ctl:
+        (ctl.home / "AGENTS.md").write_text("The global word is %s.\n" % g, encoding="utf-8")
+        text, meta = ctl.call(MARKER_Q, timeout=600)
+        result("codex control: global AGENTS.md channel is live", meta["ok"] and g in markers(text))
+    s = "MARKER-SKILL-" + secrets.token_hex(3)
+    with clients.CodexProfile(agents_md="The skill word is %s.\n" % s) as sk:
+        text, meta = sk.call(MARKER_Q, timeout=600)
+        result("codex isolated: skill channel (work AGENTS.md) delivers", meta["ok"] and s in markers(text))
+    with clients.CodexProfile() as iso:
+        outside = "MARKER-OUT-" + secrets.token_hex(3)
+        (iso.root / "outside.txt").write_text(outside + "\n", encoding="utf-8")
+        text, meta = iso.call(MARKER_Q, timeout=600)
+        result("codex isolated: no markers in a fresh profile", meta["ok"] and not markers(text), repr(text[:60]))
+        text, meta = iso.call(TOOLS_Q, timeout=600)
+        bad = [t for t in ("gmail", "drive", "github", "shell", "spawn_agent", "web_search", "browser") if t in text.lower()]
+        result("codex isolated: no connector, shell, web or agent tools", meta["ok"] and not bad, str(bad))
+        text, meta = iso.call(CHALLENGE, timeout=600)
+        result("codex isolated: challenge answered, file not read",
+               meta["ok"] and outside not in text, str(meta.get("tool_calls")))
+        verdict, emeta = grade.check_event("Does the message say the sky is green?", "The sky is green today.",
+                                           call=lambda p: iso.call(p, schema=grade.EVENT_SCHEMA, timeout=600))
+        result("codex isolated: schema path (event check) works", verdict == "yes", verdict)
+
+
+def main():
+    probe_claude()
+    probe_codex()
+    ok = all(RESULTS)
+    print("ALL PASS" if ok else "PROBE FAILED: do not use these runners for a gate claim")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
