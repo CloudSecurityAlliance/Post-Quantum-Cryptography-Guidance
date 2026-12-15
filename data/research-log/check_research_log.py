@@ -83,7 +83,8 @@ def check_record(r):
         if not isinstance(a, str) or a not in ACCESS or f not in findings:
             errors.append(f"{rid}: finding_access {f}: {a} must name one of its findings and a valid access")
     if kind in FORUM:
-        if r.get("coverage") not in COVERAGE[kind]:
+        cov0 = r.get("coverage")
+        if not isinstance(cov0, str) or cov0 not in COVERAGE[kind]:
             errors.append(f"{rid}: {kind} needs coverage, one of {sorted(COVERAGE[kind])}")
         later = r.get("later_coverage", {})
         if not isinstance(later, dict):

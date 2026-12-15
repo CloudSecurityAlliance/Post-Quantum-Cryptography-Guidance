@@ -10,10 +10,11 @@ This note shows **what participants said**, not what is true or what was decided
 
 - **Finding threads.** The IETF mail archive was searched on December 15, 2026, through its anonymous IMAP service (imap.ietf.org). The web archive turns away scripted requests. The search covered 21 lists: TLS, CFRG, PQUIP (`pqc`), LAMPS (`spasm`), SSHM (`ssh`), CURDLE, OpenPGP, IPsecME (`ipsec`), HPKE, COSE, JOSE, SAAG, UTA, ACME, MLS, SECDISPATCH, DNSOP, the general IETF list, and the KEM-combiners, PQ-DNSSEC and crypto-panel lists. It matched subjects against 33 terms (quantum, PQ, ML-KEM, Kyber, ML-DSA, SLH-DSA, hybrid, KEM, composite, combiner, XMSS, LMS, NTRU, CNSA and others).
   - 18,143 messages matched. Grouped by list and subject, they formed 2,713 threads.
-  - Threads with at least 20 messages that started in 2014 or later were kept: 178. Threads where the match was incidental were dropped: TLS handshake mechanics, MLS trees, hash-to-curve, HPKE key formats, and a thread on process.
-  - Merging threads posted to several lists left 167 threads with 8,017 distinct messages. The earliest starts in 2016.
+  - 196 threads had at least 20 messages, and 188 of those started in 2014 or later.
+  - 10 where the match was incidental were dropped: TLS handshake mechanics, MLS trees, hash-to-curve, HPKE key formats, and process threads. That left 178.
+  - A thread posted to several lists appears once per list. Copies with the same subject were merged: seven threads ran on two lists and two on three. That left 167 threads with 8,017 distinct messages. The earliest starts in 2016.
 - **What "thread" and "replies" mean.** A thread is one list's messages under one subject. A discussion that changed subject is split, and replies under a new subject are missed. "Replies" counts messages that answer a message directly. Mailing lists have no votes, so a reply count measures discussion, not agreement.
-- **Collecting.** For each message, only the date, the archive link and the text were kept. Quoted text, signatures and email addresses were stripped. Each sender was replaced with a pseudonym that holds within one thread. Senders' names were not stored with the text.
+- **Collecting.** Threads still active on December 15, 2026 were collected as they stood that day. For each message, only the date, the archive link and the text were kept. Quoted text, signatures and email addresses were stripped. Each sender was replaced with a pseudonym that holds within one thread. Senders' names were not stored with the text.
 - **Drafting.** Each thread became a digest: the opening message, then the later messages in date order.
   - 88 threads fit in 8,000 words, so every message went in, each cut to 350 words.
   - For the 79 longer threads, the digest kept:
@@ -22,7 +23,7 @@ This note shows **what participants said**, not what is true or what was decided
     - the last three messages;
     - the earliest of the rest at 60 words each, until the budget ran out.
 
-    The rest were left out, so a summary of a long thread can miss a point made in an omitted message.
+    The rest were left out, so a summary of a long thread can miss a point made in an omitted message. For these 79 threads the outcome line is headed "Outcome in the digest": it covers the messages the digest kept, which always include the last three.
 
   OpenAI Codex drafted each section from its digest, with these rules: paraphrase, attribute every argument, name no one, report an outcome only if the thread states it, and use at most one quotation of 12 words or fewer per thread.
 - **Checking.** Claude, which directed the research, checked every section with a script:
@@ -36,15 +37,15 @@ This note shows **what participants said**, not what is true or what was decided
 - **Logged.** Every thread and every linked message is recorded in the [research log](../data/research-log/README.md).
 
 Limits:
-- Standards participants aren't typical adopters: many work for vendors, governments or research groups, and the busiest are a small set of people.
+- Standards participants are specialists, not typical adopters.
 - Subject search misses post-quantum discussion under other subjects.
-- "Outcome in the thread" reports only what the thread says, not what happened afterwards.
+- The outcome lines report only what the thread or digest says, not what happened afterwards.
 
 ## Across the threads
 
 ### Volume
 
-Messages whose subjects name post-quantum terms directly (quantum, PQ, ML-KEM, ML-DSA, SLH-DSA, composite, combiner and the like), across the 21 lists:
+Of the 18,143 matched messages, 15,573 have subjects that name a post-quantum term directly. These are the search terms other than "hybrid" and "KEM", which also match unrelated topics, plus PQUIP. The table shows the 15,401 of them dated 2016 to 2026, across the 21 lists:
 
 | Year | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -71,25 +72,25 @@ Discussion jumped in 2022, when NIST chose its first algorithms, and again in 20
 
 ### What the arguments are about
 
-- **Standalone ML-KEM or hybrid only.** This is the longest-running dispute. The TLS draft for ML-KEM alone went through an adoption call, three last calls, a liaison from IEEE 802.11 and a formal analysis. Four of the twelve largest threads are about it.
+- **Standalone ML-KEM or hybrid only.** This is the largest dispute by volume. The TLS draft for ML-KEM alone went through an adoption call, three last calls, a liaison from IEEE 802.11 and a formal analysis. Four of the twelve largest threads are about it.
   - Supporters cite shipped implementations, government requirements and other standards bodies that need a document to cite.
   - Opponents argue that publishing an RFC reads as an endorsement, and that dropping the classical component gives up protection if ML-KEM or its implementation fails.
   - Both sides refer to the registry's "Recommended" column, which marks the hybrid as the preferred option; they disagree on whether readers will notice it.
 - **Composite or separate signatures.** Composite signatures pack a post-quantum and a classical signature into one algorithm.
   - Supporters cite devices whose trust anchors are hard to replace, and protocols with room for only one signature.
   - Opponents cite cost and complexity, and the option of sending two separate signatures.
-  - Reviewers found that some composites lose a property ML-DSA has on its own: no one can produce a second valid signature for a message that is already signed.
+  - Reviewers argued that some composites lose a property ML-DSA has on its own: with them, an attacker without the signing key could produce another valid signature for a message that is already signed.
   - A 2023 adoption call found no consensus. The draft was adopted later, and its 2025 last call ended with plans for another.
 - **Private key formats.** The question was whether ML-KEM and ML-DSA private keys travel as a 32- or 64-byte seed, as the expanded key, or as both. It produced 335 and 127 messages in early 2025.
   - Hardware that never kept the seed can export only the expanded key.
   - Carrying both raises the question of what to do when they disagree.
 - **How to combine algorithms in a hybrid KEM.** The research group (CFRG) debated generic combiners and which properties each component must have. It also debated whether faster designs are safe when an implementation skips a check that interoperability testing wouldn't catch ([generic and concrete hybrid KEM drafts](https://mailarchive.ietf.org/arch/msg/cfrg/n-h_XAdiZUw-BSo-cqJsl5-Lrck), [requirements for hybrid KEMs](https://mailarchive.ietf.org/arch/msg/cfrg/e-RkN2FePZe6rZILtHKchmyX8lc)).
 - **Which SSH hybrid to recommend.** OpenSSH shipped an NTRU Prime hybrid years before ML-KEM was standardized. The SSH group argued over MAY and SHOULD in the registry, through an appeal and three consensus calls ([registry guidance](https://mailarchive.ietf.org/arch/msg/ssh/8hui9ZbA_wUJP6KiM27HEFRo52k)). The practical point raised there: a new client that implements only the ML-KEM hybrid can end up with a classical exchange when it connects to an older server.
-- **Large hash-based signatures in TLS.** SLH-DSA was adopted on a second call, after an appeal. Publication was put on hold until outside demand appears, because of signatures from 7,856 to 49,856 bytes and slow signing ([second adoption call](https://mailarchive.ietf.org/arch/msg/tls/R8jw8Gh3_BGCpXwwFAyrs0YPfS4)).
+- **Large hash-based signatures in TLS.** The chairs declared consensus to adopt SLH-DSA on the first call, then reopened the call after an appeal. The second call proposed an applicability statement flagging slow signing and signatures from 7,856 to 49,856 bytes. It ended in adoption, with publication on hold until another standard or significant implementations show demand ([second adoption call](https://mailarchive.ietf.org/arch/msg/tls/R8jw8Gh3_BGCpXwwFAyrs0YPfS4)).
 
 ### Where adopters can go wrong
 
-Each summary ends with questions and confusions that matter to people deploying post-quantum cryptography. Questions matching an existing catalog entry were tagged with it:
+Each summary ends with questions and confusions that matter to people deploying post-quantum cryptography. 83 of these match an existing catalog entry. The six tags used most cover 67 of them, and eleven other entries cover the remaining 16:
 
 | Thread summaries | Catalog entry |
 |---|---|
@@ -100,10 +101,10 @@ Each summary ends with questions and confusions that matter to people deploying 
 | 7 | MC28 "Post-quantum cryptography is too big and slow to deploy" |
 | 5 | MC30 "Crypto-agility means we'll just swap algorithms later" |
 
-The other 84 questions are new to the catalog. Most fall into six groups:
+Another 84 questions are new to the catalog. Most fall into six groups:
 
 - **What IETF status means.**
-  - A registered code point, a "Recommended" flag, a mandatory-to-implement requirement, working group adoption and Informational status are different things. Adopters and purchasers mix them up.
+  - A registered code point, a "Recommended" flag, a mandatory-to-implement requirement, working group adoption and Informational status are different things. Participants worried that adopters and purchasers would confuse them.
   - `Recommended=N` doesn't identify a flaw, and a code point doesn't make an algorithm mandatory ([hybrid ECDHE-MLKEM last call](https://mailarchive.ietf.org/arch/msg/tls/Yt4TwqAHamHSktChXbBggYjWods)).
 - **Moving private keys.** Whether a key can be moved to new hardware depends on which format the old device can export and the new one can import (seed, expanded key or both). The same key can also appear under different identifiers.
 - **Interoperability details.**
@@ -114,7 +115,7 @@ The other 84 questions are new to the catalog. Most fall into six groups:
 
   Two products that both "support ML-KEM" can still fail to connect.
 - **Signing large data and remote signing.** Pure ML-DSA versus HashML-DSA: whether a remote signer or smartcard can be sent a digest, and what it then signs ([HashML-DSA in CA certificates](https://mailarchive.ietf.org/arch/msg/spasm/RulUE3ODsmJKEt0B_4J0dvxsNTs), [pure and prehash composites](https://mailarchive.ietf.org/arch/msg/spasm/J6fkMAJ_MKzLcs1vg0fOO6daMDw)).
-- **Reading national guidance.** An algorithm left out of a national catalog or guideline hasn't been judged insecure, and one country's selection doesn't bind other implementations ([BSI guidance on hybrid KEMs](https://mailarchive.ietf.org/arch/msg/openpgp/rwzt-vG6QconOITuBChAIfD4ktw)).
+- **Reading national guidance.** Participants argued that leaving an algorithm out of a national catalog or guideline does not by itself show it is insecure, and that one country's selection doesn't bind other implementations ([BSI guidance on hybrid KEMs](https://mailarchive.ietf.org/arch/msg/openpgp/rwzt-vG6QconOITuBChAIfD4ktw)).
 - **Key reuse and randomness.** Whether an ephemeral key may be reused across connections, which value must be fresh, and whether a failed handshake should trigger an ML-KEM retry ([key share reuse](https://mailarchive.ietf.org/arch/msg/tls/T8wwc3h9b072eOaEdjZfgYKMW2w), [ML-KEM failures](https://mailarchive.ietf.org/arch/msg/tls/nwmf8mQBodwIEAiPzoiGPlpgT1U)).
 
 ## The threads
@@ -159,7 +160,7 @@ tls · 2026-12-05 to 2026-12-12 · 39 messages · 20 participants
 - An implementer corrects an earlier report about OpenSSL plans. The planned addition was MLKEM1024X448, and there were no immediate plans for MLKEM768X448. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/TZgHLrzsF3Xlbv8jMJMc1WwS7Hg))
 - One participant attributes their confidence in the deployed hybrid chiefly to ML-KEM-768 and sees P-384 as a temporary option for servers lacking ML-KEM support. (5 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/LMLbrXLAefOXdw5IBttnnC6gjrs))
 
-**Outcome in the thread.** The author later reports registering two X448-based algorithms, and the thread records no change to TLS recommendations.
+**Outcome in the digest.** The author later reports registering two X448-based algorithms, and the digest records no change to TLS recommendations.
 
 **For adopters.**
 
@@ -180,7 +181,7 @@ tls · 2026-12-04 to 2026-12-15 · 84 messages · 39 participants
 - A draft author distinguishes signing a fresh handshake transcript from identifying a certificate by its fingerprint. The author acknowledges that changing a valid certificate signature can change its fingerprint. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/1pAsqgCHdSLazTQ8s45xqMsrkwY))
 - A participant reports that 3GPP approved text specifying composite signatures for its networks and cites interoperability there as a reason to publish. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/K32s9oqTnYwihZurEwAn5UVj25Y))
 
-**Outcome in the thread.** The publication track remained open for discussion, and the thread ends before the last-call deadline without a decision.
+**Outcome in the digest.** Collection stopped on December 15, before the call's December 18 deadline; no decision is recorded by then.
 
 **For adopters.**
 
@@ -306,7 +307,7 @@ tls · 2026-09-28 to 2026-10-23 · 62 messages · 46 participants
 - A draft author describes networks where manufacturers provision device identities and trust anchors for years, making rapid replacement an unreliable response to an algorithm weakness. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/tls/0JWQbzxtYQkhyP011s6HI7VW5GU))
 - A chair reports consensus to take up only the composite ML-DSA draft as a working group item. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/tls/D_STp4lLJf38XNXZc9hqote3yQo))
 
-**Outcome in the thread.** The chairs selected the composite draft alone, and a final reply left open whether the work would extend beyond registering code points.
+**Outcome in the digest.** The chairs selected the composite draft alone, and a final reply left open whether the work would extend beyond registering code points.
 
 **For adopters.**
 
@@ -327,7 +328,7 @@ tls · 2026-09-19 to 2026-09-26 · 21 messages · 9 participants
 - A participant reports that Postfix can send an initial X25519 key share while advertising X25519MLKEM768, allowing a server to request the hybrid in a retry. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/egNh2M50GLMCVHBezJbT_gHp2qw))
 - The RFC Production Center reports that both drafts were placed on Stream Hold pending resolution of the discussion. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/tls/GFO18YOcgjbBzAQ7CkmsUufcpDU))
 
-**Outcome in the thread.** Both drafts were placed on hold after discussion with the IESG, and the TLS chairs locked replies to the thread without reporting a ruling on the complaint.
+**Outcome in the digest.** Both drafts were placed on hold after discussion with the IESG, and the TLS chairs locked replies to the thread without reporting a ruling on the complaint.
 
 **For adopters.**
 
@@ -345,7 +346,7 @@ tls · 2026-08-31 to 2026-12-08 · 23 messages · 13 participants
 
 **Stand-out messages.**
 
-- Follow-up tests found that NSS interoperated with BoringSSL and with wolfSSL except when a wolfSSL server rejected a fragmented ClientHello from NSS. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/fcNbn5nqyeFNvgeqW2L4s0yFrFc))
+- A tester reports that, in their follow-up tests, NSS interoperated with BoringSSL and with wolfSSL except when a wolfSSL server rejected a fragmented ClientHello from NSS. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/fcNbn5nqyeFNvgeqW2L4s0yFrFc))
 - A Pion maintainer reports sending X25519 first while advertising the hybrid so a server can request it through HRR. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/RjhIGGz3P0a4DmwWVP4gg9uFiTA))
 - A prototype tester reports that the retry moves fragmentation to the second ClientHello, where cookie placement matters for address validation. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/VIoLKsfS_6dJogZQcMKxyPUsi6Y))
 
@@ -370,7 +371,7 @@ tls · 2026-07-30 to 2026-08-12 · 21 messages · 12 participants
 - An opponent identifies publication itself as the point of disagreement because some implementers said an RFC would influence whether they shipped standalone ML-KEM. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/FahkzC2JUQ8rW__YJOW0kOC13ME))
 - An implementer explains that TLS 1.3 incorporates the handshake transcript into its output secrets, correcting a claim based on how the master secret worked in TLS 1.2. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/tls/LaZwmoGaUxxGQXKvfa58mPg77y0))
 
-**Outcome in the thread.** The thread ends before the comment deadline without a stated IESG decision.
+**Outcome in the digest.** The thread ends before the comment deadline without a stated IESG decision.
 
 **For adopters.**
 
@@ -479,7 +480,7 @@ cfrg · 2026-07-08 to 2026-07-22 · 50 messages · 19 participants
 - A reviewer asks how the draft’s key-generation interface maps to NIST guidance and whether a hybrid should be implemented inside an HSM when component keys stay there. (8 replies, [message](https://mailarchive.ietf.org/arch/msg/cfrg/ny8pyHWVGHBiH8be0jdAjAwe5Tw))
 - A participant reports 57 machine-checked proofs covering four frameworks and two decapsulation-key formats. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/cfrg/ZMZhu6oMR051aa6vvVQDtKfkD4E))
 
-**Outcome in the thread.** The registry objection was withdrawn, and the thread ends without a publication decision.
+**Outcome in the digest.** The registry objection was withdrawn, and the thread ends without a publication decision.
 
 **For adopters.**
 
@@ -567,7 +568,7 @@ tls · 2026-06-24 to 2026-07-18 · 603 messages · 193 participants
 - The chairs ask whether to publish and name O-RAN, IEEE 802.11 and 3GPP as requesting a reference they can cite. (53 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/ol2otAvtdDrdz_xY0_eKcuY1om0))
 - A participant explains that the TLS client recovers the server’s encapsulation input and distinguishes the consequences of different generator failures. (5 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/qnudL_jKVprROO2flnoOpslJFJg))
 
-**Outcome in the thread.** The thread ends with discussion of randomness and no stated judgment on the last call.
+**Outcome in the digest.** The thread ends with discussion of randomness and no stated judgment on the last call.
 
 **For adopters.**
 
@@ -609,7 +610,7 @@ tls · 2026-06-04 to 2026-06-16 · 112 messages · 30 participants
 - The author reports that, without a secret pre-shared key, losing the sole key-exchange secret can compromise handshake authentication as well as confidentiality. (5 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/yDET33KZbtU85IqrZ0kuZG4nUMw))
 - A reviewer identifies key-share reuse as a threat to forward secrecy and explains how the hybrid result changes when the attacker is assumed capable of breaking ECDHE. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/BKQde4SaG9Jx0QcwvE5Yz30xbHw))
 
-**Outcome in the thread.** Participants propose draft edits and review of the models, with no stated decision on the final text.
+**Outcome in the digest.** Participants propose draft edits and review of the models, with no stated decision on the final text.
 
 **For adopters.**
 
@@ -630,7 +631,7 @@ tls · 2026-05-19 to 2026-06-01 · 32 messages · 18 participants
 - The complainant asks the security area directors to reverse the declaration and withdraw the draft’s referral, and separately challenges the IESG last call while that dispute is unresolved. (4 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/YuPYdAeSRJkSkfPZsVxGtbLwAb4))
 - An area director declines to process the complaint with its derivative-works notice attached and invites resubmission. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/tls/nKi4gVhhCxDujYF6ZG6cdPAofzM))
 
-**Outcome in the thread.** The IESG accepted the appeal addressed to it for processing and announced that it had posted a response, whose disposition is not stated in the thread.
+**Outcome in the digest.** The IESG accepted the appeal addressed to it for processing and announced that it had posted a response, whose disposition is not stated in the thread.
 
 **For adopters.**
 
@@ -652,7 +653,7 @@ tls · 2026-05-18 to 2026-06-13 · 49 messages · 26 participants
 - A reviewer asked whether TLS 1.3’s existing need for randomness justified explicitly requiring hedged signing. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/tls/TmE2ysEem4llkNH5wupCzW09NxM))
 - An implementer reported finding two hybrid signature products whose implementations reduced protection to that of the weaker component. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/tls/F1Mj5qBCfi4GnCSGcr6mF6CKEuQ))
 
-**Outcome in the thread.** Participants reported that the chairs had declared working group consensus, but the thread records no IESG decision.
+**Outcome in the digest.** Participants reported that the chairs had declared working group consensus, but the digest records no IESG decision.
 
 **For adopters.**
 
@@ -673,7 +674,7 @@ tls · 2026-05-15 to 2026-06-02 · 31 messages · 14 participants
 - A participant asked whether losing an existing proof exposed a problem with the proposal and whether a revised proof could settle the issue. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/DHiCocmiLb8gu6vkLsekTeA_wf8))
 - A contributor to earlier TLS models distinguished two pen-and-paper analyses of standalone KEMs from a mechanized analysis of a hybrid. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/zLaqtQMexGFvTko7s6EpLK48Syg))
 
-**Outcome in the thread.** A contributor reported updating a ProVerif model to RFC 8446, with the requested standalone ML-KEM proof still open.
+**Outcome in the digest.** A contributor reported updating a ProVerif model to RFC 8446, with the requested standalone ML-KEM proof still open.
 
 **For adopters.**
 
@@ -737,7 +738,7 @@ ssh · 2026-04-28 to 2026-06-15 · 44 messages · 19 participants
 - A participant explained that storing only an expanded ML-DSA private key could prevent an operator from preserving a host’s identity when switching to software that expects a seed. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/ssh/opa4gn8qgQI-kxsMA1oQeDgGT50))
 - A participant compared an empty context, a single SSH context, and role-specific contexts that could let a separate signer restrict what it signs. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/ssh/_09AwI0CZ3cIRJtC1A8VL3E-mNE))
 
-**Outcome in the thread.** A chair proposed further discussion of standalone ML-DSA, ML-DSA with EdDSA or ECDSA, and SLH-DSA, without declaring a selection.
+**Outcome in the digest.** A chair proposed further discussion of standalone ML-DSA, ML-DSA with EdDSA or ECDSA, and SLH-DSA, without declaring a selection.
 
 **For adopters.**
 
@@ -779,7 +780,7 @@ tls · 2026-04-15 to 2026-06-04 · 67 messages · 26 participants
 - A participant reported that the Windows PKI stack hides the component keys, allowing TLS and other applications to handle a composite certificate through their existing interface. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/tls/pAX8qOuVqt8ORR5iiTW3s207Y4Y))
 - A composite specification author explained the choice of one identifier and one private-key encoding per combination, and identified long-lived CA certificates as a use case. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/KIS6O3ZOIVL6KjnhdbRiBhIODlE))
 
-**Outcome in the thread.** Participants were reminded that no working group adoption call for composite ML-DSA was underway.
+**Outcome in the digest.** Participants were reminded that no working group adoption call for composite ML-DSA was underway.
 
 **For adopters.**
 
@@ -843,7 +844,7 @@ tls · 2026-04-09 to 2026-05-13 · 270 messages · 61 participants
 - An implementer reported that the Go standard library implementation interoperated with Chrome Canary. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/tls/wUqaHcg1Pbgob8OFROx5VMLpZjc))
 - Another implementer reported that Windows TLS and Chrome Canary worked with ML-DSA server certificates, while Chrome client-certificate signing failed. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/tls/TTITuXm8QcKphWHSxCHlqL59LiY))
 
-**Outcome in the thread.** A participant questioned the chairs’ consensus conclusion on publication and asked how they had weighed the objections.
+**Outcome in the digest.** A participant questioned the chairs’ consensus conclusion on publication and asked how they had weighed the objections.
 
 **For adopters.**
 
@@ -865,7 +866,7 @@ tls · 2026-04-02 to 2026-04-09 · 103 messages · 23 participants
 - A participant who described the coordination between the two bodies said IEEE publications could reference documents but had no way to cite individual IANA code points. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/tls/XLVkJyGFbE1zG2JlEbC3wfLAPoU))
 - A participant asked what technical analysis supported IEEE’s preference and argued for documenting the risks of standalone use. (4 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/mvOQ565CWrFL_MWp78-4Zj0PJ7w))
 
-**Outcome in the thread.** Participants proposed replies, but the thread records no agreed liaison response or publication decision.
+**Outcome in the digest.** Participants proposed replies, but the digest records no agreed liaison response or publication decision.
 
 **For adopters.**
 
@@ -973,7 +974,7 @@ tls · 2026-02-12 to 2026-03-10 · 50 messages · 15 participants
 - A researcher identifies steps in a KEMTLS proof that they say also cover substituting a KEM for ECDH in TLS 1.3. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/tls/rwEGgnw5aqY6i6UndoY7C_d859Y))
 - A participant revises an earlier assessment of repeated encapsulation randomness, explaining that two recipients could each learn the other’s shared secret. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/tls/UxmGa1BQrF5kWPYCzEBS0JeDr40))
 
-**Outcome in the thread.** The discussion ends on assumptions about randomness, without a publication decision.
+**Outcome in the digest.** The discussion ends on assumptions about randomness, without a publication decision.
 
 **For adopters.**
 
@@ -995,7 +996,7 @@ tls · 2026-02-12 to 2026-03-02 · 201 messages · 53 participants
 - An area director describes the first call as conditional on adding a general preference for hybrids and asks reviewers to assess that change. (4 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/x7KDwtto0yAEeJVqCG5w7hz7R1Y))
 - A reviewer calculates that switching one example ClientHello from hybrid to standalone ML-KEM-768 saves 23 bytes and questions whether that solves the stated middlebox problem. (5 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/F4de-UHY7XqQQSAqvR-X_4SG7BA))
 
-**Outcome in the thread.** The digest records no chairs’ determination on the second last call.
+**Outcome in the digest.** The digest records no chairs’ determination on the second last call.
 
 **For adopters.**
 
@@ -1016,7 +1017,7 @@ tls · 2026-02-01 to 2026-03-03 · 38 messages · 11 participants
 - The author clarifies that the proposal assumes an earlier genuine connection. A client facing an impersonator from its first visit would lack the commitment needed to detect a rollback. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/tls/NT1fdZjkYz7AZsQ5oGpSYuGuP-I))
 - A browser participant argues that an attacker could still present a classical certificate if the client continued to trust a classical CA for that site. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/tls/v6dnr9_2UVfZLfhHVegO6eZYkNg))
 
-**Outcome in the thread.** The thread ends without agreement on a continuity mechanism.
+**Outcome in the digest.** The thread ends without agreement on a continuity mechanism.
 
 **For adopters.**
 
@@ -1038,7 +1039,7 @@ ipsec · 2026-01-12 to 2026-02-08 · 36 messages · 18 participants
 - A reviewer explains that the title could suggest a traditional component even when the initial exchange uses ML-KEM and the additional exchange uses FrodoKEM. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/ipsec/WAw6Vx-MQ9ugNsYdWsySw6-mXDM))
 - An implementer reports FrodoKEM support on a strongSwan development branch and requests early allocation of key-exchange identifiers. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/ipsec/KfamKIvdBfduoI_ahlq3J71Vo8I))
 
-**Outcome in the thread.** Participants express support for adoption, but the thread ends before the deadline without a chairs’ decision.
+**Outcome in the digest.** Participants express support for adoption, but the thread ends before the deadline without a chairs’ decision.
 
 **For adopters.**
 
@@ -1125,7 +1126,7 @@ tls · 2025-11-05 to 2026-02-28 · 109 messages · 35 participants
 - A reviewer asks the group to acknowledge the disagreement over hybrids in the draft itself, arguing that silence could mislead readers. (5 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/9leGMn86l5pTWJCfDzfCppGPWCU))
 - A participant reports problems testing X25519MLKEM768 with legacy servers and middleboxes on one telecom network and says the available data cannot establish how common those problems are. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/tls/2YvwlSy6-7Ec1tK2gTp53rkZvMg))
 
-**Outcome in the thread.** The tester accepts a HelloRetryRequest and its extra round trip as a solution for that network’s middleboxes, with no last-call determination recorded in the thread.
+**Outcome in the digest.** The tester accepts a HelloRetryRequest and its extra round trip as a solution for that network’s middleboxes, with no last-call determination recorded in the thread.
 
 **For adopters.**
 
@@ -1146,7 +1147,7 @@ pqc, saag · 2025-11-03 to 2025-11-10 · 30 messages · 12 participants
 - The presenter acknowledges lacking a solid source for one probability and explains that the estimate drew on SIKE’s failure among third-round NIST candidates. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/pqc/iYt_IcFttJ97gahaEm63ZeUYlgI))
 - A reviewer identifies risks from changing protocols, transitioning keys, and rolling out software, and questions whether the signature examples offer comparable security levels. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/pqc/BJztHtNpPi1s8wf-AM8s6vycA4w))
 
-**Outcome in the thread.** The thread ends without agreement on the risk estimates or a migration policy.
+**Outcome in the digest.** The thread ends without agreement on the risk estimates or a migration policy.
 
 **For adopters.**
 
@@ -1167,7 +1168,7 @@ cfrg, spasm, hpke · 2025-10-29 to 2025-10-31 · 44 messages · 18 participants
 - A participant reports that a label lost its final backslash in both the HTML and plain-text versions of the draft. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/cfrg/RSYHmEf_YJmIIU-CIvgWZy9kdIA))
 - A LAMPS author offers to change the labels before a hackathon and asks whether the groups can commit to keeping the resulting test vectors stable. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/cfrg/c0IW8x0BXkMO3bKRWDCQIu3DS2o))
 
-**Outcome in the thread.** An interim poll favored descriptive labels, while a LAMPS change using the existing CFRG bytes had attracted implementation work, and the thread records no final choice.
+**Outcome in the digest.** An interim poll favored descriptive labels, while a LAMPS change using the existing CFRG bytes had attracted implementation work, and the digest records no final choice.
 
 **For adopters.**
 
@@ -1251,7 +1252,7 @@ cfrg, spasm, hpke · 2025-10-15 to 2025-11-05 · 63 messages · 24 participants
 - The tester reports matching P-256 results after recognizing that the vector represented the EC private key as a big-endian integer. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/cfrg/Bu5QBnf0X8pQyvaDIgm7vit6Zto))
 - A closing clarification explains that the poll on descriptive labels covered the NIST curves, and that subsequent responses favored preserving the deployed X-Wing label. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/cfrg/6xBjDk14uAPf0_zgKmOGDXD6l3w))
 
-**Outcome in the thread.** The tester reported P-256 interoperability, and the discussion settled on descriptive labels for the NIST-curve variants and the existing label for X25519.
+**Outcome in the digest.** The tester reported P-256 interoperability, and the discussion settled on descriptive labels for the NIST-curve variants and the existing label for X25519.
 
 **For adopters.**
 
@@ -1272,7 +1273,7 @@ tls · 2025-10-07 to 2025-10-27 · 130 messages · 35 participants
 - One participant reports that, over 24 hours, 94% of observed client handshakes offering any post-quantum option indicated support for X25519MLKEM768. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/c5gEMi7Lv6glU-8dKEulz_X9FbI))
 - The chairs report no consensus to split the draft, add groups, or change which entries receive a recommendation. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/P6S17DHHuk5TUNW4hSQw4E82Pdo))
 
-**Outcome in the thread.** The chairs concluded that the Informational draft should advance with all three registry entries retaining `Recommended=N`.
+**Outcome in the digest.** The chairs concluded that the Informational draft should advance with all three registry entries retaining `Recommended=N`.
 
 **For adopters.**
 
@@ -1314,7 +1315,7 @@ jose, cose · 2025-10-02 to 2025-10-23 · 29 messages · 11 participants
 - A participant asks for a concrete use case, distinguishing ordinary access tokens from long-lived identity credentials on devices that cannot be upgraded. (4 replies, [message](https://mailarchive.ietf.org/arch/msg/jose/0aYf2Sfxlw9hzyBFjrnHS0w_fLA))
 - A draft author points to revised LAMPS text explaining the limits of strong unforgeability and proposes documenting the limitation here as well. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/jose/MK0VOinMm4b4jNN1PSdnMJo-mzw))
 
-**Outcome in the thread.** The thread records the request for an adoption call and no decision from the chairs.
+**Outcome in the digest.** The thread records the request for an adoption call and no decision from the chairs.
 
 **For adopters.**
 
@@ -1335,7 +1336,7 @@ spasm · 2025-09-29 to 2025-10-03 · 67 messages · 19 participants
 - The author explains that adding a rejection seed to the composite private key would change the key format and asks whether any implementation actually needs that change. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/spasm/1FUld6X_c1oY6hZNBUfR5y0lVDE))
 - A participant cites ML-KEM’s input checks to explain how an implementation can use implicit rejection and still report errors to callers. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/spasm/1WMDIpRnVLqFjH6uw4YZBjopBQk))
 
-**Outcome in the thread.** The author revised the proposed text to require forwarding component errors and removed the option to return a randomized shared secret.
+**Outcome in the digest.** The author revised the proposed text to require forwarding component errors and removed the option to return a randomized shared secret.
 
 **For adopters.**
 
@@ -1348,7 +1349,7 @@ spasm · 2025-09-22 to 2026-01-08 · 137 messages · 33 participants
 
 **Main positions.**
 
-- Reviewers argue that some composites lose ML-DSA’s protection against producing a second valid signature for the same message. A draft author acknowledges that earlier security text assumed a randomizer since removed from the design.
+- Reviewers argue that some composites let an attacker without the signing key produce another valid signature for an already-signed message, which ML-DSA alone prevents. A draft author acknowledges that earlier security text assumed a randomizer since removed from the design.
 - Some participants want to exchange expanded ML-DSA private keys as well as seeds, citing hardware compatibility. Others defend the agreed seed format and point out that an implementation can store an expanded key locally.
 - Participants differ over whether the disclosed IPR terms pose a problem for open-source implementations.
 
@@ -1357,7 +1358,7 @@ spasm · 2025-09-22 to 2026-01-08 · 137 messages · 33 participants
 - A chair identifies two outstanding last-call issues: the signature security claims and the recommended private-key format. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/spasm/uTOHtf5vCBil8sm8O0a3RbYVGGM))
 - A tester confirms that the revised test vectors verified with the updated identifiers and labels. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/spasm/yq0WxOKNDKdYZEBQxLogkq4xiHo))
 
-**Outcome in the thread.** After revision 14 was posted with substantial editorial changes, a chair announced plans for a new working group last call.
+**Outcome in the digest.** After revision 14 was posted with substantial editorial changes, a chair announced plans for a new working group last call.
 
 **For adopters.**
 
@@ -1442,7 +1443,7 @@ ssh · 2025-08-05 to 2025-08-22 · 82 messages · 26 participants
 - A participant lists ten SSH implementations supporting the exchange and explains why an upstream release can take years to reach users of long-term support systems. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/ssh/FZPkVvrMq7DiV96XZk2xD92CGwQ))
 - A participant proposes accepting the older algorithm name as an alias so peers can negotiate the same exchange across releases. (4 replies, [message](https://mailarchive.ietf.org/arch/msg/ssh/mxTBBs5OSeIqvyt9n6g0ajjX2P8))
 
-**Outcome in the thread.** A security area director opened a third consensus call, and the thread records no final registry recommendation.
+**Outcome in the digest.** A security area director opened a third consensus call, and the digest records no final registry recommendation.
 
 **For adopters.**
 
@@ -1463,7 +1464,7 @@ cfrg · 2025-07-16 to 2025-08-04 · 84 messages · 22 participants
 - A paper author reports results extending the case for QSF beyond ML-KEM and describes a variant for combining two KEMs. (4 replies, [message](https://mailarchive.ietf.org/arch/msg/cfrg/Xj2CrD5Xm3Nvsj8zWyRpqNiEHBY))
 - A reviewer asks which results apply to KEMs as currently specified, pointing out that a proposed change to HQC would matter to that assessment. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/cfrg/eNYRE7Pk66_fnuh7P982NhzmViM))
 
-**Outcome in the thread.** The thread ends without a stated choice among the combiners.
+**Outcome in the digest.** The thread ends without a stated choice among the combiners.
 
 **For adopters.**
 
@@ -1484,7 +1485,7 @@ tls · 2025-07-14 to 2025-08-24 · 93 messages · 46 participants
 - A participant challenges the claim that 3GPP intends to deploy SLH-DSA, explaining that its security group had yet to discuss algorithm preferences. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/tls/1EVOo88cMR2xgwG52NYebbTNkWo))
 - The chairs identify the missing deployment case as a recurring objection and propose holding publication until another standard or significant implementations demonstrate demand. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/YQ3ju1KXzwrT1T2U4ny8YK-ZmU0))
 
-**Outcome in the thread.** The chairs announced adoption with publication on hold pending external interest, and a draft author said the authors would request code points.
+**Outcome in the digest.** The chairs announced adoption with publication on hold pending external interest, and a draft author said the authors would request code points.
 
 **For adopters.**
 
@@ -1591,7 +1592,7 @@ ipsec · 2025-05-16 to 2025-07-23 · 45 messages · 10 participants
 - The reviewer narrows an earlier downgrade scenario, explaining that the initiator would reject the responder’s authentication message in the PSK mode originally considered. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/ipsec/WNIHG2qwyagC2ctYIGUQJuBea10))
 - An extension author explains how the proposal would include both the initial request and the response in the data each peer authenticates. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/ipsec/EYHlZfcuW4qPmzTlfyFLUVCZipQ))
 
-**Outcome in the thread.** A participant published a separate downgrade-prevention draft, and discussion continued about its design and when configuration could address the risk.
+**Outcome in the digest.** A participant published a separate downgrade-prevention draft, and discussion continued about its design and when configuration could address the risk.
 
 **For adopters.**
 
@@ -1677,7 +1678,7 @@ tls · 2025-04-01 to 2025-04-25 · 97 messages · 34 participants
 - An area director said hybrids added complexity and that supporting both options would let implementers choose defaults for their deployments. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/tls/RK1HQB7Y-WFBxQaAveeT7pHZbbc))
 - A chair said enough people had volunteered to review the draft and that advancing it would require further consensus. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/25uD_umU7uOL9LQ1sirFxyA9xmA))
 
-**Outcome in the thread.** The chairs declared consensus to adopt draft-ietf-tls-mlkem and upheld that call after reviewing the objections.
+**Outcome in the digest.** The chairs declared consensus to adopt draft-ietf-tls-mlkem and upheld that call after reviewing the objections.
 
 **For adopters.**
 
@@ -1764,7 +1765,7 @@ ssh · 2025-02-27 to 2025-03-10 · 71 messages · 27 participants
 - A chair said the earlier last call had established agreement on giving the two hybrids the same registry value. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/ssh/l8bYx6rQekUCB3_iWd7myDnnswM))
 - The chairs described the appeal that prompted the poll and said the responses gave no unambiguous consensus. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/ssh/NU4KkOw-kqLh39PeIgzbuBTos90))
 
-**Outcome in the thread.** The chairs reported mixed preferences, and the digest gives no final choice between SHOULD and MAY.
+**Outcome in the digest.** The chairs reported mixed preferences, and the digest gives no final choice between SHOULD and MAY.
 
 **For adopters.**
 
@@ -1807,7 +1808,7 @@ cfrg · 2025-02-25 to 2025-03-02 · 32 messages · 13 participants
 - The author invited review of two generic constructions, three concrete combinations, test vectors, and a reference implementation. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/cfrg/6DlztezKThZoi1Qqbh7_4FVhpQA))
 - A participant explained that X-Wing targeted ML-KEM-768 and argued that the draft’s ML-KEM-1024 and P-384 combination addressed a separate need. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/cfrg/rhWFd52g_5ePFGfzE9OSeDFuGO8))
 
-**Outcome in the thread.** The author requested review, and the thread records no group decision on the combiner or the registrations.
+**Outcome in the digest.** The author requested review, and the digest records no group decision on the combiner or the registrations.
 
 **For adopters.**
 
@@ -1871,7 +1872,7 @@ spasm · 2025-01-22 to 2025-02-05 · 127 messages · 33 participants
 - A response argued that software could expand a seed before import and that a separate OID would make an expanded-key format explicit. (6 replies, [message](https://mailarchive.ietf.org/arch/msg/spasm/ebsJvsNJSjs-vTylmFoMoPd9AJ8))
 - A participant reported production ML-DSA hardware that had never saved the seed and proposed sending only the seed by default when it was available. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/spasm/BGWyao47oRe4K4JfL5gD7eNsF8Y))
 
-**Outcome in the thread.** The sender was asked whether review could finish by January 31, and discussion continued without a stated final encoding.
+**Outcome in the digest.** The sender was asked whether review could finish by January 31, and discussion continued without a stated final encoding.
 
 **For adopters.**
 
@@ -1915,7 +1916,7 @@ spasm · 2025-01-08 to 2025-03-05 · 335 messages · 38 participants
 - A chair asked whether the group could accept a choice between a seed and an expanded key, citing implementers’ requests for a timely decision. (9 replies, [message](https://mailarchive.ietf.org/arch/msg/spasm/7ZTMWg3FrRxjnisqQUsDFm5QfH8))
 - A later proposal allowed both forms together, required the sender to ensure they matched, and allowed the recipient to reject a mismatch. (8 replies, [message](https://mailarchive.ietf.org/arch/msg/spasm/vkoJZ0qninQHwSCGeSmTyE11va8))
 
-**Outcome in the thread.** A chair reported that consensus remained elusive and proposed expanded keys alone, with no subsequent agreement recorded in the digest.
+**Outcome in the digest.** A chair reported that consensus remained elusive and proposed expanded keys alone, with no subsequent agreement recorded in the digest.
 
 **For adopters.**
 
@@ -1936,7 +1937,7 @@ ssh · 2025-01-07 to 2025-03-02 · 73 messages · 26 participants
 - The chairs initially judged that the group could accept Informational publication and SHOULD for both hybrids, and invited reasoned objections. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/ssh/5Plc5CBkNJ-D4Ds26k-OF49Fi4g))
 - A participant proposed introducing algorithms at MAY and raising their status through periodic reviews that explain each change. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/ssh/1M3GPnADpFrTu1XWK2Ebqd9rbe8))
 
-**Outcome in the thread.** After an appeal and discussion with the area director, the chairs reopened the MAY versus SHOULD question in a separate thread.
+**Outcome in the digest.** After an appeal and discussion with the area director, the chairs reopened the MAY versus SHOULD question in a separate thread.
 
 **For adopters.**
 
@@ -1960,7 +1961,7 @@ tls · 2024-12-16 to 2025-02-25 · 52 messages · 21 participants
 - One participant judged the key exchange drafts more mature and urgent than the signature drafts and proposed leaving the recommendation decision for later. (4 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/Z2XtNdOjZpgp0U7z0AS680-ZsVg))
 - The chairs cited the risk to recorded traffic, community support, and the workload of moderating several discussions when explaining their sequence. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/KMOTm_lE5OIAKG8_chDlRKuav7c))
 
-**Outcome in the thread.** The chairs announced successive adoption calls for hybrid ECDHE-ML-KEM, standalone ML-KEM, ML-DSA, SLH-DSA, and composite ML-DSA, in that order.
+**Outcome in the digest.** The chairs announced successive adoption calls for hybrid ECDHE-ML-KEM, standalone ML-KEM, ML-DSA, SLH-DSA, and composite ML-DSA, in that order.
 
 **For adopters.**
 
@@ -1981,7 +1982,7 @@ ssh · 2024-12-09 to 2025-01-11 · 89 messages · 24 participants
 - A draft author proposed allowing either set of symbolic names provided implementations produced identical bytes on the wire. (4 replies, [message](https://mailarchive.ietf.org/arch/msg/ssh/vQsrHb-dHcP_xQSuNKNy78WFiPE))
 - In response to doubts about ML-KEM deployment, an implementer reported successful interoperability tests across several SSH implementations. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/ssh/wv9U8afpwUj26bu7s4AS2QmAitI))
 
-**Outcome in the thread.** A chair said the chairs would assess implementation guidance after the working group last call.
+**Outcome in the digest.** A chair said the chairs would assess implementation guidance after the working group last call.
 
 **For adopters.**
 
@@ -2003,7 +2004,7 @@ tls · 2024-12-05 to 2024-12-18 · 63 messages · 24 participants
 - A participant reported plans to implement standalone ML-KEM for customers and argued that advancing both drafts would preserve the hybrid option. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/S9Mwv28VEHrG189ZtoubUani7J8))
 - A contributor reported that rustls had merged preliminary support for MLKEM768-only key agreement. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/19DuZw7VySKwsXJLdfB3Nw9D1BY))
 
-**Outcome in the thread.** The thread ends without a stated adoption decision.
+**Outcome in the digest.** The thread ends without a stated adoption decision.
 
 **For adopters.**
 
@@ -2046,7 +2047,7 @@ spasm · 2024-11-07 to 2025-01-26 · 27 messages · 8 participants
 - A reviewer identified the ML-KEM re-encryption check as a specific assumption on which the combiner’s chosen-ciphertext security depended. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/spasm/OunDghPUaGv8aaECC0bGRtB6TvY))
 - A reviewer explained that ETSI CatKDF includes both components’ public keys and ciphertexts, and questioned extending the X-Wing argument from ECDH to RSA-OAEP. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/spasm/RxkfnNe5__CmXR5ApQ4ayVRQ4tU))
 
-**Outcome in the thread.** A draft author corrected the proposed CatKDF comparison and requested another review, leaving the RSA-OAEP combiner question open.
+**Outcome in the digest.** A draft author corrected the proposed CatKDF comparison and requested another review, leaving the RSA-OAEP combiner question open.
 
 **For adopters.**
 
@@ -2067,7 +2068,7 @@ spasm · 2024-11-04 to 2024-11-19 · 20 messages · 8 participants
 - A participant reported that PKCS#11 seed support was under internal review and that work to confirm what HSMs could do was continuing. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/spasm/s4NLcjIrndv0gCo6sSU8rNvd0rk))
 - A participant involved in that review said the initial proposal left support optional and undertook to raise mandatory support for both seed and expanded forms during key generation. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/spasm/5Ob5ia7zoEOKyy84RAj505bKJJE))
 
-**Outcome in the thread.** The PKCS#11 proposal remained under review, with no final decision reported on mandatory format support.
+**Outcome in the digest.** The PKCS#11 proposal remained under review, with no final decision reported on mandatory format support.
 
 **For adopters.**
 
@@ -2089,7 +2090,7 @@ tls · 2024-10-23 to 2024-11-28 · 122 messages · 21 participants
 - One participant distinguished preparing PQ certificates from enabling them by default and questioned the immediate benefit of sending larger certificates in the WebPKI. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/yIi1CECPI8T05dRjzdmjdQZLFSI))
 - Another proposed comparing composite keys and signatures in one certificate chain with authentication using two chains, as participants were doing for IPsec. (4 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/dKtxDWUFejDTcIQTCDg5Fupdx8A))
 
-**Outcome in the thread.** The thread ends without a stated adoption decision or a choice between standalone and hybrid signatures.
+**Outcome in the digest.** The thread ends without a stated adoption decision or a choice between standalone and hybrid signatures.
 
 **For adopters.**
 
@@ -2131,7 +2132,7 @@ pqc · 2024-10-17 to 2024-12-17 · 31 messages · 7 participants
 - A reviewer accepted the clarification about simultaneous verification in the examples but identified language that could still lead readers to overestimate the protection. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/pqc/KR4F4GtFEMSGsRL851e9oBO6TuM))
 - A draft author reported incorporating and adapting suggested text distinguishing cross-protocol forgery from the standard EUF-CMA case. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/pqc/wOQLiZtD9EtcUGAM6gJzrvv9q1w))
 
-**Outcome in the thread.** The participant conducting the last call announced that the draft would move forward in the IETF process, and an author subsequently reported revising Section 5.
+**Outcome in the digest.** The participant conducting the last call announced that the draft would move forward in the IETF process, and an author subsequently reported revising Section 5.
 
 **For adopters.**
 
@@ -2174,7 +2175,7 @@ spasm · 2024-10-07 to 2024-11-05 · 21 messages · 9 participants
 - A reviewer found that LAMPS used an encoded OID as its domain separator while the JOSE proposal used the algorithm name, and asked how the groups would coordinate. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/spasm/mrXUCv7Y36EcXYKErsHQD4B7sdg))
 - A participant described how a PKCS11-style HSM could process the message incrementally and finish the signature after the last chunk. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/spasm/BLk8wqQeeUqcsnv60HjGW0VTjCo))
 
-**Outcome in the thread.** An author reported publishing a revision using the composite OID as the ML-DSA context, while the prehash question remained open.
+**Outcome in the digest.** An author reported publishing a revision using the composite OID as the ML-DSA context, while the prehash question remained open.
 
 **For adopters.**
 
@@ -2195,7 +2196,7 @@ spasm · 2024-09-23 to 2024-10-31 · 29 messages · 12 participants
 - A participant changes position after encountering a cloud signing service with a message-size limit, and explains why larger inputs could also reduce HSM throughput. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/spasm/4iLXyRL6EHd1n9LPf1yNMje2vCI))
 - A participant asks what an HSM would do differently if an application supplied the same bytes as a digest or as a short message. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/spasm/Kq7QmJEMAEvmgDhDiQiOOHQrwpU))
 
-**Outcome in the thread.** A participant asks to reopen the issue at IETF 121, and the thread records no decision on CA certificates.
+**Outcome in the digest.** A participant asks to reopen the issue at IETF 121, and the digest records no decision on CA certificates.
 
 **For adopters.**
 
@@ -2216,7 +2217,7 @@ spasm · 2024-09-19 to 2024-10-07 · 36 messages · 9 participants
 - A draft author accepts that a component signature can verify on the transformed input, questions the claimed reverse attack, and asks what a stronger combiner would cost. (4 replies, [message](https://mailarchive.ietf.org/arch/msg/spasm/PtodNoLoBFeCvX3EILI_R8ejGHI))
 - Another draft author explains that a verifier accepting one successful component check would violate the rules attached to the composite identifier. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/spasm/oUiCVDj8LyEzR6GgZLCQHIYci_w))
 
-**Outcome in the thread.** A draft author posts revised security considerations for review and personally favors retaining the construction.
+**Outcome in the digest.** A draft author posts revised security considerations for review and personally favors retaining the construction.
 
 **For adopters.**
 
@@ -2279,7 +2280,7 @@ pqc · 2024-08-22 to 2024-11-07 · 38 messages · 14 participants
 - A draft author says replacing both *post-quantum* and *traditional* with terms abbreviated *PQ* would introduce ambiguity, and offers to clarify the existing vocabulary. (4 replies, [message](https://mailarchive.ietf.org/arch/msg/pqc/rfO-K6yKAB-tykSq2SPhnho93Zg))
 - A participant uses a network gateway to distinguish the ability to communicate with a PQC peer from the protection of internal connections, storage, and updates. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/pqc/asA0DRcz-pmxSWPG_leu7CJfNa8))
 
-**Outcome in the thread.** Participants reviewed a revised draft, and the last message reports that the area director would review outstanding feedback before the document advanced.
+**Outcome in the digest.** Participants reviewed a revised draft, and the last message reports that the area director would review outstanding feedback before the document advanced.
 
 **For adopters.**
 
@@ -2300,7 +2301,7 @@ spasm · 2024-08-21 to 2024-09-04 · 40 messages · 11 participants
 - A participant points out that expansion works in one direction and asks how an operator could export an expanded key from an old device if the transfer format requires the original seed. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/spasm/_SCVY0wgSBD0i214xuMxuastu6I))
 - A participant reports that the ML-KEM implementations they have seen serialize the seed as `d || z` and recommends documenting that order. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/spasm/h45FEv_atYGTQq1k83J67HQDi6k))
 
-**Outcome in the thread.** A chair reports consensus supporting seed-based private-key transfer and leaves internal storage to implementations.
+**Outcome in the digest.** A chair reports consensus supporting seed-based private-key transfer and leaves internal storage to implementations.
 
 **For adopters.**
 
@@ -2384,7 +2385,7 @@ spasm · 2024-07-08 to 2024-09-14 · 26 messages · 13 participants
 - A reviewer explains which assumption about the traditional component changes with RSA-OAEP and calls for a new proof. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/spasm/Kxol5ZgDR777Y58XsLPHwvl6uY8))
 - A reviewer asks the author to specify the OAEP operations, label, and mask generation function so implementers can reproduce the RSA component. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/spasm/e7OlkcpDMtOWbGLPQB1hEPyyjXQ))
 
-**Outcome in the thread.** The author posts RSA-OAEP revisions for review, and the thread ends with a request to remove RSA-2048 and no recorded decision on that request.
+**Outcome in the digest.** The author posts RSA-OAEP revisions for review, and the thread ends with a request to remove RSA-2048 and no recorded decision on that request.
 
 **For adopters.**
 
@@ -2426,7 +2427,7 @@ spasm · 2024-04-16 to 2024-07-25 · 81 messages · 27 participants
 - A participant argues that putting one signature around another lets the outer signature be removed while the inner one still verifies, and favors linking both at the same layer. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/spasm/TVhv0_V5iG4z5lv3zIaouNmKjXI))
 - A chair recalls the charter’s provision for dual signatures and asks whether an Informational RFC would serve those seeking composites. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/spasm/nZpAUoeGXmXut2vqdY86pT-Qt5E))
 
-**Outcome in the thread.** The digest records discussion of publication tracks and verification requirements but shows no chair’s decision closing the adoption call.
+**Outcome in the digest.** The digest records discussion of publication tracks and verification requirements but shows no chair’s decision closing the adoption call.
 
 **For adopters.**
 
@@ -2448,7 +2449,7 @@ saag, ietf · 2024-03-22 to 2024-04-23 · 112 messages · 30 participants
 - A participant identifies a TLS registry entry pointing to an older draft revision and asks which version an implementer should follow. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/saag/bcRLbtOLXr3-3UIYkxkL6Wns_W4))
 - Another participant says SSH key exchange names are subject to expert review and can be registered without an RFC. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/ietf/ctxlrO1IKU9ReKU66oglkSdX5S4))
 
-**Outcome in the thread.** The final message proposes an SSH working group charter and offers editing help, with no publication decision reported.
+**Outcome in the digest.** The final message proposes an SSH working group charter and offers editing help, with no publication decision reported.
 
 **For adopters.**
 
@@ -2470,7 +2471,7 @@ cfrg · 2024-03-12 to 2024-03-19 · 43 messages · 16 participants
 - A participant asks whether recommending hybrids without specifying a common construction could lock incompatible choices into hardware. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/cfrg/T-WsC_yzCpd3kxrSqu-1dMlEEZw))
 - A threat-model author calls firmware signing urgent, considers standalone SPHINCS+ acceptable for it, and urges steady progress on signatures more broadly. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/cfrg/qNF1m7Jajz7qsQt1ufwPYVErKhw))
 
-**Outcome in the thread.** The thread ends without a stated CFRG recommendation on signature timing or construction.
+**Outcome in the digest.** The thread ends without a stated CFRG recommendation on signature timing or construction.
 
 **For adopters.**
 
@@ -2535,7 +2536,7 @@ cfrg · 2024-02-20 to 2024-02-22 · 49 messages · 13 participants
 - A participant explains why a traditional component could protect against an undiscovered weakness in a PQ implementation during migration. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/cfrg/c62ygjLZqdD4cP12dw2ayRjueKE))
 - A participant advocating RSA options says the aim is to reuse existing code with fresh keys, reducing the amount of unfamiliar code introduced at once. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/cfrg/FGyRTfP9-yk4IWrZPbI72jkp1QQ))
 
-**Outcome in the thread.** The thread ends without a stated choice of combinations.
+**Outcome in the digest.** The thread ends without a stated choice of combinations.
 
 **For adopters.**
 
@@ -2556,7 +2557,7 @@ openpgp · 2024-02-17 to 2024-03-08 · 131 messages · 17 participants
 - A participant proposes sending an Ed25519 signature alongside an Ed25519+ML-DSA composite so older recipients can verify the first and newer recipients can verify both components of the second. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/openpgp/-2_2YpBWCQ7LMluzTGl3jyuu7Ms))
 - A participant building devices says manufacturer certificates must authenticate them for decades, even though their operational certificates are refreshed frequently. (4 replies, [message](https://mailarchive.ietf.org/arch/msg/openpgp/Bd6TtHM1XaBgqfLX50JB_zEVv_I))
 
-**Outcome in the thread.** A co-chair reports prior consensus to address signatures alongside KEMs, while the thread records no decision on composite signatures or the proposed algorithm list.
+**Outcome in the digest.** A co-chair reports prior consensus to address signatures alongside KEMs, while the digest records no decision on composite signatures or the proposed algorithm list.
 
 **For adopters.**
 
@@ -2622,7 +2623,7 @@ spasm · 2024-02-07 to 2024-02-20 · 73 messages · 16 participants
 - A participant reports that BSI is preparing a project to establish a quantum-safe X.509 root for the German public administration. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/spasm/LdjVSB4asaSsWteEnUVzCIR-_u4))
 - A participant explains that when the RFC 5752 multiple-signatures attribute is present, the signatures it references must also validate. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/spasm/DYCtCj8yDnmHKUto2fUqinSWPoI))
 
-**Outcome in the thread.** A draft author records issues for editing, and the thread ends without agreement on where composite signatures are necessary.
+**Outcome in the digest.** A draft author records issues for editing, and the thread ends without agreement on where composite signatures are necessary.
 
 **For adopters.**
 
@@ -2644,7 +2645,7 @@ cfrg · 2024-01-31 to 2024-03-08 · 41 messages · 21 participants
 - A chair clarifies that the research can cover combining ECDH with a PQ KEM, including cases where the surrounding protocol contributes to security. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/cfrg/sMg9cAOp9rtuVJ-hqUWyvaBNv8w))
 - The chairs close the extended call, invite further design-team volunteers and reserve discussion time at IETF 119. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/cfrg/ZYd_q7QP17EtHtvSj60eSeJvkX0))
 
-**Outcome in the thread.** The chairs report sufficient support to adopt the research topic.
+**Outcome in the digest.** The chairs report sufficient support to adopt the research topic.
 
 **For adopters.**
 
@@ -2732,7 +2733,7 @@ cfrg, tls · 2024-01-10 to 2024-01-18 · 40 messages · 20 participants
 - A reviewer explained that X-Wing still relies on ML-KEM ciphertext collision resistance even when X25519 remains secure. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/cfrg/1QubI9TWZxjWv0xUdg0F6f-Vkl4))
 - An implementer reported passing the draft’s test vectors and credited its deterministic test functions with making that check easier. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/cfrg/AS5zuvEq_lfeHCfLVQF9OSgeyEc))
 
-**Outcome in the thread.** The thread ends without a decision to standardize X-Wing or recommend it as a default.
+**Outcome in the digest.** The thread ends without a decision to standardize X-Wing or recommend it as a default.
 
 **For adopters.**
 
@@ -2755,7 +2756,7 @@ spasm · 2023-11-28 to 2023-12-10 · 20 messages · 10 participants
 - A participant explained why changing a ciphertext would still generally change the ML-KEM shared secret, and distinguished that claim from a stronger property involving two public keys. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/spasm/nae1zLHBvQ9Ke3srZtE3zzRARL4))
 - A reviewer asked whether the recipient could access its public key where key derivation runs and whether its encoding would match the sender’s. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/spasm/cGCqEhe-i-blsQHSwQuRKpZLk7k))
 
-**Outcome in the thread.** The final sender favored including the ciphertext and leaned toward doing so in cms-kemri, with no working-group decision stated.
+**Outcome in the digest.** The final sender favored including the ciphertext and leaned toward doing so in cms-kemri, with no working-group decision stated.
 
 **For adopters.**
 
@@ -2777,7 +2778,7 @@ spasm · 2023-11-21 to 2024-01-19 · 46 messages · 15 participants
 - The same participant corrected the example, explaining that eIDAS signing used a CMS message digest to keep the document private. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/spasm/k1qPFXSz_dwf31ZsuEAEIGYRadk))
 - A participant explained why a verifier must be able to distinguish a signature on a prehashed message from a direct signature on the digest bytes. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/spasm/iMiHU8IBBkCvAnI8QN157XAckFU))
 
-**Outcome in the thread.** A participant reported that NIST had sought vendor feedback on separate signing modes, and the thread records no decision on OIDs.
+**Outcome in the digest.** A participant reported that NIST had sought vendor feedback on separate signing modes, and the digest records no decision on OIDs.
 
 **For adopters.**
 
@@ -2798,7 +2799,7 @@ spasm · 2023-11-14 to 2023-11-30 · 40 messages · 13 participants
 - A reviewer urged the group to specify which security properties it needed, noting the difficulty of enforcing separation while using existing signing algorithms unchanged. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/spasm/biAMOxO4_f-ttZwHP4AS89CbLX0))
 - A participant proposed asking NIST for a flag distinguishing direct and prehashed signing and a context string that applications could set. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/spasm/Kdq66Q2kWKtYN2pindYNNpAodf0))
 
-**Outcome in the thread.** An implementer reported submitting a request to NIST for prehashed variants, while the discussion ended without a final choice of composite construction.
+**Outcome in the digest.** An implementer reported submitting a request to NIST for prehashed variants, while the discussion ended without a final choice of composite construction.
 
 **For adopters.**
 
@@ -2820,7 +2821,7 @@ tls · 2023-11-06 to 2023-11-09 · 35 messages · 16 participants
 - A participant proposed starting with one ML-KEM-768 hybrid and treating handshake signatures and the future of AuthKEM as separate decisions. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/tcHgqOhTeWU93Vva3hLfjlNECp8))
 - A participant who preferred generic negotiation recalled earlier working-group consensus for named combinations and questioned reopening it. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/QGQ57RK1lFY_cGRShJrHAlSN9y8))
 
-**Outcome in the thread.** Participants recalled an earlier preference for named hybrids but reached no new decision on registrations or a TLS migration plan.
+**Outcome in the digest.** Participants recalled an earlier preference for named hybrids but reached no new decision on registrations or a TLS migration plan.
 
 **For adopters.**
 
@@ -2863,7 +2864,7 @@ pqc · 2023-08-23 to 2023-10-02 · 37 messages · 18 participants
 - A reader challenged the premise that CISA was renaming PQC, noting that the paper used both terms for different subjects. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/pqc/7OvIJ4BG0IaJxs_xeP0jEXEdMKA))
 - A participant urged the IETF to use *quantum-resistant* in RFCs, citing CNSA 2.0 terminology. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/pqc/_yNndyLRl1zmK1xmmHJiwrOsil4))
 
-**Outcome in the thread.** The closing summary reported no consensus to change terminology and asked the authors of draft-ietf-pquip-pqc-engineers to explain both terms in its introduction.
+**Outcome in the digest.** The closing summary reported no consensus to change terminology and asked the authors of draft-ietf-pquip-pqc-engineers to explain both terms in its introduction.
 
 **For adopters.**
 
@@ -2885,7 +2886,7 @@ acme · 2023-08-06 to 2023-08-29 · 29 messages · 7 participants
 - A reviewer explained that presenting an already signed certificate request need not demonstrate control of the private key, since someone else can obtain and submit the request. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/acme/QMz7wnTzakF5ISCW1uZZZREVTEY))
 - A participant outlined a challenge in which the client supplies a KEM public key and demonstrates possession by returning the plaintext recovered from the server’s ciphertext. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/acme/YRZBx7IBxbCrrHELP1_UJVkSiRM))
 
-**Outcome in the thread.** A draft author reported compiling revisions around general profile selection and treating proof of possession as a separate issue.
+**Outcome in the digest.** A draft author reported compiling revisions around general profile selection and treating proof of possession as a separate issue.
 
 **For adopters.**
 
@@ -2906,7 +2907,7 @@ spasm · 2023-06-27 to 2023-07-24 · 26 messages · 7 participants
 - An implementer reported testing the structures with RSA-KEM and Kyber, verifying the RSA-KEM examples, and finding ambiguity about which algorithm could require `ukm`. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/spasm/0sOfmHbJXehgLkGXhHKz4WX3qkQ))
 - Another implementer reported interoperability between Bouncy Castle and other implementations and independent verification of the examples. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/spasm/XkALxtd7bwmtCuD5GS--cUH1ZyU))
 
-**Outcome in the thread.** The author reported revised wording under which recipients lacking `ukm` support should stop processing gracefully when it is present, and no formal last-call disposition was stated.
+**Outcome in the digest.** The author reported revised wording under which recipients lacking `ukm` support should stop processing gracefully when it is present, and no formal last-call disposition was stated.
 
 **For adopters.**
 
@@ -2927,7 +2928,7 @@ pqc · 2023-06-16 to 2023-09-07 · 41 messages · 15 participants
 - A reviewer explained that encapsulation generally produces a shared key. If an application needs to choose its own data-encryption key, it can use the KEM-derived material to protect that key. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/pqc/4cUWJpFf4TIywYdI4h6YftntDdg))
 - A participant traced a question about migrating from SHA-256 to ANSSI guidance and asked whether its recommendation assumed a PQC migration was already underway. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/pqc/aJK8tcreMj3RsXGXpgCluQT9lZ8))
 
-**Outcome in the thread.** The authors announced revision 01 and later reported incorporating further comments in the repository, while discussion of hash guidance continued.
+**Outcome in the digest.** The authors announced revision 01 and later reported incorporating further comments in the repository, while discussion of hash guidance continued.
 
 **For adopters.**
 
@@ -2950,7 +2951,7 @@ spasm · 2023-05-30 to 2023-07-04 · 103 messages · 27 participants
 - A draft author distinguished the WebPKI case from closed deployments where replacing devices and their trust anchors could take years. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/spasm/4RgTelmuDjxe6i3GSZ5wqB1-NCY))
 - The chairs reported their assessment of the three drafts and opened a separate adoption call for the KEM draft. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/spasm/hR_oGBgpUj4oM-4TD_LkcoMYKRU))
 
-**Outcome in the thread.** The chairs found no consensus to adopt the three drafts, and the thread states no result for the separate KEM call.
+**Outcome in the digest.** The chairs found no consensus to adopt the three drafts, and the thread states no result for the separate KEM call.
 
 **For adopters.**
 
@@ -3035,7 +3036,7 @@ cfrg · 2023-03-26 to 2023-04-14 · 23 messages · 11 participants
 - A participant explains that the sponge proof rules out a generic weakness under its model, while confidence in the particular Keccak permutation also depends on cryptanalysis. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/cfrg/mf8nCNji_yVwF5pQtNM4W4XOzgc))
 - A participant gives an example in which changing one component’s ciphertext leaves its secret unchanged, explaining why combining only the secrets can lose the desired security property. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/cfrg/YtJrKVkbDjiao6emltbGmXSIDhM))
 
-**Outcome in the thread.** The discussion ends with a clarification of the proof assumptions and no stated decision on the draft.
+**Outcome in the digest.** The discussion ends with a clarification of the proof assumptions and no stated decision on the draft.
 
 **For adopters.**
 
@@ -3057,7 +3058,7 @@ pqc · 2023-03-18 to 2023-03-29 · 35 messages · 15 participants
 - A participant identifies two meanings of *classical*: the attacks an algorithm was designed for and the machine that runs it. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/pqc/8RTmYY4NUwoo81sZgEiUpMXJPE8))
 - A participant uses SIKE to illustrate why an algorithm can remain classified as post-quantum after someone finds a way to break it. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/pqc/bW0goDrLQPtYA6Ic5p1dEkufYrY))
 
-**Outcome in the thread.** The thread ends without an agreed replacement term.
+**Outcome in the digest.** The thread ends without an agreed replacement term.
 
 **For adopters.**
 
@@ -3120,7 +3121,7 @@ spasm · 2022-12-12 to 2023-01-06 · 25 messages · 7 participants
 - A participant says Dilithium’s 64-byte intermediate value can be computed outside the HSM without secrets or salts, and says the same approach does not carry over to Falcon or SPHINCS+. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/spasm/CxeYForpcdq2TPG0GtmmMkYWfKM))
 - A participant describes cloud HSM constraints that affect even certificate issuance, where transaction rate and latency matter alongside maximum message size. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/spasm/Vflz5wGfCobnvCmgPCwxztgmJSk))
 
-**Outcome in the thread.** Several participants supported offering both direct and prehashed modes, but the thread records no LAMPS decision.
+**Outcome in the digest.** Several participants supported offering both direct and prehashed modes, but the digest records no LAMPS decision.
 
 **For adopters.**
 
@@ -3206,7 +3207,7 @@ pqc · 2022-10-29 to 2022-11-07 · 53 messages · 22 participants
 - A participant argues that another publication effort would draw people away from migration work and asks for attention to SSH and DNSSEC. (4 replies, [message](https://mailarchive.ietf.org/arch/msg/pqc/DW2nSxCAERDh2r4acPGnQE_yyns))
 - The proposer explains that a DNSSEC design choice could merit discussion if other groups faced it too, with shared lessons potentially becoming an informational RFC. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/pqc/KDxChpr0TSNOl14dbvGF9eh1jZ8))
 
-**Outcome in the thread.** The proposer reported charter edits in response to feedback, but the thread records no decision to establish the group.
+**Outcome in the digest.** The proposer reported charter edits in response to feedback, but the digest records no decision to establish the group.
 
 **For adopters.**
 
@@ -3248,7 +3249,7 @@ pqc, cfrg · 2022-09-18 to 2022-09-28 · 28 messages · 17 participants
 - A participant explains that SPHINCS+ uses random input to resist collisions and public-key input to limit the advantage of attacking many keys at once. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/pqc/bgljO-JEBSA0ViY7_xkmgs2pptQ))
 - Another explains why Falcon salts its input. Different floating-point implementations could otherwise produce distinct signatures for the same input and key, potentially exposing the key. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/pqc/XTJhMTUCL6z5rMr864rG2j5z6_w))
 
-**Outcome in the thread.** The opening poster favors protocol-defined envelopes in a personal summary, and the discussion ends without a common recommendation.
+**Outcome in the digest.** The opening poster favors protocol-defined envelopes in a personal summary, and the discussion ends without a common recommendation.
 
 **For adopters.**
 
@@ -3270,7 +3271,7 @@ tls · 2022-08-05 to 2022-08-10 · 35 messages · 12 participants
 - A participant illustrates the repeated-work distinction with password protocols. In one case, a costly computation tests one password guess for one exchange. In another, it can compromise a whole parameter set. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/avrd2-Y7vHL_aEx_SmbFZn-McuY))
 - Another argues for testing hybrid deployments and assessing each algorithm on its own research and implementation history. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/YYfC7P0m6o98Jflz2jJ2mG65w40))
 
-**Outcome in the thread.** The thread records no agreed timeline or TLS design.
+**Outcome in the digest.** The thread records no agreed timeline or TLS design.
 
 **For adopters.**
 
@@ -3420,7 +3421,7 @@ cfrg · 2021-11-12 to 2021-12-17 · 56 messages · 19 participants
 - A participant compares the changes needed in new clients. A composite requires support for a new signature scheme, while separate certificates require logic to validate the two together. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/cfrg/GER1s8_hpoF5Pdz_Qs_XRDcTM6o))
 - Another describes keeping classical keys in an HSM while adding PQ keys in software. In that scenario, the participant argues, an attacker would need access to the software keys today as well as a future quantum capability. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/cfrg/7a22v8GW7vy6WNPc45w5NtPkQ-A))
 
-**Outcome in the thread.** The thread ends without a CFRG recommendation on hybrid use or certificate design.
+**Outcome in the digest.** The thread ends without a CFRG recommendation on hybrid use or certificate design.
 
 **For adopters.**
 
@@ -3442,7 +3443,7 @@ ipsec · 2021-10-18 to 2021-11-12 · 21 messages · 10 participants
 - Another clarifies that the multiple-exchange draft retains a 64 KB limit and that a separate draft addresses larger payloads. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/ipsec/G0ItTnE6yCtkhPzcBfm-nKtWork))
 - An implementer describes configurable thresholds for issuing cookies and puzzles and reports having done no puzzle interoperability test with the other implementer. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/ipsec/YMDC7pUX-mzFdWTV2UF_nRzL1mQ))
 
-**Outcome in the thread.** Two implementers report puzzle support without interoperability testing between them, and the thread records no decision on the proposed hybrid exchange.
+**Outcome in the digest.** Two implementers report puzzle support without interoperability testing between them, and the digest records no decision on the proposed hybrid exchange.
 
 **For adopters.**
 
@@ -3463,7 +3464,7 @@ saag · 2021-07-28 to 2022-03-29 · 25 messages · 9 participants
 - The charter editor reports changing the proposed name to PQC Agility WG and clarifying that the work concerns changes to IETF protocols, registries and code points. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/saag/idQm9MlI9IdJJ_WgnyBR8iudTk0))
 - The editor later reports that progress depends on identifying initial milestones for protocols needing PQC work and lacking an existing group to do it. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/saag/X6MPk-KXlKWyop_A4isAmD9YVFI))
 
-**Outcome in the thread.** The group remains a proposal, and the thread closes with an unanswered question about who will handle SSH key exchange and authentication.
+**Outcome in the digest.** The group remains a proposal, and the thread closes with an unanswered question about who will handle SSH key exchange and authentication.
 
 **For adopters.**
 
@@ -3549,7 +3550,7 @@ secdispatch · 2019-09-11 to 2019-12-08 · 49 messages · 19 participants
 - A participant reports that customers deploying devices with 20-year lifetimes are already asking for post-quantum protection with minimal code changes. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/secdispatch/GS6wDRk-zKEI2BZ58ZPUmvfeV74))
 - The author reports revising draft-pq-pkix-problem-statement to clarify that the composite format could also serve protocols that represent keys and signatures as octet strings. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/secdispatch/ew1aIPjHCVPWCTnjLse3yNmemqE))
 
-**Outcome in the thread.** The author reports a revision, and the thread ends with terminology still under discussion and no approach selected.
+**Outcome in the digest.** The author reports a revision, and the thread ends with terminology still under discussion and no approach selected.
 
 **For adopters.**
 
@@ -3612,7 +3613,7 @@ ipsec · 2017-08-03 to 2017-09-29 · 34 messages · 9 participants
 - A reviewer asks why the new exchange supplements DH and suggests a fragmentation mechanism that could also carry other large initial payloads. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/ipsec/3vfKEWwWKVCK6PaLr7o_lyFbzGs))
 - A participant sketches an exchange between IKE_SA_INIT and IKE_AUTH that would carry fragmented data before authentication. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/ipsec/5885Tavv9NmN4h4D3kuSl-2y_KU))
 
-**Outcome in the thread.** The thread ends with payload sizes and fragmentation still under discussion and no design selected.
+**Outcome in the digest.** The thread ends with payload sizes and fragmentation still under discussion and no design selected.
 
 **For adopters.**
 
@@ -3675,7 +3676,7 @@ ipsec · 2016-08-11 to 2016-11-15 · 20 messages · 9 participants
 - A draft author summarizes differing requirements for traffic protection, identity privacy and key management, and reports updating the draft. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/ipsec/jbiaTs9H0XRosk8fm8L-OM1jwsI))
 - A participant argues that mixing the PPK into SK_d once would let an implementation clear the PPK from memory sooner. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/ipsec/vVxuy2M8b_NP893bpd5O--zEcwA))
 
-**Outcome in the thread.** A revised draft is reported, and discussion continues over where to incorporate the PPK without a final choice.
+**Outcome in the digest.** A revised draft is reported, and discussion continues over where to incorporate the PPK without a final choice.
 
 **For adopters.**
 

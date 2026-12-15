@@ -92,6 +92,9 @@ class ResearchLogTest(unittest.TestCase):
         errs = " ".join(run(text, [dict(full, coverage="full_tree"), part, dict(msg, coverage="digest_sample")]))
         self.assertIn("t1: list_thread needs coverage", errs)
         self.assertIn("m1: list_message needs coverage", errs)
+        errs = " ".join(run(text, [dict(full, coverage=[]), part, dict(msg, coverage={})]))
+        self.assertIn("t1: list_thread needs coverage", errs)
+        self.assertIn("m1: list_message needs coverage", errs)
 
     def test_full_trees_linked_articles_and_later_coverage(self):
         story = rec("s", kind="hn_story", coverage="full_tree")

@@ -4,7 +4,7 @@
 
 ## What is logged here
 
-[sources.json](sources.json) covers the sources behind four research notes, as of December 14, 2026:
+[sources.json](sources.json) covers the sources behind four research notes, as of December 15, 2026:
 
 | Research note | Sources logged |
 |---|---|
