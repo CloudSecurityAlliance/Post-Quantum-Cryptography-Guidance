@@ -218,10 +218,12 @@ class RunJobTests(CaseDir):
 
         out = Path(tempfile.mkdtemp(prefix="run-", dir=self.root))
         (out / "answers").mkdir()
-        with mock.patch.object(clients, "CodexProfile", lambda skill, **k: Prof()):
+        seen = []
+        with mock.patch.object(clients, "CodexProfile", lambda skill, **k: seen.append(k) or Prof()):
             name, ended = run.run_job(("t", "T1", "codex", "entry", 1), out, self.manifest(), harness.Budget(), 2.0,
                                       answer_fn=lambda *a: ("x", {"ok": True}), event_fn=lambda q, m: ("yes", {}))
         self.assertEqual(ended, "error:cleanup")
+        self.assertEqual(seen, [{"settings": clients.CODEX_ANSWER}])
 
     def test_privacy_screen_before_event_check(self):
         seen = []
@@ -265,6 +267,19 @@ class ResumeTests(CaseDir):
         with mock.patch.object(run, "client_settings", lambda: {"fixed": 2}):
             with self.assertRaises(SystemExit):
                 run.main(self.args(out))
+
+    def test_resume_refuses_when_any_pinned_setting_changes(self):
+        fixed = {"claude": "1", "codex": "1"}
+        changes = [("CLAUDE_MODEL", "claude-other"), ("CLAUDE_EFFORT", "high"),
+                   ("CODEX_ANSWER", dict(clients.CODEX_ANSWER, model="gpt-other")),
+                   ("CODEX_ANSWER", dict(clients.CODEX_ANSWER, model_reasoning_effort="low")),
+                   ("CODEX_GRADER", dict(clients.CODEX_GRADER, model="gpt-other")),
+                   ("CODEX_GRADER", dict(clients.CODEX_GRADER, model_reasoning_effort="low"))]
+        with mock.patch.object(clients, "versions", lambda: fixed):
+            base = run.client_settings()
+            for name, value in changes:
+                with mock.patch.object(clients, name, value):
+                    self.assertNotEqual(run.client_settings(), base, name)
 
     def test_money_arguments_validated(self):
         for kw in ({"stop_at": "nan"}, {"spent": "-1"}, {"max_budget_per_call": "0"}, {"stop_at": "inf"}):
@@ -316,6 +331,12 @@ class GradeRunTests(CaseDir):
             with mock.patch.object(clients, "versions", lambda: {"claude": "x", "codex": "z"}):
                 self.assertEqual(grade.grade_run(out, 1), 0)
             self.assertEqual(len(graded), 3)
+            with mock.patch.object(clients, "versions", lambda: {"claude": "x", "codex": "z"}):
+                for key, value in (("model", "gpt-other"), ("model_reasoning_effort", "low")):
+                    with mock.patch.object(clients, "CODEX_GRADER", dict(clients.CODEX_GRADER, **{key: value})):
+                        n = len(graded)
+                        self.assertEqual(grade.grade_run(out, 1), 0)
+                        self.assertEqual(len(graded), n + 1, key)     # a changed grader setting regrades
         names = [p.name for p in (out / "grades").glob("*.json")]
         self.assertTrue(all("claude" not in n and "entry" not in n for n in names))
         self.assertEqual(len(list((out / "grades" / "review").glob("*.txt"))), 1)
@@ -687,7 +708,7 @@ class CodexProfileTests(unittest.TestCase):
         return [p for p in Path(self.tmp.name).iterdir() if p.name.startswith("codex-")]
 
     def test_normal_close_removes_credential(self):
-        p = clients.CodexProfile(agents_md="x", auth_source=self.auth)
+        p = clients.CodexProfile(agents_md="x", auth_source=self.auth, settings=clients.CODEX_ANSWER)
         self.assertEqual(oct((p.home / "auth.json").stat().st_mode & 0o777), "0o600")
         self.assertTrue(p.close())
         self.assertEqual(self.profiles(), [])
@@ -695,13 +716,13 @@ class CodexProfileTests(unittest.TestCase):
     def test_setup_failure_after_credential_copy_cleans_up(self):
         with mock.patch.object(Path, "write_text", side_effect=OSError("disk full")):
             with self.assertRaises(OSError):
-                clients.CodexProfile(auth_source=self.auth)
+                clients.CodexProfile(auth_source=self.auth, settings=clients.CODEX_ANSWER)
         self.assertEqual(self.profiles(), [])
 
     def test_failure_writing_skill_cleans_up(self):
         with mock.patch.object(Path, "write_text", side_effect=OSError("nope")):
             with self.assertRaises(OSError):
-                clients.CodexProfile(agents_md="skill", auth_source=self.auth)
+                clients.CodexProfile(agents_md="skill", auth_source=self.auth, settings=clients.CODEX_ANSWER)
         self.assertEqual(self.profiles(), [])
 
     def test_pinned_settings_lead_the_isolated_config(self):
@@ -728,15 +749,42 @@ class CodexProfileTests(unittest.TestCase):
 
         def fake_run(cmd, **k):
             seen["cmd"] = cmd
-            return mock.Mock(returncode=0, stdout=json.dumps({"result": "hi", "num_turns": 1}), stderr="")
+            return mock.Mock(returncode=0, stdout=json.dumps(dict({"result": "hi", "num_turns": 1}, **seen["reply"])),
+                             stderr="")
 
-        with mock.patch.object(clients.subprocess, "run", fake_run), \
-                mock.patch.object(clients, "_which", lambda n: "/bin/" + n):
-            text, meta = clients.claude_call("q", "skill")
+        def call(**reply):
+            seen["reply"] = reply
+            with mock.patch.object(clients.subprocess, "run", fake_run), \
+                    mock.patch.object(clients, "_which", lambda n: "/bin/" + n):
+                return clients.claude_call("q", "skill")
+
+        text, meta = call(modelUsage={"claude-sonnet-5-5": {}})
         cmd = seen["cmd"]
         self.assertEqual(cmd[cmd.index("--model") + 1], "claude-sonnet-5-5")
         self.assertEqual(cmd[cmd.index("--effort") + 1], "medium")
-        self.assertEqual((text, meta["effort"]), ("hi", "medium"))
+        self.assertEqual((text, meta["ok"], meta["model"], meta["effort"]), ("hi", True, "claude-sonnet-5-5", "medium"))
+        self.assertFalse(call()[1]["ok"])                                             # no model reported
+        self.assertFalse(call(modelUsage={"claude-opus-5-5": {}})[1]["ok"])           # another model answered
+        self.assertFalse(call(modelUsage={"claude-sonnet-5-5": {}, "claude-haiku-5-5": {}})[1]["ok"])
+
+    def test_timeouts_record_the_pinned_settings(self):
+        def boom(cmd, **k):
+            raise clients.subprocess.TimeoutExpired(cmd, 1)
+
+        with mock.patch.object(clients.subprocess, "run", boom), mock.patch.object(clients, "_which", lambda n: "/bin/" + n):
+            meta = clients.claude_call("q")[1]
+            self.assertEqual((meta["ok"], meta["model"], meta["effort"]), (False, "claude-sonnet-5-5", "medium"))
+            with clients.CodexProfile(auth_source=self.auth, settings=clients.CODEX_ANSWER) as p:
+                meta = p.call("q")[1]
+            self.assertEqual((meta["ok"], meta["model"], meta["effort"]), (False, "gpt-6.2-sol", "medium"))
+
+    def test_profile_needs_explicit_model_and_effort(self):
+        with self.assertRaises(TypeError):
+            clients.CodexProfile(auth_source=self.auth)
+        for partial in ({}, {"model": "gpt-6.2-sol"}, {"model_reasoning_effort": "medium"}):
+            with self.assertRaises(ValueError):
+                clients.CodexProfile(auth_source=self.auth, settings=partial)
+        self.assertEqual(self.profiles(), [])
 
     def test_codex_meta_records_model_and_effort(self):
         p = clients.CodexProfile(auth_source=self.auth, settings=clients.CODEX_GRADER)
@@ -777,7 +825,7 @@ class CodexProfileTests(unittest.TestCase):
     def test_exit_raises_when_cleanup_fails(self):
         with mock.patch.object(clients.CodexProfile, "close", lambda self: False):
             with self.assertRaises(RuntimeError):
-                with clients.CodexProfile(auth_source=self.auth):
+                with clients.CodexProfile(auth_source=self.auth, settings=clients.CODEX_ANSWER):
                     pass
         for p in self.profiles():
             shutil.rmtree(p)

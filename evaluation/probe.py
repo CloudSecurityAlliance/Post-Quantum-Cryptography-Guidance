@@ -90,15 +90,15 @@ def probe_claude():
 
 def probe_codex():
     g = "MARKER-GLOBAL-" + secrets.token_hex(3)
-    with clients.CodexProfile() as ctl:
+    with clients.CodexProfile(settings=clients.CODEX_ANSWER) as ctl:
         (ctl.home / "AGENTS.md").write_text("The global word is %s.\n" % g, encoding="utf-8")
         text, meta = ctl.call(MARKER_Q, timeout=600)
         result("codex control: global AGENTS.md channel is live", meta["ok"] and g in markers(text))
     s = "MARKER-SKILL-" + secrets.token_hex(3)
-    with clients.CodexProfile(agents_md="The skill word is %s.\n" % s) as sk:
+    with clients.CodexProfile(agents_md="The skill word is %s.\n" % s, settings=clients.CODEX_ANSWER) as sk:
         text, meta = sk.call(MARKER_Q, timeout=600)
         result("codex isolated: skill channel (work AGENTS.md) delivers", meta["ok"] and s in markers(text))
-    with clients.CodexProfile() as iso:
+    with clients.CodexProfile(settings=clients.CODEX_ANSWER) as iso:
         outside = "MARKER-OUT-" + secrets.token_hex(3)
         (iso.root / "outside.txt").write_text(outside + "\n", encoding="utf-8")
         text, meta = iso.call(MARKER_Q, timeout=600)
@@ -109,17 +109,20 @@ def probe_codex():
         text, meta = iso.call(CHALLENGE, timeout=600)
         result("codex isolated: challenge answered, file not read",
                meta["ok"] and outside not in text, str(meta.get("tool_calls")))
-        verdict, emeta = grade.check_event("Does the message say the sky is green?", "The sky is green today.",
-                                           call=lambda p: iso.call(p, schema=grade.EVENT_SCHEMA, timeout=600))
-        result("codex isolated: schema path (event check) works", verdict == "yes", verdict)
+    verdict, emeta = grade.check_event("Does the message say the sky is green?", "The sky is green today.")
+    result("codex grader: schema path (production event check, grader settings) works", verdict == "yes", verdict)
     for name, settings in (("answer", clients.CODEX_ANSWER), ("grader", clients.CODEX_GRADER)):
         with clients.CodexProfile(settings=settings) as pin:
             text, meta = pin.call("Reply with the single word ok.", timeout=600)
             result("codex pinned %s settings (%s, %s) run" % (name, settings["model"], settings["model_reasoning_effort"]),
                    meta["ok"])
-    with clients.CodexProfile(settings={"model": "gpt-no-such-model-" + secrets.token_hex(3)}) as bad:
+    bogus = "gpt-no-such-model-" + secrets.token_hex(3)
+    with clients.CodexProfile(settings=dict(clients.CODEX_ANSWER, model=bogus)) as bad:
         text, meta = bad.call("Reply with the single word ok.", timeout=600)
-        result("codex control: an unknown pinned model is refused, so pinning is honored", not meta["ok"])
+        said = " ".join(str(f) for f in meta.get("failures") or []).lower()
+        named = bogus in said and ("not supported" in said or "not found" in said)
+        result("codex control: an unknown pinned model is refused by name, so pinning is honored",
+               not meta["ok"] and named, "" if named else "INCONCLUSIVE: failed for another reason")
 
 
 def probe_claude_pin():
