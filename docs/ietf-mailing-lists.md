@@ -23,7 +23,7 @@ This note shows **what participants said**, not what is true or what was decided
     - the last three messages;
     - the earliest of the rest at 60 words each, until the budget ran out.
 
-    The rest were left out, so a summary of a long thread can miss a point made in an omitted message. For these 79 threads the outcome line is headed "Outcome in the digest": it covers the messages the digest kept, which always include the last three.
+    The rest were left out, so a summary of a long thread can miss a point made in an omitted message. For these 79 threads the outcome line is headed "Outcome in the digest": it covers the messages the digest kept, which always include the last three, so "no decision is stated" there means none appears in the kept messages.
 
   OpenAI Codex drafted each section from its digest, with these rules: paraphrase, attribute every argument, name no one, report an outcome only if the thread states it, and use at most one quotation of 12 words or fewer per thread.
 - **Checking.** Claude, which directed the research, checked every section with a script:
@@ -72,7 +72,7 @@ Discussion jumped in 2022, when NIST chose its first algorithms, and again in 20
 
 ### What the arguments are about
 
-- **Standalone ML-KEM or hybrid only.** This is the largest dispute by volume. The TLS draft for ML-KEM alone went through an adoption call, three last calls, a liaison from IEEE 802.11 and a formal analysis. Four of the twelve largest threads are about it.
+- **Standalone ML-KEM or hybrid only.** The TLS draft for ML-KEM alone went through an adoption call, three last calls, a liaison from IEEE 802.11 and a formal analysis. Four of the twelve largest threads are about it.
   - Supporters cite shipped implementations, government requirements and other standards bodies that need a document to cite.
   - Opponents argue that publishing an RFC reads as an endorsement, and that dropping the classical component gives up protection if ML-KEM or its implementation fails.
   - Both sides refer to the registry's "Recommended" column, which marks the hybrid as the preferred option; they disagree on whether readers will notice it.
@@ -253,7 +253,7 @@ ipsec · 2026-10-14 to 2026-11-02 · 25 messages · 17 participants
 #### [Exploring strong unforgeability for hybrid signatures](https://mailarchive.ietf.org/arch/msg/cfrg/HaPTmTOFZSBSjw1vbhXCeya0tH8)
 cfrg · 2026-10-14 to 2026-11-21 · 23 messages · 18 participants
 
-**The opening message.** The CFRG chairs ask whether to explore a hybrid that prevents anyone from producing a second valid signature on an already signed message whenever either component retains that property. They request use cases by October 30 to help scope possible research.
+**The opening message.** The CFRG chairs ask whether to explore a hybrid that prevents an attacker without the signing key from producing a second valid signature on an already signed message whenever either component retains that property. They request use cases by October 30 to help scope possible research.
 
 **Main positions.**
 
@@ -631,7 +631,7 @@ tls · 2026-05-19 to 2026-06-01 · 32 messages · 18 participants
 - The complainant asks the security area directors to reverse the declaration and withdraw the draft’s referral, and separately challenges the IESG last call while that dispute is unresolved. (4 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/YuPYdAeSRJkSkfPZsVxGtbLwAb4))
 - An area director declines to process the complaint with its derivative-works notice attached and invites resubmission. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/tls/nKi4gVhhCxDujYF6ZG6cdPAofzM))
 
-**Outcome in the digest.** The IESG accepted the appeal addressed to it for processing and announced that it had posted a response, whose disposition is not stated in the thread.
+**Outcome in the digest.** The IESG accepted the appeal addressed to it for processing and announced that it had posted a response, whose disposition is not stated in the digest.
 
 **For adopters.**
 
@@ -1126,7 +1126,7 @@ tls · 2025-11-05 to 2026-02-28 · 109 messages · 35 participants
 - A reviewer asks the group to acknowledge the disagreement over hybrids in the draft itself, arguing that silence could mislead readers. (5 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/9leGMn86l5pTWJCfDzfCppGPWCU))
 - A participant reports problems testing X25519MLKEM768 with legacy servers and middleboxes on one telecom network and says the available data cannot establish how common those problems are. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/tls/2YvwlSy6-7Ec1tK2gTp53rkZvMg))
 
-**Outcome in the digest.** The tester accepts a HelloRetryRequest and its extra round trip as a solution for that network’s middleboxes, with no last-call determination recorded in the thread.
+**Outcome in the digest.** The tester accepts a HelloRetryRequest and its extra round trip as a solution for that network’s middleboxes, with no last-call determination recorded in the digest.
 
 **For adopters.**
 
@@ -1315,7 +1315,7 @@ jose, cose · 2025-10-02 to 2025-10-23 · 29 messages · 11 participants
 - A participant asks for a concrete use case, distinguishing ordinary access tokens from long-lived identity credentials on devices that cannot be upgraded. (4 replies, [message](https://mailarchive.ietf.org/arch/msg/jose/0aYf2Sfxlw9hzyBFjrnHS0w_fLA))
 - A draft author points to revised LAMPS text explaining the limits of strong unforgeability and proposes documenting the limitation here as well. (0 replies, [message](https://mailarchive.ietf.org/arch/msg/jose/MK0VOinMm4b4jNN1PSdnMJo-mzw))
 
-**Outcome in the digest.** The thread records the request for an adoption call and no decision from the chairs.
+**Outcome in the digest.** The digest records the request for an adoption call and no decision from the chairs.
 
 **For adopters.**
 
@@ -2951,7 +2951,7 @@ spasm · 2023-05-30 to 2023-07-04 · 103 messages · 27 participants
 - A draft author distinguished the WebPKI case from closed deployments where replacing devices and their trust anchors could take years. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/spasm/4RgTelmuDjxe6i3GSZ5wqB1-NCY))
 - The chairs reported their assessment of the three drafts and opened a separate adoption call for the KEM draft. (1 reply, [message](https://mailarchive.ietf.org/arch/msg/spasm/hR_oGBgpUj4oM-4TD_LkcoMYKRU))
 
-**Outcome in the digest.** The chairs found no consensus to adopt the three drafts, and the thread states no result for the separate KEM call.
+**Outcome in the digest.** The chairs found no consensus to adopt the three drafts, and the digest states no result for the separate KEM call.
 
 **For adopters.**
 
@@ -3271,7 +3271,7 @@ tls · 2022-08-05 to 2022-08-10 · 35 messages · 12 participants
 - A participant illustrates the repeated-work distinction with password protocols. In one case, a costly computation tests one password guess for one exchange. In another, it can compromise a whole parameter set. (2 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/avrd2-Y7vHL_aEx_SmbFZn-McuY))
 - Another argues for testing hybrid deployments and assessing each algorithm on its own research and implementation history. (3 replies, [message](https://mailarchive.ietf.org/arch/msg/tls/YYfC7P0m6o98Jflz2jJ2mG65w40))
 
-**Outcome in the digest.** The thread records no agreed timeline or TLS design.
+**Outcome in the digest.** The digest records no agreed timeline or TLS design.
 
 **For adopters.**
 
