@@ -55,6 +55,10 @@ def record_matches(rec, name, manifest):
         rec.get("case_hash") == manifest["case_hashes"].get("%s/%s" % (rec.get("set"), rec.get("case")))
 
 
+class SkillsChanged(RuntimeError):
+    """The skill files no longer match the hash the run's manifest was built with."""
+
+
 def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn=None):
     """Run one job and always write its record. Returns (record name, ended)."""
     set_name, case_id, client, arm, rep = job
@@ -65,7 +69,11 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
     try:
         inp, grd = harness.load_case(set_name, case_id)
         turns = inp["turns"]
+        before = harness.skill_hash()
         skill = harness.skill_text(arm, inp["entry"])      # read once: the text screened is the text sent
+        if skill is not None and not (before == harness.skill_hash() == manifest["skill_hash"]):
+            STOP.set()                                      # a mid-run edit would mix candidates under one hash
+            raise SkillsChanged("skills changed since this run started")
         if harness.privacy_hits(skill or ""):
             raise RuntimeError("skill text failed the privacy screen")
         if client == "codex":

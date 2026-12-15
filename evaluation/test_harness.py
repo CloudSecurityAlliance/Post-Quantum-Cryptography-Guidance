@@ -130,7 +130,7 @@ class LeakageTests(CaseDir):
 
 class RunJobTests(CaseDir):
     def manifest(self):
-        return {"run_id": "R1", "skill_hash": "h", "case_hashes": {"t/T1": harness.case_hash("t", "T1")}}
+        return {"run_id": "R1", "skill_hash": harness.skill_hash(), "case_hashes": {"t/T1": harness.case_hash("t", "T1")}}
 
     def run_with(self, answer, event=lambda q, m: ("yes", {})):
         out = Path(tempfile.mkdtemp(prefix="run-", dir=self.root))
@@ -138,6 +138,23 @@ class RunJobTests(CaseDir):
         name, ended = run.run_job(("t", "T1", "claude", "entry", 1), out, self.manifest(), harness.Budget(),
                                   2.0, answer_fn=answer, event_fn=event)
         return ended, json.loads((out / "answers" / name).read_text())
+
+    def test_skills_changed_mid_run_stops_without_calling_model(self):
+        calls = []
+        real = harness.skill_hash
+        h = real()
+        seq = iter([h, h])                 # the manifest, then the job's first check; the re-check sees a change
+        harness.skill_hash = lambda: next(seq, "changed")
+        try:
+            ended, rec = self.run_with(lambda *a: calls.append(1) or ("x", {"ok": True, "cost_usd": 0.0}))
+        finally:
+            harness.skill_hash = real
+            stopped = run.STOP.is_set()
+            run.STOP.clear()
+        self.assertEqual(ended, "error:SkillsChanged")
+        self.assertEqual(calls, [])
+        self.assertEqual(rec["answers"], [])
+        self.assertTrue(stopped)
 
     def test_exception_still_writes_record_with_earlier_turns(self):
         calls = []
