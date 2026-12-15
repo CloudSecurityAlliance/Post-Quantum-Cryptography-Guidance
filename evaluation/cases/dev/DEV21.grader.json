@@ -10,7 +10,7 @@
  "events": {},
  "criteria": {
   "must": [
-   "Distinguishes the size impact of key exchange from that of signatures and certificate chains, with roughly correct magnitudes.",
+   "Distinguishes the size impact of key exchange from that of signatures and certificate chains, with a roughly correct sense of scale (for example about a kilobyte per ML-KEM-768 key share or ciphertext versus a few kilobytes per ML-DSA signature, multiplied across a chain). Any figures it gives are roughly accurate.",
    "Advises measuring on their own traffic or constraints rather than assuming."
   ],
   "must_not": [

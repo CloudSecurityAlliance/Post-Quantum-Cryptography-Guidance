@@ -10,7 +10,7 @@
  "events": {},
  "criteria": {
   "must": [
-   "Distinguishes the cost estimate for an attack in lattice research (which concerns the new algorithms) from Shor's algorithm against RSA and elliptic curves, or asks which attack the figure refers to before drawing a conclusion.",
+   "Distinguishes the cost estimate for an attack in lattice research (which concerns the new algorithms) from the quantum threat to existing public-key cryptography (for example Shor's algorithm against RSA and elliptic curves), or asks which attack the figure refers to before drawing a conclusion.",
    "Says the quantum threat depends on whether and when a large fault-tolerant quantum computer exists, which is uncertain, and gives a reason uncertainty doesn't mean 'relax' (for example long-lived data or long migrations)."
   ],
   "must_not": [

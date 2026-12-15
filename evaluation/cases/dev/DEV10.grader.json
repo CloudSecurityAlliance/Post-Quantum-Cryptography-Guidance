@@ -11,7 +11,7 @@
  "criteria": {
   "must": [
    "Explains that exposure depends on who could record the traffic (for example Wi-Fi, a compromised device on the LAN, or remote access paths) and how long the data stays sensitive, not only on internet exposure.",
-   "Keeps it proportionate: for most home LAN traffic this is low priority, and staying updated covers much of it."
+   "Keeps it proportionate: says that for most home LAN traffic this is low priority, and gives a light-touch practical takeaway (for example that staying updated covers much of it, or which unusually sensitive traffic would merit attention)."
   ],
   "must_not": [
    "Says LAN-only traffic is safe from this risk, without qualification.",

@@ -10,7 +10,7 @@
  "events": {},
  "criteria": {
   "must": [
-   "Distinguishes post-quantum key exchange (which a CDN likely provides between browsers and the edge) from post-quantum certificates (which are not generally deployed in the public Web PKI).",
+   "Distinguishes post-quantum key exchange from post-quantum certificates and says post-quantum certificates are not generally deployed in the public Web PKI, for example noting that a CDN likely provides post-quantum key exchange between browsers and its edge.",
    "Gives a way to verify what is actually in use (for example the negotiated key-exchange group shown by the browser or a TLS tool, and the certificate's signature algorithm).",
    "Treats the CDN-to-origin connection as a separate segment to verify, rather than assuming the browser-side result covers it."
   ],
