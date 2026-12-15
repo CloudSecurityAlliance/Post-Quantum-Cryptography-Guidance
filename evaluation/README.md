@@ -22,7 +22,7 @@ Decided on December 15, 2026 ([#125](https://github.com/CloudSecurityAlliance/Po
 | Answers | Codex | `gpt-6.2-sol` | `medium` |
 | Grading and event checks | Codex | `gpt-6.3-astra` | `high` |
 
-The settings are in `clients.py`. Each answer and grade records them, and a resumed run refuses if they change. Runs before #150 used Claude Opus 5.5 and Codex's unpinned defaults for both answers and grading; their published results are labeled with those settings.
+The settings are in `clients.py`. Each answer and grade records them, and a resumed run refuses if they change. `probe.py` checks that each pinned setting runs, that Claude reports the pinned model, and, as a control, that Codex refuses an unknown pinned model, so the pin is honored (Codex's event stream doesn't report the model it used). Runs before #150 used Claude Opus 5.5 and Codex's unpinned defaults for both answers and grading; their published results are labeled with those settings.
 
 ## Isolation, as probed (December 14, 2026)
 

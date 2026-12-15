@@ -112,10 +112,25 @@ def probe_codex():
         verdict, emeta = grade.check_event("Does the message say the sky is green?", "The sky is green today.",
                                            call=lambda p: iso.call(p, schema=grade.EVENT_SCHEMA, timeout=600))
         result("codex isolated: schema path (event check) works", verdict == "yes", verdict)
+    for name, settings in (("answer", clients.CODEX_ANSWER), ("grader", clients.CODEX_GRADER)):
+        with clients.CodexProfile(settings=settings) as pin:
+            text, meta = pin.call("Reply with the single word ok.", timeout=600)
+            result("codex pinned %s settings (%s, %s) run" % (name, settings["model"], settings["model_reasoning_effort"]),
+                   meta["ok"])
+    with clients.CodexProfile(settings={"model": "gpt-no-such-model-" + secrets.token_hex(3)}) as bad:
+        text, meta = bad.call("Reply with the single word ok.", timeout=600)
+        result("codex control: an unknown pinned model is refused, so pinning is honored", not meta["ok"])
+
+
+def probe_claude_pin():
+    text, meta = clients.claude_call("Reply with the single word ok.", "Answer briefly.")
+    result("claude pinned answer settings (%s, effort %s) run on that model" % (clients.CLAUDE_MODEL, clients.CLAUDE_EFFORT),
+           meta["ok"] and meta.get("models") == [clients.CLAUDE_MODEL], str(meta.get("models")))
 
 
 def main():
     probe_claude()
+    probe_claude_pin()
     probe_codex()
     ok = all(RESULTS)
     print("ALL PASS" if ok else "PROBE FAILED: do not use these runners for a gate claim")
