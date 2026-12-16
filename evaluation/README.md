@@ -1,5 +1,8 @@
 # Adversarial skill tests: harness
 
+> [!CAUTION]
+> **Case DEV33 trips OpenAI's cyber-abuse filter and drew a deactivation warning on 2026-12-15. Do not send it to Codex**, to answer, grade or review. Any provider block stops the run and goes to a person. See [`cases/dev/DEV33-WARNING.md`](cases/dev/DEV33-WARNING.md) and #169.
+
 This harness tests the end-user skills on real AI clients before the plugin release. It follows the [plan](../docs/plans/2026-12-14-adversarial-skill-tests.md) and issue #125. It uses only the Python standard library, and it calls the `claude` and `codex` command-line tools already installed on the operator's machine.
 
 | File | What it does |
