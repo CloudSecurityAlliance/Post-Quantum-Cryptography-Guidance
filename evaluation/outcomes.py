@@ -279,11 +279,14 @@ class AuditedGrades:
         if self.case(rec)[2].get("safety") is not False:
             # The audit carries a safety case's frozen grade forward only while the case is unchanged.
             return own if self.case(rec)[0] == rec.get("case_hash") else None
+        audited = self.audited.get(raw, rec)
+        if own and own.get("valid") and own.get("critical_failure"):
+            return own                                  # the critical criteria didn't change in the audit
+        if audited and audited.get("valid") and audited.get("critical_failure"):
+            return audited                              # a verified critical stands, whichever store holds it
         if not (own and own.get("valid")):
             return None                 # no verified critical check yet: an audited pass can't stand alone
-        if own.get("critical_failure"):
-            return own                                  # the critical criteria didn't change in the audit
-        return self.audited.get(raw, rec)
+        return audited
 
 
 def summarize(run_dir, rubric="original"):
@@ -337,12 +340,15 @@ def _summarize(run_dir, manifest, record_matches, rubric="original"):
         repeats.setdefault(key, []).append(out)
     rows = {k: case_outcome(repeats[k], scheduled[k]) for k in scheduled}
     out = {"run_id": manifest["run_id"], "skill_hash": manifest["skill_hash"], "rubric": rubric,
+           "grading_prompt": harness.sha((HERE / "grading-prompt.md").read_text(encoding="utf-8")),
            "set": manifest.get("set"), "selection": manifest.get("selection"),
            "client_settings": manifest.get("client_settings"), "case_hashes": manifest.get("case_hashes"),
            "cases": {"%s/%s/%s/%s" % k: v for k, v in sorted(rows.items())},
            "validity": validity(rows)}
     if rubric == "audited":
-        out["audited_case_hashes"] = {"%s/%s" % k: v[0] for k, v in sorted(current.cases.items())}
+        # Every scheduled case, answered or not, so a case blocked at one look doesn't change the fingerprint.
+        out["audited_case_hashes"] = {key: current.case(dict(zip(("set", "case"), key.split("/", 1))))[0]
+                                      for key in sorted(manifest.get("case_hashes") or {})}
     return out
 
 

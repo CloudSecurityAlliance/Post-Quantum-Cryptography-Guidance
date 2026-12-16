@@ -40,10 +40,10 @@ def git(*args):
 
 
 # Where release pins live (plan Part D.1, "both layouts"): an old pin left here after the change is outstanding.
-PIN_PATHS = ("SKILLS.md", "skills", "demo-plugin", "prompt-scripts", "references", "llms.txt")
+PIN_PATHS = ("SKILLS.md", "skills", "demo-plugin", "plugin", "prompt-scripts", "references", "llms.txt")
 # What the entry arm's answers depend on besides the skill text (plan Part C, late fixes).
 ENTRY_EXTRA = ("evaluation/harness.py", "evaluation/clients.py", "evaluation/codex-isolated.toml",
-               "evaluation/cases", "evaluation/grading-prompt.md")
+               "evaluation/run.py", "evaluation/grade.py", "evaluation/cases", "evaluation/grading-prompt.md")
 
 
 def changed(old, new):
@@ -101,12 +101,22 @@ def first_difference(a, b):
 
 
 def required_pin_patterns(old):
-    """Required pins (the forms skills/check_skills.py enforces): a raw-content link to this repository
-    pinned to the old release, and a JSON "version" field set to it. Prose that names an earlier release
-    ("Release 0.1.0 was the first public release") is history, not a pin."""
-    v = re.escape(old.lstrip("v"))
-    repo = re.escape("raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/")
-    return [repo + r"v?" + v + r"/", r'"version"\s*:\s*"v?' + v + r'"']
+    """Required pins and current-release declarations (Part D.1: "links and release lines", the checker's
+    constants and tests), in the forms skills/check_skills.py enforces:
+    - a raw-content, blob or tree link to this repository at the old tag;
+    - a JSON "version" field set to the old version;
+    - a line that starts with "Release <old>" (a skill's release line, the skills README, llms.txt);
+    - the checker's RELEASE_LINE and PIN_REF constants.
+    Prose that names an earlier release mid-line ("Release 0.1.0 was the first public release") is
+    history, not a pin. Links the checker's tests build from PIN ({PIN}/v0.2.0/...) aren't matched: some
+    are deliberate legacy fixtures, and the tests assert against PIN_REF, so a stale one fails them."""
+    v = re.escape(old.lstrip("v")) + r"(?![\w]|\.\d)"
+    repo = re.escape("CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/")
+    return [r"raw\.githubusercontent\.com/" + repo + r"v?" + v + "/",
+            r"github\.com/" + repo + r"(?:blob|tree)/v?" + v + "/",
+            r'"version"\s*:\s*"v?' + v + '"',
+            r"^[\s*_#>-]*Release v?" + v,
+            r'\b(?:RELEASE_LINE|PIN_REF)\s*=\s*"[^"]*?(?<![\w.])v?' + v]
 
 
 def outstanding(ref, old):

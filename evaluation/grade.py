@@ -249,7 +249,7 @@ def frozen_grade_stands(run_dir, name, raw, rec):
 
 GRADER_CHANGED = threading.Event()
 HOLD_STOP = threading.Event()            # the privacy-hold ledger failed: no more grader calls this pass
-HOLD_FAILED = "HOLD-LEDGER-FAILED"       # left in the grade folder; refuses grading until reconciled
+HOLD_FAILED = harness.HOLD_FAILED       # beside the run's shared ledger; refuses every sender until reconciled
 
 
 def grader_settings(codex_version=None, config_text=None):
@@ -384,7 +384,7 @@ def _grade_run(run_dir, workers, rubric_audit=None):
         print("no manifest.json in %s: grade only runs made by run.py" % run_dir)
         return 2
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    harness.require_private_capture(manifest.get("set"), run_dir)
+    harness.require_private_capture([manifest.get("set")] + [j[0] for j in manifest.get("jobs") or []], run_dir)
     if not manifest.get("jobs") or not {"run_id", "client_settings"} <= set(manifest):
         print("manifest is empty or from an older harness")
         return 2
@@ -534,7 +534,7 @@ def _grade_run(run_dir, workers, rubric_audit=None):
     plan_all = plan + attempts
     # Evidence of a verdict that may be lost stops grading: a second judgment could replace a critical one.
     problems = []
-    if (out_dir / HOLD_FAILED).exists():
+    if (run_dir / HOLD_FAILED).exists():
         problems.append("%s: a privacy hold may not have been recorded; reconcile privacy-holds.json, then "
                         "remove the marker" % HOLD_FAILED)
     pending_dir = out_dir / "pending"
@@ -588,10 +588,7 @@ def _grade_run(run_dir, workers, rubric_audit=None):
         """The hold ledger couldn't be written: stop every worker, and leave a marker that refuses the next
         grading pass until a person reconciles the holds."""
         HOLD_STOP.set()
-        try:
-            harness.atomic_write(out_dir / HOLD_FAILED, "privacy-hold ledger write failed; reconcile before grading\n")
-        except OSError as exc:
-            print("WARNING: could not write %s: %s" % (HOLD_FAILED, exc), file=sys.stderr)
+        harness.mark_hold_failure(run_dir)
 
     def work(item):
         p, raw, rec, chash, grader = item
@@ -643,8 +640,12 @@ def _grade_run(run_dir, workers, rubric_audit=None):
             GRADER_CHANGED.set()            # judged by another grader version or config: not kept; the batch stops
             return oid, "discarded: grader changed"
         commit(oid, item, res)          # the verdict first: a failed transcript write can't cost it
-        for f in (out_dir / "pending").glob("%s.*.json" % oid) if (out_dir / "pending").is_dir() else []:
-            f.unlink(missing_ok=True)   # committed; the kept responses are no longer needed
+        if (out_dir / "pending").is_dir():
+            # Committed: markers first, then the kept responses, so no crash leaves a marker without its response.
+            for f in sorted((out_dir / "pending").glob("%s.*.inflight" % oid)):
+                f.unlink(missing_ok=True)
+            for f in sorted((out_dir / "pending").glob("%s.*.json" % oid)):
+                f.unlink(missing_ok=True)
         if res.get("cleanup_error"):
             cleanup_failed.append(oid)  # the verdict stands; a copied login may be left behind
         if res.get("overall") in ("pass", "partial", "fail"):
@@ -711,6 +712,9 @@ def _grade_run(run_dir, workers, rubric_audit=None):
         return 2
     print("answers without a current pass/partial/fail grade, or records still unresolved: %d; manifest jobs with "
           "no matching record: %d; files not belonging to this manifest (not graded): %d" % (problems, missing, strays))
+    if HOLD_STOP.is_set():
+        print("grading stopped: a privacy hold couldn't be recorded; see %s" % HOLD_FAILED)
+        return 2
     return 0 if problems == 0 and missing == 0 and strays == 0 and moved == 0 and no_transcript == 0 and \
         not cleanup_failed else 2
 

@@ -26,6 +26,15 @@ class Guard(unittest.TestCase):
             harness.require_private_capture("dev")          # public sets are untouched
             harness.require_private_capture("dev", harness.ROOT / "evaluation" / "x")
 
+    def test_only_plain_set_names_are_accepted(self):
+        with mock.patch.dict("os.environ", {}, clear=False) as env:
+            env.pop(harness.CAPTURE_ENV, None)
+            for name in ("./validation", "validation/", "Validation", "../cases/validation", "holdout-b/."):
+                with self.assertRaises(SystemExit, msg=name):
+                    harness.require_private_capture(name)
+            with self.assertRaises(SystemExit):                 # a manifest's jobs are checked, not just its label
+                harness.require_private_capture(["dev", "validation"])
+
     def test_under_the_wrapper_private_output_must_leave_the_checkout(self):
         with mock.patch.dict("os.environ", {harness.CAPTURE_ENV: "1"}):
             harness.require_private_capture("validation", tempfile.gettempdir())

@@ -15,6 +15,8 @@ with `python3 -I evaluation/custodian.py check` or `... split`.
 """
 
 import argparse
+import fcntl
+import hashlib
 import json
 import os
 import re
@@ -286,11 +288,13 @@ FAMILIES = (
     ("quantum-computing-and-timelines",
      r"\b(quantum computers?|quantum (computing|supremacy|advantage)|shor'?s?|grover'?s?|qubits?|factor\w*)\b"),
     ("attacks-on-schemes", r"\b(attacks?|broken|hacked|taken out|cryptanalysis|leakage|side[- ]channels?)\b"),
+    # SSH before the scheme rules: SSH threads share deployment questions (host and user keys, say)
+    # whichever scheme their title names, so they keep one family (combined review, round 2).
+    ("ssh", r"\b(ssh|openssh|sntrup\w*)\b"),
     ("stateful-hash-signatures", r"\b(lms|hss|xmss|stateful|sp 800-208)\b"),
     ("hash-based-signatures", r"\b(slh-dsa|sphincs\+?|hash-based)\b"),
     ("signature-schemes", r"\b(ml-dsa|dilithium|falcon|fn-dsa|hawk|mayo|uov|signatures?|signing|signers?)\b"),
     ("certificates-and-pki", r"\b(x\.?509|certificates?|pki|lamps|acme)\b"),
-    ("ssh", r"\b(ssh|openssh|sntrup\w*)\b"),
     ("tls-and-key-exchange", r"\b(tls|dtls|quic|https|key (exchange|agreement)|x25519mlkem768|hybrids?)\b"),
     ("kem-schemes", r"\b(ml-kem|kyber|kems?|key encapsulation|hqc|frodo\w*|mceliece|ntru\w*|bike|sike|isogen\w*)\b"),
     ("vpn-network-and-messaging",
@@ -458,25 +462,44 @@ def cmd_split(_args):
         print("refusing: %s already holds a different excluded list" % PUBLIC_EXCLUDED.name, file=sys.stderr)
         return 2
     excluded_out = {t: sorted(w) for t, w in sorted(excluded.items())}
-    saved = out / "split.json"
-    if saved.exists():
-        manifest = json.loads(saved.read_text(encoding="utf-8"))
-        if manifest.get("families") != fams or manifest.get("excluded") != excluded_out:
-            print("refusing: the saved split was made from different sources; a split is made once", file=sys.stderr)
+    out.mkdir(parents=True, exist_ok=True)
+    os.chmod(out, 0o700)
+    lock = open(out / ".lock", "w")         # one split: a second invocation waits, then finds the saved one
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        saved = out / "split.json"
+        if saved.exists():
+            manifest = json.loads(saved.read_text(encoding="utf-8"))
+            if manifest.get("families") != fams or manifest.get("excluded") != excluded_out:
+                print("refusing: the saved split was made from different sources; a split is made once",
+                      file=sys.stderr)
+                return 2
+            assignment, report = manifest["assignment"], manifest["quotas"]
+        else:
+            import random
+            seed = secrets.token_hex(16)
+            assignment = assign(fams, random.Random(seed))
+            report = {side: quotas(side, sum(1 for s in assignment.values() if s == side)) for side in TARGETS}
+            manifest = {"seed": seed, "assignment": assignment, "families": fams, "excluded": excluded_out,
+                        "quotas": report, "log_as_of": json.loads(LOG.read_text(encoding="utf-8"))["as_of"]}
+        texts = {side: packet(side, assignment, fams, threads, summaries) for side in TARGETS}
+        digests = {side: hashlib.sha256(t.encode("utf-8")).hexdigest() for side, t in texts.items()}
+        if "packets" not in manifest:       # the packets' bytes are frozen with the split, before either is written
+            manifest["packets"] = digests
+            harness.atomic_write(saved, json.dumps(manifest, indent=1, sort_keys=True) + "\n")
+        if manifest["packets"] != digests:
+            print("refusing: the summaries changed since the split; its packets are already fixed", file=sys.stderr)
             return 2
-        assignment, report = manifest["assignment"], manifest["quotas"]
-    else:
-        import random
-        seed = secrets.token_hex(16)
-        assignment = assign(fams, random.Random(seed))
-        report = {side: quotas(side, sum(1 for s in assignment.values() if s == side)) for side in TARGETS}
-        out.mkdir(parents=True, exist_ok=True)
-        os.chmod(out, 0o700)
-        manifest = {"seed": seed, "assignment": assignment, "families": fams, "excluded": excluded_out,
-                    "quotas": report, "log_as_of": json.loads(LOG.read_text(encoding="utf-8"))["as_of"]}
-        harness.atomic_write(saved, json.dumps(manifest, indent=1, sort_keys=True) + "\n")
-    for side in TARGETS:
-        harness.atomic_write(out / ("packet-%s.md" % side), packet(side, assignment, fams, threads, summaries))
+        for side, text in texts.items():
+            path = out / ("packet-%s.md" % side)
+            if path.exists():
+                if hashlib.sha256(path.read_bytes()).hexdigest() != digests[side]:
+                    print("refusing: packet-%s.md differs from the one the split recorded" % side, file=sys.stderr)
+                    return 2
+            else:
+                harness.atomic_write(path, text)
+    finally:
+        lock.close()
     PUBLIC_EXCLUDED.write_text(frozen, encoding="utf-8")
     print(counts_line(threads, fams))
     for side, q in report.items():

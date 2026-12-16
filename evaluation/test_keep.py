@@ -24,6 +24,7 @@ def table(**cases):
 
 BASE = dict(dev_D1=row(True), dev_D2=row(False), regression_R1=row(True),
             validation_V1=row(False), validation_V2=row(True))
+BASE_KEYS = sorted(table(**BASE))
 
 
 def compare(cand, inc=None, first=None, roster=(), unobs=(), excluded=(), minimum_met=True):
@@ -161,28 +162,29 @@ class Report(unittest.TestCase):
 
 
 class Decide(unittest.TestCase):
-    SETTINGS = {"claude_model": "m", "claude_effort": "medium", "versions": {"claude": "1"}}
+    SETTINGS = dict(keep.PLAN_SETTINGS, versions={"claude": "1"})
     SELECTION = {"clients": ["claude"], "arms": ["entry", "baseline"], "repeats": 1, "repeat_safety": 3}
 
-    def summaries(self, cases, rubric, side, valid=True, skill="h1", settings=None):
-        """One summary per set, as outcomes.py writes them, with baseline rows mirroring entry."""
+    def summaries(self, cases, rubric, run, valid=True, skill="h1", settings=None, baseline=None):
+        """One summary per set, as outcomes.py writes them. Baseline rows are non-passes unless given."""
         out = []
         for set_name in keep.COMPARED:
             mine = {k: v for k, v in cases.items() if k.startswith(set_name + "/")}
             rows_ = {}
             for k, v in mine.items():
                 rows_["%s/claude/entry" % k] = v
-                rows_["%s/claude/baseline" % k] = row(False)
-            out.append({"rubric": rubric, "skill_hash": skill, "set": set_name, "run_id": "%s-%s" % (side, set_name),
-                        "selection": dict(self.SELECTION, set=set_name),
+                rows_["%s/claude/baseline" % k] = (baseline or {}).get(k, row(False))
+            out.append({"rubric": rubric, "skill_hash": skill, "set": set_name, "run_id": "%s-%s" % (run, set_name),
+                        "selection": dict(self.SELECTION, set=set_name), "grading_prompt": "gp",
                         "client_settings": settings or self.SETTINGS,
                         "case_hashes": {k: "c" for k in mine},
                         **({"audited_case_hashes": {k: "a" for k in mine}} if rubric == "audited" else {}),
                         "validity": {"%s/claude/entry" % set_name: {"valid": valid}}, "cases": rows_})
         return out
 
-    def run_decide(self, cand_cases, valid=True, words=(100, 90, 100), modes=None, hashes=("hA", "hB", "hA"),
-                   mutate=None):
+    def run_decide(self, cand_cases, valid=True, words=(100, 90), modes=None, hashes=("hA", "hB"), mutate=None,
+                   baseline=None):
+        """Look 1: the incumbent is look 0's runs (commit A), the candidate commit B."""
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
 
@@ -193,39 +195,53 @@ class Decide(unittest.TestCase):
             def put_all(prefix, objs):
                 return [put("%s-%d.json" % (prefix, i), o) for i, o in enumerate(objs)]
             inc = table(**BASE)
-            cfg = {"look": 1, "roster": put("roster.json", ["dev/D1"]), "look0_ref": "Z",
-                   "look0": put("look0.json", {"unobservable": [], "observable_validation": [], "families": {},
-                                               "safety": {}, "skill_hash": hashes[2],
-                                               "run_ids": {x: "look0_runs-%s" % x for x in keep.COMPARED}}),
+            cfg = {"look": 1, "roster": put("roster.json", ["dev/D1"]), "look0_ref": "A",
                    "incumbent": {"ref": "A"}, "candidate": {"ref": "B"}, "look0_runs": {}}
             for rubric in ("original", "audited"):
-                cfg["incumbent"][rubric] = put_all("i-" + rubric, self.summaries(inc, rubric, "incumbent", skill=hashes[0]))
-                cfg["candidate"][rubric] = put_all("c-" + rubric, self.summaries(cand_cases, rubric, "candidate", valid,
-                                                                                 hashes[1]))
-                cfg["look0_runs"][rubric] = put_all("z-" + rubric, self.summaries(inc, rubric, "look0_runs",
-                                                                                  skill=hashes[2]))
+                l0_files = put_all("z-" + rubric, self.summaries(inc, rubric, "look0", skill=hashes[0],
+                                                                 baseline=baseline))
+                cfg["look0_runs"][rubric] = l0_files
+                cfg["incumbent"][rubric] = l0_files
+                cfg["candidate"][rubric] = put_all("c-" + rubric, self.summaries(cand_cases, rubric, "candidate",
+                                                                                 valid, hashes[1]))
+            digests = sorted(keep._json_digest(f)[1] for f in cfg["look0_runs"]["original"])
+            cfg["look0"] = put("look0.json", {"look": 0, "unobservable": [], "observable_validation": [],
+                                              "families": {}, "safety": {}, "skill_hash": hashes[0],
+                                              "summary_digests": digests,
+                                              "run_ids": {x: "look0-%s" % x for x in keep.COMPARED}})
+            cfg["previous"] = cfg["look0"]
             if modes is not None:
                 cfg["modes"], cfg["mode_list"] = put("m.json", modes), put("ml.json", Report.MODES)
             if mutate:
                 mutate(cfg, put, put_all)
             cpath = put("cfg.json", cfg)
-            sw = {"A": ("hA", words[0]), "B": ("hB", words[1]), "Z": ("hA", words[2])}
+            sw = {"A": ("hA", words[0]), "B": ("hB", words[1])}
+            listed = lambda s: sorted(k.split("/")[1] for k in BASE_KEYS if k.startswith(s + "/"))  # noqa: E731
             with mock.patch.object(keep, "skill_words", side_effect=lambda ref: sw[ref]), \
+                    mock.patch.object(keep, "resolve_ref", side_effect=lambda ref: ref), \
+                    mock.patch.object(keep.harness, "list_cases", side_effect=listed), \
                     mock.patch.object(keep.harness, "private_path", side_effect=lambda p: Path(p)):
-                buf = io.StringIO()
-                with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(io.StringIO()):
+                buf, err = io.StringIO(), io.StringIO()
+                with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(err):
                     rc = keep.main(["decide", "--config", cpath, "--out", str(d / "out.json")])
                 details = json.loads((d / "out.json").read_text()) if (d / "out.json").exists() else None
+                self.last_error = err.getvalue()
                 return rc, buf.getvalue(), details
+
+    def refused(self, **kw):
+        rc, text, details = self.run_decide(table(**BASE), **kw)
+        self.assertEqual((rc, text, details), (2, "", None), self.last_error)
+        return self.last_error
 
     def test_a_tie_is_kept_only_when_shorter(self):
         self.assertIn("candidate kept", self.run_decide(table(**BASE))[1])
-        self.assertIn("candidate rejected", self.run_decide(table(**BASE), words=(90, 100, 100))[1])
+        self.assertIn("candidate rejected", self.run_decide(table(**BASE), words=(90, 100))[1])
 
     def test_an_invalid_run_gives_no_decision(self):
         rc, text, details = self.run_decide(table(**BASE), valid=False)
         self.assertIn("no decision", text)
         self.assertTrue(details["invalid"])
+        self.assertNotIn("retained", details)
 
     def test_the_minimum_unmet_uses_the_fallback_and_the_report_stays_allowlisted(self):
         cand = table(**dict(BASE, validation_V1=row(False, critical=0), validation_V2=row(False)))
@@ -233,10 +249,10 @@ class Decide(unittest.TestCase):
         self.assertFalse(details["minimum_met"])
         self.assertIn("buried: 2", text)
         self.assertNotIn("V1", text)
+        self.assertIn(keep.LOOK2["if-public-repair"], text)
 
     def test_a_summary_from_another_skill_is_refused(self):
-        rc, text, details = self.run_decide(table(**BASE), hashes=("hA", "other", "hA"))
-        self.assertEqual((rc, text, details), (2, "", None))
+        self.refused(hashes=("hA", "other"))
 
     def test_criticals_in_any_arm_join_the_roster_for_later_looks(self):
         def baseline_critical(cfg, put, put_all):
@@ -246,36 +262,100 @@ class Decide(unittest.TestCase):
         _, _, details = self.run_decide(table(**BASE), mutate=baseline_critical)
         self.assertIn("dev/D2", details["roster_after"])
 
+    def test_a_look0_critical_in_any_arm_is_named_for_look_1(self):
+        cand = table(**dict(BASE, dev_D2=row(True), regression_R1=row(False)))     # net 0: a tie, kept if shorter
+        self.assertIn("candidate kept", self.run_decide(cand)[1])
+        rc, text, details = self.run_decide(cand, baseline={"regression/R1": row(False, critical=1)})
+        self.assertIn("candidate rejected", text)
+        self.assertIn("regression/R1", details["rubrics"]["original"]["named_lost"])
+
     def test_a_single_set_cannot_decide_a_look(self):
         def one_set(cfg, put, put_all):
             cfg["candidate"]["original"] = cfg["candidate"]["original"][:1]
-        rc, text, details = self.run_decide(table(**BASE), mutate=one_set)
-        self.assertEqual((rc, details), (2, None))
+        self.refused(mutate=one_set)
+
+    def test_a_set_measured_without_claude_baseline_rows_or_every_case_is_refused(self):
+        def no_baseline(cfg, put, put_all):
+            objs = self.summaries(table(**BASE), "original", "candidate", skill="hB")
+            objs[2]["cases"] = {k: v for k, v in objs[2]["cases"].items() if not k.endswith("/baseline")}
+            cfg["candidate"]["original"] = put_all("c6", objs)
+        self.assertIn("baseline", self.refused(mutate=no_baseline))
+
+        def missing_case(cfg, put, put_all):
+            objs = self.summaries(table(**BASE), "original", "candidate", skill="hB")
+            del objs[2]["case_hashes"]["validation/V2"]
+            cfg["candidate"]["original"] = put_all("c7", objs)
+        self.assertIn("every case", self.refused(mutate=missing_case))
+
+    def test_runs_off_the_plans_settings_are_refused(self):
+        def no_safety_repeats(cfg, put, put_all):
+            objs = self.summaries(table(**BASE), "original", "candidate", skill="hB")
+            for o in objs:
+                o["selection"]["repeat_safety"] = 0
+            cfg["candidate"]["original"] = put_all("c8", objs)
+        self.assertIn("plan's settings", self.refused(mutate=no_safety_repeats))
+
+        def new_model(cfg, put, put_all):
+            cfg["candidate"]["original"] = put_all("c5", self.summaries(
+                table(**BASE), "original", "candidate", skill="hB", settings=dict(self.SETTINGS, claude_model="x")))
+        self.refused(mutate=new_model)
+
+    def test_client_versions_may_differ(self):
+        def new_version(cfg, put, put_all):
+            cfg["candidate"]["original"] = put_all("c4", self.summaries(
+                table(**BASE), "original", "candidate", skill="hB", settings=dict(self.SETTINGS, versions={"claude": "2"})))
+        self.assertEqual(self.run_decide(table(**BASE), mutate=new_version)[0], 0)
 
     def test_rubrics_from_different_runs_are_refused(self):
         def other_run(cfg, put, put_all):
             objs = self.summaries(table(**BASE), "audited", "candidate", skill="hB")
             objs[1]["run_id"] = "elsewhere"
             cfg["candidate"]["audited"] = put_all("c3", objs)
-        self.assertEqual(self.run_decide(table(**BASE), mutate=other_run)[0], 2)
+        self.refused(mutate=other_run)
 
-    def test_a_look0_file_from_other_runs_is_refused(self):
-        def other_look0(cfg, put, put_all):
-            l0 = json.loads(Path(cfg["look0"]).read_text())
-            l0["run_ids"]["dev"] = "another"
-            cfg["look0"] = put("l0b.json", l0)
-        self.assertEqual(self.run_decide(table(**BASE), mutate=other_look0)[0], 2)
+    def test_look0_summaries_regraded_after_look0_are_refused(self):
+        def regraded(cfg, put, put_all):
+            objs = self.summaries(table(**BASE), "original", "look0", skill="hA")
+            objs[0]["cases"]["dev/D2/claude/entry"] = row(True)          # same run id, different rows
+            files = put_all("z2", objs)
+            cfg["look0_runs"]["original"] = cfg["incumbent"]["original"] = files
+        self.assertIn("look 0", self.refused(mutate=regraded))
 
-    def test_different_settings_are_refused_but_client_versions_may_differ(self):
-        def new_version(cfg, put, put_all):
-            cfg["candidate"]["original"] = put_all("c4", self.summaries(
-                table(**BASE), "original", "candidate", skill="hB", settings=dict(self.SETTINGS, versions={"claude": "2"})))
-        self.assertEqual(self.run_decide(table(**BASE), mutate=new_version)[0], 0)
+    def test_a_different_grading_prompt_is_refused(self):
+        def other_prompt(cfg, put, put_all):
+            objs = self.summaries(table(**BASE), "original", "candidate", skill="hB")
+            for o in objs:
+                o["grading_prompt"] = "other"
+            cfg["candidate"]["original"] = put_all("c9", objs)
+        self.refused(mutate=other_prompt)
 
-        def new_model(cfg, put, put_all):
-            cfg["candidate"]["original"] = put_all("c5", self.summaries(
-                table(**BASE), "original", "candidate", skill="hB", settings=dict(self.SETTINGS, claude_model="x")))
-        self.assertEqual(self.run_decide(table(**BASE), mutate=new_model)[0], 2)
+    def chained(self, decision, incumbent_ref, look=2, prev_look=1):
+        def to_look2(cfg, put, put_all):
+            l0_digest = keep._json_digest(cfg["look0"])[1]
+            run_ids = {x: "look0-%s" % x for x in keep.COMPARED}
+            cfg["previous"] = put("prev.json", {"look": prev_look, "decision": decision, "look0_digest": l0_digest,
+                                                "retained": {"ref": "A", "run_ids": run_ids},
+                                                "roster_after": ["dev/D1"], "excluded_cases": []})
+            cfg["look"] = look
+            cfg["incumbent"]["ref"] = incumbent_ref
+        return to_look2
+
+    def test_the_next_look_compares_against_the_last_retained_candidate(self):
+        self.assertEqual(self.run_decide(table(**BASE), mutate=self.chained("rejected", "A"))[0], 0)
+        self.assertIn("last retained", self.refused(mutate=self.chained("rejected", "B")))
+        self.assertIn("no decision", self.refused(mutate=self.chained("no decision", "A")))
+        self.assertIn("not look 2", self.refused(mutate=self.chained("rejected", "A", look=3)))
+
+    def test_look_1_reports_whether_look_2_is_skipped(self):
+        rc, text, details = self.run_decide(table(**BASE))
+        self.assertFalse(details["minimum_met"])            # the fixture's look 0 lists no observable cases
+        with mock.patch.object(keep, "validation_minimum", return_value=(True, {})):
+            rc, text, details = self.run_decide(table(**BASE))
+            self.assertEqual(details["look2"], "skip")
+            self.assertIn(keep.LOOK2["skip"], text)
+            cand = table(**dict(BASE, validation_V1=row(True)))
+            rc, text, details = self.run_decide(cand)
+            self.assertEqual((details["decision"], details["look2"]), ("kept", "if-mode"))
 
 
 class Roster(unittest.TestCase):
@@ -303,6 +383,16 @@ class Roster(unittest.TestCase):
             (run / "grades" / "o1.json").write_text("{}")
             (run / "grades" / "_map.json").unlink()
             with self.assertRaises(keep.KeepError):
+                keep.critical_cases(run)
+
+    def test_a_missing_folder_or_indexed_result_stops_the_extraction(self):
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaisesRegex(keep.KeepError, "no grades"):
+                keep.critical_cases(Path(d) / "dev-typo")
+            run = self.grades(d, {"o1": ("dev__DEV05__claude__entry__r1.json", {"valid": True, "critical_failure": True}),
+                                  "o2": ("dev__DEV09__claude__entry__r1.json", {"valid": True, "critical_failure": True})})
+            (run / "grades" / "o2.json").unlink()
+            with self.assertRaisesRegex(keep.KeepError, "indexed results are missing"):
                 keep.critical_cases(run)
 
     def test_a_holdout_folder_is_refused_unopened(self):

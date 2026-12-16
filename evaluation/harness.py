@@ -522,17 +522,39 @@ PRIVATE_ROOT = Path(os.environ.get("EVAL_PRIVATE_ROOT") or Path.home() / ".local
 # outcomes run only through evaluation/private.py, which keeps everything they print in a private log.
 PRIVATE_SETS = ("validation", "holdout-b", "holdout")
 CAPTURE_ENV = "EVAL_PRIVATE_CAPTURE"
+SET_NAME = re.compile(r"[a-z0-9][a-z0-9-]*")
+HOLD_FAILED = "HOLD-LEDGER-FAILED"      # beside a run's privacy-holds.json: no sends until it is reconciled
+
+
+def check_hold_marker(run_dir):
+    """Refuse to send anything for a run whose hold ledger failed to record a hold."""
+    if (Path(run_dir) / HOLD_FAILED).exists():
+        raise SystemExit("%s: a privacy hold may not have been recorded; reconcile privacy-holds.json, then "
+                         "remove the marker" % HOLD_FAILED)
+
+
+def mark_hold_failure(run_dir):
+    try:
+        atomic_write(Path(run_dir) / HOLD_FAILED, "privacy-hold ledger write failed; reconcile before sending\n")
+    except OSError as exc:
+        print("WARNING: could not write %s: %s" % (HOLD_FAILED, exc), file=sys.stderr)
 
 
 def require_private_capture(set_name, *paths):
     """Refuse to work on a private set unless private.py started this process, and refuse output paths for
     it inside the checkout. A guard against accidents: it stops a fixer seeing results by running the usual
     commands, not someone who sets the variable on purpose."""
-    if set_name not in PRIVATE_SETS:
+    names = [set_name] if isinstance(set_name, str) or set_name is None else list(set_name)
+    for name in names:
+        if name is not None and not (isinstance(name, str) and SET_NAME.fullmatch(name)):
+            # "./validation" or "Validation" can name a private set's folder: only plain names are accepted.
+            raise SystemExit("not a plain set name: %r" % (name,))
+    private = [n for n in names if n in PRIVATE_SETS]
+    if not private:
         return
     if os.environ.get(CAPTURE_ENV) != "1":
         raise SystemExit("%s is a private set: run this through evaluation/private.py, which keeps its output "
-                         "out of view" % set_name)
+                         "out of view" % private[0])
     for p in paths:
         private_path(p)
 

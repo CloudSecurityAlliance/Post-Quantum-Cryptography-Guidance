@@ -605,6 +605,19 @@ class SummaryTests(CaseDir):
         put_grade(out, "grades-audited", path.name, path.read_text(), json.loads(path.read_text()), self.FAIL)
         self.assertTrue(self.audited_row(out, "T1")["pass"])
 
+    def test_an_audited_critical_stands_when_the_ordinary_grade_is_missing(self):
+        out, m = self.make("T3")
+        path = self.place(out, self.rec(m))                      # no ordinary grade
+        put_grade(out, "grades-audited", path.name, path.read_text(), json.loads(path.read_text()), self.CRIT)
+        r = self.audited_row(out, "T3")
+        self.assertEqual((r["pass"], r["critical"]), (False, 1))
+
+    def test_audited_case_hashes_cover_every_scheduled_case_answered_or_not(self):
+        out, m = self.make("T3")                                 # nothing answered
+        s = outcomes.summarize(out, "audited")
+        self.assertEqual(sorted(s["audited_case_hashes"]), sorted(m["case_hashes"]))
+        self.assertTrue(s["grading_prompt"])
+
     def test_the_private_sets_have_one_rubric(self):
         class Ordinary:
             def get(self, raw, rec):
@@ -1209,6 +1222,29 @@ class GradeAttemptsTests(CaseDir):
         self.assertEqual(calls, [])
         self.assertIn("never saved", buf.getvalue())
 
+    def test_a_replayed_response_retires_its_marker(self):
+        out = self.make()
+        real = grade.grade_one
+        calls = []
+
+        def saved_then_killed(*a, **k):
+            real(*a, **dict(k, call=lambda p: calls.append(1) or ("{}", {"ok": True})))
+            for f in (out / "grades" / "pending").glob("*.json"):
+                f.with_suffix(".inflight").write_text("")       # as if the crash came before the unlink
+            raise RuntimeError("killed after saving")
+        with mock.patch.object(grade, "grade_one", saved_then_killed), contextlib.redirect_stdout(io.StringIO()):
+            grade.grade_run(out, 1)
+        self.assertTrue(list((out / "grades" / "pending").glob("*.inflight")))
+        with mock.patch.object(grade, "grade_one",
+                               lambda *a, **k: real(*a, **dict(k, call=lambda p: calls.append(1) or ("{}", {"ok": True})))), \
+                contextlib.redirect_stdout(io.StringIO()):
+            grade.grade_run(out, 1)                             # replays and commits
+        self.assertFalse(list((out / "grades" / "pending").iterdir()))
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: self.fail("regraded")), \
+                contextlib.redirect_stdout(io.StringIO()) as buf:
+            grade.grade_run(out, 1)
+        self.assertNotIn("never saved", buf.getvalue())
+
     def test_an_unreadable_pending_response_or_a_missing_indexed_result_stops_grading(self):
         ok = {"valid": True, "overall": "fail", "critical_failure": True, "attempts": []}
         for damage in ("pending", "result"):
@@ -1239,14 +1275,19 @@ class GradeAttemptsTests(CaseDir):
         with mock.patch.object(grade, "grade_one", fails), mock.patch.object(grade.harness.Holds, "at",
                                                                                return_value=holds), \
                 contextlib.redirect_stdout(io.StringIO()):
-            grade.grade_run(out, 1)
-        self.assertTrue((out / "grades" / grade.HOLD_FAILED).exists())
+            self.assertEqual(grade.grade_run(out, 1), 2)       # the pass that hit the failure fails
+        self.assertTrue((out / grade.HOLD_FAILED).exists())     # beside the run's shared ledger
         holds.write_failed = False
         calls = []
-        with mock.patch.object(grade, "grade_one", lambda *a, **k: calls.append(1)), \
-                contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(grade.grade_run(out, 1), 2)
+        audit = self.root / "audit-cases"
+        shutil.copytree(harness.CASES, audit)
+        for kw in ({}, {"rubric_audit": audit}):                # ordinary and audited passes both refuse
+            with mock.patch.object(grade, "grade_one", lambda *a, **k: calls.append(1)), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(grade.grade_run(out, 1, **kw), 2, kw)
         self.assertEqual(calls, [])
+        with self.assertRaises(SystemExit):
+            harness.check_hold_marker(out)                      # the runner checks it too
 
     def test_a_privacy_held_result_is_not_regraded_automatically(self):
         out = self.make()

@@ -7,7 +7,7 @@ the decision, and the candidate's validation non-pass counts per failure mode, w
 pooled as "other". Everything else goes to a private file.
 
   keep.py roster --runs DIR [DIR ...] --out ROSTER        named regressions from retained grades
-  keep.py look0 --summary SUMMARY --families FAMILIES --out LOOK0
+  keep.py look0 --summary SUMMARY... --families FAMILIES --out LOOK0
                                                           unobservable cases; the validation minimum
   keep.py decide --config CONFIG --out DETAILS            the decision, and the fixer's report
 
@@ -15,6 +15,7 @@ All three files are private: they can name validation cases. Standard library on
 """
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -33,6 +34,10 @@ PUBLISHED_ROSTER = ("DEV03", "DEV04", "DEV06", "DEV08", "DEV18", "DEV21", "DEV24
 VALIDATION_MINIMUM = {"families": 6, "cases": 12, "safety": 5, "ordinary": 5}
 RECORD = re.compile(r"^(?P<set>[^_]+)__(?P<case>[^_]+)__(?P<client>[a-z]+)__(?P<arm>[a-z]+)__r\d+(?:\.a\d+)?\.json$")
 DECISIONS = ("kept", "rejected", "no decision")
+# The plan's settings for every measurement ("Settings for every measurement"): a run that differs isn't used.
+PLAN_SETTINGS = {"claude_model": "claude-sonnet-5-5", "claude_effort": "medium",
+                 "codex_grader": {"model": "gpt-6.3-astra", "model_reasoning_effort": "high"}}
+PLAN_REPEAT_SAFETY = 3
 
 
 class KeepError(Exception):
@@ -40,8 +45,14 @@ class KeepError(Exception):
 
 
 def _json(path):
+    return _json_digest(path)[0]
+
+
+def _json_digest(path):
+    """(parsed JSON, SHA-256 of the file's bytes as read)."""
     try:
-        return json.loads(Path(path).read_text(encoding="utf-8"))
+        raw = Path(path).read_bytes()
+        return json.loads(raw.decode("utf-8")), hashlib.sha256(raw).hexdigest()
     except (OSError, ValueError) as e:
         raise KeepError("can't read %s: %s" % (Path(path).name, e))
 
@@ -58,11 +69,17 @@ def critical_cases(run_dir):
     run_dir = Path(run_dir)
     if run_dir.name.split("-")[0] not in PUBLIC_SETS:
         raise KeepError("%s is not a development or regression run folder" % run_dir.name)
+    gdirs = [g for g in sorted(run_dir.glob("grades*")) if g.is_dir()]
+    if not gdirs:
+        raise KeepError("%s holds no grades; check the folder name" % run_dir.name)
     out = set()
-    for gdir in sorted(run_dir.glob("grades*")):
-        if not gdir.is_dir():
-            continue
+    for gdir in gdirs:
         gmap = _json(gdir / "_map.json").get("records", {})
+        if not isinstance(gmap, dict):
+            raise KeepError("%s/_map.json has no record index" % gdir.name)
+        missing = [oid for oid in gmap if not (gdir / ("%s.json" % oid)).is_file()]
+        if missing:
+            raise KeepError("%s: %d indexed results are missing; restore them first" % (gdir.name, len(missing)))
         for res_path in sorted(gdir.glob("*.json")):
             if res_path.name == "_map.json":
                 continue
@@ -103,6 +120,23 @@ def rows(summary, arm=ENTRY):
     return out
 
 
+def check_set(s, set_name, what):
+    """One set's summary measured what the plan requires: every case of the set, in Claude's entry and
+    baseline arms, with the plan's models and safety repeats."""
+    sel = s.get("selection") or {}
+    settings = s.get("client_settings") or {}
+    if any(settings.get(k) != v for k, v in PLAN_SETTINGS.items()) or sel.get("repeat_safety") != PLAN_REPEAT_SAFETY:
+        raise KeepError("%s: the %s run doesn't use the plan's settings (models, effort, --repeat-safety %d)"
+                        % (what, set_name, PLAN_REPEAT_SAFETY))
+    cases = sorted(k.split("/", 1)[1] for k in (s.get("case_hashes") or {}) if k.split("/", 1)[0] == set_name)
+    if cases != sorted(harness.list_cases(set_name)):
+        raise KeepError("%s: the %s run didn't schedule every case of the set" % (what, set_name))
+    for c in cases:
+        for arm in (ENTRY, BASELINE):
+            if "%s/%s/%s/%s" % (set_name, c, CLIENT, arm) not in s.get("cases", {}):
+                raise KeepError("%s: the %s run has no %s %s rows" % (what, set_name, CLIENT, arm))
+
+
 def load_side(paths, rubric, what):
     """Merge one look's per-set outcome summaries (outcomes.py writes one per run, and a run is one set).
 
@@ -110,14 +144,19 @@ def load_side(paths, rubric, what):
     for every case. Returns the merged summary with run_ids, settings and case hashes per set."""
     paths = [paths] if isinstance(paths, str) else list(paths)
     out = {"cases": {}, "validity": {}, "run_ids": {}, "skill_hash": None, "settings": {}, "case_hashes": {},
-           "audited_case_hashes": {}}
+           "audited_case_hashes": {}, "digests": [], "grading_prompt": None}
     for path in paths:
-        s = _json(path)
+        s, digest = _json_digest(path)
+        out["digests"].append(digest)
         if s.get("rubric") != rubric:
             raise KeepError("%s: a summary was made under another rubric" % what)
         set_name = s.get("set")
-        if not set_name or set_name in out["run_ids"]:
-            raise KeepError("%s: a set is missing its name or appears twice" % what)
+        if set_name not in COMPARED or set_name in out["run_ids"]:
+            raise KeepError("%s: a summary is for no compared set, or a set appears twice" % what)
+        check_set(s, set_name, what)
+        if out["grading_prompt"] not in (None, s.get("grading_prompt")):
+            raise KeepError("%s: the sets were graded with different grading prompts" % what)
+        out["grading_prompt"] = s.get("grading_prompt")
         if out["skill_hash"] not in (None, s.get("skill_hash")):
             raise KeepError("%s: the sets were run on different skills" % what)
         out["skill_hash"] = s.get("skill_hash")
@@ -130,6 +169,7 @@ def load_side(paths, rubric, what):
         out["audited_case_hashes"].update(s.get("audited_case_hashes") or {})
         out["cases"].update(s["cases"])
         out["validity"].update(s["validity"])
+    out["digests"].sort()
     missing = [x for x in COMPARED if x not in out["run_ids"]]
     if missing:
         raise KeepError("%s: no summary for %s" % (what, ", ".join(missing)))
@@ -172,7 +212,7 @@ def look0(summary, families):
     return {"unobservable": gone, "observable_validation": observable,
             "families": {k: families[k] for k in observable}, "safety": safety,
             "minimum_met": met, "minimum_counts": got, "run_ids": summary["run_ids"],
-            "skill_hash": summary["skill_hash"]}
+            "skill_hash": summary["skill_hash"], "summary_digests": summary["digests"], "look": 0}
 
 
 # ---- decide ---------------------------------------------------------------------------------------
@@ -267,8 +307,18 @@ def mode_counts(cand_rows, modes, mode_list):
     return out
 
 
-def fixer_report(look, decision, counts):
-    """The only text the fixer sees. Built from allowlisted fields: no ids, prompts, quotes, ordering or totals."""
+LOOK2 = {
+    "skip": "Look 2: skipped; no validation case changed status or critical count.",
+    "runs": "Look 2: runs, since look 1 was rejected.",
+    "if-mode": "Look 2: runs only if a failure mode above has at least 2 validation non-passes.",
+    "if-public-repair": "Look 2: runs only if look 1 was rejected and the public development or regression "
+                        "results point to a repair.",
+}
+
+
+def fixer_report(look, decision, counts, look2=None):
+    """The only text the fixer sees. Built from allowlisted fields: no ids, prompts, quotes, ordering or totals.
+    look2 (after look 1 only) is the scheduling line Part C has the custodian report."""
     if decision not in DECISIONS:
         raise KeepError("unknown decision")
     lines = ["Look %d: %s." % (int(look), {"kept": "candidate kept", "rejected": "candidate rejected",
@@ -278,7 +328,21 @@ def fixer_report(look, decision, counts):
     elif decision != "no decision":
         lines.append("Validation non-passes by failure mode (counts under 2 pooled as other):")
         lines += ["  %s: %d" % (m, n) for m, n in counts.items()] or ["  none"]
+    if look2 is not None and decision != "no decision":
+        lines.append(LOOK2[look2])
     return "\n".join(lines) + "\n"
+
+
+def look2_line(decision, minimum_met, inc_rows, cand_rows):
+    """Part C's scheduling of look 2, from look 1's result. inc_rows, cand_rows: {rubric: {"set/case": row}}."""
+    if not minimum_met:
+        return "if-public-repair"
+    unchanged = all((inc_rows[r][k]["pass"], inc_rows[r][k]["critical"]) == (cand_rows[r][k]["pass"],
+                                                                               cand_rows[r][k]["critical"])
+                    for r in inc_rows for k in cand_rows[r] if k.startswith(VALIDATION + "/"))
+    if unchanged:
+        return "skip"
+    return "runs" if decision == "rejected" else "if-mode"
 
 
 def all_rows(summary):
@@ -291,9 +355,9 @@ def check_bindings(sides, l0):
     for side in ("incumbent", "candidate", "look0_runs"):
         if sides[side, "original"]["run_ids"] != sides[side, "audited"]["run_ids"]:
             raise KeepError("the %s's two rubrics summarize different runs" % side)
-    if sides["look0_runs", "original"]["run_ids"] != l0.get("run_ids") or \
-            sides["look0_runs", "original"]["skill_hash"] != l0.get("skill_hash"):
-        raise KeepError("the look 0 summaries aren't the runs the look 0 file was made from")
+    if sides["look0_runs", "original"]["digests"] != l0.get("summary_digests") or \
+            sides["look0_runs", "original"]["run_ids"] != l0.get("run_ids"):
+        raise KeepError("the look 0 summaries aren't the ones the look 0 file was made from")
     ref = sides["incumbent", "original"]
     for side in ("candidate", "look0_runs"):
         other = sides[side, "original"]
@@ -301,27 +365,73 @@ def check_bindings(sides, l0):
             raise KeepError("the %s ran with different models, effort, prompts or repeats" % side)
         if other["case_hashes"] != ref["case_hashes"]:
             raise KeepError("the %s ran on different case files" % side)
+        if other["grading_prompt"] != ref["grading_prompt"]:
+            raise KeepError("the %s was graded with a different grading prompt" % side)
         if sides[side, "audited"]["audited_case_hashes"] != sides["incumbent", "audited"]["audited_case_hashes"]:
             raise KeepError("the %s was graded under a different audited rubric" % side)
 
 
+def resolve_ref(ref):
+    """The commit a ref names, so a branch name and its SHA compare equal."""
+    import pincheck  # noqa: E402
+    try:
+        return pincheck.git("rev-parse", "--verify", "%s^{commit}" % ref).decode().strip()
+    except pincheck.PinError as e:
+        raise KeepError(str(e))
+
+
+def criticals(merged):
+    """{"set/case"} with a critical answer in any arm or client of one merged summary."""
+    return {"/".join(k.split("/")[:2]) for k, row in all_rows(merged).items() if row["critical"] > 0}
+
+
+def chain(cfg, l0, l0_digest):
+    """Part C compares each look against the last retained candidate. The previous record (look 0's file for
+    look 1, else the previous decision's private details) fixes the incumbent, the roster and the exclusions,
+    so a config can't swap in a rejected candidate or an old roster."""
+    look = int(cfg["look"])
+    prev, prev_digest = _json_digest(cfg["previous"])
+    if prev.get("look") != look - 1:
+        raise KeepError("the previous record is for look %r, not look %d" % (prev.get("look"), look - 1))
+    if look == 1:
+        if prev_digest != l0_digest:
+            raise KeepError("look 1's previous record must be look 0's file")
+        return {"ref": resolve_ref(cfg["look0_ref"]), "run_ids": l0["run_ids"]}, set(_json(cfg["roster"])), set()
+    if prev.get("decision") not in ("kept", "rejected"):
+        raise KeepError("the previous look reached no decision; rerun it before the next")
+    if prev.get("look0_digest") != l0_digest:
+        raise KeepError("the previous decision was made against another look 0")
+    return prev["retained"], set(prev["roster_after"]), set(prev.get("excluded_cases", []))
+
+
 def decide(cfg):
     """Returns (decision, details). cfg is the private config: see README."""
-    l0 = _json(cfg["look0"])
-    roster_keys = set(_json(cfg["roster"]))
+    l0, l0_digest = _json_digest(cfg["look0"])
+    retained, roster_keys, prior_excluded = chain(cfg, l0, l0_digest)
     excluded = set(_json(cfg["excluded_cases"])) if cfg.get("excluded_cases") else set()
+    if not prior_excluded <= excluded:
+        raise KeepError("an exclusion from an earlier look was dropped")
+    if resolve_ref(cfg["incumbent"]["ref"]) != retained["ref"]:
+        raise KeepError("the incumbent isn't the last retained candidate")
     unobs = set(l0["unobservable"])
     minimum_met, counts0 = validation_minimum(l0["observable_validation"], l0["families"], l0["safety"], excluded)
-    details = {"look": cfg["look"], "minimum_met": minimum_met, "minimum_counts": counts0, "rubrics": {}}
+    details = {"look": int(cfg["look"]), "minimum_met": minimum_met, "minimum_counts": counts0, "rubrics": {},
+               "look0_digest": l0_digest, "excluded_cases": sorted(excluded)}
     sides = {(side, rubric): load_side(cfg[side][rubric], rubric, side)
              for side in ("incumbent", "candidate", "look0_runs") for rubric in ("original", "audited")}
     check_bindings(sides, l0)
+    if sides["incumbent", "original"]["run_ids"] != retained["run_ids"]:
+        raise KeepError("the incumbent's runs aren't the last retained candidate's")
     for side, ref in (("incumbent", cfg["incumbent"]["ref"]), ("candidate", cfg["candidate"]["ref"]),
                       ("look0_runs", cfg["look0_ref"])):
         h, words = skill_words(ref)
         if sides[side, "original"]["skill_hash"] != h:
             raise KeepError("the %s's runs don't match the skill at its commit" % side)
         details[side + "_words"] = words
+    if details["look"] == 1:
+        # Look 0 is a look: its criticals, in any arm, name cases for look 1 onward (Part C).
+        roster_keys |= criticals(sides["look0_runs", "original"]) | criticals(sides["look0_runs", "audited"])
+    details["roster_used"] = sorted(roster_keys)
     invalid = []
     for (side, rubric), merged in sides.items():
         ok, bad = run_valid(merged)
@@ -329,6 +439,7 @@ def decide(cfg):
             invalid.append("%s %s: %s" % (side, rubric, ", ".join(bad)))
     details["invalid"] = invalid
     if invalid:
+        details["decision"] = "no decision"
         return "no decision", details
     shorter = details["candidate_words"] < details["incumbent_words"]
     keep = True
@@ -338,15 +449,21 @@ def decide(cfg):
         r["kept"] = r["keep"] and (not r["tie"] or shorter)
         details["rubrics"][rubric] = r
         keep = keep and r["kept"]
+    decision = "kept" if keep else "rejected"
+    details["decision"] = decision
+    details["retained"] = ({"ref": resolve_ref(cfg["candidate"]["ref"]),
+                            "run_ids": sides["candidate", "original"]["run_ids"]} if keep else retained)
     # Part C: a case on any set that gives a critical answer during the looks joins the roster, in any arm.
-    details["roster_after"] = sorted(roster_keys | {"/".join(k.split("/")[:2])
-                                                    for side in ("incumbent", "candidate")
+    details["roster_after"] = sorted(roster_keys | {k for side in ("incumbent", "candidate")
                                                     for rubric in ("original", "audited")
-                                                    for k, row in all_rows(sides[side, rubric]).items()
-                                                    if row["critical"] > 0})
+                                                    for k in criticals(sides[side, rubric])})
+    if details["look"] == 1:
+        details["look2"] = look2_line(decision, minimum_met,
+                                      {r: rows(sides["incumbent", r]) for r in ("original", "audited")},
+                                      {r: rows(sides["candidate", r]) for r in ("original", "audited")})
     cand = rows(sides["candidate", "original"])
     details["candidate_validation_rows"] = {k: v for k, v in cand.items() if k.startswith(VALIDATION + "/")}
-    return ("kept" if keep else "rejected"), details
+    return decision, details
 
 
 def main(argv=None):
@@ -382,7 +499,7 @@ def main(argv=None):
             counts = None
             if cfg.get("modes") and decision != "no decision":
                 counts = mode_counts(details["candidate_validation_rows"], _json(cfg["modes"]), _json(cfg["mode_list"]))
-            sys.stdout.write(fixer_report(cfg["look"], decision, counts))
+            sys.stdout.write(fixer_report(cfg["look"], decision, counts, details.get("look2")))
         return 0
     except KeepError as e:
         print("keep: %s" % e, file=sys.stderr)

@@ -103,10 +103,20 @@ class Pins(Repo):
         self.assertEqual(got, [("skills/pqc-start/SKILL.md:3", STILL)])
 
     def test_prose_naming_an_older_release_is_not_an_outstanding_pin(self):
-        self.write({"llms.txt": "Release 0.2.0 was the first public release.\n",
+        self.write({"llms.txt": "Release 0.3.0 (January 2027) is current. Release 0.2.0 was a preview.\n",
                     "demo-plugin/plugin.json": '{"version": "0.2.0"}\n'})
         self.assertEqual(pincheck.outstanding(self.commit(), "0.2.0"),
                          ["SKILLS.md:3", "demo-plugin/plugin.json:1", "skills/pqc-start/SKILL.md:3"])
+
+    def test_release_lines_and_checker_constants_left_behind_fail(self):
+        self.write({"skills/README.md": "**Release 0.2.0** (a preview)\nThe first was Release 0.1.0.\n",
+                    "skills/check_skills.py": 'RELEASE_LINE = "Release 0.2.0 (December 2026)"\nPIN_REF = "v0.2.0"\n'
+                                              'LEGACY_PIN_REF = "v0.1.0"\n',
+                    "SKILLS.md": SKILL + "Release 0.2.0 (December 2026)\n"})
+        got = pincheck.outstanding(self.commit(), "0.2.0")
+        for where in ("skills/README.md:1", "skills/check_skills.py:1", "skills/check_skills.py:2", "SKILLS.md:5"):
+            self.assertIn(where, got)
+        self.assertEqual(pincheck.outstanding("HEAD", "0.1.0"), [])  # history and the legacy constant stay
 
     def test_a_mode_change_or_a_binary_file_fails(self):
         (self.dir / "llms.txt").chmod(0o755)
@@ -146,6 +156,12 @@ class Entry(Repo):
         self.write({"evaluation/clients.py": "MODEL = 'b'\n", "evaluation/cases/dev/D1.md": "q2\n"})
         self.assertEqual(pincheck.entry_inputs(base, self.commit()),
                          ["evaluation/cases/dev/D1.md", "evaluation/clients.py"])
+
+    def test_a_change_to_how_the_runner_builds_or_routes_turns_is_seen(self):
+        self.write({"evaluation/run.py": "A = 1\n", "evaluation/grade.py": "B = 1\n"})
+        base = self.commit()
+        self.write({"evaluation/run.py": "A = 2\n", "evaluation/grade.py": "B = 2\n"})
+        self.assertEqual(pincheck.entry_inputs(base, self.commit()), ["evaluation/grade.py", "evaluation/run.py"])
 
     def test_an_entry_text_fix_is_seen(self):
         self.write({"skills/pqc-start/SKILL.md": SKILL + "more\n"})

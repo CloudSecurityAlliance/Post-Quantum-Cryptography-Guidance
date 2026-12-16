@@ -327,6 +327,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
                 ended = "error:cleanup"
     if holds.write_failed:
         STOP.set()                      # the ledger can't be trusted to keep holds: no more sends this run
+        harness.mark_hold_failure(out_dir)
     harness.atomic_write(path, json.dumps(record(ended), indent=1, ensure_ascii=False))
     name = path.name
     return name, ended
@@ -388,6 +389,7 @@ def main(argv=None):
     ap.add_argument("--stop-at", type=float, default=None, help="approved spend boundary; default the next $100")
     ap.add_argument("--seed", type=int, default=None)
     a = ap.parse_args(argv)
+    harness.require_private_capture(a.set, a.out)       # before anything touches the disk
     harness.require_private_terms()
     a.clients = list(dict.fromkeys(c for c in a.clients.split(",") if c))
     a.arms = list(dict.fromkeys(x for x in a.arms.split(",") if x))
@@ -427,10 +429,10 @@ def _resume(a, out):
     except RuntimeError as exc:
         raise SystemExit(str(exc))
     mpath = out / "manifest.json"
-    harness.require_private_capture(a.set, out)
+    harness.check_hold_marker(out)
     if mpath.exists():
         manifest = json.loads(mpath.read_text(encoding="utf-8"))
-        harness.require_private_capture(manifest.get("set"), out)
+        harness.require_private_capture([manifest.get("set")] + [j[0] for j in manifest.get("jobs", [])], out)
         if not {"run_id", "selection", "client_settings"} <= set(manifest):
             raise SystemExit("this run's manifest is from an older harness; use a new --out")
         if manifest["skill_hash"] != harness.skill_hash():

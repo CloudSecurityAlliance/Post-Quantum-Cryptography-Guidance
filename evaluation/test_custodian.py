@@ -224,6 +224,34 @@ class Split(unittest.TestCase):
             with contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(c.main(["split"]), 2)       # a different frozen list stands
 
+    def test_a_split_never_rewrites_a_packet_with_other_bytes(self):
+        threads = {"hn-%d" % i: story(i, "Unique title %d" % i) for i in range(12)}
+        fams = c.families(threads, set())
+        summaries = {t: "summary %s" % t for t in threads}
+        fake = (list(threads.values()), {}, {}, threads, fams, summaries)
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(c, "PRIVATE", Path(d)), \
+                mock.patch.object(c, "PUBLIC_EXCLUDED", Path(d) / "public-excluded.json"), \
+                mock.patch.object(c, "LOG", Path(d) / "log.json"), contextlib.redirect_stdout(io.StringIO()), \
+                contextlib.redirect_stderr(io.StringIO()):
+            (Path(d) / "log.json").write_text('{"as_of": "2026-12-15", "records": []}')
+            with mock.patch.object(c, "build", return_value=fake):
+                self.assertEqual(c.main(["split"]), 0)
+            out = Path(d) / "custodian" / "split"
+            self.assertEqual(set(json.loads((out / "split.json").read_text())["packets"]), {"validation", "holdout-b"})
+            reworded = dict(summaries, **{"hn-1": "summary reworded"})
+            (out / "packet-validation.md").unlink()
+            with mock.patch.object(c, "build", return_value=fake[:5] + (reworded,)):
+                self.assertEqual(c.main(["split"]), 2)          # the delivered packets are fixed
+            self.assertFalse((out / "packet-validation.md").exists())
+            (out / "packet-holdout-b.md").write_text("edited")
+            with mock.patch.object(c, "build", return_value=fake):
+                self.assertEqual(c.main(["split"]), 2)          # a packet on disk must be the recorded one
+
+    def test_ssh_threads_share_a_family_whichever_scheme_they_name(self):
+        self.assertEqual(c.family_of("Standalone ML-DSA for SSH host and user authentication"), "ssh")
+        self.assertEqual(c.family_of("OpenSSH 10 defaults to ML-KEM"), "ssh")
+        self.assertEqual(c.family_of("ML-DSA signatures in TLS"), "signature-schemes")
+
     def test_split_refuses_a_private_root_inside_the_checkout(self):
         with mock.patch.object(c, "PRIVATE", c.ROOT / "evaluation" / "zz-private"), \
                 mock.patch.object(c, "build", side_effect=AssertionError("must refuse first")):
