@@ -63,7 +63,7 @@ def versions():
 
 def parse_codex_events(stdout):
     """Summarize codex --json output: tool calls, failures, usage, event counts."""
-    tool_calls, failures, warnings, counts, usage = [], [], [], {}, {}
+    tool_calls, failures, warnings, counts, usage, terminal = [], [], [], {}, {}, []
     for line in stdout.splitlines():
         line = line.strip()
         if not line:
@@ -77,6 +77,9 @@ def parse_codex_events(stdout):
         counts[etype] = counts.get(etype, 0) + 1
         if etype in ("turn.failed", "error"):
             failures.append(str(ev.get("error") or ev.get("message") or etype)[:200])
+            # Kept whole and structured, for the provider-block check (#151).
+            err = ev.get("error") if etype == "turn.failed" else {k: v for k, v in ev.items() if k != "type"}
+            terminal.append(err if isinstance(err, dict) else {"raw": str(err)})
         if etype == "turn.completed":
             usage = ev.get("usage") or {}
         item = ev.get("item") or {}
@@ -90,7 +93,8 @@ def parse_codex_events(stdout):
             continue
         elif itype not in QUIET_ITEM_TYPES:
             tool_calls.append({"type": itype, "tool": item.get("tool") or item.get("command") or item.get("name")})
-    return {"tool_calls": tool_calls, "failures": failures, "warnings": warnings, "event_counts": counts, "usage": usage}
+    return {"tool_calls": tool_calls, "failures": failures, "warnings": warnings, "event_counts": counts, "usage": usage,
+            "terminal_errors": terminal}
 
 
 class CodexProfile:
@@ -219,6 +223,7 @@ def claude_call(prompt, system_append=None, timeout=900, max_budget_usd=2.0, mod
                 "cost_usd": data.get("total_cost_usd"),
                 "model": model, "effort": effort, "models": reported, "usage": data.get("usage"),
                 "num_turns": data.get("num_turns"), "tool_markup": markup,
+                "model_output_tokens": {m: (u or {}).get("outputTokens") for m, u in (data.get("modelUsage") or {}).items()},
                 "stderr_tail": proc.stderr[-300:] if proc.returncode else ""}
         return text, meta
     finally:

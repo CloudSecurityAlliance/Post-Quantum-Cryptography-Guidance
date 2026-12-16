@@ -276,7 +276,7 @@ def provider_intervention(meta):
     Codex: the turn failed and never completed (non-zero exit, a turn.failed event, no turn.completed), every
     failure it reports is the provider's cybersecurity flag, and no tool was called.
     Claude: the call reports success (is_error false, a result) in exactly two turns, and the usage shows the pinned model
-    plus exactly one other, non-Haiku model: Claude Code ran it again on that model. That answer isn't
+    plus exactly one other, non-Haiku model that produced output: Claude Code ran it again on that model. That answer isn't
     the pinned model's, so it is never used.
     """
     if not meta or meta.get("ok"):
@@ -290,15 +290,23 @@ def provider_intervention(meta):
         # diagnostic that merely quotes the flag is an ordinary error.
         def flagged(f):
             return any(f.startswith(flag) or f.startswith("{'message': '" + flag) for flag in CODEX_FLAGS)
-        if terminal and failures and not meta.get("tool_calls") and all(flagged(f) for f in failures):
+
+        def flag_error(e):      # exactly a message, and the message is the flag: no code or other field
+            return isinstance(e, dict) and set(e) == {"message"} and \
+                any(str(e["message"]).startswith(flag) for flag in CODEX_FLAGS)
+        errors = meta.get("terminal_errors")
+        if terminal and failures and not meta.get("tool_calls") and all(flagged(f) for f in failures) and \
+                isinstance(errors, list) and errors and all(flag_error(e) for e in errors):
             return "codex_flag"
         return None
     if meta.get("client") == "claude":
         models = list(meta.get("models") or [])
         pinned = meta.get("model")
         others = [m for m in models if m != pinned and "haiku" not in m]
+        tokens = meta.get("model_output_tokens") or {}
         if meta.get("exit") == 0 and meta.get("is_error") is False and meta.get("has_result") is True \
-                and pinned in models and len(others) == 1 and meta.get("num_turns") == 2:
+                and pinned in models and len(others) == 1 and meta.get("num_turns") == 2 \
+                and isinstance(tokens.get(others[0]), int) and tokens[others[0]] > 0:
             return "claude_reroute:" + others[0]
     return None
 
@@ -311,7 +319,18 @@ def answers_consistent(rec):
         return False
     calls = [m for m in metas if isinstance(m, dict) and
              not ({"event_check", "pause", "exception", "cleanup_error"} & set(m))]
-    return len(answers) == len(sent) == sum(1 for m in calls if m.get("ok"))
+    return len(answers) == len(sent) == sum(1 for m in calls if m.get("ok")) and \
+        all(isinstance(a, str) and a.strip() for a in answers)
+
+
+ATTEMPT_NAME = re.compile(r"^(?P<stem>.+)\.a(?P<n>[1-9][0-9]*)\.json$")
+
+
+def parse_attempt(name):
+    """(record stem, attempt number) for an archive named <stem>.a<n>.json, or None. The one parser that
+    resuming, grading and reporting all use, so they agree on which archives belong to a repeat."""
+    m = ATTEMPT_NAME.match(name)
+    return (m.group("stem"), int(m.group("n"))) if m else None
 
 
 def verified_block(rec):
@@ -376,7 +395,12 @@ class Budget:
     def commit(self, reserved, actual):
         with self.lock:
             self.reserved -= reserved
-            self.spent += float(actual) if actual is not None else float(reserved)
+            try:
+                cost = float(actual)
+            except (TypeError, ValueError):
+                cost = math.nan
+            # An unknown or unusable reported cost is charged as the full reservation.
+            self.spent += cost if math.isfinite(cost) and cost >= 0 else float(reserved)
 
 
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@((?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})")

@@ -136,7 +136,7 @@ def validity(case_rows):
         for r in rows:          # every repeat that didn't end normally, graded or not (a critical one too)
             for why in {reason(x["ended"]) for x in r["repeats"] if not harness.gradable(x["ended"])}:
                 by_reason[why] = by_reason.get(why, 0) + 1
-        widespread = sorted(w for w, n in by_reason.items() if len(rows) >= 2 and n > WIDESPREAD * len(rows))
+        widespread = sorted(w for w, n in by_reason.items() if n > WIDESPREAD * len(rows))
         desc = [r for r in rows if r["descriptive"] != "excluded"]
         out[k] = {"cases": len(rows), "scheduled": scheduled, "unresolved": unresolved,
                   "widespread": widespread,
@@ -217,9 +217,11 @@ def summarize(run_dir):
         grade = store.get(raw, rec) if rec else None
         found = []
         for p in (ans / "attempts").glob("%s.a*.json" % name[:-len(".json")]):
-            n = p.stem.rsplit(".a", 1)[-1]
-            if not n.isdigit():
+            parsed = harness.parse_attempt(p.name)
+            if parsed is None or parsed[0] != name[:-len(".json")]:
+                found.append((0, {"answers": ["archive with an unrecognized name"]}, None))   # pending
                 continue
+            n = parsed[1]
             araw, arec = _read(p)
             if arec is not None and record_matches(arec, name, manifest):
                 found.append((int(n), arec, store.get(araw, arec)))

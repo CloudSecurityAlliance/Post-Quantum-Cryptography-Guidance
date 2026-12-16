@@ -75,9 +75,9 @@ def archived_attempts(path):
     """This job's archived attempts, oldest first."""
     found = []
     for p in attempts_dir(path).glob("%s.a*.json" % path.stem):
-        n = p.stem.rsplit(".a", 1)[-1]
-        if n.isdigit():
-            found.append((int(n), p))
+        got = harness.parse_attempt(p.name)
+        if got and got[0] == path.stem:
+            found.append((got[1], p))
     return [p for _, p in sorted(found)]
 
 
@@ -183,13 +183,16 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
     pinned_versions = (manifest.get("client_settings") or {}).get("versions")
 
     def clients_changed():
+        """Client versions only move forward during a run: an update doesn't revert. So a probe after a call
+        that still shows the pinned versions proves the call ran under them, and one that doesn't, or a
+        change another worker saw first, discards the call's completion."""
         if CLIENTS_CHANGED.is_set():
             return True                             # another worker saw it, perhaps while this call ran
         if pinned_versions is not None and versions_fn() != pinned_versions:
             CLIENTS_CHANGED.set()
             STOP.set()                              # answers in one run come from one client version
             return True
-        return False
+        return CLIENTS_CHANGED.is_set()             # seen by another worker during this probe
 
     def refused_entry():
         """Why no further call may start now, or None. Checked just before every model or event call;
@@ -261,18 +264,20 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
                 ended = why
                 break
             reserved = budget.reserve(max_budget) if client == "claude" else 0.0
-            meta = None
             try:
                 text, meta = answer_fn(client, skill, prompt, profile, max_budget)
-            finally:
+            except BaseException:
                 if client == "claude":      # unknown cost (raised, timed out) is charged in full
-                    budget.commit(reserved, meta.get("cost_usd") if meta else None)
+                    budget.commit(reserved, None)
+                raise
             metas.append(meta)
             if meta.get("ok"):
                 answers.append(text)
-                # Checkpoint at once, before anything else can fail: if the process dies, this answer
-                # survives to be archived and checked.
+                # Checkpoint at once, before anything else can fail (spend settlement, version probes):
+                # if the process dies, this answer survives to be archived and checked.
                 harness.atomic_write(path, json.dumps(record("in_progress"), indent=1, ensure_ascii=False))
+            if client == "claude":
+                budget.commit(reserved, meta.get("cost_usd"))
             if clients_changed():
                 ended = "stopped:clients_changed"   # an answer is kept for its critical check; unresolved
                 break
