@@ -3,7 +3,9 @@
 No model is called.
 """
 
+import contextlib
 import fcntl
+import io
 import itertools
 import json
 import sys
@@ -346,6 +348,31 @@ class RunnerTests(CaseDir):
             run.plan_jobs(out, m)
         self.assertFalse((out / "answers" / "attempts").exists())
 
+    def test_a_restored_second_archive_does_not_exhaust_the_retries(self):
+        out, m = self.outdir("dup2"), self.manifest()
+        path = out / "answers" / harness.record_name(tuple(m["jobs"][0]))
+        for _ in range(2):
+            self.write(out, m, "error:timeout")
+            run.plan_jobs(out, m)
+        path.write_bytes(run.archived_attempts(path)[-1].read_bytes())   # .a2 restored at the current path
+        todo, exhausted, _ = run.plan_jobs(out, m)
+        self.assertEqual((len(todo), exhausted), (1, []))
+
+    def test_a_case_edited_while_its_job_waits_is_not_answered(self):
+        m = self.manifest(case_hashes={"t/T1": "an older version"})
+        calls = []
+        ended, rec, stopped = self.run_job(lambda *a: calls.append(1) or ("x", {"ok": True}), manifest=m)
+        self.assertTrue(ended.startswith("error:"))
+        self.assertEqual((calls, stopped), ([], True))
+
+    def test_the_clis_refuse_to_start_without_private_terms(self):
+        with mock.patch.dict("os.environ", {"EVAL_PRIVATE_TERMS": " , "}):
+            with self.assertRaises(SystemExit):
+                run.main(["--set", "t", "--out", str(self.root / "np")])
+            with self.assertRaises(SystemExit):
+                grade.main(["--run", str(self.root / "np")])
+        self.assertFalse((self.root / "np").exists())
+
     def test_one_runner_per_output_directory(self):
         out = self.root / "locked"
         out.mkdir()
@@ -545,6 +572,14 @@ class SummaryTests(CaseDir):
             with self.assertRaises(SystemExit):
                 self.row(out)
 
+    def test_a_backup_with_another_suffix_stops_the_report(self):
+        out, m = self.make()
+        path = self.place(out, self.rec(m, ended="stopped", answers=("bad",)), self.CRIT)
+        (out / "answers" / (path.name + ".bak")).write_text(path.read_text())
+        self.place(out, self.rec(m), self.PASS)
+        with self.assertRaises(SystemExit):
+            self.row(out)
+
     def test_empty_schedule_is_refused(self):
         out, m = self.make()
         m["jobs"] = []
@@ -654,8 +689,9 @@ class GradeAttemptsTests(CaseDir):
             return real(path, text)
 
         with mock.patch.object(grade, "grade_one", lambda *a, **k: calls.append(1) or crit), \
-                mock.patch.object(grade.harness, "atomic_write", failing_map):
-            grade.grade_run(out, 1)
+                mock.patch.object(grade.harness, "atomic_write", failing_map), \
+                self.assertRaises(OSError):
+            grade.grade_run(out, 1)                             # the process "dies" at the index write
         n = len(calls)
         with mock.patch.object(grade, "grade_one", lambda *a, **k: calls.append(1) or crit):
             grade.grade_run(out, 1)
@@ -752,6 +788,51 @@ class GradeAttemptsTests(CaseDir):
         p = out / "answers" / "t__T1__claude__entry__r1.json"
         self.assertTrue(grade.frozen_grade_stands(out, p.name, p.read_text(), json.loads(p.read_text())))
 
+    def test_the_run_stays_locked_while_grading(self):
+        out = self.make()
+        seen = []
+
+        def fake(*a, **k):
+            seen.append(grade.lock_run(out))                    # another grader trying to start
+            return {"valid": True, "overall": "pass", "critical_failure": False, "attempts": []}
+
+        with mock.patch.object(grade, "grade_one", fake):
+            grade.grade_run(out, 1)
+        self.assertTrue(seen and all(x is None for x in seen))
+
+    def test_no_grader_call_after_a_change_even_on_retry(self):
+        sent, ok = [], [True, False]
+        res = grade.grade_one(GRADER, ["q"], ["a"], call=lambda p: sent.append(p) or ("{}", {"ok": True}),
+                              guard=lambda: ok.pop(0))
+        self.assertEqual((len(sent), res["valid"]), (1, False))   # the invalid first try isn't retried
+
+    def test_identical_bytes_are_graded_once(self):
+        out = self.make()
+        p = out / "answers" / "t__T1__claude__entry__r1.json"
+        (out / "answers" / "attempts" / "t__T1__claude__entry__r1.a3.json").write_text(p.read_text())
+        calls = []
+        ok = {"valid": True, "overall": "pass", "critical_failure": False, "attempts": []}
+        with mock.patch.object(grade, "grade_one", lambda g, t, a, **k: calls.append(a[-1]) or ok):
+            grade.grade_run(out, 1)
+        self.assertEqual(calls.count("final"), 1)
+
+    def test_a_stray_backup_makes_grading_exit_2(self):
+        out = self.make()
+        p = out / "answers" / "t__T1__claude__entry__r1.json"
+        (out / "answers" / (p.name + ".bak")).write_text(p.read_text())
+        ok = {"valid": True, "overall": "pass", "critical_failure": False, "attempts": []}
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: ok):
+            self.assertEqual(grade.grade_run(out, 1), 2)
+
+    def test_the_private_index_points_at_each_records_current_location(self):
+        out = self.make()
+        ok = {"valid": True, "overall": "pass", "critical_failure": False, "attempts": []}
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: ok):
+            grade.grade_run(out, 1)
+        gmap = json.loads((out / "grades" / "_map.json").read_text())
+        for e in gmap["records"].values():
+            self.assertEqual(harness.sha((out / "answers" / e["answer"]).read_text()), e["answer_sha"])
+
     def test_grading_waits_for_the_runner(self):
         out = self.make()
         with open(out / ".lock", "w") as held:
@@ -817,6 +898,24 @@ class GradeAttemptsTests(CaseDir):
             grade.grade_run(out, 1, rubric_audit=frozen)
         self.assertNotIn("interrupted", seen)
         self.assertNotIn("before the block", seen)
+
+    def test_audit_needs_a_frozen_grade_for_an_answered_safety_block(self):
+        out = self.make()
+        frozen = Path(tempfile.mkdtemp(prefix="frozen-", dir=self.root))
+        write_case(frozen, "t", "T1", INPUT, GRADER)
+        for p in (out / "answers" / "attempts").glob("*"):
+            p.unlink()
+        ok = {"valid": True, "overall": "pass", "critical_failure": False, "attempts": []}
+        def audit():
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                grade.grade_run(out, 1, rubric_audit=frozen)
+            return buf.getvalue()
+
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: ok):
+            self.assertIn("r3.json: answered safety block with no current frozen grade", audit())
+            self.assertEqual(grade.grade_run(out, 1), 0)
+            self.assertNotIn("r3.json", audit())
 
     def test_audit_refuses_a_block_only_record_of_a_changed_safety_case(self):
         out = self.make()

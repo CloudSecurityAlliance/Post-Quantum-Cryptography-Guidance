@@ -99,6 +99,15 @@ def error_attempts(path, manifest):
     return count
 
 
+def restored_copy(path):
+    """The current record is byte for byte one of the job's archived attempts (an operator restored it)."""
+    try:
+        raw = path.read_bytes()
+    except OSError:
+        return False
+    return any(p.read_bytes() == raw for p in archived_attempts(path))
+
+
 def quarantine(path):
     """Move another run's file out of the way, without deleting it. Returns its new path."""
     qdir = path.parent / "foreign"
@@ -147,13 +156,12 @@ def plan_jobs(out, manifest):
     todo, exhausted, quarantined = [], [], []
     for job, path, rec, kind in found:
         if kind == "ours":
-            if str(rec.get("ended", "")).startswith(RETRY_BUDGETED) and \
+            if restored_copy(path):
+                path.unlink()               # a restored copy of an archived attempt: already kept, not a new one
+            elif str(rec.get("ended", "")).startswith(RETRY_BUDGETED) and \
                     error_attempts(path, manifest) >= harness.MAX_ERROR_RETRIES:
                 exhausted.append(job)
                 continue
-            raw = path.read_bytes()
-            if any(p.read_bytes() == raw for p in archived_attempts(path)):
-                path.unlink()               # a restored copy of an archived attempt: already kept, not a new one
             else:
                 archive_attempt(path)
         elif kind == "foreign":
@@ -218,7 +226,10 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
     inp, turns, answers, metas, ended = {"entry": None}, [], [], [], "completed"
     profile = None
     try:
-        inp, grd = harness.load_case(set_name, case_id)
+        h, inp, grd = harness.snapshot_case(set_name, case_id)     # one read: the bytes hashed are the bytes sent
+        if h != manifest["case_hashes"].get("%s/%s" % (set_name, case_id)):
+            STOP.set()                                  # a mid-run case edit would mix versions under one hash
+            raise SkillsChanged("case %s/%s changed since this run started" % (set_name, case_id))
         turns = inp["turns"]
         skill = None
         if arm != "baseline":
@@ -366,6 +377,7 @@ def main(argv=None):
     ap.add_argument("--stop-at", type=float, default=None, help="approved spend boundary; default the next $100")
     ap.add_argument("--seed", type=int, default=None)
     a = ap.parse_args(argv)
+    harness.require_private_terms()
     a.clients = list(dict.fromkeys(c for c in a.clients.split(",") if c))
     a.arms = list(dict.fromkeys(x for x in a.arms.split(",") if x))
     a.cases = ",".join(dict.fromkeys(c for c in a.cases.split(",") if c))
@@ -391,6 +403,14 @@ def main(argv=None):
     except OSError:
         lock.close()
         raise SystemExit("another runner is using %s" % out)
+    try:
+        return _resume(a, out)
+    finally:
+        lock.close()
+
+
+def _resume(a, out):
+    """Create or check the manifest, then run what's left. Called with the run folder's lock held."""
     mpath = out / "manifest.json"
     if mpath.exists():
         manifest = json.loads(mpath.read_text(encoding="utf-8"))

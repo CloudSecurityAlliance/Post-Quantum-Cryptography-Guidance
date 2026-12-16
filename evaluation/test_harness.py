@@ -40,6 +40,9 @@ def write_case(root, set_name, case_id, inp, grd):
 
 class CaseDir(unittest.TestCase):
     def setUp(self):
+        env = mock.patch.dict(os.environ, {"EVAL_PRIVATE_TERMS": "zz-test-private-term"})   # the CLIs require it
+        env.start()
+        self.addCleanup(env.stop)
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
         write_case(self.root, "t", "T1", INPUT, GRADER)

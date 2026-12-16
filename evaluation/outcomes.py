@@ -231,7 +231,7 @@ def would_resume(path, manifest):
         return False
     raw, rec = _read(path)
     if isinstance(rec, dict) and run.record_matches(rec, path.name, manifest) and \
-            str(rec.get("ended", "")).startswith(run.RETRY_BUDGETED) and \
+            str(rec.get("ended", "")).startswith(run.RETRY_BUDGETED) and not run.restored_copy(path) and \
             run.error_attempts(path, manifest) >= harness.MAX_ERROR_RETRIES:
         return False
     return True
@@ -245,16 +245,23 @@ def summarize(run_dir):
     if not manifest.get("jobs"):
         raise SystemExit("the run's manifest schedules no jobs")
     import grade as grader  # noqa: E402
-    held = grader.lock_run(run_dir)     # one consistent snapshot: no runner or grader writes while we read
-    if held is None:
+    run_lock = grader.lock_run(run_dir)     # one consistent snapshot: no runner or grader writes while we read
+    if run_lock is None:
         raise SystemExit("a runner or grader is using this run; report after it finishes")
+    try:
+        return _summarize(run_dir, manifest, record_matches)
+    finally:
+        run_lock.close()
+
+
+def _summarize(run_dir, manifest, record_matches):
     store = Grades(run_dir)
     ans = run_dir / "answers"
     archives = scan_archives(ans, manifest, record_matches)
     names = {harness.record_name(tuple(j)) for j in manifest["jobs"]}
     strays = []
-    for p in sorted(ans.glob("*.json")):
-        if p.name in names:
+    for p in sorted(x for x in ans.iterdir() if x.is_file() and not x.name.startswith(".")):
+        if p.name in names:             # any suffix: a .bak copy or a crash's .tmp may hold this run's answer
             continue
         _, rec = _read(p)
         if not (isinstance(rec, dict) and rec.get("run_id") is not None and rec["run_id"] != manifest["run_id"]):

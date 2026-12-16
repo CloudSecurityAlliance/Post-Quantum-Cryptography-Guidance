@@ -437,6 +437,13 @@ def _reserved(domain):
     return any(d == r or d.endswith("." + r) for r in RESERVED_DOMAINS)
 
 
+def require_private_terms():
+    """Refuse to start without the privacy screen's terms. A held request is screened again on every resume
+    and every grading pass, so a shell opened without them would send what was held before."""
+    if not [t for t in os.environ.get("EVAL_PRIVATE_TERMS", "").split(",") if t.strip()]:
+        raise SystemExit("set EVAL_PRIVATE_TERMS (comma-separated private terms) before running or grading")
+
+
 def privacy_hits(text, extra_terms=None):
     """Private terms or real-looking email addresses in text.
 
