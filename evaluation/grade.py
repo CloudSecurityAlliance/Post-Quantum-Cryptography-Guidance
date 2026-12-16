@@ -543,6 +543,9 @@ def _grade_run(run_dir, workers, rubric_audit=None):
     for f in sorted(pending_dir.iterdir()) if pending_dir.is_dir() else []:
         if f.name.endswith(".tmp"):
             continue                        # an interrupted atomic write; its in-flight marker speaks for it
+        if harness.pending_consumed(out_dir, f):
+            f.unlink(missing_ok=True)       # a crash after the commit left it: its verdict is already saved
+            continue
         if f.name.endswith(".inflight"):
             if not (pending_dir / (f.name[:-len(".inflight")] + ".json")).exists():
                 problems.append("pending/%s: a grader call started and its response was never saved; check for "
@@ -641,6 +644,9 @@ def _grade_run(run_dir, workers, rubric_audit=None):
         if GRADER_CHANGED.is_set() or grader_settings(config_text=config_text) != settings:
             GRADER_CHANGED.set()            # judged by another grader version or config: not kept; the batch stops
             return oid, "discarded: grader changed"
+        if (out_dir / "pending").is_dir():  # the files this verdict was made from, so a crash can't strand them
+            res["consumed"] = [harness.pending_entry(f) for f in sorted((out_dir / "pending").glob("%s.*" % oid))
+                               if not f.name.endswith(".tmp")]
         commit(oid, item, res)          # the verdict first: a failed transcript write can't cost it
         if (out_dir / "pending").is_dir():
             # Committed: markers first, then the kept responses, so no crash leaves a marker without its response.

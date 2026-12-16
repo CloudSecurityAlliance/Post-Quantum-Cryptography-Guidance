@@ -202,6 +202,16 @@ class LateEntryFix(Repo):
             self.write({"SKILLS.md": self.pin(SKILL) + "A late fix.\n"})
             self.assertTrue(keep.entry_text_changed(self.old, self.commit(), "0.3.0"))
 
+    def test_a_release_line_date_change_is_not_an_entry_text_fix(self):
+        import keep
+        self.write({"SKILLS.md": "Release 0.2.0 (December 2026)\n\n" + SKILL})
+        old = self.commit()
+        self.write({"SKILLS.md": "Release 0.3.0 (January 2027)\n\n" + SKILL})
+        new = self.commit()
+        with mock.patch.object(keep.harness, "ROOT", self.dir), \
+                mock.patch.object(keep.harness, "ENTRY_SKILLS", {"entry": self.dir / "SKILLS.md"}):
+            self.assertFalse(keep.entry_text_changed(old, new, "0.3.0"))
+
     def test_look_4_needs_the_release_the_candidate_declares(self):
         import keep
         self.write({"SKILLS.md": "Release 0.3.0\n\n" + SKILL})

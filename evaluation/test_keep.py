@@ -148,6 +148,48 @@ class Look0(unittest.TestCase):
         rows_ = {"validation/V1": row(False)}
         self.assertEqual(keep.mode_counts(rows_, {"validation/V1": ["buried", "buried"]}, ["buried"]), {"other": 1})
 
+    def test_look0_must_use_the_frozen_manifests_case_files(self):
+        s = self.summary({"validation/V1": row(True)}, {"validation/V1": row(True)})
+        s.update(validity={}, run_ids={"validation": "r1"}, skill_hash="t", digests=[], grading_prompt="gp",
+                 case_hashes={"validation/V1": "pre-audit"})
+        with self.assertRaisesRegex(keep.KeepError, "frozen manifest's case files"):
+            keep.look0(s, {"validation/V1": "f1"}, dict(s), tag_hash="t", hashes={"validation/V1": "frozen"})
+
+    def test_a_summary_must_still_describe_its_runs_grades(self):
+        import outcomes
+        with tempfile.TemporaryDirectory() as d:
+            run = Path(d)
+            (run / "manifest.json").write_text("{}")
+            (run / "grades").mkdir()
+            (run / "grades" / "g1.json").write_text("{}")
+            s = {"run_dir": str(run), "ordinary_grades": outcomes.grades_digest(run / "grades"),
+                 "audited_grades": outcomes.grades_digest(run / "grades-audited")}
+            keep.check_fresh(s, "audited", "x")
+            (run / "grades-audited").mkdir()
+            (run / "grades-audited" / "g1.json").write_text("{}")         # an audited retry after summarizing
+            with self.assertRaisesRegex(keep.KeepError, "summarize it again"):
+                keep.check_fresh(s, "audited", "x")
+            keep.check_fresh(s, "original", "x")
+            (run / "grades" / "g1.json").write_text('{"valid": true}')    # an ordinary regrade
+            with self.assertRaisesRegex(keep.KeepError, "summarize it again"):
+                keep.check_fresh(s, "original", "x")
+            with self.assertRaisesRegex(keep.KeepError, "run folder"):
+                keep.check_fresh({}, "original", "x")
+
+    def test_a_renamed_look0_file_finds_the_same_ledger(self):
+        with tempfile.TemporaryDirectory() as d:
+            a, b = Path(d) / "a.json", Path(d) / "b.json"
+            a.write_text('{"look": 0}')
+            b.write_text('{"look": 0}')
+            self.assertEqual(keep.ledger_path(a), keep.ledger_path(b))
+            self.assertIn(keep.harness.PRIVATE_ROOT.resolve(), keep.ledger_path(a).parents)
+
+    def test_keep_runs_only_under_private_py(self):
+        with mock.patch.dict("os.environ", {keep.harness.CAPTURE_ENV: ""}), \
+                contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(keep.main(["decide", "--config", "c", "--out", "o"]), 2)
+        self.assertIn("private.py", err.getvalue())
+
     def test_look0_must_measure_every_frozen_validation_case(self):
         s = self.summary({"validation/V1": row(True)}, {"validation/V1": row(True)})
         s.update(validity={}, run_ids={"validation": "r1"}, skill_hash="t", digests=[], grading_prompt="gp")
@@ -167,7 +209,9 @@ class Look0(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             (Path(d) / "fam.json").write_text("{}")
             (Path(d) / "roster.json").write_text(json.dumps(roster))
+            (Path(d) / "hashes.json").write_text("{}")
             argv = ["look0", "--summary", "s", "--audited", "a", "--families", str(Path(d) / "fam.json"),
+                    "--hashes", str(Path(d) / "hashes.json"),
                     "--roster", str(Path(d) / "roster.json"), "--out", str(Path(d) / "look0.json")]
             with mock.patch.object(keep, "set_cases", return_value={}), \
                     mock.patch.object(keep.harness, "private_path", side_effect=lambda p: Path(p)), \
@@ -284,7 +328,8 @@ class Decide(unittest.TestCase):
             cfg["previous"] = cfg["look0"]
             self.l0_digest = keep._json_digest(cfg["look0"])[1]
             self.l0_digests = digests
-            self.ledger = d / "look0.json.ledger.jsonl"
+            self.ledger = keep.ledger_path(cfg["look0"])
+            self.ledger.unlink(missing_ok=True)                 # the private root is shared by the module's tests
             if ledger:
                 self.ledger.write_text("".join(json.dumps(e(self)) + "\n" for e in ledger))
             if modes is not None:
@@ -306,6 +351,7 @@ class Decide(unittest.TestCase):
                     mock.patch.object(keep, "case_files", side_effect=lambda n: pinned(keep.ORIGINAL_CASES, n)), \
                     mock.patch.object(keep, "entry_text_changed", side_effect=lambda *a: self.entry_changed), \
                     mock.patch.object(keep, "check_release"), \
+                    mock.patch.object(keep, "check_fresh"), \
                     mock.patch.object(keep.harness, "private_path", side_effect=lambda p: Path(p)):
                 buf, err = io.StringIO(), io.StringIO()
                 with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(err):
@@ -626,6 +672,15 @@ class Decide(unittest.TestCase):
         self.assertTrue(any("resume" in x for x in details["invalid"]))
         self.assertIn("dev/D2", details["observed_criticals"])      # a client update can't lose it
 
+    def test_a_diagnostic_pair_is_one_grading(self):
+        def regraded(cfg, put, put_all):
+            self.chained("rejected", "A", look=3, next_looks=(3,))(cfg, put, put_all)
+            self.add_bundle(cfg, put, put_all)
+            objs = [json.loads(Path(f).read_text()) for f in cfg["diagnostics"]["candidate"]["original"]]
+            objs[0]["ordinary_grades"] = "before-the-regrade"
+            cfg["diagnostics"]["candidate"]["original"] = put_all("b-stale-grades", objs)
+        self.assertIn("different gradings", self.refused(mutate=regraded))
+
     def test_a_diagnostic_on_other_case_files_is_refused(self):
         def stale(cfg, put, put_all):
             self.chained("rejected", "A", look=3, next_looks=(3,))(cfg, put, put_all)
@@ -773,9 +828,10 @@ def setUpModule():
     """Keep every test's private writes (look 0's attempt journal) out of the real private storage."""
     global _private
     _private = tempfile.TemporaryDirectory()
-    patcher = mock.patch.object(keep.harness, "PRIVATE_ROOT", Path(_private.name))
-    patcher.start()
-    unittest.addModuleCleanup(patcher.stop)
+    for patcher in (mock.patch.object(keep.harness, "PRIVATE_ROOT", Path(_private.name)),
+                    mock.patch.dict("os.environ", {keep.harness.CAPTURE_ENV: "1"})):   # as private.py runs it
+        patcher.start()
+        unittest.addModuleCleanup(patcher.stop)
     unittest.addModuleCleanup(_private.cleanup)
 
 

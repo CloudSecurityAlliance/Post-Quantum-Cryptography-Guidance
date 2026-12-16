@@ -248,8 +248,8 @@ def uncommitted(run_dir, rubric):
     """Grader responses saved but not yet committed (a crash between the two writes): grading isn't finished
     until grade.py recovers them, and one may hold a critical answer."""
     folders = ["grades"] + (["grades-audited"] if rubric == "audited" else [])
-    return sum(1 for f in folders for p in sorted((run_dir / f / "pending").glob("*"))
-               if p.is_file() and not p.name.endswith(".tmp"))
+    return sum(1 for f in folders for p in sorted((Path(run_dir) / f / "pending").glob("*"))
+               if p.is_file() and not p.name.endswith(".tmp") and not harness.pending_consumed(Path(run_dir) / f, p))
 
 
 def grades_digest(folder):
@@ -389,7 +389,8 @@ def _summarize(run_dir, manifest, record_matches, rubric="original"):
            "client_settings": manifest.get("client_settings"), "case_hashes": manifest.get("case_hashes"),
            "cases": {"%s/%s/%s/%s" % k: v for k, v in sorted(rows.items())},
            "validity": validity(rows), "awaiting_grade": awaiting + uncommitted(run_dir, rubric),
-           "ordinary_grades": grades_digest(run_dir / "grades")}
+           "ordinary_grades": grades_digest(run_dir / "grades"), "run_dir": str(Path(run_dir).resolve()),
+           **({"audited_grades": grades_digest(run_dir / "grades-audited")} if rubric == "audited" else {})}
     if rubric == "audited":
         # Every scheduled case, answered or not, so a case blocked at one look doesn't change the fingerprint.
         out["audited_case_hashes"] = {key: current.case(dict(zip(("set", "case"), key.split("/", 1))))[0]
@@ -416,6 +417,9 @@ def main(argv=None):
         print("%d jobs would still run on a resume; resume the run before deciding validity" % resumable)
     invalid = sorted(k for k, v in summary["validity"].items() if not v["valid"])
     print("run valid for every set, client and arm: %s%s" % (not invalid, "" if not invalid else " (invalid: %s)" % ", ".join(invalid)))
+    if invalid:
+        print("an invalid run's critical answers still count: give this summary to keep.py (look0 or decide) "
+              "before measuring again")
     return 0 if not invalid else 2
 
 

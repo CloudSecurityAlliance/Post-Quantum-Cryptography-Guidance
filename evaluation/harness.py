@@ -594,6 +594,22 @@ def mark_hold_failure(run_dir):
     trip_guard(run_dir, HOLD_GUARD, HOLD_FAILED, "privacy-hold ledger write failed; reconcile before sending")
 
 
+def pending_entry(path):
+    """How a committed grade names a pending grader file it consumed: its name and content hash."""
+    return {"name": path.name, "sha": hashlib.sha256(path.read_bytes()).hexdigest()}
+
+
+def pending_consumed(grade_dir, path):
+    """Is this pending file one the committed result for its opaque id was made from? Then a crash after the
+    commit left it behind, and it can go (grade.py) and doesn't count as unfinished grading (outcomes.py)."""
+    result = Path(grade_dir) / ("%s.json" % path.name.split(".")[0])
+    try:
+        consumed = json.loads(result.read_text(encoding="utf-8")).get("consumed") or []
+        return pending_entry(path) in consumed
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
 def require_private_capture(set_name, *paths):
     """Refuse to work on a private set unless private.py started this process, and refuse output paths for
     it inside the checkout. A guard against accidents: it stops a fixer seeing results by running the usual

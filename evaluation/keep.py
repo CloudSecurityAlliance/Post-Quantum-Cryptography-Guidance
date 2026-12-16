@@ -276,6 +276,7 @@ def load_side(paths, rubric, what, required=COMPARED):
         out["audited_case_hashes"].update(s.get("audited_case_hashes") or {})
         if not isinstance(s.get("awaiting_grade"), int):
             raise KeepError("%s: a summary doesn't say whether grading finished; summarize the run again" % what)
+        check_fresh(s, rubric, what)
         out["awaiting_grade"] += s["awaiting_grade"]
         out["ordinary_grades"][set_name] = s.get("ordinary_grades")
         out["cases"].update(s["cases"])
@@ -304,6 +305,20 @@ def validation_minimum(cases, families, safety, excluded=()):
     return all(got[k] >= v for k, v in VALIDATION_MINIMUM.items()), got
 
 
+def check_fresh(s, rubric, what):
+    """A summary still describes its run: the grades it read are the ones on disk now, and no grading is
+    half-done. A regrade after summarizing (a retry, a recovery) means summarizing again."""
+    import outcomes  # noqa: E402
+    run = Path(s.get("run_dir") or "")
+    if not s.get("run_dir") or not (run / "manifest.json").is_file():
+        raise KeepError("%s: a summary doesn't name its run folder; summarize it again" % what)
+    if outcomes.grades_digest(run / "grades") != s.get("ordinary_grades") or \
+            (rubric == "audited" and outcomes.grades_digest(run / "grades-audited") != s.get("audited_grades")):
+        raise KeepError("%s: the run's grades changed after it was summarized; summarize it again" % what)
+    if outcomes.uncommitted(run, rubric):
+        raise KeepError("%s: the run has grader responses not yet committed; finish grading" % what)
+
+
 def same_grades(orig, aud, what):
     """The two rubrics' summaries of one run must have read the same ordinary grades: a regrade between them
     would let a stale verdict decide one column."""
@@ -320,7 +335,7 @@ def same_validation(orig, aud, what):
         raise KeepError("%s: validation's two columns differ; summarize one grading of the run for both" % what)
 
 
-def look0(summary, families, audited, roster_keys=(), tag_hash=None, validation_empty=False):
+def look0(summary, families, audited, roster_keys=(), tag_hash=None, validation_empty=False, hashes=None):
     """summary, audited: look 0's merged summaries under each rubric (load_side). Refuses an invalid run under
     either rubric (an outage must not freeze its cases as unobservable) and a skill other than the tagged 0.2.0
     one. The file records both rubrics' summary digests and the frozen roster, so later looks can't swap
@@ -339,6 +354,11 @@ def look0(summary, families, audited, roster_keys=(), tag_hash=None, validation_
     measured = sorted(k for k in entry if k.startswith(VALIDATION + "/"))
     if measured != sorted(k for k in families if k.startswith(VALIDATION + "/")):
         raise KeepError("look 0 must measure exactly the frozen manifest's validation cases")
+    if hashes is not None:
+        frozen = {k: v for k, v in hashes.items() if k.startswith(VALIDATION + "/")}
+        ran = {k: v for k, v in (summary.get("case_hashes") or {}).items() if k.startswith(VALIDATION + "/")}
+        if sorted(frozen) != measured or ran != frozen:
+            raise KeepError("look 0's validation runs don't use the frozen manifest's case files")
     for s, rubric in ((summary, "original"), (audited, "audited")):
         ok, bad = run_valid(s)
         if not ok:
@@ -545,8 +565,9 @@ def entry_text_changed(old, new, release=None):
     texts = {p.relative_to(harness.ROOT).as_posix() for p in harness.ENTRY_SKILLS.values()}
     try:
         for path in sorted(texts & set(pincheck.entry_inputs(old, new))):
-            a = pincheck.git("show", "%s:%s" % (old, path)).decode("utf-8")
-            b = pincheck.git("show", "%s:%s" % (new, path)).decode("utf-8")
+            # A release line is part of the release move (its date included), never an entry-text fix.
+            a, b = ("".join(line for line in pincheck.git("show", "%s:%s" % (ref, path)).decode("utf-8")
+                            .splitlines(keepends=True) if not re.match(r"Release v?\d", line)) for ref in (old, new))
             if not release or pincheck.pin_only(a, b, LOOK0_TAG.lstrip("v"), release.lstrip("v"), ()) is not None:
                 return True
         return False
@@ -586,9 +607,12 @@ def look0_attempts():
 
 
 def ledger_path(look0_file):
-    """The decision ledger lives beside look 0's file: one ledger per look 0, whatever a config names."""
-    p = harness.private_path(look0_file)
-    return p.with_name(p.name + ".ledger.jsonl")
+    """The decision ledger: one per look 0, found by its content in the private storage, so a copy or a
+    rename of look 0's file finds the same history."""
+    digest = hashlib.sha256(harness.private_path(look0_file).read_bytes()).hexdigest()[:16]
+    folder = harness.private_path(harness.PRIVATE_ROOT / "keep")
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    return folder / ("ledger-%s.jsonl" % digest)
 
 
 def read_ledger(fh):
@@ -660,7 +684,7 @@ def load_diagnostic(paths, skill_hash, rubric, required, what, case_hashes):
     scheduled as the plan says, from the side's skill and on the side's case files. Returns ({set: run id},
     the criticals observed, unioned file by file, [why it isn't finished]); never decisive. A run that isn't
     finished (a pause, a client update, grading) still reports its criticals; the look then has no decision."""
-    found, run_ids, unfinished = set(), {}, []
+    found, run_ids, unfinished, grading = set(), {}, [], {}
     for path in paths:
         s, _ = _json_digest(path)
         set_name = s.get("set")
@@ -674,6 +698,8 @@ def load_diagnostic(paths, skill_hash, rubric, required, what, case_hashes):
             raise KeepError("%s: the diagnostic run used other case files than the side's runs" % what)
         if not isinstance(s.get("awaiting_grade"), int):
             raise KeepError("%s: a diagnostic summary doesn't say whether grading finished" % what)
+        check_fresh(s, rubric, what)
+        grading[set_name] = (s.get("ordinary_grades"), s.get("grading_prompt"))
         if s["awaiting_grade"]:
             unfinished.append("%s: %d answers not yet graded" % (what, s["awaiting_grade"]))
         if any(v.get("resumable") for v in (s.get("validity") or {}).values()):
@@ -682,7 +708,7 @@ def load_diagnostic(paths, skill_hash, rubric, required, what, case_hashes):
         found |= {"/".join(k.split("/")[:2]) for k, row in s.get("cases", {}).items() if row["critical"] > 0}
     if set(run_ids) != set(required):
         raise KeepError("%s: the diagnostic arm doesn't cover every compared set" % what)
-    return run_ids, found, unfinished
+    return run_ids, found, unfinished, grading
 
 
 def frozen_exclusions(entries):
@@ -767,16 +793,18 @@ def decide(cfg, entries=()):
     for side in diag:
         if side not in ("incumbent", "candidate"):
             raise KeepError("diagnostics are for the incumbent and the candidate")
-        ids = {}
+        ids, grading = {}, {}
         for rubric in ("original", "audited"):
             if diag[side].get(rubric):
-                ids[rubric], found, unfinished = load_diagnostic(
+                ids[rubric], found, unfinished, grading[rubric] = load_diagnostic(
                     diag[side][rubric], sides[side, "original"]["skill_hash"], rubric, required,
                     "%s diagnostic" % side, sides[side, "original"]["case_hashes"])
                 observed |= found
                 diag_unfinished += unfinished
         if len(set(map(lambda r: json.dumps(r, sort_keys=True), ids.values()))) > 1:
             raise KeepError("%s diagnostic: the two rubrics summarize different runs" % side)
+        if len(set(map(lambda r: json.dumps(r, sort_keys=True), grading.values()))) > 1:
+            raise KeepError("%s diagnostic: the two rubrics read different gradings of the run" % side)
     if details["look"] == 1:
         # Look 0 is a look: its criticals, in any arm, name cases for look 1 onward (Part C).
         roster_keys = roster_keys | criticals(sides["look0_runs", "original"]) | \
@@ -842,6 +870,7 @@ def main(argv=None):
     z.add_argument("--audited", nargs="+", required=True, help="the same runs' summaries under the audited rubric")
     z.add_argument("--roster", required=True, help="the frozen named regressions (keep.py roster)")
     z.add_argument("--families", required=True, help="the frozen manifest's {\"validation/ID\": family}")
+    z.add_argument("--hashes", required=True, help="the frozen manifest's {\"validation/ID\": case hash}")
     z.add_argument("--out", required=True)
     x = sub.add_parser("exclusions", help="freeze milestone 02's overlap exclusions before look 3 runs")
     x.add_argument("--look0", required=True)
@@ -850,6 +879,9 @@ def main(argv=None):
     d.add_argument("--config", required=True)
     d.add_argument("--out", required=True)
     a = ap.parse_args(argv)
+    if a.cmd != "roster" and os.environ.get(harness.CAPTURE_ENV) != "1":
+        print("keep: %s reads private sets: run it through evaluation/private.py" % a.cmd, file=sys.stderr)
+        return 2
     try:
         if a.cmd == "roster":
             named = roster(a.runs, pinned_regression())
@@ -877,7 +909,7 @@ def main(argv=None):
             attempts = look0_attempts()
             seen = criticals(orig) | criticals(aud)
             try:
-                out = look0(orig, families, aud, roster_keys, tag_hash, empty)
+                out = look0(orig, families, aud, roster_keys, tag_hash, empty, _json(a.hashes))
             except Look0Invalid:
                 # An invalid look 0 is rerun, but a critical it observed still names its case (Part C).
                 with open(attempts, "a", encoding="utf-8") as fh:

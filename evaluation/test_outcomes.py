@@ -630,6 +630,20 @@ class SummaryTests(CaseDir):
         self.place(out, self.rec(m, answers=()), attempt=2)      # no answer: nothing to grade
         self.assertEqual(outcomes.summarize(out)["awaiting_grade"], 1)
 
+    def test_a_pending_response_the_committed_grade_consumed_is_not_unfinished(self):
+        out, m = self.make("T3")
+        self.place(out, self.rec(m), g=self.PASS)
+        oid = sorted((out / "grades").glob("*.json"))[0].stem
+        (out / "grades" / "pending").mkdir()
+        left = out / "grades" / "pending" / ("%s.0.json" % oid)
+        left.write_text('{"text": "x"}')
+        self.assertEqual(outcomes.summarize(out)["awaiting_grade"], 1)
+        result = out / "grades" / ("%s.json" % oid)            # the commit names the files it was made from
+        result.write_text(json.dumps(dict(json.loads(result.read_text()), consumed=[harness.pending_entry(left)])))
+        self.assertTrue(harness.pending_consumed(out / "grades", left))
+        left.write_text('{"text": "a later retry"}')
+        self.assertFalse(harness.pending_consumed(out / "grades", left))
+
     def test_a_saved_but_uncommitted_grader_response_is_unfinished(self):
         out, m = self.make("T3")
         self.place(out, self.rec(m), g={"valid": False, "overall": "invalid"})
@@ -1298,6 +1312,26 @@ class GradeAttemptsTests(CaseDir):
             self.assertEqual(grade.grade_run(out, 1), 2)
         self.assertEqual(calls, [])
         self.assertIn("never saved", buf.getvalue())
+
+    def test_a_crash_after_the_commit_leaves_nothing_unfinished(self):
+        out = self.make()
+        real, real_unlink = grade.grade_one, Path.unlink
+
+        def kept(self_, *a, **k):                               # the crash: the kept response is never removed
+            if self_.parent.name == "pending" and self_.suffix == ".json":
+                return None
+            return real_unlink(self_, *a, **k)
+        with mock.patch.object(grade, "grade_one",
+                               lambda *a, **k: real(*a, **dict(k, call=lambda p: ("{}", {"ok": True})))), \
+                mock.patch.object(Path, "unlink", kept), contextlib.redirect_stdout(io.StringIO()):
+            grade.grade_run(out, 1)
+        left = list((out / "grades" / "pending").glob("*.json"))
+        self.assertTrue(left)
+        self.assertEqual(outcomes.summarize(out)["awaiting_grade"], 0)      # proven consumed by the commit
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: self.fail("regraded")), \
+                contextlib.redirect_stdout(io.StringIO()) as buf:
+            grade.grade_run(out, 1)
+        self.assertFalse(list((out / "grades" / "pending").glob("*.json")), buf.getvalue())
 
     def test_a_replayed_response_retires_its_marker(self):
         out = self.make()
