@@ -63,8 +63,10 @@ def changed(old, new):
 
 
 def version_pattern(version):
+    """A release string. A version after "Format: " is a working-file format, not a release pin: it stays
+    literal text, so a pin-only change can't alter the format users are told to write."""
     v = re.escape(version.lstrip("v"))
-    return r"(?<![\w.])v?%s(?![\w]|\.\d)" % v
+    return r"(?<![\w.])(?<!Format: )v?%s(?![\w]|\.\d)" % v
 
 
 def slots(text, old, new, also):
@@ -105,7 +107,8 @@ def required_pin_patterns(old):
     constants and tests), in the forms skills/check_skills.py enforces:
     - a raw-content, blob or tree link to this repository at the old tag;
     - a JSON "version" field set to the old version;
-    - a line that starts with "Release <old>" (a skill's release line, the skills README, llms.txt);
+    - a line that starts with "Release <old>" (a skill's release line, the skills README, llms.txt), and
+      the statement that resource links are "pinned to release <old>";
     - the checker's RELEASE_LINE and PIN_REF constants.
     Prose that names an earlier release mid-line ("Release 0.1.0 was the first public release") is
     history, not a pin. Links the checker's tests build from PIN ({PIN}/v0.2.0/...) aren't matched: some
@@ -116,6 +119,7 @@ def required_pin_patterns(old):
             r"github\.com/" + repo + r"(?:blob|tree)/v?" + v + "/",
             r'"version"\s*:\s*"v?' + v + '"',
             r"^[\s*_#>-]*Release v?" + v,
+            r"pinned to release v?" + v,
             r'\b(?:RELEASE_LINE|PIN_REF)\s*=\s*"[^"]*?(?<![\w.])v?' + v]
 
 

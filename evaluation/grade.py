@@ -537,6 +537,8 @@ def _grade_run(run_dir, workers, rubric_audit=None):
     if (run_dir / HOLD_FAILED).exists():
         problems.append("%s: a privacy hold may not have been recorded; reconcile privacy-holds.json, then "
                         "remove the marker" % HOLD_FAILED)
+    else:
+        harness.prepare_hold_guard(run_dir)
     pending_dir = out_dir / "pending"
     for f in sorted(pending_dir.iterdir()) if pending_dir.is_dir() else []:
         if f.name.endswith(".tmp"):

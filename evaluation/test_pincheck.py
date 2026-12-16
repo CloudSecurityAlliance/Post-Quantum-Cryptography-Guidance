@@ -118,6 +118,22 @@ class Pins(Repo):
             self.assertIn(where, got)
         self.assertEqual(pincheck.outstanding("HEAD", "0.1.0"), [])  # history and the legacy constant stay
 
+    def test_the_pinned_release_statement_is_a_pin_and_the_file_format_is_not(self):
+        line = ("The resource links are pinned to release 0.2.0; newer releases may exist. Working files start "
+                "with `Format: 0.2.0` (CSV: a `format_version` column).\n")
+        self.write({"SKILLS.md": SKILL + line, "skills/pqc-start/SKILL.md": SKILL + line})
+        base = self.commit()
+        self.assertIn("SKILLS.md:5", pincheck.outstanding(base, "0.2.0"))
+        # Moving every pin, the release statement included, is pin-only...
+        self.write({"SKILLS.md": self.pin(SKILL + line), "skills/pqc-start/SKILL.md": self.pin(SKILL + line),
+                    "llms.txt": "v0.3.0\n"})
+        self.assertEqual(pincheck.pins(base, self.commit(), ("0.2.0", "0.3.0")), [])
+        # ...but changing the working-file format users are told to write is not.
+        moved = self.pin(SKILL + line).replace("Format: 0.2.0", "Format: 0.3.0")
+        self.write({"SKILLS.md": moved, "skills/pqc-start/SKILL.md": moved})
+        self.assertIn("SKILLS.md", [p.split(":")[0] for p, _ in edits(pincheck.pins(base, self.commit(),
+                                                                                    ("0.2.0", "0.3.0")))])
+
     def test_a_mode_change_or_a_binary_file_fails(self):
         (self.dir / "llms.txt").chmod(0o755)
         self.assertEqual(dict(pincheck.pins(self.old, self.commit(), ("0.2.0", "0.3.0")))["llms.txt"],

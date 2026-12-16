@@ -41,6 +41,12 @@ class Guard(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 harness.require_private_capture("validation", harness.ROOT / "evaluation" / "runs")
 
+    def test_a_tilde_path_is_taken_literally_as_the_scripts_open_it(self):
+        # The scripts don't expand "~", so neither does the guard: from the checkout, "~/x" is inside it.
+        with mock.patch.dict("os.environ", {harness.CAPTURE_ENV: "1"}), contextlib.chdir(harness.ROOT):
+            with self.assertRaises(SystemExit):
+                harness.require_private_capture("validation", "~/runs/validation")
+
     def test_outcomes_refuses_a_validation_run_before_printing_anything(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.dict("os.environ", {}, clear=False) as env:
             env.pop(harness.CAPTURE_ENV, None)
@@ -87,6 +93,13 @@ class Wrapper(unittest.TestCase):
         self.assertEqual((Path(self.dir.name) / "logs").stat().st_mode & 0o777, 0o700)
         self.assertIn("V07", log.read_text())
         self.assertIn(log.name, shown)
+
+    def test_clients_get_a_private_owner_only_scratch_folder(self):
+        with mock.patch.dict("os.environ", {"EVAL_SCRATCH": str(harness.ROOT)}):
+            _, _, seen = self.run_wrapped(["grade", "--run", "r"])
+        scratch = Path(seen["env"]["EVAL_SCRATCH"])
+        self.assertEqual(scratch, Path(self.dir.name).resolve() / "scratch")
+        self.assertEqual(scratch.stat().st_mode & 0o777, 0o700)
 
     def test_keep_decide_shows_its_report_and_nothing_else(self):
         code, shown, seen = self.run_wrapped(["keep", "decide", "--config", "c", "--out", "o"],

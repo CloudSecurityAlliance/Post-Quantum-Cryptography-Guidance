@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 import fcntl
 import io
 import itertools
+import os
 import json
 import shutil
 import sys
@@ -1288,6 +1289,30 @@ class GradeAttemptsTests(CaseDir):
         self.assertEqual(calls, [])
         with self.assertRaises(SystemExit):
             harness.check_hold_marker(out)                      # the runner checks it too
+
+    def test_on_a_full_disk_the_guard_becomes_the_marker(self):
+        out = self.make()
+        harness.prepare_hold_guard(out)
+        with mock.patch.object(harness, "atomic_write", side_effect=OSError("no space")):
+            harness.mark_hold_failure(out)                      # a rename needs no new data
+        self.assertTrue((out / grade.HOLD_FAILED).exists())
+        with self.assertRaises(SystemExit):
+            harness.check_hold_marker(out)
+
+    def test_nothing_is_sent_without_the_guard(self):
+        out = self.make()
+        calls = []
+        real = os.open
+
+        def no_space_for_the_guard(path, *a, **k):
+            if str(path).endswith(harness.HOLD_GUARD):
+                raise OSError("no space")
+            return real(path, *a, **k)
+        with mock.patch.object(harness.os, "open", no_space_for_the_guard), \
+                mock.patch.object(grade, "grade_one", lambda *a, **k: calls.append(1)), \
+                contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit):
+            grade.grade_run(out, 1)
+        self.assertEqual(calls, [])
 
     def test_a_privacy_held_result_is_not_regraded_automatically(self):
         out = self.make()

@@ -430,6 +430,7 @@ def _resume(a, out):
         raise SystemExit(str(exc))
     mpath = out / "manifest.json"
     harness.check_hold_marker(out)
+    harness.prepare_hold_guard(out)
     if mpath.exists():
         manifest = json.loads(mpath.read_text(encoding="utf-8"))
         harness.require_private_capture([manifest.get("set")] + [j[0] for j in manifest.get("jobs", [])], out)

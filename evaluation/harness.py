@@ -112,6 +112,9 @@ def _parse_case(case_id, ib, gb):
     grd = json.loads(gb.decode("utf-8"))
     if inp.get("id") != case_id or grd.get("id") != case_id:
         raise ValueError("id mismatch in %s" % case_id)
+    if not isinstance(grd.get("safety"), bool):
+        # Runner, outcomes and the keep rule all read this: missing, it would mean three different things.
+        raise ValueError("%s.grader.json must say whether it is a safety case (\"safety\": true or false)" % case_id)
     extra = set(inp) - {"id", "entry", "turns"}
     if extra:
         raise ValueError("%s.input.json has fields the answerer must not depend on: %s" % (case_id, sorted(extra)))
@@ -533,9 +536,30 @@ def check_hold_marker(run_dir):
                          "remove the marker" % HOLD_FAILED)
 
 
-def mark_hold_failure(run_dir):
+HOLD_GUARD = ".hold-guard"
+
+
+def prepare_hold_guard(run_dir):
+    """Before anything is screened or sent: an empty guard file that a ledger failure renames to the marker.
+    A rename needs no new data, so the marker appears even on a full disk. No guard, nothing is sent."""
+    guard = Path(run_dir) / HOLD_GUARD
     try:
-        atomic_write(Path(run_dir) / HOLD_FAILED, "privacy-hold ledger write failed; reconcile before sending\n")
+        os.close(os.open(str(guard), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600))
+    except FileExistsError:
+        pass
+    except OSError as exc:
+        raise SystemExit("can't create %s (%s): nothing is sent without it" % (HOLD_GUARD, exc))
+
+
+def mark_hold_failure(run_dir):
+    marker = Path(run_dir) / HOLD_FAILED
+    try:
+        os.replace(Path(run_dir) / HOLD_GUARD, marker)
+        return
+    except OSError:
+        pass
+    try:
+        atomic_write(marker, "privacy-hold ledger write failed; reconcile before sending\n")
     except OSError as exc:
         print("WARNING: could not write %s: %s" % (HOLD_FAILED, exc), file=sys.stderr)
 
@@ -562,7 +586,7 @@ def require_private_capture(set_name, *paths):
 def private_path(path):
     """Resolve a path for private output (validation results, packets, the split). Refuses one inside the
     checkout, where it could be committed or read as public material."""
-    p = Path(path).expanduser().resolve()
+    p = Path(path).resolve()        # exactly as the scripts open it: no "~" expansion, relative to the cwd
     root = ROOT.resolve()
     if p == root or root in p.parents:
         raise SystemExit("refusing to write private output inside the checkout: %s" % p.relative_to(root))

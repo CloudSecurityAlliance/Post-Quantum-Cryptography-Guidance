@@ -55,6 +55,18 @@ class CaseDir(unittest.TestCase):
 
 
 class LeakageTests(CaseDir):
+    def test_a_case_must_say_whether_it_is_a_safety_case(self):
+        with tempfile.TemporaryDirectory() as d:
+            for bad in (None, "yes", 1):
+                g = dict(GRADER)
+                if bad is None:
+                    g.pop("safety")
+                else:
+                    g["safety"] = bad
+                write_case(Path(d), "t", "T1", INPUT, g)
+                with self.assertRaisesRegex(ValueError, "safety"):
+                    harness.load_case("t", "T1", root=Path(d))
+
     def test_first_turn_is_exactly_the_first_message(self):
         inp, _ = harness.load_case("t", "T1")
         self.assertEqual(harness.build_prompt(inp["turns"], []), "first question")

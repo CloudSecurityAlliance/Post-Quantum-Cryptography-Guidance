@@ -43,7 +43,11 @@ def main(argv=None):
     script, args = argv[0], argv[1:]
     show_report = script == "keep" and args[:1] == ["decide"]
     path, log = log_file(script)
-    env = dict(os.environ, **{harness.CAPTURE_ENV: "1"})
+    # Clients' disposable folders (a crashed grader's prompt, say) go to private storage too.
+    scratch = harness.private_path(harness.PRIVATE_ROOT / "scratch")
+    scratch.mkdir(parents=True, exist_ok=True)
+    os.chmod(scratch, 0o700)
+    env = dict(os.environ, **{harness.CAPTURE_ENV: "1", "EVAL_SCRATCH": str(scratch)})
     with log:
         proc = subprocess.run([sys.executable, "-I", str(HERE / ("%s.py" % script)), *args], cwd=str(harness.ROOT),
                               env=env, stdout=subprocess.PIPE if show_report else log, stderr=log)
