@@ -146,6 +146,14 @@ class Pins(Repo):
             self.assertEqual([p.split(":")[0] for p, _ in pincheck.pins(base, self.commit(), ("0.2.0", "0.3.0"))],
                              ["SKILLS.md"], changed)
 
+    def test_a_release_named_outside_the_pin_layouts_is_history(self):
+        text = "Release 0.2.0 shipped as a preview on December 15, 2026, from the final pass.\n"
+        self.write({"docs/testing.md": text})
+        base = self.commit()
+        self.write({"docs/testing.md": text.replace("0.2.0", "0.3.0")})
+        self.assertEqual(edits(pincheck.pins(base, self.commit(), ("0.2.0", "0.3.0"))),
+                         [("docs/testing.md", "differs beyond moving release pins at line 1")])
+
     def test_a_mode_change_or_a_binary_file_fails(self):
         (self.dir / "llms.txt").chmod(0o755)
         self.assertEqual(dict(pincheck.pins(self.old, self.commit(), ("0.2.0", "0.3.0")))["llms.txt"],

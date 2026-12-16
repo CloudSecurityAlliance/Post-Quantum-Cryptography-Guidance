@@ -616,20 +616,21 @@ def private_path(path):
     """Resolve a path for private output (validation results, packets, the split). Refuses one inside the
     checkout, where it could be committed or read as public material."""
     p = Path(path).resolve()        # exactly as the scripts open it: no "~" expansion, relative to the cwd
+    written = Path(os.path.abspath(path))   # the path as written: a symlink in the checkout is in the checkout
     root = ROOT.resolve()
-    inside = p == root or root in p.parents
-    if not inside:
+    root_stat = os.stat(root)
+    for candidate in (p, written):
+        inside = candidate == root or root in candidate.parents
         # By identity too: on a case-insensitive volume another spelling of the checkout is the checkout.
-        root_stat = os.stat(root)
-        for q in (p, *p.parents):
+        for q in (candidate, *candidate.parents):
+            if inside:
+                break
             try:
-                if os.path.samestat(os.stat(q), root_stat):
-                    inside = True
-                    break
+                inside = os.path.samestat(os.stat(q), root_stat)
             except OSError:
                 continue
-    if inside:
-        raise SystemExit("refusing to write private output inside the checkout: %s" % p)
+        if inside:
+            raise SystemExit("refusing to write private output inside the checkout: %s" % candidate)
     return p
 
 

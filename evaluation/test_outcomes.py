@@ -621,6 +621,15 @@ class SummaryTests(CaseDir):
     def audited_row(self, out, case):
         return outcomes.summarize(out, "audited")["cases"]["t/%s/claude/entry" % case]
 
+    def test_answers_still_waiting_for_a_grade_are_counted(self):
+        out, m = self.make()
+        self.place(out, self.rec(m), g=self.PASS)
+        self.assertEqual(outcomes.summarize(out)["awaiting_grade"], 0)
+        self.place(out, self.rec(m, answers=("b",)), attempt=1)  # an archived answer not graded yet
+        self.assertEqual(outcomes.summarize(out)["awaiting_grade"], 1)
+        self.place(out, self.rec(m, answers=()), attempt=2)      # no answer: nothing to grade
+        self.assertEqual(outcomes.summarize(out)["awaiting_grade"], 1)
+
     def test_the_audited_rubric_reads_audited_grades_for_non_safety_answers(self):
         out, m = self.make("T3")
         path = self.place(out, self.rec(m), self.FAIL)

@@ -75,12 +75,19 @@ def pin_contexts(version):
     return required_pin_patterns(version) + [r"(?i)\brelease v?" + v, r"\{PIN\}/v?" + v + "/"]
 
 
-def slots(text, old, new, also):
+def in_pin_layout(path):
+    return any(path == p or path.startswith(p + "/") for p in PIN_PATHS)
+
+
+def slots(text, old, new, also, in_layout=True):
     """Split text on release strings: (literal parts, release strings). A version counts only inside a pin
-    context; an --also pair counts wherever it appears, since it is named explicitly."""
+    context, and only in the pin layouts: elsewhere (docs/testing.md's record of the 0.2.0 decision, say) a
+    release name is history, and changing it is not a pin move. An --also pair counts wherever it appears,
+    since it is named explicitly."""
     hits = [m.span() for a in sorted({x for pair in also for x in pair}, key=len, reverse=True)
             for m in re.finditer(re.escape(a), text)]
-    spans = [m.span() for ver in (old, new) for pat in pin_contexts(ver) for m in re.finditer(pat, text, re.M)]
+    spans = [m.span() for ver in (old, new) for pat in pin_contexts(ver) for m in re.finditer(pat, text, re.M)] \
+        if in_layout else []
     for m in re.finditer(version_pattern(old) + "|" + version_pattern(new), text):
         if any(a <= m.start() and m.end() <= b for a, b in spans):
             hits.append(m.span())
@@ -95,10 +102,10 @@ def slots(text, old, new, also):
     return literal, pins
 
 
-def pin_only(a, b, old, new, also):
+def pin_only(a, b, old, new, also, in_layout=True):
     """None if b is a with release strings moved from old to new (or left alone), else the first line that isn't."""
-    la, sa = slots(a, old, new, also)
-    lb, sb = slots(b, old, new, also)
+    la, sa = slots(a, old, new, also, in_layout)
+    lb, sb = slots(b, old, new, also, in_layout)
     allowed = {o: n for o, n in also}
 
     def moved(x):
@@ -179,7 +186,7 @@ def pins(old, new, versions, also=()):
         except UnicodeDecodeError:
             problems.append((path, "binary file changed"))
             continue
-        line = pin_only(ta, tb, v_old, v_new, also)
+        line = pin_only(ta, tb, v_old, v_new, also, in_pin_layout(path))
         if line is not None:
             problems.append((path, "differs beyond moving release pins at line %d" % line))
     for where in outstanding(new, v_old):

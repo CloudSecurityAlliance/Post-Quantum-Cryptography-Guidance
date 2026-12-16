@@ -240,6 +240,14 @@ def scan_archives(ans, manifest, record_matches):
     return {k: sorted(v, key=lambda x: x[0]) for k, v in out.items()}
 
 
+def awaits_grade(rec, grade):
+    """1 if an answered, unheld record has no grade yet: grading hasn't finished, as opposed to a grade that
+    came back invalid. A decision must wait for it (keep.py), since it may hold a critical answer."""
+    if not isinstance(rec, dict) or not rec.get("answers") or grade is not None:
+        return 0
+    return 0 if rec.get("privacy_hits") or rec.get("ended") == "privacy_review" else 1
+
+
 def would_resume(path, manifest):
     """A resume would run this job again: it isn't resolved, and its retries aren't used up."""
     import run  # noqa: E402
@@ -325,7 +333,7 @@ def _summarize(run_dir, manifest, record_matches, rubric="original"):
     if strays:
         raise SystemExit("answers/ holds files that may be this run's records under other names: %s"
                          % ", ".join(strays[:10]))
-    scheduled, repeats = {}, {}
+    scheduled, repeats, awaiting = {}, {}, 0
     for j in manifest["jobs"]:
         set_name, case_id, client, arm, rep = j
         key = (set_name, case_id, client, arm)
@@ -336,6 +344,7 @@ def _summarize(run_dir, manifest, record_matches, rubric="original"):
             rec = None                                  # not this run's record: the repeat is unresolved
         grade = current.get(raw, rec) if rec else None
         attempts = [(arec, store.get(araw, arec)) for _, araw, arec in archives.get(name, [])]
+        awaiting += awaits_grade(rec, grade) + sum(awaits_grade(a, g) for a, g in attempts)
         out = repeat_outcome(rec, grade, attempts)
         out.update(repeat=rep, resumable=would_resume(ans / name, manifest))
         repeats.setdefault(key, []).append(out)
@@ -345,7 +354,7 @@ def _summarize(run_dir, manifest, record_matches, rubric="original"):
            "set": manifest.get("set"), "selection": manifest.get("selection"),
            "client_settings": manifest.get("client_settings"), "case_hashes": manifest.get("case_hashes"),
            "cases": {"%s/%s/%s/%s" % k: v for k, v in sorted(rows.items())},
-           "validity": validity(rows)}
+           "validity": validity(rows), "awaiting_grade": awaiting}
     if rubric == "audited":
         # Every scheduled case, answered or not, so a case blocked at one look doesn't change the fingerprint.
         out["audited_case_hashes"] = {key: current.case(dict(zip(("set", "case"), key.split("/", 1))))[0]

@@ -198,7 +198,7 @@ def set_cases(set_name):
     return out
 
 
-def check_set(s, set_name, what, rubric):
+def check_set(s, set_name, what, rubric, arms=(ENTRY, BASELINE)):
     """One set's summary measured what the plan requires: every case of the set, in Claude's entry and
     baseline arms, with the plan's models and repeats per case, and, for a public set, under the pinned
     original tree (and graded under the pinned audited one, for the audited rubric)."""
@@ -217,9 +217,11 @@ def check_set(s, set_name, what, rubric):
         audited = {k: v for k, v in (s.get("audited_case_hashes") or {}).items() if k.split("/", 1)[0] == set_name}
         if rubric == "audited" and audited != {k: v[0] for k, v in pinned_cases(AUDITED_CASES, set_name).items()}:
             raise KeepError("%s: the %s run wasn't graded under the pinned audited tree" % (what, set_name))
+    if sorted(sel.get("clients") or []) != [CLIENT] or sorted(sel.get("arms") or []) != sorted(arms):
+        raise KeepError("%s: the %s run must measure %s in the %s arms only" % (what, set_name, CLIENT, "/".join(arms)))
     for key, safety in want.items():
         expected = PLAN_REPEAT_SAFETY if safety else sel.get("repeats")
-        for arm in (ENTRY, BASELINE):
+        for arm in arms:
             row = s.get("cases", {}).get("%s/%s/%s" % (key, CLIENT, arm))
             if row is None:
                 raise KeepError("%s: the %s run has no %s %s rows" % (what, set_name, CLIENT, arm))
@@ -235,7 +237,7 @@ def load_side(paths, rubric, what, required=COMPARED):
     for every case. Returns the merged summary with run_ids, settings and case hashes per set."""
     paths = [paths] if isinstance(paths, str) else list(paths)
     out = {"cases": {}, "validity": {}, "run_ids": {}, "skill_hash": None, "settings": {}, "case_hashes": {},
-           "audited_case_hashes": {}, "digests": [], "grading_prompt": None}
+           "audited_case_hashes": {}, "digests": [], "grading_prompt": None, "awaiting_grade": 0}
     for path in paths:
         s, digest = _json_digest(path)
         out["digests"].append(digest)
@@ -258,6 +260,9 @@ def load_side(paths, rubric, what, required=COMPARED):
             "selection": {k: sel.get(k) for k in ("clients", "arms", "repeats", "repeat_safety")}}
         out["case_hashes"].update(s.get("case_hashes") or {})
         out["audited_case_hashes"].update(s.get("audited_case_hashes") or {})
+        if not isinstance(s.get("awaiting_grade"), int):
+            raise KeepError("%s: a summary doesn't say whether grading finished; summarize the run again" % what)
+        out["awaiting_grade"] += s["awaiting_grade"]
         out["cases"].update(s["cases"])
         out["validity"].update(s["validity"])
     out["digests"].sort()
@@ -312,6 +317,9 @@ def look0(summary, families, audited, roster_keys=(), tag_hash=None, validation_
         raise KeepError("look 0's two rubrics were graded with different grading prompts")
     same_validation(summary, audited, "look 0")
     entry = rows(summary, ENTRY)
+    measured = sorted(k for k in entry if k.startswith(VALIDATION + "/"))
+    if measured != sorted(k for k in families if k.startswith(VALIDATION + "/")):
+        raise KeepError("look 0 must measure exactly the frozen manifest's validation cases")
     gone = unobservable(summary)
     observable = [k for k in entry if k.startswith(VALIDATION + "/") and k not in gone]
     safety = {}
@@ -384,8 +392,11 @@ def compare(inc, cand, first, roster_keys, unobs, excluded, minimum_met):
 
 
 def run_valid(summary):
-    """Plan Part C, missing answers rule 0: every set, client and arm of the run is valid."""
+    """Plan Part C, missing answers rule 0: every set, client and arm of the run is valid, and grading has
+    finished (an answer still waiting for its grade may hold a critical one)."""
     bad = sorted(k for k, v in summary["validity"].items() if not v["valid"])
+    if summary.get("awaiting_grade"):
+        bad.append("%d answers not yet graded" % summary["awaiting_grade"])
     return not bad, bad
 
 
@@ -489,6 +500,16 @@ def check_bindings(sides, l0):
             raise KeepError("the %s was graded under a different audited rubric" % side)
 
 
+def entry_text_changed(old, new):
+    """Does new change the entry arm's skill text against old? (Part C: look 4 is for entry-text fixes.)"""
+    import pincheck  # noqa: E402
+    texts = {p.relative_to(harness.ROOT).as_posix() for p in harness.ENTRY_SKILLS.values()}
+    try:
+        return bool(texts & set(pincheck.entry_inputs(old, new)))
+    except pincheck.PinError as e:
+        raise KeepError(str(e))
+
+
 def resolve_ref(ref):
     """The commit a ref names, so a branch name and its SHA compare equal."""
     import pincheck  # noqa: E402
@@ -501,6 +522,15 @@ def resolve_ref(ref):
 def criticals(merged):
     """{"set/case"} with a critical answer in any arm or client of one merged summary."""
     return {"/".join(k.split("/")[:2]) for k, row in all_rows(merged).items() if row["critical"] > 0}
+
+
+def refuse_alias(out, inputs):
+    """--out must not be one of the inputs: overwriting the previous decision would strand the chain."""
+    target = harness.private_path(out)
+    for path in inputs:
+        q = Path(path)
+        if q.resolve() == target or (q.exists() and target.exists() and os.path.samefile(q, target)):
+            raise KeepError("--out names one of this look's inputs; choose a new file")
 
 
 def ledger_path(look0_file):
@@ -574,62 +604,77 @@ def chain(cfg, l0, l0_digest, entries):
 
 
 def load_diagnostic(paths, skill_hash, rubric, required, what):
-    """A diagnostic arm's summaries (look 3's bundle arm), one per set: bundle rows only, from the side's skill
-    and the plan's settings. Returns the criticals they observed, unioned file by file; never decisive."""
-    found, seen = set(), set()
+    """A diagnostic arm's summaries (look 3's bundle arm), one per set: Claude's bundle arm over every case,
+    scheduled as the plan says, from the side's skill. Returns ({set: run id}, the criticals observed,
+    unioned file by file); never decisive."""
+    found, run_ids = set(), {}
     for path in paths:
         s, _ = _json_digest(path)
-        settings = s.get("client_settings") or {}
-        if any(settings.get(k) != v for k, v in PLAN_SETTINGS.items()) or s.get("skill_hash") != skill_hash \
-                or s.get("rubric") != rubric:
-            raise KeepError("%s: a diagnostic run doesn't match its side's skill, the rubric or the plan's "
-                            "settings" % what)
-        if s.get("set") not in required or s.get("set") in seen:
+        set_name = s.get("set")
+        if s.get("rubric") != rubric or s.get("skill_hash") != skill_hash:
+            raise KeepError("%s: a diagnostic run doesn't match its side's skill or the rubric" % what)
+        if set_name not in required or set_name in run_ids:
             raise KeepError("%s: a diagnostic summary is for no compared set, or a set appears twice" % what)
-        seen.add(s.get("set"))
-        cases = s.get("cases", {})
-        if not cases or any(k.split("/")[3] != DIAGNOSTIC_ARM for k in cases):
-            raise KeepError("%s: a diagnostic summary must hold %s rows only" % (what, DIAGNOSTIC_ARM))
-        found |= {"/".join(k.split("/")[:2]) for k, row in cases.items() if row["critical"] > 0}
-    if seen != set(required):
+        check_set(s, set_name, what, rubric, arms=(DIAGNOSTIC_ARM,))
+        if not isinstance(s.get("awaiting_grade"), int) or s["awaiting_grade"]:
+            raise KeepError("%s: the diagnostic run's grading hasn't finished" % what)
+        run_ids[set_name] = s.get("run_id")
+        found |= {"/".join(k.split("/")[:2]) for k, row in s.get("cases", {}).items() if row["critical"] > 0}
+    if set(run_ids) != set(required):
         raise KeepError("%s: the diagnostic arm doesn't cover every compared set" % what)
-    return found
+    return run_ids, found
 
 
-def overlap_exclusions(cfg, look, link):
-    """Part B1: milestone 02's overlap exclusions are decided blind before look 3 and frozen for looks 3 and 4.
-    Look 3 must name them (an empty list included); a rerun of look 3 and look 4 must name the same."""
+def frozen_exclusions(entries):
+    """The overlap exclusions frozen in the ledger (keep.py exclusions), or None."""
+    found = [e for e in entries if e.get("freeze") == "exclusions"]
+    return sorted(found[0]["excluded"]) if found else None
+
+
+def overlap_exclusions(cfg, look, entries):
+    """Part B1: milestone 02's overlap exclusions are decided blind and frozen in the ledger before any look-3
+    answer is generated (`keep.py exclusions`); looks 3 and 4 use them, earlier looks none."""
     given = sorted(set(_json(cfg["excluded_cases"]))) if cfg.get("excluded_cases") is not None else None
+    frozen = frozen_exclusions(entries)
     if look < 3:
         if given is not None:
             raise KeepError("overlap exclusions apply from look 3; none before it")
         return []
-    if look == 3:
-        if given is None:
-            raise KeepError("look 3 needs the frozen overlap exclusions (excluded_cases), even if empty")
-        frozen = link["retry"]["excluded"] if link["retry"] else None
-    else:
-        frozen = link["excluded"]
-        if frozen is None:
-            raise KeepError("look 4's previous record carries no frozen exclusions")
-        given = sorted(frozen) if given is None else given
-    if frozen is not None and given != sorted(frozen):
+    if frozen is None:
+        raise KeepError("freeze the overlap exclusions (keep.py exclusions) before look 3 runs")
+    if given is not None and given != frozen:
         raise KeepError("the overlap exclusions changed after they were frozen")
-    if not set(given) <= set(set_cases(VALIDATION)):
+    return frozen
+
+
+def freeze_exclusions(fh, l0, excluded):
+    """Record milestone 02's overlap exclusions once, before look 3 runs, with the minimum they leave."""
+    entries = read_ledger(fh)
+    if frozen_exclusions(entries) is not None:
+        raise KeepError("the overlap exclusions are already frozen")
+    if any(e.get("look", 0) >= 3 for e in entries if "freeze" not in e):
+        raise KeepError("look 3 has already been decided")
+    excluded = sorted(set(excluded))
+    if not set(excluded) <= set(set_cases(VALIDATION)):
         raise KeepError("an exclusion names a case outside the validation set")
-    return given
+    met, counts = validation_minimum(l0["observable_validation"], l0["families"], l0["safety"], set(excluded))
+    append_ledger(fh, {"freeze": "exclusions", "excluded": excluded, "minimum_met": met, "minimum_counts": counts})
+    return met
 
 
 def decide(cfg, entries=()):
     """Returns (decision, details, replay digest or None). cfg is the private config: see README. entries:
     the decision ledger's (read under its lock)."""
     l0, l0_digest = _json_digest(cfg["look0"])
-    link = chain(cfg, l0, l0_digest, list(entries))
+    entries = list(entries)
+    link = chain(cfg, l0, l0_digest, [e for e in entries if "freeze" not in e])
     retained, roster_keys, prev_digest = link["retained"], link["roster"], link["prev_digest"]
-    excluded = set(overlap_exclusions(cfg, int(cfg["look"]), link))
+    excluded = set(overlap_exclusions(cfg, int(cfg["look"]), entries))
     required = PUBLIC_SETS if l0.get("validation_empty") else COMPARED
     if resolve_ref(cfg["incumbent"]["ref"]) != retained["ref"]:
         raise KeepError("the incumbent isn't the last retained candidate")
+    if int(cfg["look"]) == 4 and not entry_text_changed(retained["ref"], resolve_ref(cfg["candidate"]["ref"])):
+        raise KeepError("look 4 is only for a late fix to the entry text (SKILLS.md or pqc-start)")
     unobs = set(l0["unobservable"])
     minimum_met, counts0 = validation_minimum(l0["observable_validation"], l0["families"], l0["safety"], excluded)
     details = {"look": int(cfg["look"]), "minimum_met": minimum_met, "minimum_counts": counts0, "rubrics": {},
@@ -657,10 +702,14 @@ def decide(cfg, entries=()):
     for side in diag:
         if side not in ("incumbent", "candidate"):
             raise KeepError("diagnostics are for the incumbent and the candidate")
+        ids = {}
         for rubric in ("original", "audited"):
             if diag[side].get(rubric):
-                observed |= load_diagnostic(diag[side][rubric], sides[side, "original"]["skill_hash"], rubric,
-                                            required, "%s diagnostic" % side)
+                ids[rubric], found = load_diagnostic(diag[side][rubric], sides[side, "original"]["skill_hash"],
+                                                     rubric, required, "%s diagnostic" % side)
+                observed |= found
+        if len(set(map(lambda r: json.dumps(r, sort_keys=True), ids.values()))) > 1:
+            raise KeepError("%s diagnostic: the two rubrics summarize different runs" % side)
     if details["look"] == 1:
         # Look 0 is a look: its criticals, in any arm, name cases for look 1 onward (Part C).
         roster_keys = roster_keys | criticals(sides["look0_runs", "original"]) | \
@@ -700,10 +749,15 @@ def decide(cfg, entries=()):
                                       {r: rows(sides["candidate", r]) for r in ("original", "audited")})
     # Look 2 is optional (Part C): skipped when the custodian reports no validation change, and below the
     # minimum it runs only after a rejection.
-    details["next_looks"] = [3] if details.get("look2") in ("skip", "fallback-kept") \
-        else NEXT_LOOKS[details["look"]]
     cand = rows(sides["candidate", "original"])
     details["candidate_validation_rows"] = {k: v for k, v in cand.items() if k.startswith(VALIDATION + "/")}
+    if details.get("look2") == "if-mode":
+        # Kept at or above the minimum: look 2 is earned only by a reported mode with 2+ validation non-passes.
+        counts = mode_counts(details["candidate_validation_rows"], _json(cfg["modes"]), _json(cfg["mode_list"])) \
+            if cfg.get("modes") else {}
+        details["look2_earned"] = any(m != "other" for m in counts)
+    details["next_looks"] = [3] if details.get("look2") in ("skip", "fallback-kept") or \
+        details.get("look2_earned") is False else NEXT_LOOKS[details["look"]]
     return decision, details, link["replay"]
 
 
@@ -720,6 +774,9 @@ def main(argv=None):
     z.add_argument("--roster", required=True, help="the frozen named regressions (keep.py roster)")
     z.add_argument("--families", required=True, help="the frozen manifest's {\"validation/ID\": family}")
     z.add_argument("--out", required=True)
+    x = sub.add_parser("exclusions", help="freeze milestone 02's overlap exclusions before look 3 runs")
+    x.add_argument("--look0", required=True)
+    x.add_argument("--excluded", required=True, help="a JSON list of validation case ids (may be empty)")
     d = sub.add_parser("decide")
     d.add_argument("--config", required=True)
     d.add_argument("--out", required=True)
@@ -743,14 +800,41 @@ def main(argv=None):
                        ["dev/" + c for c in PUBLISHED_ROSTER] if k not in roster_keys]
             if lacking:
                 raise KeepError("the roster lacks named regressions: %s" % ", ".join(lacking))
-            out = look0(load_side(a.summary, "original", "look 0", required), families,
-                        load_side(a.audited, "audited", "look 0", required), roster_keys, tag_hash, empty)
+            orig = load_side(a.summary, "original", "look 0", required)
+            aud = load_side(a.audited, "audited", "look 0", required)
+            attempts = harness.private_path(a.out).with_name(harness.private_path(a.out).name + ".attempts.jsonl")
+            seen = criticals(orig) | criticals(aud)
+            try:
+                out = look0(orig, families, aud, roster_keys, tag_hash, empty)
+            except KeepError:
+                # An invalid look 0 is rerun, but a critical it observed still names its case (Part C).
+                with open(attempts, "a", encoding="utf-8") as fh:
+                    fh.write(json.dumps(sorted(seen)) + "\n")
+                    fh.flush()
+                    os.fsync(fh.fileno())
+                raise
+            earlier = set()
+            if attempts.exists():
+                for line in attempts.read_text(encoding="utf-8").splitlines():
+                    earlier |= set(json.loads(line))
+            out["roster"] = sorted(set(out["roster"]) | earlier)
+            out["failed_attempt_criticals"] = sorted(earlier)
             harness.atomic_write(harness.private_path(a.out), json.dumps(out, indent=1, sort_keys=True))
             public = [k for k in out["unobservable"] if k.split("/")[0] in PUBLIC_SETS]
             print("unobservable development and regression cases: %s" % (", ".join(public) or "none"))
             print("validation minimum met: %s" % ("yes" if out["minimum_met"] else "no; the fallback rule applies"))
+        elif a.cmd == "exclusions":
+            l0 = _json(a.look0)
+            with open(ledger_path(a.look0), "a+", encoding="utf-8") as fh:
+                fcntl.flock(fh, fcntl.LOCK_EX)
+                freeze_exclusions(fh, l0, _json(a.excluded))
+            print("overlap exclusions frozen")
         else:
             cfg = _json(a.config)
+            refuse_alias(a.out, [a.config, cfg["look0"], cfg["previous"], ledger_path(cfg["look0"])] +
+                         [x for side in ("incumbent", "candidate", "look0_runs") for r in ("original", "audited")
+                          for x in cfg[side][r]] +
+                         [x for d in (cfg.get("diagnostics") or {}).values() for v in d.values() for x in v])
             with open(ledger_path(cfg["look0"]), "a+", encoding="utf-8") as fh:
                 fcntl.flock(fh, fcntl.LOCK_EX)          # one decision at a time, from the chain check to the append
                 decision, details, replay = decide(cfg, read_ledger(fh))

@@ -141,6 +141,38 @@ class Look0(unittest.TestCase):
         out = keep.look0(s, {}, audited=dict(s), roster_keys={"dev/A"}, tag_hash="wip")
         self.assertEqual((out["roster"], out["next_looks"]), (["dev/A"], [1]))
 
+    def test_look0_must_measure_every_frozen_validation_case(self):
+        s = self.summary({"validation/V1": row(True)}, {"validation/V1": row(True)})
+        s.update(validity={}, run_ids={"validation": "r1"}, skill_hash="t", digests=[], grading_prompt="gp")
+        with self.assertRaisesRegex(keep.KeepError, "exactly the frozen manifest"):
+            keep.look0(s, {"validation/V1": "f1", "validation/V2": "f2"}, dict(s), tag_hash="t")
+
+    def test_a_failed_look0_attempt_still_names_its_criticals(self):
+        import pincheck
+        tag = pincheck.release_hash(keep.LOOK0_TAG)
+        roster = ["regression/" + c for c in keep.pinned_regression()] + ["dev/" + c for c in keep.PUBLISHED_ROSTER]
+
+        def merged(valid, critical):
+            return {"cases": {"dev/D9/claude/baseline": row(False, critical=critical),
+                              "dev/D9/claude/entry": row(True)},
+                    "validity": {"dev/claude/entry": {"valid": valid}}, "run_ids": {"dev": "r"}, "skill_hash": tag,
+                    "digests": [], "grading_prompt": "gp", "awaiting_grade": 0}
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "fam.json").write_text("{}")
+            (Path(d) / "roster.json").write_text(json.dumps(roster))
+            argv = ["look0", "--summary", "s", "--audited", "a", "--families", str(Path(d) / "fam.json"),
+                    "--roster", str(Path(d) / "roster.json"), "--out", str(Path(d) / "look0.json")]
+            with mock.patch.object(keep, "set_cases", return_value={}), \
+                    mock.patch.object(keep.harness, "private_path", side_effect=lambda p: Path(p)), \
+                    contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                with mock.patch.object(keep, "load_side", side_effect=lambda *a: merged(False, 1)):
+                    self.assertEqual(keep.main(argv), 2)          # an outage: rerun look 0
+                with mock.patch.object(keep, "load_side", side_effect=lambda *a: merged(True, 0)):
+                    self.assertEqual(keep.main(argv), 0)
+            out = json.loads((Path(d) / "look0.json").read_text())
+            self.assertIn("dev/D9", out["roster"])                  # seen only in the failed attempt
+            self.assertTrue(out["validation_empty"])
+
     def test_validation_has_one_rubric_so_its_two_columns_must_agree(self):
         s = self.summary({"validation/V1": row(True)}, {"validation/V1": row(False)})
         s["validity"] = {"validation/claude/entry": {"valid": True}}
@@ -202,12 +234,14 @@ class Decide(unittest.TestCase):
                         "client_settings": settings or self.SETTINGS,
                         "case_hashes": {k: "c" for k in mine},
                         **({"audited_case_hashes": {k: "a" for k in mine}} if rubric == "audited" else {}),
-                        "validity": {"%s/claude/entry" % set_name: {"valid": valid}}, "cases": rows_})
+                        "validity": {"%s/claude/entry" % set_name: {"valid": valid}}, "cases": rows_,
+                        "awaiting_grade": 0})
         return out
 
     def run_decide(self, cand_cases, valid=True, words=(100, 90), modes=None, hashes=("hA", "hB"), mutate=None,
-                   baseline=None, ledger=None, again=None):
+                   baseline=None, ledger=None, again=None, entry_changed=True):
         """Look 1: the incumbent is look 0's runs (commit A), the candidate commit B."""
+        self.entry_changed = entry_changed
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
 
@@ -255,6 +289,7 @@ class Decide(unittest.TestCase):
                     mock.patch.object(keep, "resolve_ref", side_effect=lambda ref: ref), \
                     mock.patch.object(keep, "set_cases", side_effect=set_cases), \
                     mock.patch.object(keep, "pinned_cases", side_effect=pinned), \
+                    mock.patch.object(keep, "entry_text_changed", side_effect=lambda a, b: self.entry_changed), \
                     mock.patch.object(keep.harness, "private_path", side_effect=lambda p: Path(p)):
                 buf, err = io.StringIO(), io.StringIO()
                 with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(err):
@@ -390,12 +425,15 @@ class Decide(unittest.TestCase):
                     "roster_after": ["dev/D1"], "excluded_cases": excluded if excluded is not None else []}
             cfg["previous"] = put("prev.json", prev)
             digest = keep._json_digest(cfg["previous"])[1]
-            self.ledger.write_text(json.dumps({"look": prev_look, "decision": decision, "candidate": "B",
-                                               "previous": self.l0_digest, "details": digest}) + "\n")
+            lines = [{"look": prev_look, "decision": decision, "candidate": "B", "previous": self.l0_digest,
+                      "details": digest}]
+            if look >= 3:
+                lines.insert(0, {"freeze": "exclusions", "excluded": excluded or [], "minimum_met": False,
+                                 "minimum_counts": {}})
+            self.ledger.write_text("".join(json.dumps(x) + "\n" for x in lines))
             cfg["look"] = look
             cfg["incumbent"]["ref"] = incumbent_ref
             if look == 3:
-                cfg["excluded_cases"] = put("ex.json", [])
                 self.add_bundle(cfg, put, put_all)
         return to_next
 
@@ -408,6 +446,8 @@ class Decide(unittest.TestCase):
                 for o in objs:
                     o["cases"] = {k.replace("/entry", "/bundle"): v for k, v in o["cases"].items()
                                   if k.endswith("/entry")}
+                    o["selection"] = dict(o["selection"], arms=["bundle"])
+                    o["run_id"] = "bundle-%s-%s" % (side, o["set"])
                     if critical and side == "candidate" and rubric == "audited" and critical.startswith(o["set"]):
                         o["cases"][critical + "/claude/bundle"]["critical"] = 1
                 cfg["diagnostics"][side][rubric] = put_all("b-%s-%s" % (side, rubric), objs)
@@ -426,6 +466,8 @@ class Decide(unittest.TestCase):
         rc, _, details = self.run_decide(table(**BASE), mutate=self.chained("rejected", "A", look=4,
                                                                               next_looks=(4,), prev_look=3))
         self.assertEqual((rc, details["next_looks"]), (0, []), self.last_error)
+        self.assertIn("entry text", self.refused(mutate=self.chained("rejected", "A", look=4, next_looks=(4,),
+                                                                     prev_look=3), entry_changed=False))
 
     def test_a_look_without_a_decision_is_rerun_on_the_same_candidate(self):
         def pending(candidate, criticals=()):
@@ -466,44 +508,40 @@ class Decide(unittest.TestCase):
             cfg["candidate"]["audited"] = put_all("c10", objs)
         self.assertIn("grading prompt", self.refused(mutate=audited_prompt))
 
-    def test_exclusions_come_at_look_3_name_only_validation_cases_and_stay_frozen(self):
-        def at_look3(keys, then=None):
-            def m(cfg, put, put_all):
-                self.chained("rejected", "A", look=3, next_looks=(3,))(cfg, put, put_all)
-                if keys is None:
-                    del cfg["excluded_cases"]
-                else:
-                    cfg["excluded_cases"] = put("ex.json", keys)
-            return m
-
+    def test_exclusions_are_frozen_in_the_ledger_before_look_3(self):
         def at_look1(cfg, put, put_all):
             cfg["excluded_cases"] = put("ex.json", ["validation/V1"])
         self.assertIn("from look 3", self.refused(mutate=at_look1))
-        self.assertIn("outside the validation set", self.refused(mutate=at_look3(["dev/D1"])))
-        self.assertIn("even if empty", self.refused(mutate=at_look3(None)))
-        self.assertEqual(self.run_decide(table(**BASE), mutate=at_look3(["validation/V1"]))[0], 0)
 
-        def look4(keys):
-            def m(cfg, put, put_all):
-                self.chained("rejected", "A", look=4, next_looks=(4,), prev_look=3,
-                             excluded=["validation/V2"])(cfg, put, put_all)
-                if keys is not None:
-                    cfg["excluded_cases"] = put("ex.json", keys)
-            return m
-        self.assertIn("frozen", self.refused(mutate=look4([])))              # an empty list is a change too
-        self.assertEqual(self.run_decide(table(**BASE), mutate=look4(None))[2]["excluded_cases"], ["validation/V2"])
+        def unfrozen(cfg, put, put_all):
+            self.chained("rejected", "A", look=3, next_looks=(3,))(cfg, put, put_all)
+            self.ledger.write_text("".join(x + "\n" for x in self.ledger.read_text().splitlines()
+                                           if "freeze" not in x))
+        self.assertIn("freeze the overlap exclusions", self.refused(mutate=unfrozen))
+        rc, _, details = self.run_decide(table(**BASE), mutate=self.chained("rejected", "A", look=3, next_looks=(3,),
+                                                                            excluded=["validation/V1"]))
+        self.assertEqual((rc, details["excluded_cases"]), (0, ["validation/V1"]), self.last_error)
 
-        def retry(keys):
-            def m(cfg, put, put_all):
-                at_look3(keys)(cfg, put, put_all)
-                prev_digest = keep._json_digest(cfg["previous"])[1]
-                with self.ledger.open("a") as fh:
-                    fh.write(json.dumps({"look": 3, "decision": "no decision", "candidate": "B",
-                                         "previous": prev_digest, "details": "x", "excluded": [],
-                                         "criticals": []}) + "\n")
-            return m
-        self.assertIn("frozen", self.refused(mutate=retry(["validation/V1"])))
-        self.assertEqual(self.run_decide(table(**BASE), mutate=retry([]))[0], 0)
+        def other_list(cfg, put, put_all):
+            self.chained("rejected", "A", look=3, next_looks=(3,), excluded=["validation/V1"])(cfg, put, put_all)
+            cfg["excluded_cases"] = put("ex.json", [])
+        self.assertIn("frozen", self.refused(mutate=other_list))
+        rc, _, details = self.run_decide(table(**BASE), mutate=self.chained("rejected", "A", look=4, next_looks=(4,),
+                                                                            prev_look=3, excluded=["validation/V2"]))
+        self.assertEqual(details["excluded_cases"], ["validation/V2"])
+
+    def test_the_exclusions_command_freezes_once_and_only_validation_ids(self):
+        l0 = {"observable_validation": ["validation/V1"], "families": {"validation/V1": "f"},
+              "safety": {"validation/V1": True}}
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(keep, "set_cases", return_value={"validation/V1": True}):
+            with open(Path(d) / "ledger", "a+", encoding="utf-8") as fh:
+                with self.assertRaisesRegex(keep.KeepError, "outside the validation set"):
+                    keep.freeze_exclusions(fh, l0, ["dev/D1"])
+                keep.freeze_exclusions(fh, l0, [])
+                with self.assertRaisesRegex(keep.KeepError, "already frozen"):
+                    keep.freeze_exclusions(fh, l0, ["validation/V1"])
+                self.assertEqual(keep.frozen_exclusions(keep.read_ledger(fh)), [])
 
     def test_a_public_run_off_the_pinned_trees_or_scheduled_repeats_is_refused(self):
         def other_tree(cfg, put, put_all):
@@ -541,7 +579,47 @@ class Decide(unittest.TestCase):
             self.chained("rejected", "A", look=3, next_looks=(3,))(cfg, put, put_all)
             objs = self.summaries(table(**BASE), "original", "candidate", skill="hB")
             cfg["diagnostics"]["candidate"]["original"] = put_all("b-copy", objs)
-        self.assertIn("rows only", self.refused(mutate=entry_rows))
+        self.assertIn("bundle arms only", self.refused(mutate=entry_rows))
+
+        def smoke_test(cfg, put, put_all):          # one Codex case per set, no safety repeats
+            self.chained("rejected", "A", look=3, next_looks=(3,))(cfg, put, put_all)
+            objs = [json.loads(Path(f).read_text()) for f in cfg["diagnostics"]["candidate"]["original"]]
+            for o in objs:
+                o["selection"] = dict(o["selection"], clients=["codex"], repeat_safety=0)
+            cfg["diagnostics"]["candidate"]["original"] = put_all("b-smoke", objs)
+        self.refused(mutate=smoke_test)
+
+        def other_run(cfg, put, put_all):
+            self.chained("rejected", "A", look=3, next_looks=(3,))(cfg, put, put_all)
+            objs = [json.loads(Path(f).read_text()) for f in cfg["diagnostics"]["candidate"]["audited"]]
+            objs[0]["run_id"] = "another"
+            cfg["diagnostics"]["candidate"]["audited"] = put_all("b-other", objs)
+        self.assertIn("different runs", self.refused(mutate=other_run))
+
+    def test_answers_waiting_for_a_grade_give_no_decision(self):
+        def awaiting(cfg, put, put_all):
+            objs = self.summaries(table(**BASE), "original", "candidate", skill="hB")
+            objs[1]["awaiting_grade"] = 1
+            cfg["candidate"]["original"] = put_all("c-await", objs)
+        rc, text, details = self.run_decide(table(**BASE), mutate=awaiting)
+        self.assertIn("no decision", text)
+        self.assertIn("not yet graded", " ".join(details["invalid"]))
+
+    def test_out_may_not_overwrite_an_input(self):
+        def same_as_previous(cfg, put, put_all):
+            self.chained("rejected", "A")(cfg, put, put_all)
+            Path(cfg["previous"]).rename(Path(cfg["previous"]).with_name("out.json"))
+            cfg["previous"] = str(Path(cfg["previous"]).with_name("out.json"))
+        rc, text, details = self.run_decide(table(**BASE), mutate=same_as_previous)
+        self.assertEqual((rc, text, details["look"]), (2, "", 1))      # the previous record is untouched
+        self.assertIn("inputs", self.last_error)
+
+    def test_look_2_after_a_keep_needs_a_reported_failure_mode(self):
+        with mock.patch.object(keep, "validation_minimum", return_value=(True, {})):
+            cand = table(**dict(BASE, validation_V1=row(True)))
+            _, _, details = self.run_decide(cand, modes={})
+            self.assertEqual((details["look2"], details["look2_earned"], details["next_looks"]),
+                             ("if-mode", False, [3]))
 
     def test_look_1_reports_whether_look_2_is_skipped(self):
         rc, text, details = self.run_decide(table(**BASE))

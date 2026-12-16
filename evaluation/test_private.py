@@ -3,6 +3,7 @@
 import contextlib
 import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -54,6 +55,16 @@ class Guard(unittest.TestCase):
         with mock.patch.dict("os.environ", {harness.CAPTURE_ENV: "1"}):
             with self.assertRaises(SystemExit):
                 harness.require_private_capture("validation", other / "runs" / "validation")
+
+    def test_a_symlink_in_the_checkout_is_in_the_checkout(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict("os.environ", {harness.CAPTURE_ENV: "1"}):
+            link = harness.ROOT / "evaluation" / ("private-link-%d" % os.getpid())
+            link.symlink_to(d)
+            try:
+                with self.assertRaises(SystemExit):
+                    harness.require_private_capture("validation", link / "summary.json")
+            finally:
+                link.unlink()
 
     def test_outcomes_refuses_a_validation_run_before_printing_anything(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.dict("os.environ", {}, clear=False) as env:
