@@ -1,0 +1,9 @@
+{
+  "description": "Parent threads for research-log records that no note section or identifier rule resolves. Each was resolved by walking the Hacker News API's parent links to the story, December 16, 2026. custodian.py refuses to run if a forum record resolves to no thread, or to two.",
+  "parents": {
+    "hn-50742605": "hn-50740554",
+    "hn-50731897": "hn-50730738",
+    "hn-50730978": "hn-50730738",
+    "hn-50752851": "hn-50744609"
+  }
+}
