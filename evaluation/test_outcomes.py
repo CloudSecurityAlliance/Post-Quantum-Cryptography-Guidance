@@ -630,6 +630,22 @@ class SummaryTests(CaseDir):
         self.place(out, self.rec(m, answers=()), attempt=2)      # no answer: nothing to grade
         self.assertEqual(outcomes.summarize(out)["awaiting_grade"], 1)
 
+    def test_a_saved_but_uncommitted_grader_response_is_unfinished(self):
+        out, m = self.make("T3")
+        self.place(out, self.rec(m), g={"valid": False, "overall": "invalid"})
+        (out / "grades" / "pending").mkdir()
+        (out / "grades" / "pending" / "x.y.json").write_text("{}")
+        self.assertEqual(outcomes.summarize(out)["awaiting_grade"], 1)
+
+    def test_the_summary_fingerprints_the_ordinary_grades_it_read(self):
+        out, m = self.make("T3")
+        rec = self.rec(m)
+        self.place(out, rec, g={"valid": False, "overall": "invalid"})
+        before = outcomes.summarize(out)["ordinary_grades"]
+        self.assertEqual(before, outcomes.summarize(out, "audited")["ordinary_grades"])
+        self.place(out, rec, g=self.PASS)                  # a regrade
+        self.assertNotEqual(before, outcomes.summarize(out)["ordinary_grades"])
+
     def test_an_unusable_grade_is_not_unfinished_grading(self):
         out, m = self.make("T3")
         rec = self.rec(m)

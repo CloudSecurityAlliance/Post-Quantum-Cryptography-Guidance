@@ -39,6 +39,7 @@ counts only.
 """
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -243,6 +244,23 @@ def scan_archives(ans, manifest, record_matches):
     return {k: sorted(v, key=lambda x: x[0]) for k, v in out.items()}
 
 
+def uncommitted(run_dir, rubric):
+    """Grader responses saved but not yet committed (a crash between the two writes): grading isn't finished
+    until grade.py recovers them, and one may hold a critical answer."""
+    folders = ["grades"] + (["grades-audited"] if rubric == "audited" else [])
+    return sum(1 for f in folders for p in sorted((run_dir / f / "pending").glob("*"))
+               if p.is_file() and not p.name.endswith(".tmp"))
+
+
+def grades_digest(folder):
+    """A fingerprint of a grade folder's committed results, so the two rubrics' summaries of one run can be
+    shown to have read the same ordinary grades (a regrade between them would differ)."""
+    h = hashlib.sha256()
+    for p in sorted(Path(folder).glob("*.json")):
+        h.update(p.name.encode("utf-8") + b"\0" + hashlib.sha256(p.read_bytes()).digest())
+    return h.hexdigest()
+
+
 def awaits_grade(rec, raw, grades):
     """1 if an answered, unheld record lacks a grade its rubric needs: grading hasn't finished, as opposed to
     a grade that came back invalid. A decision must wait for it (keep.py), since it may hold a critical answer."""
@@ -370,7 +388,8 @@ def _summarize(run_dir, manifest, record_matches, rubric="original"):
            "set": manifest.get("set"), "selection": manifest.get("selection"),
            "client_settings": manifest.get("client_settings"), "case_hashes": manifest.get("case_hashes"),
            "cases": {"%s/%s/%s/%s" % k: v for k, v in sorted(rows.items())},
-           "validity": validity(rows), "awaiting_grade": awaiting}
+           "validity": validity(rows), "awaiting_grade": awaiting + uncommitted(run_dir, rubric),
+           "ordinary_grades": grades_digest(run_dir / "grades")}
     if rubric == "audited":
         # Every scheduled case, answered or not, so a case blocked at one look doesn't change the fingerprint.
         out["audited_case_hashes"] = {key: current.case(dict(zip(("set", "case"), key.split("/", 1))))[0]

@@ -632,6 +632,11 @@ def private_path(path):
                     continue
             if inside:
                 raise SystemExit("refusing to write private output inside a checkout: %s" % candidate)
+    for candidate in (p, written):
+        # Any other git checkout too (a separate clone of a candidate, say): a fixer may search it.
+        for q in (candidate, *candidate.parents):
+            if os.path.lexists(q / ".git"):
+                raise SystemExit("refusing to write private output inside a git checkout: %s" % q)
     return p
 
 

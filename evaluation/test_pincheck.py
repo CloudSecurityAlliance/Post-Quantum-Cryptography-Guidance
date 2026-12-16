@@ -202,6 +202,15 @@ class LateEntryFix(Repo):
             self.write({"SKILLS.md": self.pin(SKILL) + "A late fix.\n"})
             self.assertTrue(keep.entry_text_changed(self.old, self.commit(), "0.3.0"))
 
+    def test_look_4_needs_the_release_the_candidate_declares(self):
+        import keep
+        self.write({"SKILLS.md": "Release 0.3.0\n\n" + SKILL})
+        ref = self.commit()
+        keep.check_release("0.3.0", ref)
+        for bad in (None, "", "0.3", "0.4.0"):
+            with self.assertRaises(keep.KeepError):
+                keep.check_release(bad, ref)
+
 
 class Entry(Repo):
     def test_a_task_skill_fix_leaves_entry_inputs_identical(self):

@@ -63,6 +63,12 @@ class Guard(unittest.TestCase):
                 harness.require_private_capture("validation", Path(other) / "runs")
         self.assertIn(harness.ROOT.resolve(), harness.checkouts())
 
+    def test_a_separate_clone_is_a_checkout(self):
+        with tempfile.TemporaryDirectory() as clone, mock.patch.dict("os.environ", {harness.CAPTURE_ENV: "1"}):
+            (Path(clone) / ".git").mkdir()
+            with self.assertRaises(SystemExit):
+                harness.require_private_capture("validation", Path(clone) / "out" / "runs")
+
     def test_a_symlink_in_the_checkout_is_in_the_checkout(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.dict("os.environ", {harness.CAPTURE_ENV: "1"}):
             link = harness.ROOT / "evaluation" / ("private-link-%d" % os.getpid())

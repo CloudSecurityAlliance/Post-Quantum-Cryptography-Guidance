@@ -114,7 +114,7 @@ class Look0(unittest.TestCase):
             cases["%s/claude/entry" % k] = r
         for k, r in base.items():
             cases["%s/claude/baseline" % k] = r
-        return {"cases": cases}
+        return {"cases": cases, "ordinary_grades": {"dev": "g"}}
 
     def test_unobservable_needs_both_arms_incomplete(self):
         s = self.summary({"dev/A": row(False, complete=False), "dev/B": row(False, complete=False)},
@@ -163,7 +163,7 @@ class Look0(unittest.TestCase):
             return {"cases": {"dev/D9/claude/baseline": row(False, critical=critical),
                               "dev/D9/claude/entry": row(True)},
                     "validity": {"dev/claude/entry": {"valid": valid}}, "run_ids": {"dev": "r"}, "skill_hash": tag,
-                    "digests": [], "grading_prompt": "gp", "awaiting_grade": 0}
+                    "digests": [], "grading_prompt": "gp", "awaiting_grade": 0, "ordinary_grades": {"dev": "g"}}
         with tempfile.TemporaryDirectory() as d:
             (Path(d) / "fam.json").write_text("{}")
             (Path(d) / "roster.json").write_text(json.dumps(roster))
@@ -183,6 +183,8 @@ class Look0(unittest.TestCase):
             out = json.loads((Path(d) / "look0.json").read_text())
             self.assertIn("dev/D9", out["roster"])                  # seen only in the failed attempt
             self.assertNotIn("dev/D8", out["roster"])               # the refused input left no trace
+            self.assertTrue(keep.look0_attempts().exists())
+            self.assertIn(keep.harness.PRIVATE_ROOT.resolve(), keep.look0_attempts().parents)
             self.assertTrue(out["validation_empty"])
 
     def test_validation_has_one_rubric_so_its_two_columns_must_agree(self):
@@ -247,7 +249,7 @@ class Decide(unittest.TestCase):
                         "case_hashes": {k: "c" for k in mine},
                         **({"audited_case_hashes": {k: "a" for k in mine}} if rubric == "audited" else {}),
                         "validity": {"%s/claude/entry" % set_name: {"valid": valid}}, "cases": rows_,
-                        "awaiting_grade": 0})
+                        "awaiting_grade": 0, "ordinary_grades": "g-%s-%s" % (run, set_name)})
         return out
 
     def run_decide(self, cand_cases, valid=True, words=(100, 90), modes=None, hashes=("hA", "hB"), mutate=None,
@@ -301,7 +303,9 @@ class Decide(unittest.TestCase):
                     mock.patch.object(keep, "resolve_ref", side_effect=lambda ref: ref), \
                     mock.patch.object(keep, "set_cases", side_effect=set_cases), \
                     mock.patch.object(keep, "pinned_cases", side_effect=pinned), \
+                    mock.patch.object(keep, "case_files", side_effect=lambda n: pinned(keep.ORIGINAL_CASES, n)), \
                     mock.patch.object(keep, "entry_text_changed", side_effect=lambda *a: self.entry_changed), \
+                    mock.patch.object(keep, "check_release"), \
                     mock.patch.object(keep.harness, "private_path", side_effect=lambda p: Path(p)):
                 buf, err = io.StringIO(), io.StringIO()
                 with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(err):
@@ -609,13 +613,40 @@ class Decide(unittest.TestCase):
             cfg["diagnostics"]["candidate"]["audited"] = put_all("b-other", objs)
         self.assertIn("different runs", self.refused(mutate=other_run))
 
-    def test_a_paused_diagnostic_run_cant_finish_look_3(self):
+    def test_a_paused_diagnostic_run_gives_no_decision_but_keeps_its_criticals(self):
         def paused(cfg, put, put_all):
             self.chained("rejected", "A", look=3, next_looks=(3,))(cfg, put, put_all)
+            self.add_bundle(cfg, put, put_all, critical="dev/D2")
             objs = [json.loads(Path(f).read_text()) for f in cfg["diagnostics"]["candidate"]["original"]]
             objs[0]["validity"] = {"dev/claude/bundle": {"valid": True, "resumable": 1}}
             cfg["diagnostics"]["candidate"]["original"] = put_all("b-paused", objs)
-        self.assertIn("resume", self.refused(mutate=paused))
+        rc, text, details = self.run_decide(table(**BASE), mutate=paused)
+        self.assertEqual(rc, 0, self.last_error)
+        self.assertIn("no decision", text)
+        self.assertTrue(any("resume" in x for x in details["invalid"]))
+        self.assertIn("dev/D2", details["observed_criticals"])      # a client update can't lose it
+
+    def test_a_diagnostic_on_other_case_files_is_refused(self):
+        def stale(cfg, put, put_all):
+            self.chained("rejected", "A", look=3, next_looks=(3,))(cfg, put, put_all)
+            objs = [json.loads(Path(f).read_text()) for f in cfg["diagnostics"]["candidate"]["original"]]
+            objs[0]["case_hashes"] = {k: "pre-freeze" for k in objs[0]["case_hashes"]}
+            cfg["diagnostics"]["candidate"]["original"] = put_all("b-stale", objs)
+        self.assertIn("pinned original case tree", self.refused(mutate=stale))    # a public set
+
+    def test_a_private_set_run_must_use_the_frozen_case_files(self):
+        s = {"selection": dict(Decide.SELECTION, set="validation", repeats=1), "client_settings": Decide.SETTINGS,
+             "case_hashes": {"validation/V1": "stale"}, "cases": {}}
+        with mock.patch.object(keep, "case_files", return_value={"validation/V1": ("frozen", False)}):
+            with self.assertRaisesRegex(keep.KeepError, "other case files than the frozen set"):
+                keep.check_set(s, "validation", "candidate", "original")
+
+    def test_the_rubrics_must_read_the_same_ordinary_grades(self):
+        def regraded(cfg, put, put_all):
+            objs = [json.loads(Path(f).read_text()) for f in cfg["candidate"]["audited"]]
+            objs[0]["ordinary_grades"] = "regraded"
+            cfg["candidate"]["audited"] = put_all("c-regraded", objs)
+        self.assertIn("different ordinary grades", self.refused(mutate=regraded))
 
     def test_the_modes_file_cant_be_the_output(self):
         def out_is_modes(cfg, put, put_all):
@@ -734,6 +765,19 @@ class Roster(unittest.TestCase):
         with mock.patch.object(keep, "critical_cases", return_value=set()):
             with self.assertRaises(keep.KeepError):
                 keep.roster(["x"], ["REG01"])
+
+_private = None
+
+
+def setUpModule():
+    """Keep every test's private writes (look 0's attempt journal) out of the real private storage."""
+    global _private
+    _private = tempfile.TemporaryDirectory()
+    patcher = mock.patch.object(keep.harness, "PRIVATE_ROOT", Path(_private.name))
+    patcher.start()
+    unittest.addModuleCleanup(patcher.stop)
+    unittest.addModuleCleanup(_private.cleanup)
+
 
 if __name__ == "__main__":
     unittest.main()
