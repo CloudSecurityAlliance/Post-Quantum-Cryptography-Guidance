@@ -27,6 +27,9 @@ ROOT = Path(__file__).resolve().parent.parent
 LOG = ROOT / "data" / "research-log" / "sources.json"
 PARENTS = Path(__file__).resolve().parent / "custodian-parents.json"
 PRIVATE = Path(os.environ.get("EVAL_PRIVATE_ROOT") or Path.home() / ".local" / "share" / "csa-pqc-eval")
+# Milestone 02 draws only on excluded material, fixed at the split (plan Part B1): the split writes the
+# excluded thread ids here, publicly. They are public data and say nothing about which side a thread is on.
+PUBLIC_EXCLUDED = Path(__file__).resolve().parent / "custodian-excluded.json"
 
 THREAD_KINDS = {"hn_story", "list_thread", "reddit_thread"}
 FORUM_KINDS = THREAD_KINDS | {"hn_comment", "list_message", "linked_article"}
@@ -227,7 +230,7 @@ def excluded_threads(records, parents, notes, issue_texts):
             if doc not in notes:
                 notes[doc] = (ROOT / doc).read_text(encoding="utf-8")
             part = anchored_section(notes[doc], anchor) if anchor else notes[doc]
-            exclude_links(part, "cited in %s#%s, which #%d cites" % (doc, anchor, number))
+            exclude_links(part, "cited in %s%s, which #%d cites" % (doc, "#" + anchor if anchor else "", number))
         for rid in re.findall(r"\b(?:hn|reddit|ietf|pqc-forum)-[\w-]+", text):
             if rid in parents:
                 why.setdefault(parents[rid], set()).add("named in #%d" % number)
@@ -404,6 +407,13 @@ def cmd_split(args):
         print("refusing: %s already exists; a split is made once" % out.name, file=sys.stderr)
         return 2
     records, parents, excluded, threads, fams, summaries = build()
+    forum = {r["id"] for r in records if r["kind"] in THREAD_KINDS}
+    frozen = json.dumps({"description": "Forum threads excluded from the private sets when they were split; "
+                                        "milestone 02 draws only on these (0.3.0 plan, Part B1).",
+                         "threads": sorted(forum - set(threads))}, indent=1) + "\n"
+    if PUBLIC_EXCLUDED.exists() and PUBLIC_EXCLUDED.read_text(encoding="utf-8") != frozen:
+        print("refusing: %s already holds a different excluded list" % PUBLIC_EXCLUDED.name, file=sys.stderr)
+        return 2
     seed = secrets.token_hex(16)
     import random
     assignment = assign(fams, random.Random(seed))
@@ -418,13 +428,14 @@ def cmd_split(args):
                 "excluded": {t: sorted(w) for t, w in sorted(excluded.items())},
                 "quotas": report, "log_as_of": json.loads(LOG.read_text(encoding="utf-8"))["as_of"]}
     (out / "split.json").write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    PUBLIC_EXCLUDED.write_text(frozen, encoding="utf-8")
     print(counts_line(threads, fams))
     for side, q in report.items():
         print("%s: %d families, %d cases (%d safety, %d ordinary)%s%s" % (
             side, q["families"], q["cases"], q["safety"], q["ordinary"],
             "; quota shrunk" if q["shortfall"] else "",
             "; BELOW MINIMUM on " + ", ".join(q["below_minimum"]) if q["below_minimum"] else ""))
-    print("written privately; not displayed")
+    print("written privately; not displayed. Excluded threads, for milestone 02: %s" % PUBLIC_EXCLUDED.name)
     return 0
 
 

@@ -189,9 +189,11 @@ class Split(unittest.TestCase):
         threads = {"hn-%d" % i: story(i, "Unique title %d" % i) for i in range(12)}
         fams = c.families(threads, set())
         summaries = {t: "SECRET-SUMMARY-%s" % t for t in threads}
-        fake = ([], {}, {}, threads, fams, summaries)
+        gone = story(99, "Excluded thread")
+        fake = ([gone] + list(threads.values()), {}, {}, threads, fams, summaries)
         with tempfile.TemporaryDirectory() as d, mock.patch.object(c, "PRIVATE", Path(d)), \
                 mock.patch.object(c, "build", return_value=fake), \
+                mock.patch.object(c, "PUBLIC_EXCLUDED", Path(d) / "public-excluded.json"), \
                 mock.patch.object(c, "LOG", Path(d) / "log.json"):
             (Path(d) / "log.json").write_text('{"as_of": "2026-12-15", "records": []}')
             buf = io.StringIO()
@@ -205,8 +207,13 @@ class Split(unittest.TestCase):
             self.assertEqual(set(manifest["assignment"].values()), {"validation", "holdout-b"})
             both = (out / "packet-validation.md").read_text() + (out / "packet-holdout-b.md").read_text()
             self.assertEqual(both.count("SECRET-SUMMARY"), 12)
+            self.assertEqual(json.loads((Path(d) / "public-excluded.json").read_text())["threads"], ["hn-99"])
             with contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(c.main(["split", "--name", "s1"]), 2)
+            (Path(d) / "public-excluded.json").write_text('{"threads": []}')
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(c.main(["split", "--name", "s2"]), 2)       # a different frozen list stands
+            self.assertFalse((Path(d) / "custodian" / "s2").exists())
 
 
 if __name__ == "__main__":

@@ -80,6 +80,8 @@ class Rules(unittest.TestCase):
         cand = dict(BASE, validation_V2=row(False))
         self.assertFalse(compare(cand)["keep"])
         self.assertTrue(compare(cand, excluded=["validation/V2"])["keep"])
+        incomplete = dict(BASE, validation_V2=row(False, complete=False))
+        self.assertTrue(compare(incomplete, excluded=["validation/V2"])["keep"])
 
     def test_the_fallback_rule_has_no_minus_one_allowance_and_ignores_validation(self):
         cand = dict(BASE, dev_D1=row(False), validation_V1=row(True))

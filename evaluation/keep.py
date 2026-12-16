@@ -153,7 +153,7 @@ def compare(inc, cand, first, roster_keys, unobs, excluded, minimum_met):
     rose = [k for k in keys if cand[k]["critical"] > inc[k]["critical"]]
     if rose:
         reasons.append("rule 2: a case's critical count rose")
-    incomplete = [k for k in keys if not cand[k]["complete"] and k not in unobs]
+    incomplete = [k for k in compared if not cand[k]["complete"] and k not in unobs]
     if incomplete:
         reasons.append("missing answers rule 3: the candidate left an observable case incomplete")
     both = [k for k in keys if inc[k]["complete"] and cand[k]["complete"]]
