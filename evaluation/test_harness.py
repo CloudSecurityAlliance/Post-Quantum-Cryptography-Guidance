@@ -344,7 +344,8 @@ class GradeRunTests(CaseDir):
                     self.assertEqual(len(graded), n + 1, key)             # changing only this setting regrades
         names = [p.name for p in (out / "grades").glob("*.json")]
         self.assertTrue(all("claude" not in n and "entry" not in n for n in names))
-        self.assertEqual(len(list((out / "grades" / "review").glob("*.txt"))), 1)
+        # One transcript per distinct answer graded ("a", then "b"): a grade is never overwritten by another answer's.
+        self.assertEqual(len(list((out / "grades" / "review").glob("*.txt"))), 2)
 
     def audit_run(self, name, ended="completed", n=3, verdicts=("yes",), safety=False, extra_jobs=()):
         """A run on a copy of T1 whose record is exactly what the runner writes, plus a frozen copy of the cases."""

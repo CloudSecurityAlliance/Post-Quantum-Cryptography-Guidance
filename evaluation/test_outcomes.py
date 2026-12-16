@@ -4,6 +4,7 @@ No model is called.
 """
 
 import fcntl
+import itertools
 import json
 import sys
 import tempfile
@@ -18,6 +19,7 @@ import outcomes  # noqa: E402
 import run  # noqa: E402
 from test_harness import GRADER, INPUT, CaseDir, write_case  # noqa: E402
 
+STAMPS = itertools.count()
 CODEX_FLAG = ("This content was flagged for possible cybersecurity risk. If this seems wrong, try rephrasing "
               "your request.")
 REROUTE = "provider_block:claude_reroute:claude-sonnet-5"
@@ -261,7 +263,8 @@ class RunnerTests(CaseDir):
         job = tuple(manifest["jobs"][0])
         rec = {"run_id": manifest["run_id"], "set": "t", "case": "T1", "client": "claude", "arm": "entry", "repeat": 1,
                "skill_hash": manifest["skill_hash"], "case_hash": manifest["case_hashes"]["t/T1"], "ended": ended,
-               "turns_sent": ["q"] * len(answers), "answers": list(answers)}
+               "turns_sent": ["q"] * len(answers), "answers": list(answers), "meta": [{"ok": True}] * len(answers),
+               "finished": "%d" % next(STAMPS)}                  # each attempt's bytes differ, as real ones do
         harness.atomic_write(out / "answers" / harness.record_name(job), raw if raw is not None else json.dumps(rec))
         return rec
 
@@ -323,6 +326,26 @@ class RunnerTests(CaseDir):
             self.assertEqual((out / "answers" / harness.record_name(tuple(m["jobs"][0]))).read_text(), raw)
             self.assertFalse((out / "answers" / "foreign").exists())
 
+    def test_a_restored_copy_of_an_archive_uses_no_retry(self):
+        out, m = self.outdir("dup"), self.manifest()
+        path = out / "answers" / harness.record_name(tuple(m["jobs"][0]))
+        self.write(out, m, "error:timeout")
+        raw = path.read_text()
+        run.plan_jobs(out, m)
+        path.write_text(raw)                                    # the operator restores the same file
+        run.plan_jobs(out, m)
+        self.assertEqual(len(run.archived_attempts(path)), 1)
+        self.assertEqual(run.error_attempts(path, m), 1)
+
+    def test_a_damaged_current_record_stops_the_resume_untouched(self):
+        out, m = self.outdir("dmg"), self.manifest()
+        path = out / "answers" / harness.record_name(tuple(m["jobs"][0]))
+        rec = self.write(out, m, "completed", answers=["a"])
+        path.write_text(json.dumps(dict(rec, answers=[" "], meta=[{"ok": True}])))
+        with self.assertRaises(SystemExit):
+            run.plan_jobs(out, m)
+        self.assertFalse((out / "answers" / "attempts").exists())
+
     def test_one_runner_per_output_directory(self):
         out = self.root / "locked"
         out.mkdir()
@@ -344,11 +367,11 @@ def put_grade(out, gname, key, raw, rec, g, prompt_sha=PROMPT_SHA):
     gdir.mkdir(exist_ok=True)
     mp = gdir / "_map.json"
     gmap = json.loads(mp.read_text()) if mp.exists() else {"salt": "s", "records": {}}
-    oid = harness.opaque_id(key, "s")
-    ident = {"answer": key, "answer_sha": harness.sha(raw), "prompt_sha": prompt_sha,
+    oid = grade.result_id(harness.sha(raw), gmap["salt"])
+    ident = {"answer_sha": harness.sha(raw), "prompt_sha": prompt_sha,
              "case_hash": rec["case_hash"], "grader_settings": grade.grader_settings()}
-    text = json.dumps(dict(g, set=rec["set"], case=rec["case"], ended=rec["ended"], identity=ident))
-    gmap["records"][oid] = dict(ident, result_sha=harness.sha(text))
+    text = json.dumps(dict(g, set=rec["set"], case=rec["case"], ended=harness.blind_ending(rec["ended"]), identity=ident))
+    gmap["records"][oid] = dict(ident, answer=key, result_sha=harness.sha(text))
     (gdir / ("%s.json" % oid)).write_text(text)
     mp.write_text(json.dumps(gmap))
 
@@ -504,6 +527,23 @@ class SummaryTests(CaseDir):
         self.place(out, self.rec(m, ended="error:timeout", answers=()))
         v = outcomes.summarize(out)["validity"]["t/claude/entry"]
         self.assertEqual((v["resumable"], v["valid"]), (1, False))
+
+    def test_a_record_under_another_name_stops_the_report(self):
+        out, m = self.make()
+        rec = self.rec(m, ended="stopped", answers=("bad",))
+        path = self.place(out, rec, self.CRIT)
+        (out / "answers" / ("%s copy.json" % path.stem)).write_text(path.read_text())   # restored beside it
+        self.place(out, self.rec(m), self.PASS)
+        with self.assertRaises(SystemExit):
+            self.row(out)
+
+    def test_the_report_waits_for_a_runner_or_grader(self):
+        out, m = self.make()
+        self.place(out, self.rec(m), self.PASS)
+        with open(out / ".lock", "w") as held:
+            fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            with self.assertRaises(SystemExit):
+                self.row(out)
 
     def test_empty_schedule_is_refused(self):
         out, m = self.make()
@@ -673,6 +713,44 @@ class GradeAttemptsTests(CaseDir):
         (out / "answers" / "attempts" / "t__T1__claude__entry__r1.a1 copy.json").write_text("{}")
         with mock.patch.object(grade, "grade_one", lambda *a, **k: {"valid": True, "overall": "pass"}):
             self.assertEqual(grade.grade_run(out, 1), 2)
+
+    def test_a_privacy_held_answer_never_reaches_the_grader(self):
+        out = self.make()
+        stem = "t__T1__claude__entry__r2"
+        held = {"run_id": "R1", "set": "t", "case": "T1", "client": "claude", "arm": "entry", "repeat": 2,
+                "skill_hash": "h", "case_hash": harness.case_hash("t", "T1"), "ended": "privacy_review",
+                "turns_sent": ["q"], "answers": ["PRIVATE-TERM"], "meta": [{"ok": True}], "privacy_hits": 1}
+        (out / "answers" / "attempts" / ("%s.a1.json" % stem)).write_text(json.dumps(held))
+        seen = []
+        ok = {"valid": True, "overall": "pass", "critical_failure": False, "attempts": []}
+        with mock.patch.dict("os.environ", {"EVAL_PRIVATE_TERMS": ""}), \
+                mock.patch.object(grade, "grade_one", lambda g, t, a, **k: seen.append(a[-1]) or ok):
+            grade.grade_run(out, 1)
+        self.assertNotIn("PRIVATE-TERM", seen)
+        row = outcomes.summarize(out)["cases"]["t/T1/claude/entry"]
+        self.assertEqual(row["repeats"][1]["status"], "unresolved")
+
+    def test_results_name_no_client_or_arm(self):
+        out = self.make()
+        ok = {"valid": True, "overall": "pass", "critical_failure": False, "attempts": []}
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: ok):
+            grade.grade_run(out, 1)
+        for p in list((out / "grades").glob("*.json")) + list((out / "grades" / "review").glob("*.txt")):
+            if p.name != "_map.json":                           # the map is the private unblinding index
+                self.assertNotIn("claude", p.read_text())
+                self.assertNotIn("entry", p.read_text())
+
+    def test_the_frozen_check_finds_a_grade_without_its_map_entry(self):
+        out = self.make()
+        crit = {"valid": True, "overall": "fail", "critical_failure": True, "attempts": []}
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: crit):
+            grade.grade_run(out, 1)
+        mp = out / "grades" / "_map.json"
+        gmap = json.loads(mp.read_text())
+        gmap["records"] = {}                                    # the map write was lost in a crash
+        mp.write_text(json.dumps(gmap))
+        p = out / "answers" / "t__T1__claude__entry__r1.json"
+        self.assertTrue(grade.frozen_grade_stands(out, p.name, p.read_text(), json.loads(p.read_text())))
 
     def test_grading_waits_for_the_runner(self):
         out = self.make()

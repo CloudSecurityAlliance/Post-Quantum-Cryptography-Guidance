@@ -338,6 +338,13 @@ def parse_attempt(name):
     return (m.group("stem"), int(m.group("n"))) if m else None
 
 
+def blind_ending(ended):
+    """A record's ending as a grade result shows it: a provider block's kind names the client, so reviewers
+    see only that the platform ended the turn."""
+    ended = str(ended or "")
+    return "provider_block" if ended.startswith("provider_block:") else ended
+
+
 def verified_block(rec):
     """The record ended in a provider block that its own last call's metadata still proves (#151):
     the stored label must be what provider_intervention gives for that call, for the record's client."""

@@ -187,6 +187,17 @@ def audit_refusal(rec, frozen, now):
 def frozen_grade_stands(run_dir, name, raw, rec):
     """True when grades/ holds a result for this answer made from these exact bytes and this case version."""
     try:
+        salt = json.loads((run_dir / "grades" / "_map.json").read_text(encoding="utf-8"))["salt"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+    for i, res in stored_grades(run_dir / "grades", salt, answer_sha=harness.sha(raw)).values():
+        if i.get("case_hash") == rec.get("case_hash") and res.get("valid") is True and \
+                res.get("overall") in ("pass", "partial", "fail") and \
+                (res.get("set"), res.get("case"), res.get("ended")) == \
+                (rec.get("set"), rec.get("case"), harness.blind_ending(rec.get("ended"))):
+            return True
+    # Grades from before results named what they judged are found through the map.
+    try:
         gmap = json.loads((run_dir / "grades" / "_map.json").read_text(encoding="utf-8"))
         oid = harness.opaque_id(name, gmap["salt"])
         entry = gmap["records"][oid]
@@ -194,11 +205,8 @@ def frozen_grade_stands(run_dir, name, raw, rec):
         res = json.loads(text)
     except (OSError, ValueError, KeyError, TypeError):
         return False
-    if "identity" in res or "result_sha" in entry:      # a newer grade names what it judged: check that too
-        i = res.get("identity") or {}
-        if i.get("answer") != name or i.get("answer_sha") != harness.sha(raw) or \
-                i.get("case_hash") != rec.get("case_hash") or entry.get("result_sha") not in (None, harness.sha(text)):
-            return False
+    if "identity" in res or "result_sha" in entry:
+        return False                                    # a newer grade is checked by content above
     return entry.get("answer") == name and entry.get("answer_sha") == harness.sha(raw) \
         and entry.get("case_hash") == rec.get("case_hash") and res.get("valid") is True \
         and res.get("overall") in ("pass", "partial", "fail") \
@@ -217,14 +225,21 @@ def grader_settings(codex_version=None):
                        clients.CODEX_CONFIG.read_text(encoding="utf-8"))
 
 
-def stored_grades(out_dir, salt, only=None):
+def result_id(answer_sha, salt):
+    """A result's opaque id: from the hash of the exact record bytes it judged, so a grade can never be
+    overwritten by another answer's, and a record keeps its grade wherever it is moved. It reveals nothing
+    about the client or arm, so reviewers stay blind."""
+    return harness.opaque_id("answer:" + str(answer_sha), salt)
+
+
+def stored_grades(out_dir, salt, answer_sha=None):
     """{opaque id: (identity, result)} for result files that name what they judged, under their own id.
 
-    The identity (record key and hash, case hash, prompt hash, grader settings) is written in the same atomic
-    write as the verdict, so a verdict on disk always says what it judged; the map is only an index. Results
-    from before identities were recorded don't count, and are graded again."""
+    The identity (record hash, case hash, prompt hash, grader settings) is written in the same atomic write
+    as the verdict, so a verdict on disk always says what it judged; the map is only a private index for
+    unblinding. Results from before identities were recorded don't count, and are graded again."""
     out = {}
-    paths = [Path(out_dir) / ("%s.json" % only)] if only else Path(out_dir).glob("*.json")
+    paths = [Path(out_dir) / ("%s.json" % result_id(answer_sha, salt))] if answer_sha else Path(out_dir).glob("*.json")
     for gp in paths:
         if gp.name == "_map.json":
             continue
@@ -233,7 +248,7 @@ def stored_grades(out_dir, salt, only=None):
         except (OSError, ValueError):
             continue
         i = g.get("identity") if isinstance(g, dict) else None
-        if isinstance(i, dict) and harness.opaque_id(str(i.get("answer")), salt) == gp.stem:
+        if isinstance(i, dict) and result_id(i.get("answer_sha"), salt) == gp.stem:
             out[gp.stem] = (i, g)
     return out
 
@@ -410,78 +425,61 @@ def grade_run(run_dir, workers, rubric_audit=None):
         {"salt": secrets.token_hex(8), "records": {}}
     harness.atomic_write(map_path, json.dumps(gmap, indent=1))     # the salt is on disk before any grade
     lock = threading.Lock()
-    stored = stored_grades(out_dir, gmap["salt"])
 
     def key(p):
         return ("attempts/" + p.name) if p.parent.name == "attempts" else p.name
 
     def ident(item):
-        p, raw, _, chash, _ = item
-        return {"answer": key(p), "answer_sha": harness.sha(raw), "prompt_sha": ph, "grader_settings": settings,
-                "case_hash": chash}
+        _, raw, _, chash, _ = item
+        return {"answer_sha": harness.sha(raw), "prompt_sha": ph, "grader_settings": settings, "case_hash": chash}
 
     def current(item):
-        got = stored_grades(out_dir, gmap["salt"], only=harness.opaque_id(key(item[0]), gmap["salt"]))
+        got = stored_grades(out_dir, gmap["salt"], answer_sha=harness.sha(item[1]))
         return any(i == ident(item) and g.get("overall") in ("pass", "partial", "fail") for i, g in got.values())
 
     def commit(oid, item, res):
-        """One atomic write holds the verdict and everything it was judged on; the map is only an index."""
-        res = dict(res, identity=ident(item))
-        text = json.dumps(res, indent=1, ensure_ascii=False)
+        """One atomic write holds the verdict and everything it was judged on; the map is only a private index."""
+        text = json.dumps(dict(res, identity=ident(item)), indent=1, ensure_ascii=False)
         harness.atomic_write(out_dir / ("%s.json" % oid), text)
         with lock:
-            gmap["records"][oid] = dict(ident(item), result_sha=harness.sha(text))
+            gmap["records"][oid] = dict(ident(item), answer=key(item[0]), result_sha=harness.sha(text))
             harness.atomic_write(map_path, json.dumps(gmap, indent=1))
 
-    # An archived attempt keeps the grade it was given while it was the job's current record: a result
-    # that names these exact bytes, case, prompt and settings. It is copied to the archive's own id before
-    # the retry's grade can replace it, so a second judgment of the same answer can never erase the first.
-    by_sha = {}
-    for oid, (i, g) in stored.items():
-        by_sha.setdefault((i.get("answer_sha"), i.get("case_hash"), i.get("prompt_sha"), i.get("grader_settings")),
-                          []).append((oid, g))
-    carried = 0
-    for item in attempts:
-        p, raw, rec, chash, _ = item
-        if current(item):
-            continue
-        for src, g in by_sha.get((harness.sha(raw), chash, ph, settings), []):
-            if g.get("overall") in ("pass", "partial", "fail") and \
-                    (g.get("set"), g.get("case"), g.get("ended")) == (rec["set"], rec["case"], rec["ended"]):
-                oid = harness.opaque_id(key(p), gmap["salt"])
-                review = out_dir / "review" / ("%s.txt" % src)
-                if review.exists():                 # the blind transcript goes with its grade
-                    harness.atomic_write(out_dir / "review" / ("%s.txt" % oid), review.read_text(encoding="utf-8"))
-                commit(oid, item, dict({k: v for k, v in g.items() if k != "identity"}, attempt=True, interrupted=True))
-                carried += 1
-                break
+    def held(rec):
+        """The runner recorded a privacy hit or hold for this record. Honored whatever this shell's
+        EVAL_PRIVATE_TERMS says, so a held answer never reaches the grader."""
+        return bool(rec.get("privacy_hits")) or rec.get("ended") == "privacy_review"
 
     plan_all = plan + attempts
     todo = [x for x in plan_all if not current(x)]
-    print("to grade: %d of %d, including archived attempts with answers: %d (grades carried forward: %d); "
-          "provider blocks (not graded): %d%s"
-          % (len(todo), len(plan_all), len(attempts), carried, len(blocked),
-                                    "; safety cases skipped, frozen grades stand: %d" % len(skipped) if skipped else ""),
+    print("to grade: %d of %d, including archived attempts with answers: %d; provider blocks (not graded): %d%s"
+          % (len(todo), len(plan_all), len(attempts), len(blocked),
+             "; safety cases skipped, frozen grades stand: %d" % len(skipped) if skipped else ""),
           flush=True)
 
     def work(item):
         p, raw, rec, chash, grader = item
-        oid = harness.opaque_id(key(p), gmap["salt"])
+        oid = result_id(harness.sha(raw), gmap["salt"])
         if GRADER_CHANGED.is_set():
             return oid, "skipped: grader changed"
         archived = p.parent.name == "attempts"
         # An interrupted attempt or record is graded too, so a critical answer in it counts; it never passes.
         interrupted = archived or not harness.gradable(rec["ended"])
-        if not rec.get("answers") or (rubric_audit and interrupted):
+        if held(rec):
+            res = {"valid": False, "overall": "not_gradable", "attempts": [], "held": "privacy review"}
+        elif not rec.get("answers") or (rubric_audit and interrupted):
             res = {"valid": False, "overall": "not_gradable", "attempts": []}
         else:
+            if grader_settings() != settings:       # checked before and after each grading call
+                GRADER_CHANGED.set()
+                return oid, "skipped: grader changed"
             res = grade_one(grader, rec["turns_sent"], rec["answers"], template=template)
             harness.atomic_write(out_dir / "review" / ("%s.txt" % oid),
                                  harness.transcript_text(rec["turns_sent"], rec["answers"]))
-        res.update({"ended": rec["ended"], "case": rec["case"], "set": rec["set"], "attempt": archived,
+        res.update({"ended": harness.blind_ending(rec["ended"]), "case": rec["case"], "set": rec["set"], "attempt": archived,
                     "interrupted": interrupted})
-        if GRADER_CHANGED.is_set() or clients.versions().get("codex") != codex_version:
-            GRADER_CHANGED.set()            # judged by another grader version: not kept, and the batch stops
+        if GRADER_CHANGED.is_set() or grader_settings() != settings:
+            GRADER_CHANGED.set()            # judged by another grader version or config: not kept; the batch stops
             return oid, "discarded: grader changed"
         commit(oid, item, res)
         return oid, res["overall"]

@@ -178,7 +178,8 @@ class Grades:
             return None
         found = [g for i, g in self.by_sha.get(harness.sha(raw), [])
                  if i.get("case_hash") == rec.get("case_hash") and
-                 (g.get("set"), g.get("case"), g.get("ended")) == (rec.get("set"), rec.get("case"), rec.get("ended"))]
+                 (g.get("set"), g.get("case"), g.get("ended")) ==
+                 (rec.get("set"), rec.get("case"), harness.blind_ending(rec.get("ended")))]
         if not found:
             return None
         return next((g for g in found if g.get("valid") and g.get("critical_failure")), found[0])
@@ -243,9 +244,24 @@ def summarize(run_dir):
     manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
     if not manifest.get("jobs"):
         raise SystemExit("the run's manifest schedules no jobs")
+    import grade as grader  # noqa: E402
+    held = grader.lock_run(run_dir)     # one consistent snapshot: no runner or grader writes while we read
+    if held is None:
+        raise SystemExit("a runner or grader is using this run; report after it finishes")
     store = Grades(run_dir)
     ans = run_dir / "answers"
     archives = scan_archives(ans, manifest, record_matches)
+    names = {harness.record_name(tuple(j)) for j in manifest["jobs"]}
+    strays = []
+    for p in sorted(ans.glob("*.json")):
+        if p.name in names:
+            continue
+        _, rec = _read(p)
+        if not (isinstance(rec, dict) and rec.get("run_id") is not None and rec["run_id"] != manifest["run_id"]):
+            strays.append(p.name)       # possibly this run's answer under another name: reconcile it first
+    if strays:
+        raise SystemExit("answers/ holds files that may be this run's records under other names: %s"
+                         % ", ".join(strays[:10]))
     scheduled, repeats = {}, {}
     for j in manifest["jobs"]:
         set_name, case_id, client, arm, rep = j

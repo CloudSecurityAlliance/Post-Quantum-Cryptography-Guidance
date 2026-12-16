@@ -45,12 +45,11 @@ def done_record(path, manifest):
         rec = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return False
-    if not isinstance(rec, dict) or not record_matches(rec, path.name, manifest):
+    if not isinstance(rec, dict) or not record_matches(rec, path.name, manifest) or not harness.answers_consistent(rec):
         return False
     if harness.verified_block(rec):
         return True
-    return harness.gradable(rec.get("ended", "")) and len(rec.get("answers") or []) >= 1 and \
-        harness.answers_consistent(rec)
+    return harness.gradable(rec.get("ended", "")) and len(rec.get("answers") or []) >= 1
 
 
 def attempts_dir(path):
@@ -118,8 +117,8 @@ def plan_jobs(out, manifest):
     A job whose current record is an error or an inconclusive event check, after MAX_ERROR_RETRIES such
     archived attempts, is left unresolved. Another run's record at a job's path (a different run id) is moved
     to answers/foreign/, never overwritten. A file whose owner can't be told (unreadable, not a record, or
-    this run's id with fields that don't fit) might hold an answer of this run, so nothing is changed and
-    the resume is refused until someone looks at it.
+    this run's id with fields that don't fit, or answers that don't match its own call log) might hold an
+    answer of this run, so nothing is changed and the resume is refused until someone looks at it.
     Returns (todo, exhausted, quarantined).
     """
     found, unknown = [], []
@@ -134,7 +133,7 @@ def plan_jobs(out, manifest):
                 rec = json.loads(path.read_text(encoding="utf-8"))
             except (OSError, ValueError):
                 rec = None
-            if isinstance(rec, dict) and record_matches(rec, path.name, manifest):
+            if isinstance(rec, dict) and record_matches(rec, path.name, manifest) and harness.answers_consistent(rec):
                 kind = "ours"
             elif isinstance(rec, dict) and rec.get("run_id") is not None and rec.get("run_id") != manifest["run_id"]:
                 kind = "foreign"
@@ -152,7 +151,11 @@ def plan_jobs(out, manifest):
                     error_attempts(path, manifest) >= harness.MAX_ERROR_RETRIES:
                 exhausted.append(job)
                 continue
-            archive_attempt(path)
+            raw = path.read_bytes()
+            if any(p.read_bytes() == raw for p in archived_attempts(path)):
+                path.unlink()               # a restored copy of an archived attempt: already kept, not a new one
+            else:
+                archive_attempt(path)
         elif kind == "foreign":
             quarantined.append(quarantine(path))
         todo.append(job)
