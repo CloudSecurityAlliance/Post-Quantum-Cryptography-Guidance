@@ -251,7 +251,9 @@ class ResumeTests(CaseDir):
             ended = "error:timeout" if len(calls) == 1 else "completed"
             rec = {"run_id": manifest["run_id"], "set": job[0], "case": job[1], "client": job[2], "arm": job[3], "repeat": job[4],
                    "skill_hash": manifest["skill_hash"], "case_hash": manifest["case_hashes"]["t/T1"],
-                   "ended": ended, "answers": ["a"] if ended == "completed" else []}
+                   "ended": ended, "answers": ["a"] if ended == "completed" else [],
+                   "turns_sent": ["q"] if ended == "completed" else [],
+                   "meta": [{"ok": ended == "completed"}]}
             harness.atomic_write(out_dir / "answers" / harness.record_name(job), json.dumps(rec))
             return harness.record_name(job), ended
 
@@ -299,7 +301,7 @@ class GradeRunTests(CaseDir):
         (out / "manifest.json").write_text(json.dumps(manifest))
         rec = {"run_id": "R1", "set": "t", "case": "T1", "client": "claude", "arm": "entry", "repeat": 1, "skill_hash": "h",
                "case_hash": harness.case_hash("t", "T1"), "ended": ended, "turns_sent": ["q"] * len(answers),
-               "answers": list(answers)}
+               "answers": list(answers), "meta": [{"ok": True}] * len(answers)}
         ap = out / "answers" / harness.record_name(tuple(job))
         ap.write_text(json.dumps(rec))
         return out, ap, rec

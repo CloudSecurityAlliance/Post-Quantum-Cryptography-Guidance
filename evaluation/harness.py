@@ -304,9 +304,14 @@ def provider_intervention(meta):
         pinned = meta.get("model")
         others = [m for m in models if m != pinned and "haiku" not in m]
         tokens = meta.get("model_output_tokens") or {}
+        answer = (meta.get("usage") or {}).get("output_tokens")
+        alt = tokens.get(others[0]) if others else None
+        own = tokens.get(pinned)
+        # The other model produced the answer: its output covers the answer turn's, and the pinned model's
+        # doesn't. Mixed usage that can't be attributed stays an ordinary, retryable error.
+        attributed = all(isinstance(x, int) for x in (answer, alt, own)) and 0 < answer <= alt and own < answer
         if meta.get("exit") == 0 and meta.get("is_error") is False and meta.get("has_result") is True \
-                and pinned in models and len(others) == 1 and meta.get("num_turns") == 2 \
-                and isinstance(tokens.get(others[0]), int) and tokens[others[0]] > 0:
+                and pinned in models and len(others) == 1 and meta.get("num_turns") == 2 and attributed:
             return "claude_reroute:" + others[0]
     return None
 

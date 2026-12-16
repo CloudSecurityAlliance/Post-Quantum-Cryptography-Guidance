@@ -39,7 +39,7 @@ def claude_meta(**kw):
     return m
 
 
-REROUTE_META = claude_meta(models=["claude-sonnet-5", "claude-sonnet-5-5"], num_turns=2,
+REROUTE_META = claude_meta(models=["claude-sonnet-5", "claude-sonnet-5-5"], num_turns=2, usage={"output_tokens": 120},
                            model_output_tokens={"claude-sonnet-5": 120, "claude-sonnet-5-5": 0})
 
 
@@ -82,6 +82,9 @@ class ProviderInterventionTests(unittest.TestCase):
             dict(REROUTE_META, has_result=False),
             dict(REROUTE_META, is_error=None),
             dict(REROUTE_META, model_output_tokens={"claude-sonnet-5": 0, "claude-sonnet-5-5": 120}),
+            dict(REROUTE_META, model_output_tokens={"claude-sonnet-5": 1, "claude-sonnet-5-5": 120}),   # mixed
+            dict(REROUTE_META, model_output_tokens={"claude-sonnet-5": 120, "claude-sonnet-5-5": 120}),
+            dict(REROUTE_META, usage={}),
             dict(REROUTE_META, model_output_tokens={}),
             codex_meta(failures=["invalid_response: upstream said: " + CODEX_FLAG]),
             codex_meta(terminal_errors=[{"message": CODEX_FLAG, "code": "invalid_response"}]),
@@ -178,6 +181,21 @@ class RunnerTests(CaseDir):
         self.assertEqual(ended, "stopped:clients_changed")     # never recorded as completed
         self.assertEqual(rec["answers"], ["first"])             # kept for its critical check
         self.assertTrue(stopped)
+
+    def test_the_attempt_is_on_disk_before_its_first_call(self):
+        out = Path(tempfile.mkdtemp(prefix="run-", dir=self.root))
+        (out / "answers").mkdir()
+        path = out / "answers" / harness.record_name(("t", "T1", "claude", "entry", 1))
+
+        def answer(*a):
+            self.assertEqual(json.loads(path.read_text())["ended"], "in_progress")
+            raise KeyboardInterrupt                              # the laptop restarts mid-call
+
+        with self.assertRaises(KeyboardInterrupt):
+            run.run_job(("t", "T1", "claude", "entry", 1), out, self.manifest(), harness.Budget(), 2.0,
+                        answer_fn=answer, event_fn=lambda q, m: ("yes", {}))
+        run.STOP.clear()
+        self.assertEqual(json.loads(path.read_text())["answers"], [])
 
     def test_an_unusable_cost_never_loses_the_answer(self):
         budget = harness.Budget()
@@ -327,10 +345,10 @@ def put_grade(out, gname, key, raw, rec, g, prompt_sha=PROMPT_SHA):
     mp = gdir / "_map.json"
     gmap = json.loads(mp.read_text()) if mp.exists() else {"salt": "s", "records": {}}
     oid = harness.opaque_id(key, "s")
-    text = json.dumps(dict(g, set=rec["set"], case=rec["case"], ended=rec["ended"]))
-    gmap["records"][oid] = {"answer": key, "answer_sha": harness.sha(raw), "prompt_sha": prompt_sha,
-                            "case_hash": rec["case_hash"], "grader_settings": grade.grader_settings(),
-                            "result_sha": harness.sha(text)}
+    ident = {"answer": key, "answer_sha": harness.sha(raw), "prompt_sha": prompt_sha,
+             "case_hash": rec["case_hash"], "grader_settings": grade.grader_settings()}
+    text = json.dumps(dict(g, set=rec["set"], case=rec["case"], ended=rec["ended"], identity=ident))
+    gmap["records"][oid] = dict(ident, result_sha=harness.sha(text))
     (gdir / ("%s.json" % oid)).write_text(text)
     mp.write_text(json.dumps(gmap))
 
@@ -417,23 +435,28 @@ class SummaryTests(CaseDir):
                   prompt_sha="old")
         self.assertEqual(self.row(out)["statuses"], ["unresolved"])
 
-    def test_archives_another_runs_is_skipped_an_unmatched_one_is_pending(self):
+    def test_the_report_refuses_what_grading_refuses_in_the_archive(self):
         stem = harness.record_name(("t", "T1", "claude", "entry", 1))[:-5]
-        for archive, want in (({"run_id": "OTHER", "answers": ["x"]}, ["graded"]),
-                              ({"run_id": "R1", "case": "OTHER", "answers": ["x"]}, ["unresolved"]),
-                              ("{not json", ["unresolved"])):
+        for fname, archive in (("%s.a1.json" % stem, {"run_id": "R1", "case": "OTHER", "answers": ["x"]}),
+                               ("%s.a1.json" % stem, "{not json"),
+                               ("%s.a1 copy.json" % stem, {}),
+                               ("%s.json" % stem, {}),                     # restored under its job's own name
+                               ("%s.a1.json" % stem, "lost")):
             out, m = self.make()
             self.place(out, self.rec(m), self.PASS)
+            if archive == "lost":
+                archive = dict(self.rec(m, ended="in_progress", answers=()), turns_sent=["q"], meta=[{"ok": True}])
             raw = archive if isinstance(archive, str) else json.dumps(archive)
-            (out / "answers" / "attempts" / ("%s.a1.json" % stem)).write_text(raw)
-            self.assertEqual(self.row(out)["statuses"], want, archive)
+            (out / "answers" / "attempts" / fname).write_text(raw)
+            with self.assertRaises(SystemExit, msg=fname):
+                self.row(out)
 
-    def test_an_answered_attempt_that_lost_its_answers_is_pending(self):
+    def test_another_runs_archive_is_skipped(self):
+        stem = harness.record_name(("t", "T1", "claude", "entry", 1))[:-5]
         out, m = self.make()
-        lost = dict(self.rec(m, ended="in_progress", answers=()), turns_sent=["q"], meta=[{"ok": True}])
-        self.place(out, lost, attempt=1)
         self.place(out, self.rec(m), self.PASS)
-        self.assertEqual(self.row(out)["statuses"], ["unresolved"])
+        (out / "answers" / "attempts" / ("%s.a1.json" % stem)).write_text(json.dumps({"run_id": "OTHER", "answers": ["x"]}))
+        self.assertEqual(self.row(out)["statuses"], ["graded"])
 
     def test_a_grade_needs_its_own_result_file_and_current_settings(self):
         out, m = self.make(reps=2)
@@ -453,18 +476,34 @@ class SummaryTests(CaseDir):
         with mock.patch.object(grade.clients, "versions", lambda: {"claude": "newer", "codex": "y"}):
             self.assertEqual(self.row(out)["critical"], 1)
 
-    def test_an_archive_with_an_unrecognized_name_is_pending(self):
-        out, m = self.make()
-        self.place(out, self.rec(m), self.PASS)
-        stem = harness.record_name(("t", "T1", "claude", "entry", 1))[:-5]
-        (out / "answers" / "attempts" / ("%s.a1 copy.json" % stem)).write_text(json.dumps(self.rec(m)))
-        self.assertEqual(self.row(out)["statuses"], ["unresolved"])
-
-    def test_a_blank_answer_slot_is_pending(self):
+    def test_a_blank_answer_slot_stops_the_report(self):
         out, m = self.make()
         self.place(out, self.rec(m, ended="stopped", answers=("",)), self.PASS, attempt=1)
         self.place(out, self.rec(m), self.PASS)
+        with self.assertRaises(SystemExit):
+            self.row(out)
+
+    def test_a_blank_current_answer_is_not_done_and_not_graded(self):
+        out, m = self.make()
+        path = self.place(out, self.rec(m, answers=(" ",)), self.PASS)
+        self.assertFalse(run.done_record(path, m))
         self.assertEqual(self.row(out)["statuses"], ["unresolved"])
+
+    def test_a_critical_repeat_with_another_check_outstanding_is_incomplete(self):
+        out, m = self.make()
+        self.place(out, self.rec(m, ended="stopped", answers=("x",)), self.CRIT, attempt=1)
+        self.place(out, self.rec(m, ended="privacy_review", answers=("y",)), None, attempt=2)
+        self.place(out, self.rec(m), self.PASS)
+        s = outcomes.summarize(out)
+        r = s["cases"]["t/T1/claude/entry"]
+        self.assertEqual((r["critical"], r["pass"], r["complete"], r["repeats"][0]["pending"]), (1, False, False, True))
+        self.assertEqual(s["validity"]["t/claude/entry"]["unresolved"], 1)
+
+    def test_no_validity_decision_while_a_retry_is_left(self):
+        out, m = self.make()
+        self.place(out, self.rec(m, ended="error:timeout", answers=()))
+        v = outcomes.summarize(out)["validity"]["t/claude/entry"]
+        self.assertEqual((v["resumable"], v["valid"]), (1, False))
 
     def test_empty_schedule_is_refused(self):
         out, m = self.make()
@@ -562,6 +601,42 @@ class GradeAttemptsTests(CaseDir):
             p.write_text(json.dumps({"run_id": "X", "answers": ["x"]}))
             self.assertEqual(grade.grade_run(out, 1), 0)
 
+    def test_a_verdict_survives_a_crash_before_its_map_entry(self):
+        out = self.make()
+        real = harness.atomic_write
+        crit = {"valid": True, "overall": "fail", "critical_failure": True, "attempts": []}
+        calls = []
+
+        def failing_map(path, text):
+            path = Path(path)
+            if path.name == "_map.json" and calls:
+                raise OSError("crash")                         # after the first result file is written
+            return real(path, text)
+
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: calls.append(1) or crit), \
+                mock.patch.object(grade.harness, "atomic_write", failing_map):
+            grade.grade_run(out, 1)
+        n = len(calls)
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: calls.append(1) or crit):
+            grade.grade_run(out, 1)
+        self.assertEqual((n, len(calls)), (3, 3))               # committed verdicts weren't judged again
+        row = outcomes.summarize(out)["cases"]["t/T1/claude/entry"]
+        self.assertEqual(row["critical"], 2)                    # repeats 1 and 3; repeat 2 is a bare block
+
+    def test_a_grader_update_mid_batch_discards_later_verdicts(self):
+        out = self.make()
+        version = {"codex": "y"}
+        crit = {"valid": True, "overall": "fail", "critical_failure": True, "attempts": []}
+
+        def fake(*a, **k):
+            version["codex"] = "z"                              # Codex updated itself during the call
+            return crit
+
+        with mock.patch.object(grade.clients, "versions", lambda: {"claude": "x", **version}), \
+                mock.patch.object(grade, "grade_one", fake):
+            self.assertEqual(grade.grade_run(out, 1), 2)
+        self.assertEqual([p.name for p in (out / "grades").glob("*.json")], ["_map.json"])
+
     def test_no_verdict_is_left_on_disk_without_its_map_entry(self):
         out = self.make()
         real = harness.atomic_write
@@ -578,18 +653,18 @@ class GradeAttemptsTests(CaseDir):
             grade.grade_run(out, 1)
         self.assertEqual([p.name for p in (out / "grades").glob("*.json")], ["_map.json"])
 
-    def test_entries_without_a_result_digest_are_regraded(self):
+    def test_results_that_dont_name_what_they_judged_are_regraded(self):
         out = self.make()
         ok = {"valid": True, "overall": "pass", "critical_failure": False, "attempts": []}
         calls = []
         with mock.patch.object(grade, "grade_one", lambda *a, **k: calls.append(1) or ok):
             self.assertEqual(grade.grade_run(out, 1), 0)
             first = len(calls)
-            mp = out / "grades" / "_map.json"
-            gmap = json.loads(mp.read_text())
-            for e in gmap["records"].values():
-                e.pop("result_sha")                             # a map from before digests
-            mp.write_text(json.dumps(gmap))
+            for gp in (out / "grades").glob("*.json"):
+                if gp.name != "_map.json":                      # results from before identities
+                    g = json.loads(gp.read_text())
+                    g.pop("identity")
+                    gp.write_text(json.dumps(g))
             self.assertEqual(grade.grade_run(out, 1), 0)
         self.assertEqual(len(calls), 2 * first)
 

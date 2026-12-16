@@ -49,7 +49,8 @@ def done_record(path, manifest):
         return False
     if harness.verified_block(rec):
         return True
-    return harness.gradable(rec.get("ended", "")) and len(rec.get("answers") or []) >= 1
+    return harness.gradable(rec.get("ended", "")) and len(rec.get("answers") or []) >= 1 and \
+        harness.answers_consistent(rec)
 
 
 def attempts_dir(path):
@@ -227,6 +228,8 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
             raise RuntimeError("skill text failed the privacy screen")
         if client == "codex":
             profile = clients.CodexProfile(skill, settings=clients.CODEX_ANSWER)
+        # The attempt is on disk before its first call, so a crash mid-call still leaves its trace.
+        harness.atomic_write(path, json.dumps(record("in_progress"), indent=1, ensure_ascii=False))
         for i, turn in enumerate(turns):
             if STOP.is_set():
                 ended = "stopped"
