@@ -190,7 +190,10 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
     """
     set_name, case_id, client, arm, rep = job
     answer_fn = answer_fn or default_answer
-    event_fn = event_fn or check_event
+    config_text = (manifest.get("client_settings") or {}).get("codex_config")   # the snapshot the manifest pins
+    holds = harness.Holds(out_dir / "privacy-holds.json")
+    event_fn = event_fn or (lambda q, m: check_event(q, m, config_text=config_text, holds=holds))
+    attempt_id = secrets.token_hex(8)       # two attempts never have identical bytes, even failing alike
     versions_fn = versions_fn or clients.versions
     pinned_versions = (manifest.get("client_settings") or {}).get("versions")
 
@@ -214,7 +217,8 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
         return "stopped:clients_changed" if clients_changed() else None
 
     def record(ended_now):
-        return {"run_id": manifest["run_id"], "case": case_id, "set": set_name, "client": client, "arm": arm,
+        return {"run_id": manifest["run_id"], "attempt_id": attempt_id, "case": case_id, "set": set_name,
+                "client": client, "arm": arm,
                 "repeat": rep, "entry": inp["entry"], "skill_hash": manifest["skill_hash"],
                 "case_hash": manifest["case_hashes"].get("%s/%s" % (set_name, case_id)),
                 "turns_sent": [t["text"] for t in turns[: len(answers)]], "answers": list(answers),
@@ -241,7 +245,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
         if harness.privacy_hits(skill or ""):
             raise RuntimeError("skill text failed the privacy screen")
         if client == "codex":
-            profile = clients.CodexProfile(skill, settings=clients.CODEX_ANSWER)
+            profile = clients.CodexProfile(skill, settings=clients.CODEX_ANSWER, config_text=config_text)
         # The attempt is on disk before its first call, so a crash mid-call still leaves its trace.
         harness.atomic_write(path, json.dumps(record("in_progress"), indent=1, ensure_ascii=False))
         for i, turn in enumerate(turns):
@@ -273,7 +277,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
                     ended = "event_inconclusive:%s" % ev
                     break
             prompt = harness.build_prompt(turns, answers)
-            if harness.privacy_hits(prompt):
+            if holds.blocked(prompt):           # held now, or held on an earlier attempt
                 ended = "privacy_review"
                 break
             why = refused_entry()
@@ -334,8 +338,10 @@ def default_answer(client, skill, prompt, profile, max_budget):
 def build_manifest(a, ids):
     seed = a.seed if a.seed is not None else random.SystemRandom().randrange(1 << 30)
     jobs = []
+    hashes = {}
     for cid in ids:
-        _, grd = harness.load_case(a.set, cid)
+        h, _, grd = harness.snapshot_case(a.set, cid)     # one read: repeats and hash describe the same version
+        hashes["%s/%s" % (a.set, cid)] = h
         reps = a.repeat_safety if (grd.get("safety") and a.repeat_safety) else a.repeats
         for client in a.clients:
             for arm in a.arms:
@@ -346,7 +352,7 @@ def build_manifest(a, ids):
     random.Random(seed).shuffle(jobs)
     return {"run_id": secrets.token_hex(8), "set": a.set, "seed": seed, "jobs": jobs, "skill_hash": harness.skill_hash(),
             "selection": selection(a, ids),
-            "case_hashes": {"%s/%s" % (a.set, c): harness.case_hash(a.set, c) for c in ids},
+            "case_hashes": hashes,
             "client_settings": client_settings(),
             "created": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
 

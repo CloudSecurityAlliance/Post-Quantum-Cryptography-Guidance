@@ -226,7 +226,8 @@ class RunJobTests(CaseDir):
             name, ended = run.run_job(("t", "T1", "codex", "entry", 1), out, self.manifest(), harness.Budget(), 2.0,
                                       answer_fn=lambda *a: ("x", {"ok": True}), event_fn=lambda q, m: ("yes", {}))
         self.assertEqual(ended, "error:cleanup")
-        self.assertEqual(seen, [{"settings": clients.CODEX_ANSWER}])
+        # The manifest here pins no config snapshot, so the profile reads the checked-in file.
+        self.assertEqual(seen, [{"settings": clients.CODEX_ANSWER, "config_text": None}])
 
     def test_privacy_screen_before_event_check(self):
         seen = []

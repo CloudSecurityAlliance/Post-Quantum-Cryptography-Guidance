@@ -103,7 +103,7 @@ class CodexProfile:
     `auth_source` defaults to ~/.codex/auth.json; tests pass a fake.
     """
 
-    def __init__(self, agents_md=None, auth_source=None, *, settings):
+    def __init__(self, agents_md=None, auth_source=None, *, settings, config_text=None):
         self.root = scratch("codex-")
         self.home = self.root / "home"
         self.work = self.root / "work"
@@ -119,7 +119,9 @@ class CodexProfile:
                 raise ValueError("a Codex profile needs an explicit model and model_reasoning_effort")
             self.settings = dict(settings)
             pinned = "".join('%s = "%s"\n' % (k, v) for k, v in sorted(self.settings.items()))
-            (self.home / "config.toml").write_text(pinned + CODEX_CONFIG.read_text(encoding="utf-8"), encoding="utf-8")
+            # config_text: the snapshot a run or grading pass recorded, so a mid-run edit of the file isn't used.
+            base = config_text if config_text is not None else CODEX_CONFIG.read_text(encoding="utf-8")
+            (self.home / "config.toml").write_text(pinned + base, encoding="utf-8")
             if agents_md is not None:
                 (self.work / "AGENTS.md").write_text(agents_md, encoding="utf-8")
         except BaseException:

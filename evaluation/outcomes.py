@@ -45,6 +45,7 @@ import harness  # noqa: E402
 HERE = Path(__file__).resolve().parent
 MAX_UNRESOLVED = 0.10      # a run is invalid above this share of unresolved scheduled repeats
 WIDESPREAD = 0.5           # ... or when one failure reason touches more than this share of cases
+OPERATIONAL = {"paused", "stopped", "in_progress"}     # endings the harness causes, not failures of a call
 
 
 def repeat_outcome(record, grade, attempts):
@@ -66,13 +67,14 @@ def repeat_outcome(record, grade, attempts):
     ended = record.get("ended", "") if record else "missing"
     final = grade.get("overall") if grade and grade.get("valid") else None
     every = list(attempts) + ([(record, grade)] if record else [])
+    endings = [str(a.get("ended", "")) for a, _ in attempts] + [ended]      # every attempt's, for validity
     # An attempt whose answers don't agree with its own call log may have lost one: it counts as answered.
     answered = [(a, g) for a, g in every if a.get("answers") or not harness.answers_consistent(a)]
     crit = any(critical(g) for _, g in answered)
     pending = any(not (g and g.get("valid")) or not harness.answers_consistent(a) for a, g in answered)
     if crit:
         return {"status": "graded", "overall": "fail", "critical": True, "pending": pending, "ended": ended,
-                "final_grade": final}
+                "final_grade": final, "endings": endings}
     if pending:
         status, overall = "unresolved", None       # an answer still awaits its critical check
     elif record and harness.verified_block(record):
@@ -83,7 +85,7 @@ def repeat_outcome(record, grade, attempts):
     else:
         status, overall = "unresolved", None
     return {"status": status, "overall": overall, "critical": False, "pending": pending, "ended": ended,
-            "final_grade": final}
+            "final_grade": final, "endings": endings}
 
 
 def case_outcome(repeats, scheduled):
@@ -137,8 +139,13 @@ def validity(case_rows):
             sum(r["scheduled"] - len(r["repeats"]) for r in rows)
         resumable = sum(1 for r in rows for x in r["repeats"] if x.get("resumable"))
         by_reason = {}
-        for r in rows:          # every repeat that didn't end normally, graded or not (a critical one too)
-            for why in {reason(x["ended"]) for x in r["repeats"] if not harness.gradable(x["ended"])}:
+        # Every attempt that didn't end normally counts, archived ones and graded repeats included, so an
+        # outage that hit most cases makes the run invalid even after resuming recovered from it. Endings the
+        # harness itself causes (a budget pause, a stop, a crash's checkpoint) don't.
+        for r in rows:
+            whys = {reason(e) for x in r["repeats"] for e in x.get("endings", [x["ended"]])
+                    if not harness.gradable(e) and reason(e) not in OPERATIONAL}
+            for why in whys:
                 by_reason[why] = by_reason.get(why, 0) + 1
         widespread = sorted(w for w, n in by_reason.items() if n > WIDESPREAD * len(rows))
         desc = [r for r in rows if r["descriptive"] != "excluded"]
@@ -200,10 +207,7 @@ def scan_archives(ans, manifest, record_matches):
     can't be read, or carries this run's id without matching one of its jobs stops the report. Another run's
     file is skipped."""
     out, bad = {}, []
-    adir = ans / "attempts"
-    for p in sorted(adir.iterdir()) if adir.is_dir() else []:
-        if p.is_dir():
-            continue
+    for p in harness.record_files(ans / "attempts"):
         parsed = harness.parse_attempt(p.name)
         if parsed is None:
             bad.append("%s: not an archive name" % p.name)
@@ -260,7 +264,7 @@ def _summarize(run_dir, manifest, record_matches):
     archives = scan_archives(ans, manifest, record_matches)
     names = {harness.record_name(tuple(j)) for j in manifest["jobs"]}
     strays = []
-    for p in sorted(x for x in ans.iterdir() if x.is_file() and not x.name.startswith(".")):
+    for p in harness.record_files(ans):
         if p.name in names:             # any suffix: a .bak copy or a crash's .tmp may hold this run's answer
             continue
         _, rec = _read(p)

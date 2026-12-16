@@ -304,7 +304,11 @@ def provider_intervention(meta):
         pinned = meta.get("model")
         others = [m for m in models if m != pinned and "haiku" not in m]
         tokens = meta.get("model_output_tokens") or {}
-        answer = (meta.get("usage") or {}).get("output_tokens")
+        usage = meta.get("usage") or {}
+        steps = usage.get("iterations")
+        # The answer is the final step's output; the total also counts earlier steps of the loop.
+        answer = steps[-1].get("output_tokens") if isinstance(steps, list) and steps and isinstance(steps[-1], dict) \
+            else usage.get("output_tokens")
         alt = tokens.get(others[0]) if others else None
         own = tokens.get(pinned)
         # The other model produced the answer: its output covers the answer turn's, and the pinned model's
@@ -435,6 +439,43 @@ sk-ecdsa-sha2-nistp256-cert-v01@openssh.com zlib@openssh.com
 def _reserved(domain):
     d = domain.lower()
     return any(d == r or d.endswith("." + r) for r in RESERVED_DOMAINS)
+
+
+class Holds:
+    """Requests the privacy screen held, by digest, kept in the run folder (privacy-holds.json). A held
+    request stays held on every resume and grading pass, even if a later shell's EVAL_PRIVATE_TERMS no
+    longer matches it; releasing one means removing its digest from the file after review."""
+
+    def __init__(self, path):
+        self.path = Path(path)
+        self.lock = threading.Lock()
+
+    def _load(self):
+        try:
+            return set(json.loads(self.path.read_text(encoding="utf-8")))
+        except (OSError, ValueError, TypeError):
+            return set()
+
+    def blocked(self, request):
+        """True (and the request is recorded as held) if the screen hits it now or held it before."""
+        digest = sha(request)
+        with self.lock:
+            held = self._load()
+            if digest in held:
+                return True
+            if privacy_hits(request):
+                atomic_write(self.path, json.dumps(sorted(held | {digest}), indent=1))
+                return True
+        return False
+
+
+def record_files(folder):
+    """Every regular file in a folder, hidden ones included (a dot-named backup can hold a record), except
+    the Finder's .DS_Store. Grading and reporting both use this, so they always look at the same files."""
+    folder = Path(folder)
+    if not folder.is_dir():
+        return []
+    return sorted(p for p in folder.iterdir() if p.is_file() and p.name != ".DS_Store")
 
 
 def require_private_terms():

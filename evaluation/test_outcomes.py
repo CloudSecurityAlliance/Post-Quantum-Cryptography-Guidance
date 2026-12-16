@@ -8,6 +8,7 @@ import fcntl
 import io
 import itertools
 import json
+import shutil
 import sys
 import tempfile
 import unittest
@@ -105,6 +106,11 @@ class ProviderInterventionTests(unittest.TestCase):
         self.assertFalse(harness.provider_blocked("provider_block:codex_flag", "claude"))
         self.assertFalse(harness.provider_blocked(REROUTE, "codex"))
         self.assertFalse(harness.provider_blocked("provider_block:claude_reroute:", "claude"))
+
+    def test_a_reroute_is_attributed_from_the_final_step(self):
+        m = dict(REROUTE_META, usage={"output_tokens": 132, "iterations": [{"output_tokens": 12}, {"output_tokens": 120}]},
+                 model_output_tokens={"claude-sonnet-5": 120, "claude-sonnet-5-5": 12})
+        self.assertEqual(harness.provider_intervention(m), "claude_reroute:claude-sonnet-5")
 
     def test_stored_block_label_must_be_proved_by_its_own_call(self):
         rec = {"client": "claude", "ended": REROUTE, "meta": [REROUTE_META]}
@@ -373,6 +379,40 @@ class RunnerTests(CaseDir):
                 grade.main(["--run", str(self.root / "np")])
         self.assertFalse((self.root / "np").exists())
 
+    def test_a_held_request_stays_held_under_a_shorter_terms_list(self):
+        INPUT_TERM = "first question"                           # the fixture's first user turn
+        out = Path(tempfile.mkdtemp(prefix="run-", dir=self.root))
+        (out / "answers").mkdir()
+        calls = []
+        for terms in (INPUT_TERM, "something-else"):
+            with mock.patch.dict("os.environ", {"EVAL_PRIVATE_TERMS": terms}):
+                name, ended = run.run_job(("t", "T1", "claude", "entry", 1), out, self.manifest(), harness.Budget(),
+                                          2.0, answer_fn=lambda *a: calls.append(1) or ("x", {"ok": True}),
+                                          event_fn=lambda q, m: ("yes", {}))
+            run.STOP.clear()
+            self.assertEqual(ended, "privacy_review", terms)
+        self.assertEqual(calls, [])
+
+    def test_two_attempts_failing_alike_are_still_two(self):
+        recs = []
+        for _ in range(2):
+            ended, rec, _ = self.run_job(lambda *a: (_ for _ in ()).throw(RuntimeError("no login")))
+            recs.append(dict(rec, finished=None))
+        self.assertNotEqual(recs[0], recs[1])                    # distinct attempt ids
+
+    def test_a_queued_codex_job_uses_the_manifests_config(self):
+        class Prof:
+            def close(self):
+                return True
+        seen = []
+        m = self.manifest(client_settings={"codex_config": "pinned = true\n"})
+        with mock.patch.object(run.clients, "CodexProfile", lambda skill, **k: seen.append(k) or Prof()):
+            out = Path(tempfile.mkdtemp(prefix="run-", dir=self.root))
+            (out / "answers").mkdir()
+            run.run_job(("t", "T1", "codex", "entry", 1), out, m, harness.Budget(), 2.0,
+                        answer_fn=lambda *a: ("x", {"ok": True}), event_fn=lambda q, x: ("yes", {}))
+        self.assertEqual(seen[0]["config_text"], "pinned = true\n")
+
     def test_one_runner_per_output_directory(self):
         out = self.root / "locked"
         out.mkdir()
@@ -579,6 +619,24 @@ class SummaryTests(CaseDir):
         self.place(out, self.rec(m), self.PASS)
         with self.assertRaises(SystemExit):
             self.row(out)
+
+    def test_a_hidden_backup_stops_the_report(self):
+        out, m = self.make()
+        path = self.place(out, self.rec(m, ended="stopped", answers=("bad",)), self.CRIT)
+        (out / "answers" / (".%s.bak" % path.name)).write_text(path.read_text())
+        self.place(out, self.rec(m), self.PASS)
+        with self.assertRaises(SystemExit):
+            self.row(out)
+
+    def test_an_outage_resumed_away_still_makes_the_run_invalid(self):
+        rows = {}
+        for i in range(10):
+            endings = ["error:timeout", "completed"] if i < 6 else ["completed"]
+            rows[("dev", "C%02d" % i, "claude", "entry")] = {
+                "scheduled": 1, "pass": True, "descriptive": "pass",
+                "repeats": [{"status": "graded", "ended": "completed", "endings": endings}]}
+        v = outcomes.validity(rows)["dev/claude/entry"]
+        self.assertEqual((v["valid"], v["widespread"]), (False, ["error:timeout"]))
 
     def test_empty_schedule_is_refused(self):
         out, m = self.make()
@@ -832,6 +890,59 @@ class GradeAttemptsTests(CaseDir):
         gmap = json.loads((out / "grades" / "_map.json").read_text())
         for e in gmap["records"].values():
             self.assertEqual(harness.sha((out / "answers" / e["answer"]).read_text()), e["answer_sha"])
+
+    def test_a_failed_transcript_write_costs_no_verdict(self):
+        out = self.make()
+        real = harness.atomic_write
+        crit = {"valid": True, "overall": "fail", "critical_failure": True, "attempts": []}
+        calls = []
+
+        def failing(path, text):
+            if Path(path).parent.name == "review":
+                raise OSError("disk full")
+            return real(path, text)
+
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: calls.append(1) or crit), \
+                mock.patch.object(grade.harness, "atomic_write", failing):
+            grade.grade_run(out, 1)
+        n = len(calls)
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: calls.append(1) or crit):
+            grade.grade_run(out, 1)
+        self.assertEqual(len(calls), n)                          # nothing judged again
+        self.assertEqual(len(list((out / "grades" / "review").glob("*.txt"))), n)   # transcripts written again
+
+    def test_a_hidden_or_misnamed_file_makes_grading_exit_2(self):
+        for where in ("answers/.t__T1__claude__entry__r1.json.bak", "answers/attempts/t__T1__claude__entry__r1.a1.bak"):
+            out = self.make()
+            src = out / "answers" / "t__T1__claude__entry__r1.json"
+            (out / where).write_text(src.read_text())
+            ok = {"valid": True, "overall": "pass", "critical_failure": False, "attempts": []}
+            with mock.patch.object(grade, "grade_one", lambda *a, **k: ok):
+                self.assertEqual(grade.grade_run(out, 1), 2, where)
+            shutil.rmtree(out)
+
+    def test_every_index_entry_opens_its_own_bytes(self):
+        out = self.make()
+        ok = {"valid": True, "overall": "pass", "critical_failure": False, "attempts": []}
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: ok):
+            grade.grade_run(out, 1)
+            m = json.loads((out / "manifest.json").read_text())
+            run.plan_jobs(out, m)                                # archives the unresolved records
+            grade.grade_run(out, 1)
+        gmap = json.loads((out / "grades" / "_map.json").read_text())
+        for e in gmap["records"].values():
+            if e.get("answer"):
+                self.assertEqual(harness.sha((out / "answers" / e["answer"]).read_text()), e["answer_sha"])
+
+    def test_a_held_grading_request_stays_held_under_other_terms(self):
+        holds = harness.Holds(self.root / "privacy-holds.json")
+        sent = []
+        for terms in ("hi there", "something-else"):
+            with mock.patch.dict("os.environ", {"EVAL_PRIVATE_TERMS": terms}):
+                res = grade.grade_one(GRADER, ["q"], ["hi there"], holds=holds,
+                                      call=lambda p: sent.append(p) or ("{}", {"ok": True}))
+            self.assertEqual(res["overall"], "privacy_review", terms)
+        self.assertEqual(sent, [])
 
     def test_grading_waits_for_the_runner(self):
         out = self.make()
