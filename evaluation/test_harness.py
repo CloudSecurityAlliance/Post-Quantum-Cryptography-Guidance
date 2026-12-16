@@ -828,6 +828,9 @@ class CodexProfileTests(unittest.TestCase):
             def __exit__(self, *a):
                 return False
 
+            def close(self):
+                return True
+
             def call(self, prompt, **k):
                 return "", {"ok": False}
 

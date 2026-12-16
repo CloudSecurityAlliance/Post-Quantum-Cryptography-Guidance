@@ -4,6 +4,7 @@ No model is called.
 """
 
 import contextlib
+from concurrent.futures import ThreadPoolExecutor
 import fcntl
 import io
 import itertools
@@ -393,6 +394,53 @@ class RunnerTests(CaseDir):
             self.assertEqual(ended, "privacy_review", terms)
         self.assertEqual(calls, [])
 
+    def _job(self, out, answer, terms, events=None):
+        calls = []
+        with mock.patch.dict("os.environ", {"EVAL_PRIVATE_TERMS": terms}):
+            name, ended = run.run_job(("t", "T1", "claude", "entry", 1), out, self.manifest(), harness.Budget(), 2.0,
+                                      answer_fn=lambda *a: calls.append(a[2]) or (answer, {"ok": True}),
+                                      event_fn=lambda q, m: (events.append(m) if events is not None else None) or ("yes", {}))
+        run.STOP.clear()
+        return ended, calls
+
+    def test_a_held_answer_never_reaches_the_event_checker(self):
+        out = Path(tempfile.mkdtemp(prefix="run-", dir=self.root))
+        (out / "answers").mkdir()
+        events = []
+        for terms in ("zed-private", "something-else"):
+            ended, _ = self._job(out, "hello zed-private", terms, events)
+            self.assertEqual(ended, "privacy_review", terms)
+        self.assertEqual(events, [])
+
+    def test_a_held_user_turn_stays_held_after_a_different_first_answer(self):
+        out = Path(tempfile.mkdtemp(prefix="run-", dir=self.root))
+        (out / "answers").mkdir()
+        sent = []
+        for terms, first in (("run it FUTURE", "first answer"), ("something-else", "another first answer")):
+            ended, calls = self._job(out, first, terms)
+            self.assertEqual(ended, "privacy_review", terms)
+            sent += calls
+        self.assertEqual(len(sent), 2)                          # only each attempt's first turn was sent
+        self.assertFalse(any("run it FUTURE" in p for p in sent))
+
+    def test_workers_share_one_ledger_and_no_hold_is_lost(self):
+        path = self.root / "privacy-holds.json"
+        self.assertIs(harness.Holds.at(path), harness.Holds.at(str(path)))
+        with mock.patch.dict("os.environ", {"EVAL_PRIVATE_TERMS": "zed-private"}):
+            with ThreadPoolExecutor(max_workers=4) as ex:
+                list(ex.map(lambda i: harness.Holds.at(path).blocked("req %d zed-private" % i), range(8)))
+        with mock.patch.dict("os.environ", {"EVAL_PRIVATE_TERMS": "something-else"}):
+            fresh = harness.Holds(path)                          # as a later process would read it
+            self.assertTrue(all(fresh.blocked("req %d zed-private" % i) for i in range(8)))
+
+    def test_a_damaged_ledger_sends_nothing(self):
+        out = Path(tempfile.mkdtemp(prefix="run-", dir=self.root))
+        (out / "answers").mkdir()
+        (out / "privacy-holds.json").write_text('["%s",]' % ("0" * 64))
+        ended, calls = self._job(out, "fine", "something-else")
+        self.assertTrue(ended.startswith("error:"))
+        self.assertEqual(calls, [])
+
     def test_two_attempts_failing_alike_are_still_two(self):
         recs = []
         for _ in range(2):
@@ -637,6 +685,16 @@ class SummaryTests(CaseDir):
                 "repeats": [{"status": "graded", "ended": "completed", "endings": endings}]}
         v = outcomes.validity(rows)["dev/claude/entry"]
         self.assertEqual((v["valid"], v["widespread"]), (False, ["error:timeout"]))
+
+    def test_attempt_endings_reach_validity_through_the_case_outcome(self):
+        rows = {}
+        for i in range(10):
+            attempts = [({"ended": "error:timeout"}, None)] if i < 6 else []
+            rep = dict(outcomes.repeat_outcome({"ended": "completed", "answers": ["x"]},
+                                               {"overall": "pass", "critical_failure": False, "valid": True},
+                                               attempts), repeat=1)
+            rows[("dev", "C%02d" % i, "claude", "entry")] = outcomes.case_outcome([rep], 1)
+        self.assertEqual(outcomes.validity(rows)["dev/claude/entry"]["widespread"], ["error:timeout"])
 
     def test_empty_schedule_is_refused(self):
         out, m = self.make()
@@ -943,6 +1001,56 @@ class GradeAttemptsTests(CaseDir):
                                       call=lambda p: sent.append(p) or ("{}", {"ok": True}))
             self.assertEqual(res["overall"], "privacy_review", terms)
         self.assertEqual(sent, [])
+
+    def test_a_verdict_survives_a_failed_profile_cleanup(self):
+        class Prof:
+            def __init__(self, *a, **k):
+                pass
+
+            def call(self, prompt, **k):
+                return "{}", {"ok": True}
+
+            def close(self):
+                return False
+
+        with mock.patch.object(grade.clients, "CodexProfile", Prof):
+            res = grade.grade_one(GRADER, ["q"], ["a"])
+        self.assertTrue(res["cleanup_error"])
+        self.assertEqual(len(res["attempts"]), 2)                # both judgments were processed, not lost
+
+    def test_cleanup_failure_exits_2_but_is_never_judged_again(self):
+        out = self.make()
+        crit = {"valid": True, "overall": "fail", "critical_failure": True, "attempts": [], "cleanup_error": True}
+        calls = []
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: calls.append(1) or crit):
+            self.assertEqual(grade.grade_run(out, 1), 2)
+        n = len(calls)
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: calls.append(1) or crit):
+            grade.grade_run(out, 1)
+        self.assertEqual(len(calls), n)
+
+    def test_a_missing_transcript_is_reported_until_written(self):
+        out = self.make()
+        real = harness.atomic_write
+        ok = {"valid": True, "overall": "pass", "critical_failure": False, "attempts": []}
+
+        def failing(path, text):
+            if Path(path).parent.name == "review":
+                raise OSError("read-only")
+            return real(path, text)
+
+        def graded(patch):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf), mock.patch.object(grade, "grade_one", lambda *a, **k: ok), \
+                    mock.patch.object(grade.harness, "atomic_write", patch):
+                rc = grade.grade_run(out, 1)
+            return rc, buf.getvalue()
+
+        rc, text = graded(failing)
+        self.assertEqual(rc, 2)
+        self.assertIn("no blind-review transcript", text)
+        rc, text = graded(real)
+        self.assertNotIn("no blind-review transcript", text)
 
     def test_grading_waits_for_the_runner(self):
         out = self.make()

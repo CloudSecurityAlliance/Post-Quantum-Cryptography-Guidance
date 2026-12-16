@@ -111,7 +111,7 @@ def case_outcome(repeats, scheduled):
             "scheduled": scheduled,
             "descriptive": descriptive,
             "repeats": [{k: r.get(k) for k in ("repeat", "status", "overall", "final_grade", "critical", "pending",
-                                               "resumable", "ended")}
+                                               "resumable", "ended", "endings")}
                         for r in sorted(repeats, key=lambda r: r.get("repeat") or 0)],
             "statuses": sorted(r["status"] for r in repeats)}
 

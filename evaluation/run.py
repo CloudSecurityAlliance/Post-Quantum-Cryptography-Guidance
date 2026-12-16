@@ -191,7 +191,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
     set_name, case_id, client, arm, rep = job
     answer_fn = answer_fn or default_answer
     config_text = (manifest.get("client_settings") or {}).get("codex_config")   # the snapshot the manifest pins
-    holds = harness.Holds(out_dir / "privacy-holds.json")
+    holds = harness.Holds.at(out_dir / "privacy-holds.json")   # one ledger shared by every worker
     event_fn = event_fn or (lambda q, m: check_event(q, m, config_text=config_text, holds=holds))
     attempt_id = secrets.token_hex(8)       # two attempts never have identical bytes, even failing alike
     versions_fn = versions_fn or clients.versions
@@ -242,21 +242,20 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
                 STOP.set()                                  # a mid-run edit would mix candidates under one hash
                 raise SkillsChanged("skills changed since this run started")
             skill = harness.skill_text(arm, inp["entry"], snapshot)
-        if harness.privacy_hits(skill or ""):
-            raise RuntimeError("skill text failed the privacy screen")
+        if skill and holds.blocked(skill):
+            ended = "privacy_review"            # held for review; nothing is sent
         if client == "codex":
             profile = clients.CodexProfile(skill, settings=clients.CODEX_ANSWER, config_text=config_text)
         # The attempt is on disk before its first call, so a crash mid-call still leaves its trace.
         harness.atomic_write(path, json.dumps(record("in_progress"), indent=1, ensure_ascii=False))
-        for i, turn in enumerate(turns):
+        for i, turn in enumerate(turns if ended == "completed" else []):
             if STOP.is_set():
                 ended = "stopped"
                 break
             ev = turn.get("requires_event")
             if ev:
-                hits = harness.privacy_hits(answers[-1])
-                if hits:
-                    ended = "privacy_review"     # not sent to the event checker
+                if holds.blocked(answers[-1]):
+                    ended = "privacy_review"     # not sent to the event checker, now or on a later attempt
                     break
                 why = refused_entry()
                 if why:
@@ -277,7 +276,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
                     ended = "event_inconclusive:%s" % ev
                     break
             prompt = harness.build_prompt(turns, answers)
-            if holds.blocked(prompt):           # held now, or held on an earlier attempt
+            if holds.blocked(prompt, skill, *[t["text"] for t in turns[: len(answers) + 1]], *answers):
                 ended = "privacy_review"
                 break
             why = refused_entry()
@@ -417,6 +416,10 @@ def main(argv=None):
 
 def _resume(a, out):
     """Create or check the manifest, then run what's left. Called with the run folder's lock held."""
+    try:
+        harness.Holds.at(out / "privacy-holds.json").load()     # a damaged ledger stops the run before any send
+    except RuntimeError as exc:
+        raise SystemExit(str(exc))
     mpath = out / "manifest.json"
     if mpath.exists():
         manifest = json.loads(mpath.read_text(encoding="utf-8"))

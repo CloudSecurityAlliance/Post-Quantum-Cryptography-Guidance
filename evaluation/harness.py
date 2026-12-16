@@ -442,29 +442,57 @@ def _reserved(domain):
 
 
 class Holds:
-    """Requests the privacy screen held, by digest, kept in the run folder (privacy-holds.json). A held
-    request stays held on every resume and grading pass, even if a later shell's EVAL_PRIVATE_TERMS no
-    longer matches it; releasing one means removing its digest from the file after review."""
+    """What the privacy screen held, by digest, kept in the run folder (privacy-holds.json): each held
+    component (a skill, a user turn, an answer) and each held request. Held text stays held on every resume
+    and grading pass, even if a later shell's EVAL_PRIVATE_TERMS no longer matches it, and even inside a
+    request that differs elsewhere (a retry's different first answer). Releasing a hold means removing its
+    digest from the file after review. One instance per file (Holds.at), shared by every worker."""
+
+    _shared, _shared_lock = {}, threading.Lock()
+
+    @classmethod
+    def at(cls, path):
+        key = str(Path(path).resolve())
+        with cls._shared_lock:
+            if key not in cls._shared:
+                cls._shared[key] = cls(path)
+            return cls._shared[key]
 
     def __init__(self, path):
         self.path = Path(path)
         self.lock = threading.Lock()
 
-    def _load(self):
+    def load(self):
+        """The held digests. A missing file is an empty ledger; a damaged one stops everything (fails closed):
+        reading it as empty would release every hold."""
         try:
-            return set(json.loads(self.path.read_text(encoding="utf-8")))
-        except (OSError, ValueError, TypeError):
+            raw = self.path.read_text(encoding="utf-8")
+        except FileNotFoundError:
             return set()
+        except OSError as exc:
+            raise RuntimeError("privacy-hold ledger unreadable (%s): fix it before sending anything" % exc)
+        try:
+            held = json.loads(raw)
+        except ValueError:
+            held = None
+        if not (isinstance(held, list) and all(isinstance(d, str) and len(d) == 64 for d in held)):
+            raise RuntimeError("privacy-hold ledger %s is damaged: fix it before sending anything" % self.path)
+        return set(held)
 
-    def blocked(self, request):
-        """True (and the request is recorded as held) if the screen hits it now or held it before."""
-        digest = sha(request)
+    def blocked(self, request, *parts):
+        """True if the request or any part was held before, or the screen hits now; a new hit records the
+        request and every part that hits on its own (all parts, if only their combination hits)."""
+        def sha(text):                  # full SHA-256: a hold must never match unrelated text
+            return hashlib.sha256(text.encode("utf-8")).hexdigest()
+        parts = [p for p in parts if p]
+        digests = {sha(request)} | {sha(p) for p in parts}
         with self.lock:
-            held = self._load()
-            if digest in held:
+            held = self.load()
+            if digests & held:
                 return True
-            if privacy_hits(request):
-                atomic_write(self.path, json.dumps(sorted(held | {digest}), indent=1))
+            if privacy_hits(request) or any(privacy_hits(p) for p in parts):
+                hit = [p for p in parts if privacy_hits(p)] or parts
+                atomic_write(self.path, json.dumps(sorted(held | {sha(request)} | {sha(p) for p in hit}), indent=1))
                 return True
         return False
 
