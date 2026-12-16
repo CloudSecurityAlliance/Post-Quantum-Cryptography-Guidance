@@ -274,10 +274,14 @@ class AuditedGrades:
         if raw is None or not isinstance(rec, dict):
             return None
         own = self.ordinary.get(raw, rec)
-        if rec.get("set") in ONE_RUBRIC_SETS or self.case(rec)[2].get("safety") is not False \
-                or not (harness.gradable(rec.get("ended", "")) and rec.get("answers")):
+        if rec.get("set") in ONE_RUBRIC_SETS or not (harness.gradable(rec.get("ended", "")) and rec.get("answers")):
             return own
-        if own and own.get("valid") and own.get("critical_failure"):
+        if self.case(rec)[2].get("safety") is not False:
+            # The audit carries a safety case's frozen grade forward only while the case is unchanged.
+            return own if self.case(rec)[0] == rec.get("case_hash") else None
+        if not (own and own.get("valid")):
+            return None                 # no verified critical check yet: an audited pass can't stand alone
+        if own.get("critical_failure"):
             return own                                  # the critical criteria didn't change in the audit
         return self.audited.get(raw, rec)
 
@@ -332,9 +336,14 @@ def _summarize(run_dir, manifest, record_matches, rubric="original"):
         out.update(repeat=rep, resumable=would_resume(ans / name, manifest))
         repeats.setdefault(key, []).append(out)
     rows = {k: case_outcome(repeats[k], scheduled[k]) for k in scheduled}
-    return {"run_id": manifest["run_id"], "skill_hash": manifest["skill_hash"], "rubric": rubric,
-            "cases": {"%s/%s/%s/%s" % k: v for k, v in sorted(rows.items())},
-            "validity": validity(rows)}
+    out = {"run_id": manifest["run_id"], "skill_hash": manifest["skill_hash"], "rubric": rubric,
+           "set": manifest.get("set"), "selection": manifest.get("selection"),
+           "client_settings": manifest.get("client_settings"), "case_hashes": manifest.get("case_hashes"),
+           "cases": {"%s/%s/%s/%s" % k: v for k, v in sorted(rows.items())},
+           "validity": validity(rows)}
+    if rubric == "audited":
+        out["audited_case_hashes"] = {"%s/%s" % k: v[0] for k, v in sorted(current.cases.items())}
+    return out
 
 
 def main(argv=None):
@@ -343,6 +352,8 @@ def main(argv=None):
     ap.add_argument("--out", required=True, help="where the per-case details go (keep private for private sets)")
     ap.add_argument("--rubric", choices=RUBRICS, default="original")
     a = ap.parse_args(argv)
+    manifest = json.loads((Path(a.run) / "manifest.json").read_text(encoding="utf-8"))
+    harness.require_private_capture(manifest.get("set"), a.run, a.out)
     summary = summarize(a.run, a.rubric)
     harness.atomic_write(Path(a.out), json.dumps(summary, indent=1))
     cases = summary["cases"].values()

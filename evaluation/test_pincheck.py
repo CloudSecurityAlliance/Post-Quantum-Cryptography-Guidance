@@ -14,7 +14,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import harness  # noqa: E402
 import pincheck  # noqa: E402
 
-SKILL = "# Skill\n\nFetch https://raw.githubusercontent.com/o/r/v0.2.0/SKILLS.md (release 0.2.0).\nKeep 10.2.0 and 0.2.01.\n"
+RAW = "https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/"
+SKILL = "# Skill\n\nFetch %sv0.2.0/SKILLS.md (release 0.2.0).\nKeep 10.2.0 and 0.2.01.\n" % RAW
 
 
 class Repo(unittest.TestCase):
@@ -47,25 +48,33 @@ class Repo(unittest.TestCase):
         return text.replace("v0.2.0", "v0.3.0").replace("release 0.2.0", "release 0.3.0")
 
 
+STILL = "an old release pin is still here"
+
+
+def edits(problems):
+    """The problems that are edits, leaving out pins not yet moved elsewhere in the tree."""
+    return [(path, why) for path, why in problems if why != STILL]
+
+
 class Pins(Repo):
     def test_a_pin_only_change_passes(self):
-        self.write({"SKILLS.md": self.pin(SKILL), "llms.txt": "v0.3.0\n"})
+        self.write({"SKILLS.md": self.pin(SKILL), "skills/pqc-start/SKILL.md": self.pin(SKILL), "llms.txt": "v0.3.0\n"})
         self.assertEqual(pincheck.pins(self.old, self.commit(), ("0.2.0", "0.3.0")), [])
 
     def test_any_other_edit_fails_and_names_the_line(self):
         self.write({"SKILLS.md": self.pin(SKILL).replace("Keep", "Drop")})
-        (path, why), = pincheck.pins(self.old, self.commit(), ("0.2.0", "0.3.0"))
+        (path, why), = edits(pincheck.pins(self.old, self.commit(), ("0.2.0", "0.3.0")))
         self.assertEqual(path, "SKILLS.md")
         self.assertIn("line 4", why)
 
     def test_neighbouring_version_strings_are_not_masked(self):
         self.write({"SKILLS.md": SKILL.replace("10.2.0", "10.3.0")})
-        self.assertEqual(len(pincheck.pins(self.old, self.commit(), ("0.2.0", "0.3.0"))), 1)
+        self.assertEqual(len(edits(pincheck.pins(self.old, self.commit(), ("0.2.0", "0.3.0")))), 1)
 
     def test_added_or_deleted_files_are_not_pins(self):
         self.write({"new.md": "x\n"})
         (self.dir / "llms.txt").unlink()
-        got = dict(pincheck.pins(self.old, self.commit(), ("0.2.0", "0.3.0")))
+        got = dict(edits(pincheck.pins(self.old, self.commit(), ("0.2.0", "0.3.0"))))
         self.assertEqual(got, {"new.md": "added", "llms.txt": "deleted"})
 
     def test_also_masks_a_named_pair(self):
@@ -73,8 +82,42 @@ class Pins(Repo):
         old = self.commit()
         self.write({"llms.txt": "v0.3.0\nJanuary 5, 2027\n"})
         new = self.commit()
-        self.assertEqual(len(pincheck.pins(old, new, ("0.2.0", "0.3.0"))), 1)
-        self.assertEqual(pincheck.pins(old, new, ("0.2.0", "0.3.0"), [("December 15, 2026", "January 5, 2027")]), [])
+        self.assertEqual(len(edits(pincheck.pins(old, new, ("0.2.0", "0.3.0")))), 1)
+        self.assertEqual(edits(pincheck.pins(old, new, ("0.2.0", "0.3.0"), [("December 15, 2026", "January 5, 2027")])), [])
+
+    def test_a_pin_moved_backwards_or_stripped_of_its_v_fails(self):
+        self.write({"SKILLS.md": SKILL.replace("v0.2.0/", "0.3.0/")})
+        self.assertIn("SKILLS.md", dict(pincheck.pins(self.old, self.commit(), ("0.2.0", "0.3.0"))))
+        self.write({"SKILLS.md": self.pin(SKILL)})
+        mid = self.commit()
+        self.write({"SKILLS.md": SKILL})
+        self.assertIn("SKILLS.md", dict(pincheck.pins(mid, self.commit(), ("0.2.0", "0.3.0"))))
+
+    def test_comparing_a_commit_to_itself_finds_the_outstanding_pins(self):
+        got = dict(pincheck.pins(self.old, self.old, ("0.2.0", "0.3.0")))
+        self.assertEqual(sorted(got), ["SKILLS.md:3", "skills/pqc-start/SKILL.md:3"])
+
+    def test_a_pin_left_unmoved_in_one_file_fails(self):
+        self.write({"SKILLS.md": self.pin(SKILL), "llms.txt": "v0.3.0\n"})
+        got = pincheck.pins(self.old, self.commit(), ("0.2.0", "0.3.0"))
+        self.assertEqual(got, [("skills/pqc-start/SKILL.md:3", STILL)])
+
+    def test_prose_naming_an_older_release_is_not_an_outstanding_pin(self):
+        self.write({"llms.txt": "Release 0.2.0 was the first public release.\n",
+                    "demo-plugin/plugin.json": '{"version": "0.2.0"}\n'})
+        self.assertEqual(pincheck.outstanding(self.commit(), "0.2.0"),
+                         ["SKILLS.md:3", "demo-plugin/plugin.json:1", "skills/pqc-start/SKILL.md:3"])
+
+    def test_a_mode_change_or_a_binary_file_fails(self):
+        (self.dir / "llms.txt").chmod(0o755)
+        self.assertEqual(dict(pincheck.pins(self.old, self.commit(), ("0.2.0", "0.3.0")))["llms.txt"],
+                         "mode changed from 100644 to 100755")
+        (self.dir / "llms.txt").chmod(0o644)
+        self.write({"blob.bin": "v0.2.0\0x"})
+        base = self.commit()
+        self.write({"blob.bin": "v0.3.0\0x"})
+        self.assertEqual(dict(pincheck.pins(base, self.commit(), ("0.2.0", "0.3.0")))["blob.bin"],
+                         "binary file changed")
 
     def test_the_release_hash_is_the_harness_skill_hash(self):
         h = hashlib.sha256()
@@ -83,7 +126,7 @@ class Pins(Repo):
         self.assertEqual(pincheck.release_hash(self.old), h.hexdigest()[:16])
 
     def test_the_cli_exit_codes(self):
-        self.write({"SKILLS.md": self.pin(SKILL)})
+        self.write({"SKILLS.md": self.pin(SKILL), "skills/pqc-start/SKILL.md": self.pin(SKILL)})
         new = self.commit()
         with contextlib.redirect_stdout(io.StringIO()) as out:
             self.assertEqual(pincheck.main(["pins", self.old, new, "--from", "0.2.0", "--to", "v0.3.0"]), 0)
@@ -96,6 +139,13 @@ class Entry(Repo):
     def test_a_task_skill_fix_leaves_entry_inputs_identical(self):
         self.write({"skills/pqc-vendors/SKILL.md": "vendors, fixed\n"})
         self.assertEqual(pincheck.entry_inputs(self.old, self.commit()), [])
+
+    def test_a_change_to_what_builds_the_prompt_is_seen(self):
+        self.write({"evaluation/clients.py": "MODEL = 'a'\n", "evaluation/cases/dev/D1.md": "q\n"})
+        base = self.commit()
+        self.write({"evaluation/clients.py": "MODEL = 'b'\n", "evaluation/cases/dev/D1.md": "q2\n"})
+        self.assertEqual(pincheck.entry_inputs(base, self.commit()),
+                         ["evaluation/cases/dev/D1.md", "evaluation/clients.py"])
 
     def test_an_entry_text_fix_is_seen(self):
         self.write({"skills/pqc-start/SKILL.md": SKILL + "more\n"})

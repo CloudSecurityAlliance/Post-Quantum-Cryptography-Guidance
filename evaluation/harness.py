@@ -517,6 +517,36 @@ def record_files(folder):
     return sorted(p for p in folder.iterdir() if p.is_file() and p.name != ".DS_Store")
 
 
+PRIVATE_ROOT = Path(os.environ.get("EVAL_PRIVATE_ROOT") or Path.home() / ".local" / "share" / "csa-pqc-eval")
+# Sets whose results the fixer must not see (0.3.0 plan, Parts B1 and B4). Their runs, grading and
+# outcomes run only through evaluation/private.py, which keeps everything they print in a private log.
+PRIVATE_SETS = ("validation", "holdout-b", "holdout")
+CAPTURE_ENV = "EVAL_PRIVATE_CAPTURE"
+
+
+def require_private_capture(set_name, *paths):
+    """Refuse to work on a private set unless private.py started this process, and refuse output paths for
+    it inside the checkout. A guard against accidents: it stops a fixer seeing results by running the usual
+    commands, not someone who sets the variable on purpose."""
+    if set_name not in PRIVATE_SETS:
+        return
+    if os.environ.get(CAPTURE_ENV) != "1":
+        raise SystemExit("%s is a private set: run this through evaluation/private.py, which keeps its output "
+                         "out of view" % set_name)
+    for p in paths:
+        private_path(p)
+
+
+def private_path(path):
+    """Resolve a path for private output (validation results, packets, the split). Refuses one inside the
+    checkout, where it could be committed or read as public material."""
+    p = Path(path).expanduser().resolve()
+    root = ROOT.resolve()
+    if p == root or root in p.parents:
+        raise SystemExit("refusing to write private output inside the checkout: %s" % p.relative_to(root))
+    return p
+
+
 def require_private_terms():
     """Refuse to start without the privacy screen's terms. A held request is screened again on every resume
     and every grading pass, so a shell opened without them would send what was held before."""

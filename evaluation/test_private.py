@@ -1,0 +1,103 @@
+"""Offline tests for the private-set guard and evaluation/private.py (0.3.0 plan, Parts B1 and B4)."""
+
+import contextlib
+import io
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import harness  # noqa: E402
+import outcomes  # noqa: E402
+import private  # noqa: E402
+
+
+class Guard(unittest.TestCase):
+    def test_private_sets_need_the_wrapper(self):
+        with mock.patch.dict("os.environ", {}, clear=False) as env:
+            env.pop(harness.CAPTURE_ENV, None)
+            for s in harness.PRIVATE_SETS:
+                with self.assertRaises(SystemExit):
+                    harness.require_private_capture(s)
+            harness.require_private_capture("dev")          # public sets are untouched
+            harness.require_private_capture("dev", harness.ROOT / "evaluation" / "x")
+
+    def test_under_the_wrapper_private_output_must_leave_the_checkout(self):
+        with mock.patch.dict("os.environ", {harness.CAPTURE_ENV: "1"}):
+            harness.require_private_capture("validation", tempfile.gettempdir())
+            with self.assertRaises(SystemExit):
+                harness.require_private_capture("validation", harness.ROOT / "evaluation" / "runs")
+
+    def test_outcomes_refuses_a_validation_run_before_printing_anything(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict("os.environ", {}, clear=False) as env:
+            env.pop(harness.CAPTURE_ENV, None)
+            (Path(d) / "manifest.json").write_text(json.dumps({"set": "validation", "jobs": [["validation", "V1"]]}))
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf), mock.patch.object(outcomes, "summarize",
+                                                                    side_effect=AssertionError("summarized")):
+                with self.assertRaises(SystemExit):
+                    outcomes.main(["--run", d, "--out", str(Path(d) / "s.json")])
+            self.assertEqual(buf.getvalue(), "")
+
+
+class Wrapper(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+        patch = mock.patch.object(harness, "PRIVATE_ROOT", Path(self.dir.name))
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def run_wrapped(self, argv, stdout=b"", rc=0, stderr_text=b"diagnostic V07 fail\n"):
+        seen = {}
+
+        def fake(cmd, cwd, env, stdout, stderr):
+            seen.update(cmd=cmd, env=env, piped=stdout is subprocess.PIPE)
+            stderr.write(stderr_text)
+            if stdout is not subprocess.PIPE:
+                stdout.write(b"case V07: fail\n")
+            return subprocess.CompletedProcess(cmd, rc, stdout=out if stdout is subprocess.PIPE else None)
+        out = stdout
+        buf = io.StringIO()
+        with mock.patch.object(private.subprocess, "run", fake), contextlib.redirect_stdout(buf):
+            code = private.main(argv)
+        return code, buf.getvalue(), seen
+
+    def test_output_goes_to_an_owner_only_log_and_only_the_status_is_shown(self):
+        code, shown, seen = self.run_wrapped(["outcomes", "--run", "r", "--out", "o"])
+        self.assertEqual(code, 0)
+        self.assertNotIn("V07", shown)
+        self.assertEqual(seen["env"][harness.CAPTURE_ENV], "1")
+        self.assertEqual(seen["cmd"][1], "-I")
+        (log,) = (Path(self.dir.name) / "logs").iterdir()
+        self.assertEqual(log.stat().st_mode & 0o777, 0o600)
+        self.assertEqual((Path(self.dir.name) / "logs").stat().st_mode & 0o777, 0o700)
+        self.assertIn("V07", log.read_text())
+        self.assertIn(log.name, shown)
+
+    def test_keep_decide_shows_its_report_and_nothing_else(self):
+        code, shown, seen = self.run_wrapped(["keep", "decide", "--config", "c", "--out", "o"],
+                                             stdout=b"Look 1: candidate kept.\n")
+        self.assertTrue(seen["piped"])
+        self.assertIn("Look 1: candidate kept.", shown)
+        self.assertNotIn("V07", shown)
+
+    def test_a_failed_decision_shows_nothing_but_the_status(self):
+        code, shown, _ = self.run_wrapped(["keep", "decide"], stdout=b"partial\n", rc=2)
+        self.assertEqual(code, 2)
+        self.assertNotIn("partial", shown)
+        (log,) = (Path(self.dir.name) / "logs").iterdir()
+        self.assertIn("partial", log.read_text())
+
+    def test_only_known_scripts_run(self):
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(private.main(["sh", "-c", "true"]), 2)
+        self.assertFalse((Path(self.dir.name) / "logs").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

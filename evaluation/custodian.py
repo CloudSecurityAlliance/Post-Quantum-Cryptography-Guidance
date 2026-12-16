@@ -126,8 +126,9 @@ def resolve(records, notes, overrides):
     cites it. A forum record that still resolves to no thread, or to two, is an error: a wrong parent
     would let excluded material through.
 
-    Returns (parents, ties). A tie (a, b) records that thread a's section cites a record under thread b:
-    the two discuss shared material, so the split treats them as one unit.
+    Returns (parents, ties, inferred). A tie (a, b) records that thread a's section cites a record under
+    thread b, or a non-forum source b: the two share material, so the split treats them as one unit.
+    inferred holds the records whose parent comes only from where a note section cites them.
     """
     by_id = {r["id"]: r for r in records}
     by_url = {}
@@ -161,9 +162,8 @@ def resolve(records, notes, overrides):
                 raise CustodianError("%s: section %r links %d thread records" % (note, title[:60], len(heads)))
             for u in links(body):
                 for rid in by_url.get(u, []):
-                    if by_id[rid]["kind"] in FORUM_KINDS:
-                        claim(cited, rid, heads[0])
-    parents, ties, problems = {}, set(), []
+                    claim(cited, rid, heads[0])
+    parents, ties, inferred, problems = {}, set(), set(), []
     for r in records:
         rid = r["id"]
         threads = primary.get(rid) or cited.get(rid, set())
@@ -175,11 +175,13 @@ def resolve(records, notes, overrides):
             problems.append("%s resolves to %s, which is not a thread record" % (rid, thread))
             continue
         parents[rid] = thread
+        if not primary.get(rid):
+            inferred.add(rid)
         for other in cited.get(rid, set()) - {thread}:
             ties.add(tuple(sorted((thread, other))))
     if problems:
         raise CustodianError("unresolved records:\n  " + "\n  ".join(problems))
-    return parents, ties
+    return parents, ties, inferred
 
 
 def components(ids, ties):
@@ -206,22 +208,36 @@ def question_items(body):
     return [l for l in (m.group(2).split("\n") if m else []) if l.startswith("- ")]
 
 
-def excluded_threads(records, parents, notes, issue_texts):
-    """Threads excluded under plan Part B1, step 2, with the reasons for each."""
+NEW_MARK = re.compile(r"\(new\)\s*$")
+FINDINGS = "docs/community-research-findings.md"
+
+
+def excluded_threads(records, parents, notes, issue_texts, inferred=()):
+    """Units (threads, or non-forum sources) excluded under plan Part B1, step 2, with the reasons for each.
+
+    A record whose parent comes only from where a note cites it (inferred) can't exclude a thread: its
+    parentage must be verified in custodian-parents.json first, or a wrong parent would leave the right
+    thread eligible."""
     by_url = {}
     for r in records:
         by_url.setdefault(r["url"], []).append(r["id"])
     why = {}
 
+    def mark(rid, reason):
+        if rid in inferred:
+            raise CustodianError("excluded record %s has a parent only from a note section; verify it in "
+                                 "custodian-parents.json" % rid)
+        why.setdefault(parents[rid], set()).add(reason)
+
     def exclude_links(text, reason):
         for u in links(text):
             for rid in by_url.get(u, []):
-                why.setdefault(parents[rid], set()).add(reason)
+                mark(rid, reason)
 
     for r in records:
         for doc in EXCLUDED_DOCS:
             if doc in r["used_in"]:
-                why.setdefault(parents[r["id"]], set()).add("used in " + doc)
+                mark(r["id"], "used in " + doc)
     for doc in EXCLUDED_DOCS:
         exclude_links(notes[doc], "cited in " + doc)
     for number, text in issue_texts.items():
@@ -233,13 +249,33 @@ def excluded_threads(records, parents, notes, issue_texts):
             exclude_links(part, "cited in %s%s, which #%d cites" % (doc, "#" + anchor if anchor else "", number))
         for rid in re.findall(r"\b(?:hn|reddit|ietf|pqc-forum)-[\w-]+", text):
             if rid in parents:
-                why.setdefault(parents[rid], set()).add("named in #%d" % number)
-    for note in CANDIDATE_NOTES:
+                mark(rid, "named in #%d" % number)
+    for note in THREAD_NOTES:
         for title, url, body in sections(notes[note]):
-            if any(not CATALOG_TAG.search(item) for item in question_items(body)):
+            items = question_items(body)
+            reasons = []
+            if any(NEW_MARK.search(item) for item in items):
+                # The findings note grouped every question marked new to the catalog: it used these threads.
+                reasons.append("its questions marked new were grouped in " + FINDINGS)
+            if note in CANDIDATE_NOTES and any(not CATALOG_TAG.search(item) for item in items):
+                reasons.append("its adopter questions are #159 candidates (#145)")
+            for reason in reasons:
                 for thread in {parents[i] for i in by_url[url]}:
-                    why.setdefault(thread, set()).add("its adopter questions are #159 candidates (#145)")
+                    why.setdefault(thread, set()).add(reason)
     return why
+
+
+def question_ties(threads, summaries):
+    """Ties between threads that ask the same untagged adopter question (its first sentence, normalized).
+    Questions with a catalog tag never reach a packet, so they don't tie threads."""
+    by_q = {}
+    for t in threads:
+        for item in question_items(summaries.get(t, "")):
+            if CATALOG_TAG.search(item) or "?" not in item:
+                continue
+            q = re.sub(r"[^a-z0-9 ]", "", item[2:].split("?")[0].lower()).strip()
+            by_q.setdefault(q, set()).add(t)
+    return {tuple(sorted((a, b))) for ts in by_q.values() for a in ts for b in ts if a < b}
 
 
 # Topic families, first match wins, tested against the thread title. A family groups variants of one
@@ -280,28 +316,32 @@ def family_of(title):
 
 
 def eligible(records, excluded, ties):
-    """Eligible threads: forum threads with no excluded record under them, or under a thread tied to them.
-    Returns {thread id: record}."""
+    """Eligible threads: forum threads not tied, directly or through other threads and sources, to an
+    excluded unit. Returns {thread id: record}."""
     threads = {r["id"]: r for r in records if r["kind"] in THREAD_KINDS}
-    rep = components(threads, ties)
-    blocked = {rep[t] for t in excluded if t in rep}
+    rep = components(set(threads) | set(excluded) | {u for t in ties for u in t}, ties)
+    blocked = {rep[u] for u in excluded}
     return {t: r for t, r in threads.items() if rep[t] not in blocked}
 
 
 def families(threads, ties):
-    """{family: [thread ids]}. Tied threads share a family: when rules put them in different ones, those
-    families merge, so no tied pair can straddle the split."""
+    """{family: [thread ids]}. Threads tied together, directly or through a shared source, share a family:
+    when rules put them in different ones, those families merge, so no tied pair can straddle the split."""
     rule = {t: family_of(r["title"]) for t, r in threads.items()}
+    rep = components(set(threads) | {u for t in ties for u in t}, ties)
+    groups = {}
+    for t in threads:
+        groups.setdefault(rep[t], set()).add(rule[t])
     names = sorted(set(rule.values()))
-    fam_ties = {tuple(sorted((rule[a], rule[b]))) for a, b in ties if a in rule and b in rule}
-    rep = components(names, fam_ties)
+    fam_ties = {tuple(sorted((a, b))) for g in groups.values() for a in g for b in g if a < b}
+    frep = components(names, fam_ties)
     merged = {}
     for n in names:
-        merged.setdefault(rep[n], []).append(n)
+        merged.setdefault(frep[n], []).append(n)
     label = {r: "+".join(ns) for r, ns in merged.items()}
     out = {}
     for t in sorted(threads):
-        out.setdefault(label[rep[rule[t]]], []).append(t)
+        out.setdefault(label[frep[rule[t]]], []).append(t)
     return out
 
 
@@ -338,7 +378,9 @@ def packet(side, assignment, fams, threads, summaries):
         out += ["## Family: %s" % fam, ""]
         for tid in fams[fam]:
             r = threads[tid]
-            body = re.sub(r"\s*\((?:MC\d\d(?:,\s*)?)+\)", "", summaries.get(tid, ""))
+            # Catalog material is excluded (plan Part B1): a question tagged with a catalog entry is left out.
+            lines = [l for l in summaries.get(tid, "").split("\n") if not (l.startswith("- ") and CATALOG_TAG.search(l))]
+            body = re.sub(r"\s*\((?:MC\d\d(?:,\s*)?)+\)", "", "\n".join(lines))
             body = CATALOG_TAG.sub("", body)
             out += ["### %s" % r["title"], "", "Source: %s (%s)" % (r["url"], r.get("published") or "date not recorded"),
                     "", body.strip() or "(no summary in the notes)", ""]
@@ -368,10 +410,9 @@ def build(issue_texts=None):
     records = load_records()
     notes = read_notes()
     overrides = json.loads(PARENTS.read_text(encoding="utf-8"))["parents"]
-    parents, ties = resolve(records, notes, overrides)
+    parents, ties, inferred = resolve(records, notes, overrides)
     texts = fetch_issues(EXCLUDED_ISSUES) if issue_texts is None else issue_texts
-    excluded = excluded_threads(records, parents, notes, texts)
-    threads = eligible(records, excluded, ties)
+    excluded = excluded_threads(records, parents, notes, texts, inferred)
     summaries = {}
     by_id = {r["id"]: r for r in records}
     by_url = {}
@@ -381,6 +422,8 @@ def build(issue_texts=None):
         for _title, url, body in sections(notes[note]):
             (head,) = section_head(url, by_url, by_id)
             summaries[head] = (summaries[head] + "\n\n" + body) if head in summaries else body
+    ties = ties | question_ties([r["id"] for r in records if r["kind"] in THREAD_KINDS], summaries)
+    threads = eligible(records, excluded, ties)
     return records, parents, excluded, threads, families(threads, ties), summaries
 
 
@@ -400,12 +443,12 @@ def cmd_check(_args):
     return 0
 
 
-def cmd_split(args):
-    """Steps 4-5. Writes the split and both packets privately; prints counts only."""
-    out = PRIVATE / "custodian" / args.name
-    if out.exists():
-        print("refusing: %s already exists; a split is made once" % out.name, file=sys.stderr)
-        return 2
+def cmd_split(_args):
+    """Steps 4-5. One canonical split: its seed and assignment are saved before either packet, and a later
+    run only finishes the packets of that saved split, never draws a new one. Prints counts only."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import harness  # noqa: E402
+    out = harness.private_path(PRIVATE) / "custodian" / "split"
     records, parents, excluded, threads, fams, summaries = build()
     forum = {r["id"] for r in records if r["kind"] in THREAD_KINDS}
     frozen = json.dumps({"description": "Forum threads excluded from the private sets when they were split; "
@@ -414,20 +457,26 @@ def cmd_split(args):
     if PUBLIC_EXCLUDED.exists() and PUBLIC_EXCLUDED.read_text(encoding="utf-8") != frozen:
         print("refusing: %s already holds a different excluded list" % PUBLIC_EXCLUDED.name, file=sys.stderr)
         return 2
-    seed = secrets.token_hex(16)
-    import random
-    assignment = assign(fams, random.Random(seed))
-    out.mkdir(parents=True)
-    os.chmod(out, 0o700)
-    report = {}
+    excluded_out = {t: sorted(w) for t, w in sorted(excluded.items())}
+    saved = out / "split.json"
+    if saved.exists():
+        manifest = json.loads(saved.read_text(encoding="utf-8"))
+        if manifest.get("families") != fams or manifest.get("excluded") != excluded_out:
+            print("refusing: the saved split was made from different sources; a split is made once", file=sys.stderr)
+            return 2
+        assignment, report = manifest["assignment"], manifest["quotas"]
+    else:
+        import random
+        seed = secrets.token_hex(16)
+        assignment = assign(fams, random.Random(seed))
+        report = {side: quotas(side, sum(1 for s in assignment.values() if s == side)) for side in TARGETS}
+        out.mkdir(parents=True, exist_ok=True)
+        os.chmod(out, 0o700)
+        manifest = {"seed": seed, "assignment": assignment, "families": fams, "excluded": excluded_out,
+                    "quotas": report, "log_as_of": json.loads(LOG.read_text(encoding="utf-8"))["as_of"]}
+        harness.atomic_write(saved, json.dumps(manifest, indent=1, sort_keys=True) + "\n")
     for side in TARGETS:
-        n = sum(1 for s in assignment.values() if s == side)
-        report[side] = quotas(side, n)
-        (out / ("packet-%s.md" % side)).write_text(packet(side, assignment, fams, threads, summaries), encoding="utf-8")
-    manifest = {"seed": seed, "assignment": assignment, "families": fams,
-                "excluded": {t: sorted(w) for t, w in sorted(excluded.items())},
-                "quotas": report, "log_as_of": json.loads(LOG.read_text(encoding="utf-8"))["as_of"]}
-    (out / "split.json").write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        harness.atomic_write(out / ("packet-%s.md" % side), packet(side, assignment, fams, threads, summaries))
     PUBLIC_EXCLUDED.write_text(frozen, encoding="utf-8")
     print(counts_line(threads, fams))
     for side, q in report.items():
@@ -443,8 +492,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("check", help="resolve, exclude and group; print counts (public data only)")
-    sp = sub.add_parser("split", help="split families between the sides and write both packets privately")
-    sp.add_argument("--name", required=True, help="folder name for this split under private storage")
+    sub.add_parser("split", help="split families between the sides and write both packets privately (once)")
     args = ap.parse_args(argv)
     try:
         return {"check": cmd_check, "split": cmd_split}[args.cmd](args)

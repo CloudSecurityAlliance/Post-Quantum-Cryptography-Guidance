@@ -1188,6 +1188,77 @@ class GradeAttemptsTests(CaseDir):
             self.assertEqual(calls, [], damage)
             shutil.rmtree(out)
 
+    def test_a_call_whose_response_was_never_saved_stops_the_next_pass(self):
+        out = self.make()
+        real = grade.grade_one
+
+        def dies_mid_call(*a, **k):
+            def call(p):
+                raise KeyboardInterrupt("killed while the grader was answering")
+            return real(*a, **dict(k, call=call))
+        with mock.patch.object(grade, "grade_one", dies_mid_call), contextlib.redirect_stdout(io.StringIO()):
+            try:
+                grade.grade_run(out, 1)
+            except KeyboardInterrupt:
+                pass
+        self.assertTrue(list((out / "grades" / "pending").glob("*.inflight")))
+        calls = []
+        buf = io.StringIO()
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: calls.append(1)), contextlib.redirect_stdout(buf):
+            self.assertEqual(grade.grade_run(out, 1), 2)
+        self.assertEqual(calls, [])
+        self.assertIn("never saved", buf.getvalue())
+
+    def test_an_unreadable_pending_response_or_a_missing_indexed_result_stops_grading(self):
+        ok = {"valid": True, "overall": "fail", "critical_failure": True, "attempts": []}
+        for damage in ("pending", "result"):
+            out = self.make()
+            with mock.patch.object(grade, "grade_one", lambda *a, **k: ok), contextlib.redirect_stdout(io.StringIO()):
+                grade.grade_run(out, 1)
+            if damage == "pending":
+                (out / "grades" / "pending").mkdir(exist_ok=True)
+                (out / "grades" / "pending" / "x.y.json").write_text("{trunc")
+            else:
+                next(p for p in (out / "grades").glob("*.json") if p.name != "_map.json").unlink()
+            calls = []
+            with mock.patch.object(grade, "grade_one", lambda *a, **k: calls.append(1) or ok), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(grade.grade_run(out, 1), 2, damage)
+            self.assertEqual(calls, [], damage)
+            shutil.rmtree(out)
+
+    def test_a_failed_hold_ledger_write_stops_grading_and_the_next_pass(self):
+        out = self.make()
+        held = {"valid": False, "overall": "privacy_review", "critical_failure": False, "attempts": []}
+        holds = harness.Holds.at(out / "grades" / "privacy-holds.json")
+        self.addCleanup(setattr, holds, "write_failed", False)
+
+        def fails(*a, **k):
+            k["holds"].write_failed = True
+            return held
+        with mock.patch.object(grade, "grade_one", fails), mock.patch.object(grade.harness.Holds, "at",
+                                                                               return_value=holds), \
+                contextlib.redirect_stdout(io.StringIO()):
+            grade.grade_run(out, 1)
+        self.assertTrue((out / "grades" / grade.HOLD_FAILED).exists())
+        holds.write_failed = False
+        calls = []
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: calls.append(1)), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(grade.grade_run(out, 1), 2)
+        self.assertEqual(calls, [])
+
+    def test_a_privacy_held_result_is_not_regraded_automatically(self):
+        out = self.make()
+        held = {"valid": False, "overall": "privacy_review", "critical_failure": False, "attempts": []}
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: held), contextlib.redirect_stdout(io.StringIO()):
+            grade.grade_run(out, 1)
+        calls = []
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: calls.append(1) or held), \
+                contextlib.redirect_stdout(io.StringIO()):
+            grade.grade_run(out, 1)
+        self.assertEqual(calls, [])
+
     def test_a_private_rubric_holds_only_itself(self):
         holds = harness.Holds(self.root / "rubric-holds.json")
         with mock.patch.dict("os.environ", {"EVAL_PRIVATE_TERMS": "secret-rubric-term"}):

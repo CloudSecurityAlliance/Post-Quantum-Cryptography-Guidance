@@ -427,8 +427,10 @@ def _resume(a, out):
     except RuntimeError as exc:
         raise SystemExit(str(exc))
     mpath = out / "manifest.json"
+    harness.require_private_capture(a.set, out)
     if mpath.exists():
         manifest = json.loads(mpath.read_text(encoding="utf-8"))
+        harness.require_private_capture(manifest.get("set"), out)
         if not {"run_id", "selection", "client_settings"} <= set(manifest):
             raise SystemExit("this run's manifest is from an older harness; use a new --out")
         if manifest["skill_hash"] != harness.skill_hash():

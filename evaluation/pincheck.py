@@ -2,14 +2,15 @@
 """Checks that a change needs no new look (0.3.0 plan, Parts C and D).
 
   pincheck.py pins OLD NEW --from 0.2.0 --to 0.3.0 [--also OLD_TEXT NEW_TEXT ...]
-      Part D.1: the change from commit OLD to commit NEW only moves release pins. Every changed file must
-      be identical to its old text once both release versions (with or without a leading "v") and any
-      --also pair are masked. An added, deleted or renamed file is not a pin. Prints the release hash:
-      the skill hash (harness.read_skills) at NEW.
+      Part D.1: the change from commit OLD to commit NEW only moves release pins. In every changed file,
+      each release string (the old version, with or without a leading "v", or the old side of an --also
+      pair) either stays or becomes its new form, keeping its prefix; nothing else changes. An added,
+      deleted, renamed, retyped or mode-changed file is not a pin, and no old pin may remain in the pin
+      layouts (PIN_PATHS) at NEW. Prints the release hash: the skill hash (harness.read_skills) at NEW.
 
   pincheck.py entry OLD NEW
-      Part C, late fixes: the entry-arm inputs (the files the entry arm sends, harness.ENTRY_SKILLS) are
-      byte-identical at OLD and NEW, so the entry arm can't see the change.
+      Part C, late fixes: the entry-arm inputs are byte-identical at OLD and NEW, so the entry arm can't
+      see the change: the files it sends (harness.ENTRY_SKILLS) and what builds and sends the prompt.
 
 Exit 0 when the check holds, 1 when it doesn't, 2 on an error. Standard library only.
 """
@@ -25,7 +26,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import harness  # noqa: E402
 
 ROOT = harness.ROOT
-MASK = "<RELEASE>"
 
 
 class PinError(Exception):
@@ -39,32 +39,57 @@ def git(*args):
     return p.stdout
 
 
+# Where release pins live (plan Part D.1, "both layouts"): an old pin left here after the change is outstanding.
+PIN_PATHS = ("SKILLS.md", "skills", "demo-plugin", "prompt-scripts", "references", "llms.txt")
+# What the entry arm's answers depend on besides the skill text (plan Part C, late fixes).
+ENTRY_EXTRA = ("evaluation/harness.py", "evaluation/clients.py", "evaluation/codex-isolated.toml",
+               "evaluation/cases", "evaluation/grading-prompt.md")
+
+
 def changed(old, new):
-    """[(status, path)] between two commits, renames reported as such."""
-    out = git("diff", "--name-status", "-z", "-M", old, new).split(b"\0")
+    """[(status, old mode, new mode, path)] between two commits, renames reported as such."""
+    out = git("diff", "--raw", "-z", "-M", old, new).split(b"\0")
     items, i = [], 0
     while i < len(out) and out[i]:
-        status = out[i].decode()
+        meta = out[i].decode().lstrip(":").split()
+        old_mode, new_mode, status = meta[0], meta[1], meta[4]
         if status[0] in "RC":
-            items.append((status[0], out[i + 2].decode("utf-8")))
+            items.append((status[0], old_mode, new_mode, out[i + 2].decode("utf-8")))
             i += 3
         else:
-            items.append((status[0], out[i + 1].decode("utf-8")))
+            items.append((status[0], old_mode, new_mode, out[i + 1].decode("utf-8")))
             i += 2
     return items
 
 
 def version_pattern(version):
     v = re.escape(version.lstrip("v"))
-    return re.compile(r"(?<![\w.])v?%s(?![\w]|\.\d)" % v)
+    return r"(?<![\w.])v?%s(?![\w]|\.\d)" % v
 
 
-def mask(text, versions, also):
-    for old, new in also:
-        text = text.replace(old, MASK).replace(new, MASK)
-    for v in versions:
-        text = version_pattern(v).sub(MASK, text)
-    return text
+def slots(text, old, new, also):
+    """Split text on release strings: (literal parts, release strings)."""
+    alts = [re.escape(a) for pair in also for a in pair] + [version_pattern(old), version_pattern(new)]
+    pattern = re.compile("(" + "|".join(alts) + ")")
+    parts = pattern.split(text)
+    return parts[0::2], parts[1::2]
+
+
+def pin_only(a, b, old, new, also):
+    """None if b is a with release strings moved from old to new (or left alone), else the first line that isn't."""
+    la, sa = slots(a, old, new, also)
+    lb, sb = slots(b, old, new, also)
+    allowed = {o: n for o, n in also}
+
+    def moved(x):
+        if x in allowed:
+            return allowed[x]
+        return re.sub(re.escape(old.lstrip("v")) + "$", new.lstrip("v"), x)
+    if la == lb and len(sa) == len(sb) and all(y == x or y == moved(x) for x, y in zip(sa, sb)):
+        return None
+    # Report the first line where b leaves the expected text: a with every release string moved forward.
+    expected = "".join(part + (moved(sa[i]) if i < len(sa) else "") for i, part in enumerate(la))
+    return first_difference(expected, b)
 
 
 def first_difference(a, b):
@@ -75,22 +100,58 @@ def first_difference(a, b):
     return min(len(al), len(bl)) + 1
 
 
+def required_pin_patterns(old):
+    """Required pins (the forms skills/check_skills.py enforces): a raw-content link to this repository
+    pinned to the old release, and a JSON "version" field set to it. Prose that names an earlier release
+    ("Release 0.1.0 was the first public release") is history, not a pin."""
+    v = re.escape(old.lstrip("v"))
+    repo = re.escape("raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/")
+    return [repo + r"v?" + v + r"/", r'"version"\s*:\s*"v?' + v + r'"']
+
+
+def outstanding(ref, old):
+    """[path:line] where a required pin to the old release remains in the pin layouts at ref."""
+    args = ["git", "grep", "-n", "-I", "-P"]
+    for pat in required_pin_patterns(old):
+        args += ["-e", pat]
+    p = subprocess.run(args + [ref, "--", *PIN_PATHS], cwd=ROOT, capture_output=True, timeout=120)
+    if p.returncode not in (0, 1):
+        raise PinError("git grep failed: %s" % p.stderr.decode("utf-8", "replace").strip()[:300])
+    out = []
+    for line in p.stdout.decode("utf-8", "replace").splitlines():
+        _ref, path, number, _text = line.split(":", 3)
+        out.append("%s:%s" % (path, number))
+    return out
+
+
 def pins(old, new, versions, also=()):
-    """[(path, why)] for every change that isn't a pin; empty when the change is pin-only."""
+    """[(path, why)] for every change that isn't a pin, and every old pin left in the pin layouts."""
+    v_old, v_new = versions
     problems = []
-    for status, path in changed(old, new):
+    for status, old_mode, new_mode, path in changed(old, new):
         if status != "M":
-            problems.append((path, {"A": "added", "D": "deleted", "R": "renamed", "C": "copied"}.get(status, status)))
+            problems.append((path, {"A": "added", "D": "deleted", "R": "renamed", "C": "copied", "T": "type changed"}
+                             .get(status, status)))
+            continue
+        if old_mode != new_mode:
+            problems.append((path, "mode changed from %s to %s" % (old_mode, new_mode)))
+            continue
+        if new_mode != "100644" and new_mode != "100755":
+            problems.append((path, "not a regular file (mode %s)" % new_mode))
             continue
         a, b = git("show", "%s:%s" % (old, path)), git("show", "%s:%s" % (new, path))
         try:
+            if b"\0" in a or b"\0" in b:
+                raise UnicodeDecodeError("utf-8", b"", 0, 1, "NUL byte")
             ta, tb = a.decode("utf-8"), b.decode("utf-8")
         except UnicodeDecodeError:
             problems.append((path, "binary file changed"))
             continue
-        ma, mb = mask(ta, versions, also), mask(tb, versions, also)
-        if ma != mb:
-            problems.append((path, "differs beyond release pins at line %d" % first_difference(ma, mb)))
+        line = pin_only(ta, tb, v_old, v_new, also)
+        if line is not None:
+            problems.append((path, "differs beyond moving release pins at line %d" % line))
+    for where in outstanding(new, v_old):
+        problems.append((where, "an old release pin is still here"))
     return problems
 
 
@@ -110,12 +171,11 @@ def release_hash(ref):
 
 
 def entry_inputs(old, new):
-    """[path] of entry-arm inputs that differ between two commits."""
-    out = []
-    for path in sorted(p.relative_to(harness.ROOT).as_posix() for p in harness.ENTRY_SKILLS.values()):
-        if git("show", "%s:%s" % (old, path)) != git("show", "%s:%s" % (new, path)):
-            out.append(path)
-    return out
+    """[path] of entry-arm inputs that differ between two commits: the entry skill files, and what builds and
+    sends the prompt (harness, client settings, case files, the grading prompt)."""
+    paths = sorted(p.relative_to(harness.ROOT).as_posix() for p in harness.ENTRY_SKILLS.values()) + list(ENTRY_EXTRA)
+    out = git("diff", "--name-only", "-z", old, new, "--", *paths).decode("utf-8").split("\0")
+    return sorted(x for x in out if x)
 
 
 def main(argv=None):
