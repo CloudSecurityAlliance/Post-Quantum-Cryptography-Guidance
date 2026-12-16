@@ -273,7 +273,8 @@ def provider_intervention(meta):
 
     Only the exact signatures seen in the retained DEV33 runs count; anything else stays an ordinary error,
     so a block can never hide another failure.
-    Codex: every failure the turn reports is the provider's cybersecurity flag, and no tool was called.
+    Codex: the turn failed and never completed (non-zero exit, a turn.failed event, no turn.completed), every
+    failure it reports is the provider's cybersecurity flag, and no tool was called.
     Claude: the call completes without error in exactly two turns, and the usage shows the pinned model
     plus exactly one other, non-Haiku model: Claude Code ran it again on that model. That answer isn't
     the pinned model's, so it is never used.
@@ -282,7 +283,10 @@ def provider_intervention(meta):
         return None
     if meta.get("client") == "codex":
         failures = [str(f) for f in meta.get("failures") or []]
-        if failures and not meta.get("tool_calls") and \
+        counts = meta.get("event_counts") or {}
+        terminal = meta.get("exit") not in (0, None) and counts.get("turn.failed", 0) >= 1 and \
+            not counts.get("turn.completed")
+        if terminal and failures and not meta.get("tool_calls") and \
                 all(any(flag in f for flag in CODEX_FLAGS) for f in failures):
             return "codex_flag"
         return None
@@ -294,6 +298,17 @@ def provider_intervention(meta):
                 and meta.get("num_turns") == 2:
             return "claude_reroute:" + others[0]
     return None
+
+
+def verified_block(rec):
+    """The record ended in a provider block that its own last call's metadata still proves (#151):
+    the stored label must be what provider_intervention gives for that call, for the record's client."""
+    if not isinstance(rec, dict) or not str(rec.get("ended", "")).startswith("provider_block:"):
+        return False
+    metas = rec.get("meta") or []
+    last = metas[-1] if metas else None
+    kind = provider_intervention(last) if isinstance(last, dict) else None
+    return kind is not None and last.get("client") == rec.get("client") and rec["ended"] == "provider_block:" + kind
 
 
 def provider_blocked(ended, client=None):

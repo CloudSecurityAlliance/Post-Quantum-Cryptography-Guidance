@@ -36,3 +36,4 @@ worktrees = false
 mentions_v2 = false
 code_mode_host = false
 model_catalog_lookup = false
+in_app_updates = false

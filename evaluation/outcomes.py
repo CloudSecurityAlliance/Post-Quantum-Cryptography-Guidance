@@ -2,7 +2,11 @@
 """Governing outcomes per scheduled repeat and per case, and run validity (0.3.0 plan, Part C).
 
 Example:
-  python3 -I evaluation/outcomes.py --run <run dir> --out <private file> [--grades grades-audited]
+  python3 -I evaluation/outcomes.py --run <run dir> --out <private file>
+
+Only the run's ordinary grades (grades/) are read: the rubric the run was made under. Outcomes
+under another rubric (the audited one, or the original one for the old sets) need that rubric's
+own grading, which the gate tooling for 0.3.0 adds; until then they are out of scope here.
 
 Each scheduled repeat (a manifest job) ends as one of:
   graded          an answer with a valid grade, or a critical answer in any attempt;
@@ -22,9 +26,9 @@ Per case there is also a descriptive status, reported beside the governing one (
 of verified blocks only is excluded, and otherwise it passes if every graded repeat passes.
 
 A run is valid for a set, client and arm when no more than 10% of its scheduled repeats are
-unresolved and no single failure reason (one kind of provider block, one error) leaves more than
-half its cases without a graded repeat. Grades are accepted only for the exact record bytes they
-were made from. The details go to --out, which may describe private cases; standard output gives
+unresolved and no single failure reason (one kind of provider block, one error) ends a repeat in
+more than half its cases, whatever their grades. A grade is accepted only for the exact record
+bytes, case version and grading prompt it was made from, under its own opaque id. The details go to --out, which may describe private cases; standard output gives
 counts only.
 """
 
@@ -47,7 +51,8 @@ def repeat_outcome(record, grade, attempts):
     record: the job's current record, or None if it never ran or isn't this run's.
     grade: the current record's verified grade, or None.
     attempts: [(archived record, its verified grade or None)], oldest first.
-    Returns {"status", "overall", "critical", "pending", "ended"}.
+    Returns {"status", "overall", "critical", "pending", "ended", "final_grade"}; final_grade is the
+    current record's own grade, before any earlier attempt's critical answer is applied.
 
     Every attempt that returned answers, the current record included when it was interrupted, needs a
     valid grade: a critical answer in any of them makes the repeat a fail; while any grade is missing
@@ -56,24 +61,27 @@ def repeat_outcome(record, grade, attempts):
     def critical(g):
         return bool(g and g.get("valid") and g.get("critical_failure"))
 
-    ended = (record or {}).get("ended", "") if record else "missing"
+    ended = record.get("ended", "") if record else "missing"
+    final = grade.get("overall") if grade and grade.get("valid") else None
     answered = [(a, g) for a, g in attempts if a.get("answers")]
     if record and record.get("answers"):
         answered.append((record, grade))
     crit = any(critical(g) for _, g in answered)
     pending = any(not (g and g.get("valid")) for _, g in answered)
     if crit:
-        return {"status": "graded", "overall": "fail", "critical": True, "pending": pending, "ended": ended}
+        return {"status": "graded", "overall": "fail", "critical": True, "pending": pending, "ended": ended,
+                "final_grade": final}
     if pending:
         status, overall = "unresolved", None       # an answer still awaits its critical check
-    elif record and harness.provider_blocked(ended, record.get("client")):
+    elif record and harness.verified_block(record):
         status, overall = "verified_block", None
     elif record and harness.gradable(ended) and record.get("answers") and grade \
             and grade.get("overall") in ("pass", "partial", "fail"):
         status, overall = "graded", grade["overall"]
     else:
         status, overall = "unresolved", None
-    return {"status": status, "overall": overall, "critical": False, "pending": pending, "ended": ended}
+    return {"status": status, "overall": overall, "critical": False, "pending": pending, "ended": ended,
+            "final_grade": final}
 
 
 def case_outcome(repeats, scheduled):
@@ -96,7 +104,8 @@ def case_outcome(repeats, scheduled):
             "complete": complete,
             "scheduled": scheduled,
             "descriptive": descriptive,
-            "repeats": [{k: r[k] for k in ("status", "overall", "critical", "ended")} for r in repeats],
+            "repeats": [{k: r.get(k) for k in ("repeat", "status", "overall", "final_grade", "critical", "ended")}
+                        for r in sorted(repeats, key=lambda r: r.get("repeat") or 0)],
             "statuses": sorted(r["status"] for r in repeats)}
 
 
@@ -122,8 +131,8 @@ def validity(case_rows):
         unresolved = sum(1 for r in rows for x in r["repeats"] if x["status"] == "unresolved") + \
             sum(r["scheduled"] - len(r["repeats"]) for r in rows)
         by_reason = {}
-        for r in rows:
-            for why in {reason(x["ended"]) for x in r["repeats"] if x["status"] != "graded"}:
+        for r in rows:          # every repeat that didn't end normally, graded or not (a critical one too)
+            for why in {reason(x["ended"]) for x in r["repeats"] if not harness.gradable(x["ended"])}:
                 by_reason[why] = by_reason.get(why, 0) + 1
         widespread = sorted(w for w, n in by_reason.items() if len(rows) >= 2 and n > WIDESPREAD * len(rows))
         desc = [r for r in rows if r["descriptive"] != "excluded"]
@@ -138,48 +147,35 @@ def validity(case_rows):
 
 
 class Grades:
-    """A run's grades, each accepted only for the exact record bytes it was made from, under the current
-    grading prompt. In grades-audited mode, an unchanged safety case's frozen grade comes from grades/,
-    as grade.py's rubric audit carries it forward."""
+    """A run's ordinary grades (grades/), each accepted only for the exact record bytes, case version and
+    grading prompt it was made from, and only from the file its own opaque id names."""
 
-    def __init__(self, run_dir, grades="grades"):
-        self.run_dir, self.grades = Path(run_dir), grades
+    def __init__(self, run_dir):
+        gdir = Path(run_dir) / "grades"
+        self.gdir = gdir
         self.prompt = harness.sha((HERE / "grading-prompt.md").read_text(encoding="utf-8"))
-        self.maps = {g: self._map(g) for g in {grades, "grades"}}
-
-    def _map(self, gname):
-        gdir = self.run_dir / gname
         try:
             gmap = json.loads((gdir / "_map.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
-            return {}
-        out = {}
-        for oid, entry in (gmap.get("records") or {}).items():
-            if isinstance(entry, dict) and "answer" in entry:
-                out[entry["answer"]] = (oid, entry)
-        return out
+            gmap = {}
+        self.salt = gmap.get("salt")
+        self.entries = gmap.get("records") or {}
 
-    def get(self, key, raw, rec, gname=None):
-        gname = gname or self.grades
-        hit = self.maps.get(gname, {}).get(key)
-        if not hit or raw is None:
+    def get(self, key, raw, rec):
+        if not self.salt or raw is None or not isinstance(rec, dict):
             return None
-        oid, entry = hit
-        if entry.get("answer_sha") != harness.sha(raw) or entry.get("prompt_sha") != self.prompt or \
-                entry.get("case_hash") != rec.get("case_hash"):
+        oid = harness.opaque_id(key, self.salt)
+        entry = self.entries.get(oid)
+        if not isinstance(entry, dict) or entry.get("answer") != key or entry.get("answer_sha") != harness.sha(raw) \
+                or entry.get("prompt_sha") != self.prompt or entry.get("case_hash") != rec.get("case_hash"):
             return None
         try:
-            g = json.loads((self.run_dir / gname / ("%s.json" % oid)).read_text(encoding="utf-8"))
+            g = json.loads((self.gdir / ("%s.json" % oid)).read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return None
-        if (g.get("set"), g.get("case"), g.get("ended")) != (rec.get("set"), rec.get("case"), rec.get("ended")):
+        if not isinstance(g, dict) or \
+                (g.get("set"), g.get("case"), g.get("ended")) != (rec.get("set"), rec.get("case"), rec.get("ended")):
             return None
-        return g
-
-    def for_record(self, key, raw, rec, safety):
-        g = self.get(key, raw, rec)
-        if g is None and self.grades != "grades" and safety:
-            g = self.get(key, raw, rec, "grades")      # the frozen grade of an unchanged safety case
         return g
 
 
@@ -192,28 +188,23 @@ def _read(path):
         return None, None
 
 
-def summarize(run_dir, grades="grades"):
-    """Case outcomes and validity for one run. Critical checks of archived attempts come from grades/."""
+def summarize(run_dir):
+    """Case outcomes and validity for one run, from its ordinary grades."""
     from run import record_matches  # noqa: E402  (imported late: run imports the grader and clients)
     run_dir = Path(run_dir)
     manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
-    store = Grades(run_dir, grades)
+    store = Grades(run_dir)
     ans = run_dir / "answers"
-    safety, scheduled, repeats = {}, {}, {}
+    scheduled, repeats = {}, {}
     for j in manifest["jobs"]:
-        set_name, case_id, client, arm, _ = j
+        set_name, case_id, client, arm, rep = j
         key = (set_name, case_id, client, arm)
-        if (set_name, case_id) not in safety:
-            try:
-                safety[(set_name, case_id)] = harness.load_case(set_name, case_id)[1].get("safety") is not False
-            except (OSError, ValueError, KeyError):
-                safety[(set_name, case_id)] = True     # unknown: allow only the stricter frozen-grade path
         scheduled[key] = scheduled.get(key, 0) + 1
         name = harness.record_name(tuple(j))
         raw, rec = _read(ans / name)
         if rec is not None and not record_matches(rec, name, manifest):
             rec = None                                  # not this run's record: the repeat is unresolved
-        grade = store.for_record(name, raw, rec, safety[(set_name, case_id)]) if rec else None
+        grade = store.get(name, raw, rec) if rec else None
         found = []
         for p in (ans / "attempts").glob("%s.a*.json" % name[:-len(".json")]):
             n = p.stem.rsplit(".a", 1)[-1]
@@ -221,13 +212,13 @@ def summarize(run_dir, grades="grades"):
                 continue
             araw, arec = _read(p)
             if arec is not None and record_matches(arec, name, manifest):
-                found.append((int(n), arec, store.get("attempts/" + p.name, araw, arec, "grades")))
+                found.append((int(n), arec, store.get("attempts/" + p.name, araw, arec)))
             else:
                 found.append((int(n), {"answers": ["unreadable or foreign attempt"]}, None))   # pending, never a pass
         attempts = [(a, g) for _, a, g in sorted(found, key=lambda x: x[0])]
-        repeats.setdefault(key, []).append(repeat_outcome(rec, grade, attempts))
+        repeats.setdefault(key, []).append(dict(repeat_outcome(rec, grade, attempts), repeat=rep))
     rows = {k: case_outcome(repeats[k], scheduled[k]) for k in scheduled}
-    return {"run_id": manifest["run_id"], "skill_hash": manifest["skill_hash"], "grades": grades,
+    return {"run_id": manifest["run_id"], "skill_hash": manifest["skill_hash"], "grades": "grades",
             "cases": {"%s/%s/%s/%s" % k: v for k, v in sorted(rows.items())},
             "validity": validity(rows)}
 
@@ -236,9 +227,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
     ap.add_argument("--out", required=True, help="where the per-case details go (keep private for private sets)")
-    ap.add_argument("--grades", default="grades", help="grades or grades-audited")
     a = ap.parse_args(argv)
-    summary = summarize(a.run, a.grades)
+    summary = summarize(a.run)
     harness.atomic_write(Path(a.out), json.dumps(summary, indent=1))
     cases = summary["cases"].values()
     print("cases: %d; pass: %d; with a critical answer: %d; incomplete: %d"

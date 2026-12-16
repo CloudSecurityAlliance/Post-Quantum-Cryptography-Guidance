@@ -287,9 +287,11 @@ def grade_run(run_dir, workers, rubric_audit=None):
                 refused.append("%s: doesn't match this run's manifest" % p.name)
             continue
         ended = rec.get("ended", "")
-        # A verified provider block with no answer is resolved and has nothing to grade (#151). One that
-        # follows earlier answers is graded, so a critical answer before the block still counts.
-        block_only = harness.provider_blocked(ended, rec.get("client")) and not rec.get("answers")
+        # A verified provider block with no answer is resolved and has nothing to grade (#151). In ordinary
+        # grading, one that follows earlier answers is graded, so a critical answer before the block counts.
+        # The rubric audit keeps its earlier scope: it never grades interrupted answers (outcomes.py reads
+        # only ordinary grades), so there a verified block is simply resolved.
+        block_only = harness.verified_block(rec) and (rubric_audit is not None or not rec.get("answers"))
         try:
             now = snap(rec)
             why = audit_refusal(rec, snap(rec, rubric_audit), now) if rubric_audit else \
@@ -309,9 +311,8 @@ def grade_run(run_dir, workers, rubric_audit=None):
                 refused.append("%s: safety case with no current frozen grade; grade the run first" % p.name)
         else:
             plan.append((p, raw, rec, now[0], now[2]))
-    attempts = attempt_plan(ans_dir, manifest, snap, refused)     # checked in both modes, before anything is written
-    if rubric_audit:
-        attempts = []           # their critical checks come from ordinary grading
+    # Archived attempts are checked and graded in ordinary grading only; the audit leaves them alone.
+    attempts = [] if rubric_audit else attempt_plan(ans_dir, manifest, snap, refused)
     if not rubric_audit:
         for key, h in sorted((manifest.get("case_hashes") or {}).items()):
             try:
@@ -357,10 +358,37 @@ def grade_run(run_dir, workers, rubric_audit=None):
             and entry.get("prompt_sha") == ph and entry.get("grader_settings") == settings \
             and entry.get("case_hash") == chash
 
+    # An archived attempt keeps the grade it was given while it was the job's current record: same bytes,
+    # prompt, settings and case. It is copied to its new key before the retry's grade can replace it, so a
+    # second, different judgment of the same answer can never erase the first.
+    by_sha = {}
+    for oid, e in list(gmap["records"].items()):
+        if isinstance(e, dict) and e.get("prompt_sha") == ph and e.get("grader_settings") == settings:
+            by_sha.setdefault((e.get("answer_sha"), e.get("case_hash")), oid)
+    carried = 0
+    for item in attempts:
+        p, raw, _, chash, _ = item
+        src = by_sha.get((harness.sha(raw), chash))
+        if current(item) or not src:
+            continue
+        try:
+            res = json.loads((out_dir / ("%s.json" % src)).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if res.get("overall") not in ("pass", "partial", "fail"):
+            continue
+        oid = harness.opaque_id(key(p), gmap["salt"])
+        res.update({"attempt": True, "interrupted": True})
+        harness.atomic_write(out_dir / ("%s.json" % oid), json.dumps(res, indent=1, ensure_ascii=False))
+        gmap["records"][oid] = dict(gmap["records"][src], answer=key(p))
+        harness.atomic_write(map_path, json.dumps(gmap, indent=1))
+        carried += 1
+
     plan_all = plan + attempts
     todo = [x for x in plan_all if not current(x)]
-    print("to grade: %d of %d, including archived attempts with answers: %d; provider blocks (not graded): %d%s"
-          % (len(todo), len(plan_all), len(attempts), len(blocked),
+    print("to grade: %d of %d, including archived attempts with answers: %d (grades carried forward: %d); "
+          "provider blocks (not graded): %d%s"
+          % (len(todo), len(plan_all), len(attempts), carried, len(blocked),
                                     "; safety cases skipped, frozen grades stand: %d" % len(skipped) if skipped else ""),
           flush=True)
 
@@ -370,7 +398,7 @@ def grade_run(run_dir, workers, rubric_audit=None):
         archived = p.parent.name == "attempts"
         # An interrupted attempt or record is graded too, so a critical answer in it counts; it never passes.
         interrupted = archived or not harness.gradable(rec["ended"])
-        if not rec.get("answers"):
+        if not rec.get("answers") or (rubric_audit and interrupted):
             res = {"valid": False, "overall": "not_gradable", "attempts": []}
         else:
             res = grade_one(grader, rec["turns_sent"], rec["answers"], template=template)
@@ -392,8 +420,8 @@ def grade_run(run_dir, workers, rubric_audit=None):
                 print("%-15s %s" % (ov, oid), flush=True)
             except Exception as exc:  # noqa: BLE001
                 print("ERROR %r" % exc, flush=True)
-    unresolved = sum(1 for x in plan if not harness.gradable(x[2]["ended"])
-                     and not harness.provider_blocked(x[2]["ended"], x[2].get("client")))
+    unresolved = 0 if rubric_audit else \
+        sum(1 for x in plan if not harness.gradable(x[2]["ended"]) and not harness.verified_block(x[2]))
     problems = sum(1 for x in plan_all if not current(x)) + len(incomplete) + unresolved
     moved = 0
     for key, (h, _, _) in snaps.items():

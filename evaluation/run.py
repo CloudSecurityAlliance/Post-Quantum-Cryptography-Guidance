@@ -44,12 +44,11 @@ def done_record(path, manifest):
         rec = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return False
-    if not record_matches(rec, path.name, manifest):
+    if not isinstance(rec, dict) or not record_matches(rec, path.name, manifest):
         return False
-    ended = rec.get("ended", "")
-    if harness.provider_blocked(ended, rec.get("client")):
+    if harness.verified_block(rec):
         return True
-    return harness.gradable(ended) and len(rec.get("answers") or []) >= 1
+    return harness.gradable(rec.get("ended", "")) and len(rec.get("answers") or []) >= 1
 
 
 def attempts_dir(path):
@@ -81,8 +80,12 @@ def archived_attempts(path):
     return [p for _, p in sorted(found)]
 
 
+RETRY_BUDGETED = ("error:", "event_inconclusive:")     # failures of a call or of the event checker
+
+
 def error_attempts(path, manifest):
-    """How many of this job's archived attempts, made under this manifest, ended in an error."""
+    """How many of this job's archived attempts, made under this manifest, ended in an error or an
+    inconclusive event check (a checker timeout would otherwise replay the case's paid turns forever)."""
     count = 0
     for p in archived_attempts(path):
         try:
@@ -90,13 +93,13 @@ def error_attempts(path, manifest):
         except (OSError, ValueError):
             continue
         if isinstance(rec, dict) and record_matches(rec, path.name, manifest) and \
-                rec.get("ended", "").startswith("error:"):
+                str(rec.get("ended", "")).startswith(RETRY_BUDGETED):
             count += 1
     return count
 
 
 def quarantine(path):
-    """Move an unreadable or foreign file out of the way, without deleting it. Returns its new path."""
+    """Move another run's file out of the way, without deleting it. Returns its new path."""
     qdir = path.parent / "foreign"
     qdir.mkdir(exist_ok=True)
     n = 1
@@ -110,32 +113,48 @@ def quarantine(path):
 def plan_jobs(out, manifest):
     """Jobs to run now, after archiving any unresolved record they would overwrite.
 
-    A job whose current record is an error, after MAX_ERROR_RETRIES archived errors, is left unresolved.
-    An unreadable or foreign file at a job's path is moved to answers/foreign/, never overwritten.
+    A job whose current record is an error or an inconclusive event check, after MAX_ERROR_RETRIES such
+    archived attempts, is left unresolved. Another run's record at a job's path (a different run id) is moved
+    to answers/foreign/, never overwritten. A file whose owner can't be told (unreadable, not a record, or
+    this run's id with fields that don't fit) might hold an answer of this run, so nothing is changed and
+    the resume is refused until someone looks at it.
     Returns (todo, exhausted, quarantined).
     """
-    todo, exhausted, quarantined = [], [], []
+    found, unknown = [], []
     for j in manifest["jobs"]:
         job = tuple(j)
         path = out / "answers" / harness.record_name(job)
         if done_record(path, manifest):
             continue
+        rec, kind = None, "missing"
         if path.exists():
             try:
                 rec = json.loads(path.read_text(encoding="utf-8"))
             except (OSError, ValueError):
                 rec = None
             if isinstance(rec, dict) and record_matches(rec, path.name, manifest):
-                if rec.get("ended", "").startswith("error:") and \
-                        error_attempts(path, manifest) >= harness.MAX_ERROR_RETRIES:
-                    exhausted.append(job)
-                    continue
-                archive_attempt(path)
+                kind = "ours"
+            elif isinstance(rec, dict) and rec.get("run_id") is not None and rec.get("run_id") != manifest["run_id"]:
+                kind = "foreign"
             else:
-                quarantined.append(quarantine(path))
+                unknown.append(path.name)
+                continue
+        found.append((job, path, rec, kind))
+    if unknown:
+        raise SystemExit("%d answer files can't be matched to this run or another; look at them before resuming: %s"
+                         % (len(unknown), ", ".join(sorted(unknown)[:10])))
+    todo, exhausted, quarantined = [], [], []
+    for job, path, rec, kind in found:
+        if kind == "ours":
+            if str(rec.get("ended", "")).startswith(RETRY_BUDGETED) and \
+                    error_attempts(path, manifest) >= harness.MAX_ERROR_RETRIES:
+                exhausted.append(job)
+                continue
+            archive_attempt(path)
+        elif kind == "foreign":
+            quarantined.append(quarantine(path))
         todo.append(job)
     return todo, exhausted, quarantined
-
 
 def record_matches(rec, name, manifest):
     """The record belongs to one of this manifest's jobs, for the same skills and case."""
@@ -162,14 +181,18 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
     versions_fn = versions_fn or clients.versions
     pinned_versions = (manifest.get("client_settings") or {}).get("versions")
 
-    def refused_entry():
-        """Why no further call may start now, or None. Checked just before every model or event call."""
-        if STOP.is_set():
-            return "stopped"
+    def clients_changed():
         if pinned_versions is not None and versions_fn() != pinned_versions:
             STOP.set()                              # answers in one run come from one client version
-            return "stopped:clients_changed"
-        return None
+            return True
+        return False
+
+    def refused_entry():
+        """Why no further call may start now, or None. Checked just before every model or event call;
+        clients_changed() is checked again after each call, since an update can land while it runs."""
+        if STOP.is_set():
+            return "stopped"
+        return "stopped:clients_changed" if clients_changed() else None
 
     def record(ended_now):
         return {"run_id": manifest["run_id"], "case": case_id, "set": set_name, "client": client, "arm": arm,
@@ -213,6 +236,9 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
                     break
                 verdict, emeta = event_fn(grd["events"][ev], answers[-1])
                 metas.append({"event_check": ev, "verdict": verdict, **emeta})
+                if clients_changed():
+                    ended = "stopped:clients_changed"
+                    break
                 if verdict == "no":
                     ended = "event_not_met:%s" % ev
                     break
@@ -235,6 +261,11 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
                 if client == "claude":      # unknown cost (raised, timed out) is charged in full
                     budget.commit(reserved, meta.get("cost_usd") if meta else None)
             metas.append(meta)
+            if clients_changed():
+                if meta.get("ok"):
+                    answers.append(text)        # kept so its critical check still runs; the repeat is unresolved
+                ended = "stopped:clients_changed"
+                break
             if not meta.get("ok"):
                 blocked = harness.provider_intervention(meta)
                 ended = ("provider_block:%s" % blocked) if blocked else "error:%s" % (meta.get("error") or "call_not_ok")
@@ -335,6 +366,12 @@ def main(argv=None):
     STOP.clear()
     out = Path(a.out)
     (out / "answers").mkdir(parents=True, exist_ok=True)
+    lock = open(out / ".lock", "w")     # one runner per --out, held from before the manifest is read or made
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        lock.close()
+        raise SystemExit("another runner is using %s" % out)
     mpath = out / "manifest.json"
     if mpath.exists():
         manifest = json.loads(mpath.read_text(encoding="utf-8"))
@@ -356,15 +393,9 @@ def main(argv=None):
         ids = [c for c in a.cases.split(",") if c] or harness.list_cases(a.set)
         manifest = build_manifest(a, ids)
         harness.atomic_write(mpath, json.dumps(manifest, indent=1))
-    lock = open(out / ".lock", "w")                 # one runner per --out: no two resumes of the same job
-    try:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except OSError:
-        lock.close()
-        raise SystemExit("another runner is using %s" % out)
     todo, exhausted, quarantined = plan_jobs(out, manifest)
     if quarantined:
-        print("moved %d unreadable or foreign files to answers/foreign/" % len(quarantined), flush=True)
+        print("moved %d other runs' files to answers/foreign/" % len(quarantined), flush=True)
     budget = harness.Budget(spent=a.spent, stop_at=a.stop_at)
     print("jobs: %d of %d to run, seed %d; left unresolved after %d error retries: %d"
           % (len(todo), len(manifest["jobs"]), manifest["seed"], harness.MAX_ERROR_RETRIES, len(exhausted)), flush=True)

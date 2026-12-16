@@ -191,7 +191,8 @@ def claude_call(prompt, system_append=None, timeout=900, max_budget_usd=2.0, mod
             sp.write_text(system_append, encoding="utf-8")
             cmd += ["--append-system-prompt-file", str(sp)]
         env = {"PATH": os.environ["PATH"], "HOME": str(Path.home()),
-               "USER": os.environ.get("USER", ""), "LOGNAME": os.environ.get("USER", ""), "TMPDIR": str(work)}
+               "USER": os.environ.get("USER", ""), "LOGNAME": os.environ.get("USER", ""), "TMPDIR": str(work),
+               "DISABLE_AUTOUPDATER": "1"}     # a run's answers come from one client version (#138)
         rundir = work / "cwd"
         rundir.mkdir()
         t0 = time.time()
