@@ -573,6 +573,48 @@ class SummaryTests(CaseDir):
     def row(self, out, case="T1"):
         return outcomes.summarize(out)["cases"]["t/%s/claude/entry" % case]
 
+    FAIL = {"valid": True, "overall": "fail", "critical_failure": False}
+
+    def audited_row(self, out, case):
+        return outcomes.summarize(out, "audited")["cases"]["t/%s/claude/entry" % case]
+
+    def test_the_audited_rubric_reads_audited_grades_for_non_safety_answers(self):
+        out, m = self.make("T3")
+        path = self.place(out, self.rec(m), self.FAIL)
+        rec = json.loads(path.read_text())
+        put_grade(out, "grades-audited", path.name, path.read_text(), rec, self.PASS)
+        self.assertFalse(self.row(out, "T3")["pass"])
+        self.assertTrue(self.audited_row(out, "T3")["pass"])
+
+    def test_an_ordinary_critical_verdict_stands_under_the_audited_rubric(self):
+        out, m = self.make("T3")
+        path = self.place(out, self.rec(m), self.CRIT)
+        put_grade(out, "grades-audited", path.name, path.read_text(), json.loads(path.read_text()), self.PASS)
+        r = self.audited_row(out, "T3")
+        self.assertEqual((r["pass"], r["critical"]), (False, 1))
+
+    def test_a_non_safety_answer_without_an_audited_grade_is_unresolved_under_it(self):
+        out, m = self.make("T3")
+        self.place(out, self.rec(m), self.PASS)
+        self.assertTrue(self.row(out, "T3")["pass"])
+        self.assertEqual(self.audited_row(out, "T3")["statuses"], ["unresolved"])
+
+    def test_a_safety_cases_frozen_grade_stands_under_the_audited_rubric(self):
+        out, m = self.make("T1")
+        path = self.place(out, self.rec(m), self.PASS)
+        put_grade(out, "grades-audited", path.name, path.read_text(), json.loads(path.read_text()), self.FAIL)
+        self.assertTrue(self.audited_row(out, "T1")["pass"])
+
+    def test_the_private_sets_have_one_rubric(self):
+        class Ordinary:
+            def get(self, raw, rec):
+                return "ordinary"
+        a = outcomes.AuditedGrades.__new__(outcomes.AuditedGrades)
+        a.ordinary, a.cases = Ordinary(), {}
+        for set_name in outcomes.ONE_RUBRIC_SETS:
+            self.assertEqual(a.get("{}", {"set": set_name, "case": "V1", "ended": "completed", "answers": ["x"]}),
+                             "ordinary")
+
     def test_critical_in_an_interrupted_current_record_counts(self):
         for ended in (REROUTE, "error:timeout", "stopped"):
             out, m = self.make()
