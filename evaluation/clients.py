@@ -215,7 +215,8 @@ def claude_call(prompt, system_append=None, timeout=900, max_budget_usd=2.0, mod
         ok = proc.returncode == 0 and not data.get("is_error") and bool(text.strip()) and \
             (data.get("num_turns") or 1) <= 1 and pinned_answered(data, model)
         meta = {"client": "claude", "ok": ok, "exit": proc.returncode, "seconds": round(time.time() - t0, 1),
-                "is_error": bool(data.get("is_error")), "cost_usd": data.get("total_cost_usd"),
+                "is_error": data.get("is_error"), "has_result": bool(text.strip()),
+                "cost_usd": data.get("total_cost_usd"),
                 "model": model, "effort": effort, "models": reported, "usage": data.get("usage"),
                 "num_turns": data.get("num_turns"), "tool_markup": markup,
                 "stderr_tail": proc.stderr[-300:] if proc.returncode else ""}

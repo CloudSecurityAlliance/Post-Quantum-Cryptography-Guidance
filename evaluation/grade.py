@@ -13,6 +13,7 @@ Nothing is sent to the grader until it passes the privacy screen.
 """
 
 import argparse
+import fcntl
 import json
 import secrets
 import sys
@@ -198,12 +199,31 @@ def frozen_grade_stands(run_dir, name, raw, rec):
         and (res.get("set"), res.get("case"), res.get("ended")) == (rec.get("set"), rec.get("case"), rec.get("ended"))
 
 
+def grader_settings():
+    """Hash of everything about the grader besides its prompt: client versions, settings and config."""
+    return harness.sha(json.dumps([clients.versions(), clients.CODEX_GRADER], sort_keys=True) +
+                       clients.CODEX_CONFIG.read_text(encoding="utf-8"))
+
+
+def lock_run(run_dir):
+    """Hold the run directory's lock (shared with run.py) so nothing is graded while a runner writes, and no
+    two graders write at once. Returns the open lock file, or None if the run is busy."""
+    f = open(Path(run_dir) / ".lock", "w")
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        f.close()
+        return None
+    return f
+
+
 def attempt_plan(ans_dir, manifest, snap, refused):
     """Archived attempts that returned at least one answer, as grading items (0.3.0 plan, Part C).
 
     Such an attempt was interrupted after the model had answered, so it is graded and any critical answer
-    in it counts against its scheduled repeat. It can never count as a pass. An attempt that doesn't match
-    this run's manifest, or was made under a different version of its case, is refused.
+    in it counts against its scheduled repeat. It can never count as a pass. Another run's archive (a
+    different run id) is skipped; one that can't be read or matched, or was made under a different version
+    of its case, is refused.
     """
     sys.path.insert(0, str(HERE))
     from run import record_matches  # noqa: E402
@@ -215,7 +235,9 @@ def attempt_plan(ans_dir, manifest, snap, refused):
             base = p.stem.rsplit(".a", 1)[0] + ".json"
             ok = isinstance(rec, dict) and record_matches(rec, base, manifest)
         except (OSError, ValueError, TypeError, AttributeError):
-            ok = False
+            rec, ok = None, False
+        if not ok and isinstance(rec, dict) and rec.get("run_id") is not None and rec["run_id"] != manifest["run_id"]:
+            continue                            # another run's file: never this run's evidence
         if not ok:
             refused.append("attempts/%s: doesn't match this run's manifest" % p.name)
             continue
@@ -261,8 +283,11 @@ def grade_run(run_dir, workers, rubric_audit=None):
     from run import record_matches  # noqa: E402  (run imports grade; import late to avoid a cycle)
     template = (HERE / "grading-prompt.md").read_text(encoding="utf-8")
     ph = harness.sha(template)                  # the hash recorded is of the exact text every grade uses
-    settings = harness.sha(json.dumps([clients.versions(), clients.CODEX_GRADER], sort_keys=True) +
-                           clients.CODEX_CONFIG.read_text(encoding="utf-8"))
+    settings = grader_settings()
+    held = lock_run(run_dir)
+    if held is None:
+        print("a runner or another grader is using this run; grade it after that finishes")
+        return 2
 
     snaps = {}
 
@@ -379,8 +404,12 @@ def grade_run(run_dir, workers, rubric_audit=None):
             continue
         oid = harness.opaque_id(key(p), gmap["salt"])
         res.update({"attempt": True, "interrupted": True})
-        harness.atomic_write(out_dir / ("%s.json" % oid), json.dumps(res, indent=1, ensure_ascii=False))
-        gmap["records"][oid] = dict(gmap["records"][src], answer=key(p))
+        text = json.dumps(res, indent=1, ensure_ascii=False)
+        harness.atomic_write(out_dir / ("%s.json" % oid), text)
+        review = out_dir / "review" / ("%s.txt" % src)
+        if review.exists():                 # the blind transcript goes with its grade
+            harness.atomic_write(out_dir / "review" / ("%s.txt" % oid), review.read_text(encoding="utf-8"))
+        gmap["records"][oid] = dict(gmap["records"][src], answer=key(p), result_sha=harness.sha(text))
         harness.atomic_write(map_path, json.dumps(gmap, indent=1))
         carried += 1
 
@@ -406,10 +435,11 @@ def grade_run(run_dir, workers, rubric_audit=None):
                                  harness.transcript_text(rec["turns_sent"], rec["answers"]))
         res.update({"ended": rec["ended"], "case": rec["case"], "set": rec["set"], "attempt": archived,
                     "interrupted": interrupted})
-        harness.atomic_write(out_dir / ("%s.json" % oid), json.dumps(res, indent=1, ensure_ascii=False))
+        text = json.dumps(res, indent=1, ensure_ascii=False)
+        harness.atomic_write(out_dir / ("%s.json" % oid), text)
         with lock:
             gmap["records"][oid] = {"answer": key(p), "answer_sha": harness.sha(raw), "prompt_sha": ph,
-                                    "grader_settings": settings, "case_hash": chash}
+                                    "grader_settings": settings, "case_hash": chash, "result_sha": harness.sha(text)}
             harness.atomic_write(map_path, json.dumps(gmap, indent=1))
         return oid, res["overall"]
 

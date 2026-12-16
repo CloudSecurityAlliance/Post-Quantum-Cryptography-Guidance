@@ -275,7 +275,7 @@ def provider_intervention(meta):
     so a block can never hide another failure.
     Codex: the turn failed and never completed (non-zero exit, a turn.failed event, no turn.completed), every
     failure it reports is the provider's cybersecurity flag, and no tool was called.
-    Claude: the call completes without error in exactly two turns, and the usage shows the pinned model
+    Claude: the call reports success (is_error false, a result) in exactly two turns, and the usage shows the pinned model
     plus exactly one other, non-Haiku model: Claude Code ran it again on that model. That answer isn't
     the pinned model's, so it is never used.
     """
@@ -286,18 +286,32 @@ def provider_intervention(meta):
         counts = meta.get("event_counts") or {}
         terminal = meta.get("exit") not in (0, None) and counts.get("turn.failed", 0) >= 1 and \
             not counts.get("turn.completed")
-        if terminal and failures and not meta.get("tool_calls") and \
-                all(any(flag in f for flag in CODEX_FLAGS) for f in failures):
+        # Each failure is the flag itself, or the turn.failed error object that carries it; a longer
+        # diagnostic that merely quotes the flag is an ordinary error.
+        def flagged(f):
+            return any(f.startswith(flag) or f.startswith("{'message': '" + flag) for flag in CODEX_FLAGS)
+        if terminal and failures and not meta.get("tool_calls") and all(flagged(f) for f in failures):
             return "codex_flag"
         return None
     if meta.get("client") == "claude":
         models = list(meta.get("models") or [])
         pinned = meta.get("model")
         others = [m for m in models if m != pinned and "haiku" not in m]
-        if meta.get("exit") == 0 and not meta.get("is_error") and pinned in models and len(others) == 1 \
-                and meta.get("num_turns") == 2:
+        if meta.get("exit") == 0 and meta.get("is_error") is False and meta.get("has_result") is True \
+                and pinned in models and len(others) == 1 and meta.get("num_turns") == 2:
             return "claude_reroute:" + others[0]
     return None
+
+
+def answers_consistent(rec):
+    """The record's answers agree with its own call log: one answer per successful model call, and one sent
+    turn per answer. A record that fails this may have lost an answer, so it can't be treated as answerless."""
+    answers, sent, metas = rec.get("answers"), rec.get("turns_sent"), rec.get("meta")
+    if not isinstance(answers, list) or not isinstance(sent, list) or not isinstance(metas, list):
+        return False
+    calls = [m for m in metas if isinstance(m, dict) and
+             not ({"event_check", "pause", "exception", "cleanup_error"} & set(m))]
+    return len(answers) == len(sent) == sum(1 for m in calls if m.get("ok"))
 
 
 def verified_block(rec):

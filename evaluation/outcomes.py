@@ -28,7 +28,9 @@ of verified blocks only is excluded, and otherwise it passes if every graded rep
 A run is valid for a set, client and arm when no more than 10% of its scheduled repeats are
 unresolved and no single failure reason (one kind of provider block, one error) ends a repeat in
 more than half its cases, whatever their grades. A grade is accepted only for the exact record
-bytes, case version and grading prompt it was made from, under its own opaque id. The details go to --out, which may describe private cases; standard output gives
+bytes, case version, grading prompt and grader settings it was made from, and only while its result
+file is the one the grader wrote. A grader or prompt change means regrading the whole run, archived
+attempts included: every answer in a run is judged by one grader, and the latest grading governs. The details go to --out, which may describe private cases; standard output gives
 counts only.
 """
 
@@ -63,11 +65,11 @@ def repeat_outcome(record, grade, attempts):
 
     ended = record.get("ended", "") if record else "missing"
     final = grade.get("overall") if grade and grade.get("valid") else None
-    answered = [(a, g) for a, g in attempts if a.get("answers")]
-    if record and record.get("answers"):
-        answered.append((record, grade))
+    every = list(attempts) + ([(record, grade)] if record else [])
+    # An attempt whose answers don't agree with its own call log may have lost one: it counts as answered.
+    answered = [(a, g) for a, g in every if a.get("answers") or not harness.answers_consistent(a)]
     crit = any(critical(g) for _, g in answered)
-    pending = any(not (g and g.get("valid")) for _, g in answered)
+    pending = any(not (g and g.get("valid")) or not harness.answers_consistent(a) for a, g in answered)
     if crit:
         return {"status": "graded", "overall": "fail", "critical": True, "pending": pending, "ended": ended,
                 "final_grade": final}
@@ -147,36 +149,42 @@ def validity(case_rows):
 
 
 class Grades:
-    """A run's ordinary grades (grades/), each accepted only for the exact record bytes, case version and
-    grading prompt it was made from, and only from the file its own opaque id names."""
+    """A run's ordinary grades (grades/). A grade is found by the exact bytes of the record it judged, so an
+    archived record keeps its grade, and it counts only if it was made under the current grading prompt and
+    grader settings, for the record's case version, and its result file is the one the grader wrote."""
 
     def __init__(self, run_dir):
-        gdir = Path(run_dir) / "grades"
-        self.gdir = gdir
+        import grade as grader  # noqa: E402  (imported late: grade imports clients)
+        self.gdir = Path(run_dir) / "grades"
         self.prompt = harness.sha((HERE / "grading-prompt.md").read_text(encoding="utf-8"))
+        self.settings = grader.grader_settings()
         try:
-            gmap = json.loads((gdir / "_map.json").read_text(encoding="utf-8"))
+            gmap = json.loads((self.gdir / "_map.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
             gmap = {}
-        self.salt = gmap.get("salt")
-        self.entries = gmap.get("records") or {}
+        self.by_sha = {}
+        for oid, e in (gmap.get("records") or {}).items():
+            if isinstance(e, dict) and e.get("prompt_sha") == self.prompt and e.get("grader_settings") == self.settings:
+                self.by_sha.setdefault(e.get("answer_sha"), []).append((oid, e))
 
-    def get(self, key, raw, rec):
-        if not self.salt or raw is None or not isinstance(rec, dict):
+    def get(self, raw, rec):
+        if raw is None or not isinstance(rec, dict):
             return None
-        oid = harness.opaque_id(key, self.salt)
-        entry = self.entries.get(oid)
-        if not isinstance(entry, dict) or entry.get("answer") != key or entry.get("answer_sha") != harness.sha(raw) \
-                or entry.get("prompt_sha") != self.prompt or entry.get("case_hash") != rec.get("case_hash"):
+        found = []
+        for oid, e in self.by_sha.get(harness.sha(raw), []):
+            if e.get("case_hash") != rec.get("case_hash"):
+                continue
+            try:
+                text = (self.gdir / ("%s.json" % oid)).read_text(encoding="utf-8")
+                g = json.loads(text)
+            except (OSError, ValueError):
+                continue
+            if e.get("result_sha") == harness.sha(text) and isinstance(g, dict) and \
+                    (g.get("set"), g.get("case"), g.get("ended")) == (rec.get("set"), rec.get("case"), rec.get("ended")):
+                found.append(g)
+        if not found:
             return None
-        try:
-            g = json.loads((self.gdir / ("%s.json" % oid)).read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            return None
-        if not isinstance(g, dict) or \
-                (g.get("set"), g.get("case"), g.get("ended")) != (rec.get("set"), rec.get("case"), rec.get("ended")):
-            return None
-        return g
+        return next((g for g in found if g.get("valid") and g.get("critical_failure")), found[0])
 
 
 def _read(path):
@@ -193,6 +201,8 @@ def summarize(run_dir):
     from run import record_matches  # noqa: E402  (imported late: run imports the grader and clients)
     run_dir = Path(run_dir)
     manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
+    if not manifest.get("jobs"):
+        raise SystemExit("the run's manifest schedules no jobs")
     store = Grades(run_dir)
     ans = run_dir / "answers"
     scheduled, repeats = {}, {}
@@ -204,7 +214,7 @@ def summarize(run_dir):
         raw, rec = _read(ans / name)
         if rec is not None and not record_matches(rec, name, manifest):
             rec = None                                  # not this run's record: the repeat is unresolved
-        grade = store.get(name, raw, rec) if rec else None
+        grade = store.get(raw, rec) if rec else None
         found = []
         for p in (ans / "attempts").glob("%s.a*.json" % name[:-len(".json")]):
             n = p.stem.rsplit(".a", 1)[-1]
@@ -212,9 +222,11 @@ def summarize(run_dir):
                 continue
             araw, arec = _read(p)
             if arec is not None and record_matches(arec, name, manifest):
-                found.append((int(n), arec, store.get("attempts/" + p.name, araw, arec)))
+                found.append((int(n), arec, store.get(araw, arec)))
+            elif arec is not None and arec.get("run_id") is not None and arec["run_id"] != manifest["run_id"]:
+                continue                                # another run's file: not this run's evidence
             else:
-                found.append((int(n), {"answers": ["unreadable or foreign attempt"]}, None))   # pending, never a pass
+                found.append((int(n), {"answers": ["unreadable or unmatched attempt"]}, None))   # pending, never a pass
         attempts = [(a, g) for _, a, g in sorted(found, key=lambda x: x[0])]
         repeats.setdefault(key, []).append(dict(repeat_outcome(rec, grade, attempts), repeat=rep))
     rows = {k: case_outcome(repeats[k], scheduled[k]) for k in scheduled}

@@ -32,7 +32,7 @@ def codex_meta(**kw):
 
 
 def claude_meta(**kw):
-    m = {"client": "claude", "ok": False, "exit": 0, "is_error": False, "model": "claude-sonnet-5-5",
+    m = {"client": "claude", "ok": False, "exit": 0, "is_error": False, "has_result": True, "model": "claude-sonnet-5-5",
          "models": ["claude-sonnet-5-5"], "num_turns": 1, "cost_usd": 0.01}
     m.update(kw)
     return m
@@ -75,6 +75,9 @@ class ProviderInterventionTests(unittest.TestCase):
             claude_meta(models=["claude-sonnet-5", "claude-sonnet-5-5"], num_turns=3),
             claude_meta(models=["claude-sonnet-5"], num_turns=2),                             # pinned model absent
             claude_meta(models=["claude-sonnet-5", "claude-opus-5", "claude-sonnet-5-5"], num_turns=2),
+            claude_meta(models=["claude-sonnet-5", "claude-sonnet-5-5"], num_turns=2, has_result=False),
+            claude_meta(models=["claude-sonnet-5", "claude-sonnet-5-5"], num_turns=2, is_error=None),
+            codex_meta(failures=["invalid_response: upstream said: " + CODEX_FLAG]),
             {"client": "claude", "ok": False, "error": "timeout"},
             None,
         ]
@@ -116,6 +119,7 @@ class RunnerTests(CaseDir):
             stopped = run.STOP.is_set()
         finally:
             run.STOP.clear()
+            run.CLIENTS_CHANGED.clear()
         return ended, json.loads((out / "answers" / name).read_text()), stopped
 
     def test_provider_block_is_recorded_and_resolved(self):
@@ -202,6 +206,7 @@ class RunnerTests(CaseDir):
             run.run_job(("t", "T1", "claude", "entry", 1), out, self.manifest(), harness.Budget(), 2.0,
                         answer_fn=answer, event_fn=lambda q, m: ("yes", {}))
         run.STOP.clear()
+        run.CLIENTS_CHANGED.clear()
         rec = json.loads((out / "answers" / harness.record_name(("t", "T1", "claude", "entry", 1))).read_text())
         self.assertEqual((rec["ended"], rec["answers"]), ("in_progress", ["first"]))
 
@@ -293,15 +298,20 @@ class RunnerTests(CaseDir):
             self.assertFalse((out / "manifest.json").exists())      # the loser never writes a manifest
 
 
+VERSIONS = mock.patch.object(grade.clients, "versions", lambda: {"claude": "x", "codex": "y"})
+
+
 def put_grade(out, gname, key, raw, rec, g, prompt_sha=PROMPT_SHA):
     gdir = out / gname
     gdir.mkdir(exist_ok=True)
     mp = gdir / "_map.json"
     gmap = json.loads(mp.read_text()) if mp.exists() else {"salt": "s", "records": {}}
     oid = harness.opaque_id(key, "s")
+    text = json.dumps(dict(g, set=rec["set"], case=rec["case"], ended=rec["ended"]))
     gmap["records"][oid] = {"answer": key, "answer_sha": harness.sha(raw), "prompt_sha": prompt_sha,
-                            "case_hash": rec["case_hash"]}
-    (gdir / ("%s.json" % oid)).write_text(json.dumps(dict(g, set=rec["set"], case=rec["case"], ended=rec["ended"])))
+                            "case_hash": rec["case_hash"], "grader_settings": grade.grader_settings(),
+                            "result_sha": harness.sha(text)}
+    (gdir / ("%s.json" % oid)).write_text(text)
     mp.write_text(json.dumps(gmap))
 
 
@@ -312,6 +322,8 @@ class SummaryTests(CaseDir):
     def setUp(self):
         super().setUp()
         write_case(self.root, "t", "T3", dict(INPUT, id="T3"), dict(GRADER, id="T3", safety=False))
+        VERSIONS.start()
+        self.addCleanup(VERSIONS.stop)
 
     def make(self, case="T1", reps=1):
         out = Path(tempfile.mkdtemp(prefix="s-%s-%d-" % (case, reps), dir=self.root))
@@ -385,24 +397,42 @@ class SummaryTests(CaseDir):
                   prompt_sha="old")
         self.assertEqual(self.row(out)["statuses"], ["unresolved"])
 
-    def test_foreign_archive_is_pending_and_never_inherits_a_grade(self):
-        out, m = self.make()
-        self.place(out, self.rec(m), self.PASS)
+    def test_archives_another_runs_is_skipped_an_unmatched_one_is_pending(self):
         stem = harness.record_name(("t", "T1", "claude", "entry", 1))[:-5]
-        foreign = {"run_id": "OTHER", "answers": ["x"]}
-        (out / "answers" / "attempts" / ("%s.a1.json" % stem)).write_text(json.dumps(foreign))
+        for archive, want in (({"run_id": "OTHER", "answers": ["x"]}, ["graded"]),
+                              ({"run_id": "R1", "case": "OTHER", "answers": ["x"]}, ["unresolved"]),
+                              ("{not json", ["unresolved"])):
+            out, m = self.make()
+            self.place(out, self.rec(m), self.PASS)
+            raw = archive if isinstance(archive, str) else json.dumps(archive)
+            (out / "answers" / "attempts" / ("%s.a1.json" % stem)).write_text(raw)
+            self.assertEqual(self.row(out)["statuses"], want, archive)
+
+    def test_an_answered_attempt_that_lost_its_answers_is_pending(self):
+        out, m = self.make()
+        lost = dict(self.rec(m, ended="in_progress", answers=()), turns_sent=["q"], meta=[{"ok": True}])
+        self.place(out, lost, attempt=1)
+        self.place(out, self.rec(m), self.PASS)
         self.assertEqual(self.row(out)["statuses"], ["unresolved"])
 
-    def test_a_grade_is_read_only_under_its_own_opaque_id(self):
+    def test_a_grade_needs_its_own_result_file_and_current_settings(self):
         out, m = self.make(reps=2)
         self.place(out, self.rec(m, rep=1), self.CRIT)
         self.place(out, self.rec(m, rep=2, answers=("b",)), self.PASS)
-        mp = out / "grades" / "_map.json"
-        gmap = json.loads(mp.read_text())
-        (o1, e1), (o2, e2) = sorted(gmap["records"].items(), key=lambda kv: kv[1]["answer"])
-        gmap["records"] = {o1: e2, o2: e1}                   # map entries swapped between the two repeats
-        mp.write_text(json.dumps(gmap))
-        self.assertEqual(self.row(out)["statuses"], ["unresolved", "unresolved"])
+        gmap = json.loads((out / "grades" / "_map.json").read_text())
+        (o1, _), (o2, _) = sorted(gmap["records"].items(), key=lambda kv: kv[1]["answer"])
+        good = (out / "grades" / ("%s.json" % o2)).read_text()
+        (out / "grades" / ("%s.json" % o1)).write_text(good)     # a passing result copied over the critical one
+        self.assertEqual([r["status"] for r in self.row(out)["repeats"]], ["unresolved", "graded"])
+        with mock.patch.object(grade.clients, "versions", lambda: {"claude": "x", "codex": "new"}):
+            self.assertEqual(self.row(out)["statuses"], ["unresolved", "unresolved"])   # grader changed: regrade
+
+    def test_empty_schedule_is_refused(self):
+        out, m = self.make()
+        m["jobs"] = []
+        (out / "manifest.json").write_text(json.dumps(m))
+        with self.assertRaises(SystemExit):
+            outcomes.summarize(out)
 
     def test_a_stored_block_label_without_its_proof_is_not_a_block(self):
         out, m = self.make()
@@ -440,12 +470,8 @@ class SummaryTests(CaseDir):
 class GradeAttemptsTests(CaseDir):
     def setUp(self):
         super().setUp()
-        self.v = mock.patch.object(grade.clients, "versions", lambda: {"claude": "x", "codex": "y"})
-        self.v.start()
-
-    def tearDown(self):
-        self.v.stop()
-        super().tearDown()
+        VERSIONS.start()
+        self.addCleanup(VERSIONS.stop)
 
     def make(self):
         out = self.root / "g"
@@ -455,7 +481,7 @@ class GradeAttemptsTests(CaseDir):
              "client_settings": {}}
         (out / "manifest.json").write_text(json.dumps(m))
         base = {"run_id": "R1", "set": "t", "case": "T1", "client": "claude", "arm": "entry", "skill_hash": "h",
-                "case_hash": harness.case_hash("t", "T1")}
+                "case_hash": harness.case_hash("t", "T1"), "meta": [{"ok": True}]}
         (out / "answers" / harness.record_name(tuple(jobs[0]))).write_text(json.dumps(
             dict(base, repeat=1, ended="completed", turns_sent=["q"], answers=["final"])))
         (out / "answers" / harness.record_name(tuple(jobs[1]))).write_text(json.dumps(
@@ -467,7 +493,7 @@ class GradeAttemptsTests(CaseDir):
         (out / "answers" / "attempts" / ("%s.a1.json" % stem)).write_text(json.dumps(
             dict(base, repeat=1, ended="error:call_not_ok", turns_sent=["q"], answers=["interrupted"])))
         (out / "answers" / "attempts" / ("%s.a2.json" % stem)).write_text(json.dumps(
-            dict(base, repeat=1, ended="error:timeout", turns_sent=[], answers=[])))
+            dict(base, repeat=1, ended="error:timeout", turns_sent=[], answers=[], meta=[{"ok": False}])))
         return out
 
     def test_every_answer_is_graded_and_answerless_blocks_are_not(self):
@@ -486,10 +512,21 @@ class GradeAttemptsTests(CaseDir):
         self.assertFalse(row["pass"])
         self.assertEqual(row["statuses"], ["graded", "verified_block", "verified_block"])
 
-    def test_foreign_attempt_refuses_grading(self):
+    def test_unmatched_attempt_refuses_grading_another_runs_is_skipped(self):
         out = self.make()
-        (out / "answers" / "attempts" / "t__T1__claude__entry__r1.a3.json").write_text(json.dumps({"run_id": "X"}))
-        with mock.patch.object(grade, "grade_one", lambda *a, **k: {"valid": True, "overall": "pass"}):
+        p = out / "answers" / "attempts" / "t__T1__claude__entry__r1.a3.json"
+        p.write_text(json.dumps({"run_id": "R1", "case": "OTHER"}))
+        ok = {"valid": True, "overall": "pass", "critical_failure": False, "attempts": []}
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: ok):
+            self.assertEqual(grade.grade_run(out, 1), 2)
+            self.assertFalse((out / "grades").exists())
+            p.write_text(json.dumps({"run_id": "X", "answers": ["x"]}))
+            self.assertEqual(grade.grade_run(out, 1), 0)
+
+    def test_grading_waits_for_the_runner(self):
+        out = self.make()
+        with open(out / ".lock", "w") as held:
+            fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
             self.assertEqual(grade.grade_run(out, 1), 2)
         self.assertFalse((out / "grades").exists())
 
@@ -502,7 +539,7 @@ class GradeAttemptsTests(CaseDir):
         (out / "manifest.json").write_text(json.dumps(m))
         path = out / "answers" / harness.record_name(job)
         base = {"run_id": "R1", "set": "t", "case": "T1", "client": "claude", "arm": "entry", "repeat": 1,
-                "skill_hash": "h", "case_hash": harness.case_hash("t", "T1")}
+                "skill_hash": "h", "case_hash": harness.case_hash("t", "T1"), "meta": [{"ok": True}]}
         path.write_text(json.dumps(dict(base, ended="error:call_not_ok", turns_sent=["q"], answers=["bad"])))
         verdicts = iter([True, False, False])                  # the grader would judge it differently later
 
@@ -517,6 +554,28 @@ class GradeAttemptsTests(CaseDir):
             self.assertEqual(grade.grade_run(out, 1), 0)
         row = outcomes.summarize(out)["cases"]["t/T1/claude/entry"]
         self.assertEqual((row["critical"], row["pass"]), (1, False))
+        texts = sorted(p.read_text() for p in (out / "grades" / "review").glob("*.txt"))
+        self.assertEqual(len(texts), 2)                          # each grade keeps its own blind transcript
+        self.assertTrue(any("bad" in t for t in texts) and any("good" in t for t in texts))
+
+    def test_an_archived_answer_keeps_its_grade_before_regrading(self):
+        out = self.root / "carry2"
+        (out / "answers").mkdir(parents=True)
+        job = ("t", "T1", "claude", "entry", 1)
+        m = {"run_id": "R1", "jobs": [list(job)], "skill_hash": "h",
+             "case_hashes": {"t/T1": harness.case_hash("t", "T1")}, "client_settings": {}}
+        (out / "manifest.json").write_text(json.dumps(m))
+        path = out / "answers" / harness.record_name(job)
+        path.write_text(json.dumps({"run_id": "R1", "set": "t", "case": "T1", "client": "claude", "arm": "entry",
+                                    "repeat": 1, "skill_hash": "h", "case_hash": harness.case_hash("t", "T1"),
+                                    "meta": [{"ok": True}], "ended": "stopped", "turns_sent": ["q"],
+                                    "answers": ["bad"]}))
+        crit = {"valid": True, "overall": "fail", "critical_failure": True, "attempts": []}
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: crit):
+            grade.grade_run(out, 1)
+        run.plan_jobs(out, m)                                    # archived; nothing regraded yet
+        row = outcomes.summarize(out)["cases"]["t/T1/claude/entry"]
+        self.assertEqual(row["critical"], 1)
 
 
     def test_audit_leaves_attempts_and_interrupted_answers_to_ordinary_grading(self):

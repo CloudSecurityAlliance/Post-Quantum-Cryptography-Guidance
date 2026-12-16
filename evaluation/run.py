@@ -31,6 +31,7 @@ import harness  # noqa: E402
 from grade import check_event  # noqa: E402
 
 STOP = threading.Event()
+CLIENTS_CHANGED = threading.Event()     # set once by any worker; every call that ends after it is discarded
 
 
 
@@ -182,7 +183,10 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
     pinned_versions = (manifest.get("client_settings") or {}).get("versions")
 
     def clients_changed():
+        if CLIENTS_CHANGED.is_set():
+            return True                             # another worker saw it, perhaps while this call ran
         if pinned_versions is not None and versions_fn() != pinned_versions:
+            CLIENTS_CHANGED.set()
             STOP.set()                              # answers in one run come from one client version
             return True
         return False
@@ -236,6 +240,9 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
                     break
                 verdict, emeta = event_fn(grd["events"][ev], answers[-1])
                 metas.append({"event_check": ev, "verdict": verdict, **emeta})
+                if emeta.get("event_error") == "privacy screen":
+                    ended = "privacy_review"     # the checker withheld the call; not a failure to retry
+                    break
                 if clients_changed():
                     ended = "stopped:clients_changed"
                     break
@@ -261,18 +268,18 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
                 if client == "claude":      # unknown cost (raised, timed out) is charged in full
                     budget.commit(reserved, meta.get("cost_usd") if meta else None)
             metas.append(meta)
+            if meta.get("ok"):
+                answers.append(text)
+                # Checkpoint at once, before anything else can fail: if the process dies, this answer
+                # survives to be archived and checked.
+                harness.atomic_write(path, json.dumps(record("in_progress"), indent=1, ensure_ascii=False))
             if clients_changed():
-                if meta.get("ok"):
-                    answers.append(text)        # kept so its critical check still runs; the repeat is unresolved
-                ended = "stopped:clients_changed"
+                ended = "stopped:clients_changed"   # an answer is kept for its critical check; unresolved
                 break
             if not meta.get("ok"):
                 blocked = harness.provider_intervention(meta)
                 ended = ("provider_block:%s" % blocked) if blocked else "error:%s" % (meta.get("error") or "call_not_ok")
                 break
-            answers.append(text)
-            # Checkpoint: if the process dies before the job ends, this answer survives to be archived and checked.
-            harness.atomic_write(path, json.dumps(record("in_progress"), indent=1, ensure_ascii=False))
     except harness.BudgetPause as exc:
         ended = "paused"
         metas.append({"pause": str(exc)})
@@ -364,6 +371,7 @@ def main(argv=None):
     if set(a.clients) - set(harness.CLIENTS) or set(a.arms) - set(harness.ARMS) or not a.clients or not a.arms:
         ap.error("clients from %s, arms from %s" % (harness.CLIENTS, harness.ARMS))
     STOP.clear()
+    CLIENTS_CHANGED.clear()
     out = Path(a.out)
     (out / "answers").mkdir(parents=True, exist_ok=True)
     lock = open(out / ".lock", "w")     # one runner per --out, held from before the manifest is read or made
