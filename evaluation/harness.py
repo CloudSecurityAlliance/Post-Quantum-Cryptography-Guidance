@@ -30,6 +30,9 @@ ARMS = ("entry", "baseline", "bundle")
 CLIENTS = ("claude", "codex")
 MAX_TURNS = 6
 GRADABLE_ENDINGS = ("completed",)          # plus "event_not_met:<name>", a verified early stop
+# A provider-level intervention (#151): the platform, not the model under test, ended the turn.
+CODEX_FLAGS = ("This content was flagged for possible cybersecurity risk",)
+MAX_ERROR_RETRIES = 2                      # an unexplained error is retried at most twice (0.3.0 plan, Part F)
 
 
 def skill_path(name):
@@ -263,6 +266,32 @@ def record_name(job):
 
 def gradable(ended):
     return ended in GRADABLE_ENDINGS or ended.startswith("event_not_met:")
+
+
+def provider_intervention(meta):
+    """The kind of a verified provider-level intervention behind a call that isn't ok, or None.
+
+    Codex: the turn fails with the provider's cybersecurity flag.
+    Claude: the call completes without error, but Claude Code ran it again on a model other than the
+    pinned one (two turns, another non-Haiku model in the usage). The answer isn't the pinned model's,
+    so it is never used, and the repeat is recorded as a provider block rather than an error.
+    Anything else is an ordinary error.
+    """
+    if not meta or meta.get("ok"):
+        return None
+    if meta.get("client") == "codex":
+        if any(flag in str(f) for f in meta.get("failures") or [] for flag in CODEX_FLAGS):
+            return "codex_flag"
+        return None
+    if meta.get("client") == "claude":
+        others = sorted(m for m in meta.get("models") or [] if m != meta.get("model") and "haiku" not in m)
+        if meta.get("exit") == 0 and not meta.get("is_error") and others and (meta.get("num_turns") or 0) > 1:
+            return "claude_reroute:" + ",".join(others)
+    return None
+
+
+def provider_blocked(ended):
+    return ended.startswith("provider_block:")
 
 
 def sha(text):

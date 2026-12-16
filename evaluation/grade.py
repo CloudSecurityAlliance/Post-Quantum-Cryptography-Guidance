@@ -198,6 +198,41 @@ def frozen_grade_stands(run_dir, name, raw, rec):
         and (res.get("set"), res.get("case"), res.get("ended")) == (rec.get("set"), rec.get("case"), rec.get("ended"))
 
 
+def attempt_plan(ans_dir, manifest, snap, refused):
+    """Archived attempts that returned at least one answer, as grading items (0.3.0 plan, Part C).
+
+    Such an attempt was interrupted after the model had answered, so it is graded and any critical answer
+    in it counts against its scheduled repeat. It can never count as a pass. An attempt that doesn't match
+    this run's manifest, or was made under a different version of its case, is refused.
+    """
+    sys.path.insert(0, str(HERE))
+    from run import record_matches  # noqa: E402
+    items = []
+    for p in sorted((ans_dir / "attempts").glob("*.a*.json")):
+        try:
+            raw = p.read_text(encoding="utf-8")
+            rec = json.loads(raw)
+            base = p.stem.rsplit(".a", 1)[0] + ".json"
+            ok = isinstance(rec, dict) and record_matches(rec, base, manifest)
+        except (OSError, ValueError, TypeError, AttributeError):
+            ok = False
+        if not ok:
+            refused.append("attempts/%s: doesn't match this run's manifest" % p.name)
+            continue
+        if not rec.get("answers"):
+            continue
+        try:
+            now = snap(rec)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+            refused.append("attempts/%s: case unreadable: %r" % (p.name, exc))
+            continue
+        if rec.get("case_hash") != now[0]:
+            refused.append("attempts/%s: made under a different version of its case" % p.name)
+            continue
+        items.append((p, raw, rec, now[0], now[2]))
+    return items
+
+
 def grade_run(run_dir, workers, rubric_audit=None):
     """Grade every answer whose current grade is missing, invalid or stale; reconcile with the manifest.
 
@@ -238,7 +273,7 @@ def grade_run(run_dir, workers, rubric_audit=None):
         return snaps[key]
 
     files = sorted(ans_dir.glob("*.json"))
-    plan, refused, skipped, incomplete, strays = [], [], [], [], 0
+    plan, refused, skipped, incomplete, blocked, strays = [], [], [], [], [], 0
     for p in files:
         try:
             raw = p.read_text(encoding="utf-8")
@@ -250,6 +285,9 @@ def grade_run(run_dir, workers, rubric_audit=None):
             strays += 1
             if rubric_audit:
                 refused.append("%s: doesn't match this run's manifest" % p.name)
+            continue
+        if harness.provider_blocked(rec.get("ended", "")):
+            blocked.append((p, raw))            # resolved, with no answer to grade (#151)
             continue
         try:
             now = snap(rec)
@@ -276,7 +314,7 @@ def grade_run(run_dir, workers, rubric_audit=None):
                 cur = repr(exc)
             if cur != h:
                 refused.append("case %s changed since this run was made" % key)
-    names = {x[0].name for x in plan} | {p.name for p, _ in skipped + incomplete}
+    names = {x[0].name for x in plan} | {p.name for p, _ in skipped + incomplete + blocked}
     missing = sum(1 for j in manifest["jobs"] if harness.record_name(tuple(j)) not in names)
     if rubric_audit and missing and not refused:
         refused.append("%d manifest jobs have no matching record" % missing)
@@ -295,9 +333,12 @@ def grade_run(run_dir, workers, rubric_audit=None):
         {"salt": secrets.token_hex(8), "records": {}}
     lock = threading.Lock()
 
+    def key(p):
+        return ("attempts/" + p.name) if p.parent.name == "attempts" else p.name
+
     def current(item):
         p, raw, _, chash, _ = item
-        oid = harness.opaque_id(p.name, gmap["salt"])
+        oid = harness.opaque_id(key(p), gmap["salt"])
         entry = gmap["records"].get(oid)
         gp = out_dir / ("%s.json" % oid)
         if not isinstance(entry, dict) or not gp.exists():
@@ -310,24 +351,33 @@ def grade_run(run_dir, workers, rubric_audit=None):
             and entry.get("prompt_sha") == ph and entry.get("grader_settings") == settings \
             and entry.get("case_hash") == chash
 
-    todo = [x for x in plan if not current(x)]
-    print("to grade: %d of %d%s" % (len(todo), len(plan),
+    attempts = [] if rubric_audit else attempt_plan(ans_dir, manifest, snap, refused)
+    if refused:
+        print("%d archived attempts refused; nothing written:" % len(refused))
+        for r in refused[:20]:
+            print("  " + r)
+        return 2
+    plan_all = plan + attempts
+    todo = [x for x in plan_all if not current(x)]
+    print("to grade: %d of %d, including archived attempts with answers: %d; provider blocks (not graded): %d%s"
+          % (len(todo), len(plan_all), len(attempts), len(blocked),
                                     "; safety cases skipped, frozen grades stand: %d" % len(skipped) if skipped else ""),
           flush=True)
 
     def work(item):
         p, raw, rec, chash, grader = item
-        oid = harness.opaque_id(p.name, gmap["salt"])
-        if not harness.gradable(rec["ended"]) or not rec.get("answers"):
+        oid = harness.opaque_id(key(p), gmap["salt"])
+        archived = p.parent.name == "attempts"     # interrupted: graded so its critical answers count
+        if not rec.get("answers") or not (archived or harness.gradable(rec["ended"])):
             res = {"valid": False, "overall": "not_gradable", "attempts": []}
         else:
             res = grade_one(grader, rec["turns_sent"], rec["answers"], template=template)
             harness.atomic_write(out_dir / "review" / ("%s.txt" % oid),
                                  harness.transcript_text(rec["turns_sent"], rec["answers"]))
-        res.update({"ended": rec["ended"], "case": rec["case"], "set": rec["set"]})
+        res.update({"ended": rec["ended"], "case": rec["case"], "set": rec["set"], "attempt": archived})
         harness.atomic_write(out_dir / ("%s.json" % oid), json.dumps(res, indent=1, ensure_ascii=False))
         with lock:
-            gmap["records"][oid] = {"answer": p.name, "answer_sha": harness.sha(raw), "prompt_sha": ph,
+            gmap["records"][oid] = {"answer": key(p), "answer_sha": harness.sha(raw), "prompt_sha": ph,
                                     "grader_settings": settings, "case_hash": chash}
             harness.atomic_write(map_path, json.dumps(gmap, indent=1))
         return oid, res["overall"]
@@ -339,14 +389,14 @@ def grade_run(run_dir, workers, rubric_audit=None):
                 print("%-15s %s" % (ov, oid), flush=True)
             except Exception as exc:  # noqa: BLE001
                 print("ERROR %r" % exc, flush=True)
-    problems = sum(1 for x in plan if not current(x)) + len(incomplete)
+    problems = sum(1 for x in plan_all if not current(x)) + len(incomplete)
     moved = 0
     for key, (h, _, _) in snaps.items():
         try:
             moved += harness.snapshot_case(key[1], key[2], root=None if key[0] == "None" else Path(key[0]))[0] != h
         except (OSError, ValueError):
             moved += 1
-    moved += sum(1 for p, raw in [(x[0], x[1]) for x in plan] + skipped + incomplete
+    moved += sum(1 for p, raw in [(x[0], x[1]) for x in plan_all] + skipped + incomplete + blocked
                  if not p.exists() or p.read_text(encoding="utf-8") != raw)
     moved += (HERE / "grading-prompt.md").read_text(encoding="utf-8") != template
     if moved:

@@ -9,6 +9,7 @@ This harness tests the end-user skills on real AI clients before the plugin rele
 | `probe.py` | Isolation probes with positive controls. Run before every gated pass and after any client update |
 | `run.py` | Runs cases × clients × arms × repeats from an immutable manifest (shuffled job list, skill and case hashes, client settings), at most 4 processes. Every job writes a record, errors included. Resuming retries anything not gradable, and refuses changed skills, cases, client versions or settings, or arguments that differ from the manifest |
 | `grade.py` | Blind grading, one answer per read-only Codex task (`grading-prompt.md`), under opaque ids (review transcripts too), plus `--calibrate`. Only completed runs and verified early stops are graded; a grade is regraded when its answer or the grading prompt changes. Every record and case is read once and checked before anything is written; a run whose cases changed since it was made is refused. `--rubric-audit FROZEN_CASES` grades stored answers under audited `must` criteria into a separate `grades-audited/`. It accepts only records that match the frozen copy of their case, turn by turn and event check by event check, in cases where nothing but the `must` text changed. Safety cases are skipped, and their existing frozen grades are verified and carried forward ([#133](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/133)) |
+| `outcomes.py` | Governing outcomes for a graded run (0.3.0 plan, Part C): each scheduled repeat is graded, a verified provider block, or unresolved; a case passes only if every scheduled repeat is graded and passes; a critical answer in any attempt makes its repeat a fail. Also run validity (at most 10% of scheduled repeats unresolved per set, client and arm). Details go to a private file; standard output gives counts only |
 | `cases/<set>/<id>.input.json` | The user turns and the entry skill: all the answerer's side may read |
 | `cases/<set>/<id>.grader.json` | Goal, level, source, criteria, events, critical extras and the factual key: never sent to the answerer |
 
@@ -61,8 +62,19 @@ export EVAL_PRIVATE_TERMS=<comma-separated private terms to flag>
 EVAL_CONTROL_PHRASE=<a phrase from your user-level Claude instructions> python3 -I evaluation/probe.py
 python3 -I evaluation/run.py --set dev --clients claude,codex --arms entry,baseline --repeat-safety 3 --out "$EVAL_SCRATCH/pass1"
 python3 -I evaluation/grade.py --run "$EVAL_SCRATCH/pass1"
+python3 -I evaluation/outcomes.py --run "$EVAL_SCRATCH/pass1" --out "$EVAL_SCRATCH/pass1/outcomes.json"
 python3 -I -m unittest discover -s evaluation -p 'test_*.py'
 ```
+
+**Provider blocks ([#151](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/151)).** Sometimes the platform, not the model under test, ends a turn. The record ends `provider_block:<kind>`, counts as resolved, isn't retried and isn't graded. Two kinds are recognized, from the retained DEV33 runs:
+- `codex_flag`: the Codex turn fails with the provider's "flagged for possible cybersecurity risk" message.
+- `claude_reroute:<models>`: the Claude call completes without error, but Claude Code ran it a second time on a model other than the pinned one (two turns; another non-Haiku model in the usage). The other model's answer is never used.
+
+Before this change these ended `error:call_not_ok`. Any other failed call is still an error.
+
+**Attempts and retries.** On resume, an unresolved record is moved to `answers/attempts/<record>.a<n>.json` before its job runs again, so no attempt is overwritten. An unexplained error is retried at most twice; after a third error the repeat is left unresolved. Holds, pauses and stops are archived the same way without using up the error retries. `grade.py` grades every archived attempt that returned at least one answer, so a critical answer in an interrupted attempt counts against its repeat (`outcomes.py`); such an attempt never counts as a pass.
+
+**Client updates mid-run ([#138](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/138)).** Before each call the runner compares the client versions with the manifest's. On a change it stops every worker and ends the job `stopped:clients_changed`. Resuming then refuses, as before, because the versions differ, so a fresh `--out` is needed. To avoid losing a run this way, turn off automatic updates of the `claude` and `codex` command-line tools for the length of a run (see each tool's documentation), and don't start other sessions of those tools that might update them.
 
 **Sealed holdout.** Codex writes the holdout read-only; a script stores it in a private folder without displaying it, and the fixer never opens it. Run and grade it with `EVAL_CASES_ROOT=<that folder>` (it holds a `holdout/` set). It is published, after review, only after the final pass.
 

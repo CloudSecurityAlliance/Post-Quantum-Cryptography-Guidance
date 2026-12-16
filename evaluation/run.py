@@ -16,6 +16,7 @@ import argparse
 import datetime
 import json
 import math
+import os
 import random
 import secrets
 import sys
@@ -34,16 +35,85 @@ STOP = threading.Event()
 
 
 def done_record(path, manifest):
-    """True when a record exists for this manifest and ended in a gradable state.
+    """True when a record exists for this manifest and is resolved: gradable, or a verified provider block.
 
-    Errors, pauses, privacy holds and inconclusive events are retried on resume.
+    Errors, pauses, privacy holds and inconclusive events are retried on resume (errors at most twice).
     """
     try:
         rec = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return False
-    return record_matches(rec, path.name, manifest) and harness.gradable(rec.get("ended", "")) and \
-        len(rec.get("answers") or []) >= 1
+    if not record_matches(rec, path.name, manifest):
+        return False
+    ended = rec.get("ended", "")
+    return harness.provider_blocked(ended) or (harness.gradable(ended) and len(rec.get("answers") or []) >= 1)
+
+
+def attempts_dir(path):
+    return path.parent / "attempts"
+
+
+def archive_attempt(path):
+    """Move an unresolved record aside before its retry, so no attempt is ever overwritten.
+
+    Archived attempts are named <record stem>.a<n>.json in answers/attempts/, numbered in order.
+    """
+    adir = attempts_dir(path)
+    adir.mkdir(exist_ok=True)
+    n = 1
+    while (adir / ("%s.a%d.json" % (path.stem, n))).exists():
+        n += 1
+    dest = adir / ("%s.a%d.json" % (path.stem, n))
+    os.replace(path, dest)
+    return dest
+
+
+def archived_attempts(path):
+    """This job's archived attempts, oldest first."""
+    found = []
+    for p in attempts_dir(path).glob("%s.a*.json" % path.stem):
+        n = p.stem.rsplit(".a", 1)[-1]
+        if n.isdigit():
+            found.append((int(n), p))
+    return [p for _, p in sorted(found)]
+
+
+def error_attempts(path):
+    """How many archived attempts of this job ended in an error."""
+    count = 0
+    for p in archived_attempts(path):
+        try:
+            if json.loads(p.read_text(encoding="utf-8")).get("ended", "").startswith("error:"):
+                count += 1
+        except (OSError, ValueError):
+            continue
+    return count
+
+
+def plan_jobs(out, manifest):
+    """Jobs to run now, after archiving any unresolved record they would overwrite.
+
+    A job whose current record is an error, after MAX_ERROR_RETRIES archived errors, is left unresolved.
+    Returns (todo, exhausted).
+    """
+    todo, exhausted = [], []
+    for j in manifest["jobs"]:
+        job = tuple(j)
+        path = out / "answers" / harness.record_name(job)
+        if done_record(path, manifest):
+            continue
+        if path.exists():
+            try:
+                rec = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                rec = None
+            if isinstance(rec, dict) and record_matches(rec, path.name, manifest):
+                if rec.get("ended", "").startswith("error:") and error_attempts(path) >= harness.MAX_ERROR_RETRIES:
+                    exhausted.append(job)
+                    continue
+                archive_attempt(path)
+        todo.append(job)
+    return todo, exhausted
 
 
 def record_matches(rec, name, manifest):
@@ -59,11 +129,17 @@ class SkillsChanged(RuntimeError):
     """The skill files no longer match the hash the run's manifest was built with."""
 
 
-def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn=None):
-    """Run one job and always write its record. Returns (record name, ended)."""
+def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn=None, versions_fn=None):
+    """Run one job and always write its record. Returns (record name, ended).
+
+    Before each call the client versions are compared with the manifest's (#138). A change, such as a
+    CLI updating itself mid-run, stops every worker; the record ends "stopped:clients_changed".
+    """
     set_name, case_id, client, arm, rep = job
     answer_fn = answer_fn or default_answer
     event_fn = event_fn or check_event
+    versions_fn = versions_fn or clients.versions
+    pinned_versions = (manifest.get("client_settings") or {}).get("versions")
     inp, turns, answers, metas, ended = {"entry": None}, [], [], [], "completed"
     profile = None
     try:
@@ -102,6 +178,10 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
             if harness.privacy_hits(prompt):
                 ended = "privacy_review"
                 break
+            if pinned_versions is not None and versions_fn() != pinned_versions:
+                STOP.set()                              # answers in one run come from one client version
+                ended = "stopped:clients_changed"
+                break
             reserved = budget.reserve(max_budget) if client == "claude" else 0.0
             meta = None
             try:
@@ -111,7 +191,8 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
                     budget.commit(reserved, meta.get("cost_usd") if meta else None)
             metas.append(meta)
             if not meta.get("ok"):
-                ended = "error:%s" % (meta.get("error") or "call_not_ok")
+                blocked = harness.provider_intervention(meta)
+                ended = ("provider_block:%s" % blocked) if blocked else "error:%s" % (meta.get("error") or "call_not_ok")
                 break
             answers.append(text)
     except harness.BudgetPause as exc:
@@ -236,10 +317,10 @@ def main(argv=None):
         ids = [c for c in a.cases.split(",") if c] or harness.list_cases(a.set)
         manifest = build_manifest(a, ids)
         harness.atomic_write(mpath, json.dumps(manifest, indent=1))
-    todo = [tuple(j) for j in manifest["jobs"]
-            if not done_record(out / "answers" / harness.record_name(tuple(j)), manifest)]
+    todo, exhausted = plan_jobs(out, manifest)
     budget = harness.Budget(spent=a.spent, stop_at=a.stop_at)
-    print("jobs: %d of %d to run, seed %d" % (len(todo), len(manifest["jobs"]), manifest["seed"]), flush=True)
+    print("jobs: %d of %d to run, seed %d; left unresolved after %d error retries: %d"
+          % (len(todo), len(manifest["jobs"]), manifest["seed"], harness.MAX_ERROR_RETRIES, len(exhausted)), flush=True)
     with ThreadPoolExecutor(max_workers=a.workers) as ex:
         futs = {ex.submit(run_job, j, out, manifest, budget, a.max_budget_per_call): j for j in todo}
         for f in as_completed(futs):
@@ -248,7 +329,7 @@ def main(argv=None):
     problems = sum(1 for j in manifest["jobs"] if not done_record(out / "answers" / harness.record_name(tuple(j)), manifest))
     print("spent (Claude, API-equivalent): $%.2f; reserved after run: $%.2f%s" %
           (budget.spent, budget.reserved, "; PAUSED at the approved boundary" if budget.paused else ""))
-    print("manifest jobs without a gradable record (errors, pauses, privacy holds, inconclusive events): %d"
+    print("manifest jobs without a resolved record (errors, pauses, privacy holds, inconclusive events): %d"
           % problems)
     return 0 if problems == 0 else 2
 
