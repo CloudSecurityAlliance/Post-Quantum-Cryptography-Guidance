@@ -156,6 +156,9 @@ def plan_jobs(out, manifest):
     todo, exhausted, quarantined = [], [], []
     for job, path, rec, kind in found:
         if kind == "ours":
+            if rec.get("ended") == "privacy_review":
+                exhausted.append(job)       # held: stays as it is until someone reviews it (see the README)
+                continue
             if restored_copy(path):
                 path.unlink()               # a restored copy of an archived attempt: already kept, not a new one
             elif str(rec.get("ended", "")).startswith(RETRY_BUDGETED) and \
@@ -242,7 +245,8 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
                 STOP.set()                                  # a mid-run edit would mix candidates under one hash
                 raise SkillsChanged("skills changed since this run started")
             skill = harness.skill_text(arm, inp["entry"], snapshot)
-        if skill and holds.blocked(skill):
+        # Each skill file is screened on its own too, so a skill held in one arm stays held inside the bundle.
+        if skill and holds.blocked(skill, *[t for t in snapshot.values() if t in skill]):
             ended = "privacy_review"            # held for review; nothing is sent
         if client == "codex":
             profile = clients.CodexProfile(skill, settings=clients.CODEX_ANSWER, config_text=config_text)
@@ -319,8 +323,10 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
             except Exception as exc:  # noqa: BLE001
                 cleaned = False
                 metas.append({"cleanup_error": repr(exc)[:200]})
-            if not cleaned:
+            if not cleaned and ended != "privacy_review":   # a hold outranks the cleanup error (in its meta)
                 ended = "error:cleanup"
+    if holds.write_failed:
+        STOP.set()                      # the ledger can't be trusted to keep holds: no more sends this run
     harness.atomic_write(path, json.dumps(record(ended), indent=1, ensure_ascii=False))
     name = path.name
     return name, ended

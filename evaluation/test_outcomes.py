@@ -300,11 +300,21 @@ class RunnerTests(CaseDir):
         out, m = self.outdir("hold"), self.manifest()
         path = out / "answers" / harness.record_name(tuple(m["jobs"][0]))
         for _ in range(4):
-            self.write(out, m, "privacy_review", answers=["held"])
+            self.write(out, m, "stopped", answers=["kept"])
             todo, exhausted, _ = run.plan_jobs(out, m)
             self.assertEqual((len(todo), exhausted), (1, []))
         self.assertEqual(run.error_attempts(path, m), 0)
         self.assertEqual(len(run.archived_attempts(path)), 4)
+
+    def test_a_privacy_hold_stays_held_and_is_never_rerun(self):
+        out, m = self.outdir("held"), self.manifest()
+        path = out / "answers" / harness.record_name(tuple(m["jobs"][0]))
+        self.write(out, m, "privacy_review", answers=["held"])
+        raw = path.read_text()
+        todo, exhausted, _ = run.plan_jobs(out, m)
+        self.assertEqual((todo, len(exhausted)), ([], 1))
+        self.assertEqual(path.read_text(), raw)                  # left exactly as it is for review
+        self.assertFalse(outcomes.would_resume(path, m))
 
     def test_foreign_archives_never_use_up_retries(self):
         out, m = self.outdir("mixed"), self.manifest()
@@ -440,6 +450,40 @@ class RunnerTests(CaseDir):
         ended, calls = self._job(out, "fine", "something-else")
         self.assertTrue(ended.startswith("error:"))
         self.assertEqual(calls, [])
+
+    def test_a_skill_held_in_one_arm_stays_held_inside_the_bundle(self):
+        out = Path(tempfile.mkdtemp(prefix="run-", dir=self.root))
+        (out / "answers").mkdir()
+        ended = {}
+        for arm, terms in (("entry", "cryptography: start here"), ("bundle", "something-else"),
+                           ("baseline", "something-else")):
+            calls = []
+            with mock.patch.dict("os.environ", {"EVAL_PRIVATE_TERMS": terms}):
+                _, ended[arm] = run.run_job(("t", "T1", "claude", arm, 1), out, self.manifest(), harness.Budget(), 2.0,
+                                            answer_fn=lambda *a: calls.append(1) or ("x", {"ok": True}),
+                                            event_fn=lambda q, m: ("yes", {}))
+            run.STOP.clear()
+            self.assertEqual(bool(calls), arm == "baseline", arm)
+        self.assertEqual((ended["entry"], ended["bundle"]), ("privacy_review", "privacy_review"))
+
+    def test_a_hold_that_cant_be_recorded_still_holds_and_stops_the_run(self):
+        out = Path(tempfile.mkdtemp(prefix="run-", dir=self.root))
+        (out / "answers").mkdir()
+        real = harness.atomic_write
+
+        def no_ledger(path, text):
+            if Path(path).name == "privacy-holds.json":
+                raise PermissionError("denied")
+            return real(path, text)
+
+        with mock.patch.object(harness, "atomic_write", no_ledger):
+            ended, calls = self._job(out, "fine", "first question")
+        self.assertEqual((ended, calls), ("privacy_review", []))
+        m = self.manifest()
+        m["jobs"] = [["t", "T1", "claude", "entry", 1]]
+        todo, held, _ = run.plan_jobs(out, m)                   # the resume leaves it held, whatever the terms
+        self.assertEqual((todo, len(held)), ([], 1))
+        harness.Holds.at(out / "privacy-holds.json").write_failed = False
 
     def test_two_attempts_failing_alike_are_still_two(self):
         recs = []
@@ -695,6 +739,21 @@ class SummaryTests(CaseDir):
                                                attempts), repeat=1)
             rows[("dev", "C%02d" % i, "claude", "entry")] = outcomes.case_outcome([rep], 1)
         self.assertEqual(outcomes.validity(rows)["dev/claude/entry"]["widespread"], ["error:timeout"])
+
+    def test_one_event_checker_outage_is_one_cause(self):
+        rows = {}
+        for i, ev in enumerate(("showed", "confirmed", "asked")):
+            rep = dict(outcomes.repeat_outcome({"ended": "completed", "answers": ["x"]},
+                                               {"overall": "pass", "critical_failure": False, "valid": True},
+                                               [({"ended": "event_inconclusive:%s" % ev}, None)]), repeat=1)
+            rows[("dev", "C%d" % i, "claude", "entry")] = outcomes.case_outcome([rep], 1)
+        v = outcomes.validity(rows)["dev/claude/entry"]
+        self.assertEqual((v["valid"], v["widespread"]), (False, ["event_inconclusive"]))
+
+    def test_blind_endings_name_no_client(self):
+        for ended in ("paused", "error:cleanup", "stopped:clients_changed", "provider_block:codex_flag"):
+            self.assertIn(harness.blind_ending(ended), ("interrupted", "provider_block"), ended)
+        self.assertEqual(harness.blind_ending("event_not_met:showed"), "event_not_met:showed")
 
     def test_empty_schedule_is_refused(self):
         out, m = self.make()
@@ -1051,6 +1110,51 @@ class GradeAttemptsTests(CaseDir):
         self.assertIn("no blind-review transcript", text)
         rc, text = graded(real)
         self.assertNotIn("no blind-review transcript", text)
+
+    def test_a_response_kept_before_a_crash_is_not_judged_again(self):
+        out = self.make()
+        real = grade.grade_one
+        calls = []
+
+        def crashes(*a, **k):
+            real(*a, **dict(k, call=lambda p: calls.append(1) or ("{}", {"ok": True})))
+            raise RuntimeError("killed during the version probe")
+
+        with mock.patch.object(grade, "grade_one", crashes):
+            grade.grade_run(out, 1)
+        n = len(calls)
+        self.assertTrue(n)
+        with mock.patch.object(grade, "grade_one",
+                               lambda *a, **k: real(*a, **dict(k, call=lambda p: calls.append(1) or ("{}", {"ok": True})))):
+            grade.grade_run(out, 1)
+        self.assertEqual(len(calls), n)                          # every kept response replayed, none re-asked
+        self.assertFalse(list((out / "grades" / "pending").glob("*.json")))
+
+    def test_a_missing_index_or_unreadable_result_stops_grading(self):
+        ok = {"valid": True, "overall": "fail", "critical_failure": True, "attempts": []}
+        for damage in ("index", "result"):
+            out = self.make()
+            with mock.patch.object(grade, "grade_one", lambda *a, **k: ok):
+                grade.grade_run(out, 1)
+            if damage == "index":
+                (out / "grades" / "_map.json").rename(out / "grades-map-aside.json")
+            else:
+                next(p for p in (out / "grades").glob("*.json") if p.name != "_map.json").write_text("{trunc")
+            calls = []
+            with mock.patch.object(grade, "grade_one", lambda *a, **k: calls.append(1) or ok):
+                self.assertEqual(grade.grade_run(out, 1), 2, damage)
+            self.assertEqual(calls, [], damage)
+            shutil.rmtree(out)
+
+    def test_a_private_rubric_holds_only_itself(self):
+        holds = harness.Holds(self.root / "rubric-holds.json")
+        with mock.patch.dict("os.environ", {"EVAL_PRIVATE_TERMS": "secret-rubric-term"}):
+            res = grade.grade_one(dict(GRADER, goal="goal secret-rubric-term"), ["clean question"], ["clean answer"],
+                                  holds=holds, call=lambda p: self.fail("sent"))
+        self.assertEqual(res["overall"], "privacy_review")
+        with mock.patch.dict("os.environ", {"EVAL_PRIVATE_TERMS": "something-else"}):
+            self.assertFalse(holds.blocked("clean question"))
+            self.assertFalse(holds.blocked("clean answer"))
 
     def test_grading_waits_for_the_runner(self):
         out = self.make()

@@ -9,6 +9,7 @@ import json
 import math
 import os
 import re
+import sys
 import tempfile
 import threading
 from pathlib import Path
@@ -346,7 +347,11 @@ def blind_ending(ended):
     """A record's ending as a grade result shows it: a provider block's kind names the client, so reviewers
     see only that the platform ended the turn."""
     ended = str(ended or "")
-    return "provider_block" if ended.startswith("provider_block:") else ended
+    if ended.startswith("provider_block:"):
+        return "provider_block"
+    if gradable(ended) or ended.startswith("event_inconclusive:") or ended == "privacy_review":
+        return ended
+    return "interrupted"        # paused, stopped, errors, cleanup: some only one client produces
 
 
 def verified_block(rec):
@@ -461,6 +466,7 @@ class Holds:
     def __init__(self, path):
         self.path = Path(path)
         self.lock = threading.Lock()
+        self.write_failed = False
 
     def load(self):
         """The held digests. A missing file is an empty ledger; a damaged one stops everything (fails closed):
@@ -492,7 +498,12 @@ class Holds:
                 return True
             if privacy_hits(request) or any(privacy_hits(p) for p in parts):
                 hit = [p for p in parts if privacy_hits(p)] or parts
-                atomic_write(self.path, json.dumps(sorted(held | {sha(request)} | {sha(p) for p in hit}), indent=1))
+                try:
+                    atomic_write(self.path, json.dumps(sorted(held | {sha(request)} | {sha(p) for p in hit}),
+                                                       indent=1))
+                except OSError as exc:      # held all the same; the caller stops the run
+                    self.write_failed = True
+                    print("WARNING: could not record a privacy hold in %s: %s" % (self.path, exc), file=sys.stderr)
                 return True
         return False
 

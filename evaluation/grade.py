@@ -91,28 +91,39 @@ def check_event(question, message, call=None, config_text=None, holds=None):
     return (ans if ans in ("yes", "no") else "inconclusive"), {"event_meta": meta}
 
 
-def grade_one(grader, turns_sent, answers, call=None, template=None, guard=None, config_text=None, holds=None):
+def grade_one(grader, turns_sent, answers, call=None, template=None, guard=None, config_text=None, holds=None,
+              replay=None, keep=None):
     """Grade one transcript, retrying once on an invalid result. guard(), when given, is checked before each
-    grader call; if it fails, no further call is made and the result is invalid."""
+    grader call; if it fails, no further call is made and the result is invalid. keep(prompt_sha, text, meta)
+    is called the moment a grader response returns, before anything else can fail; replay maps a prompt's
+    sha to a kept response, which is used instead of calling again."""
     transcript = harness.transcript_text(turns_sent, answers)
     prompt = render_prompt(grader, transcript, template)
+    rubric = render_prompt(grader, "", template)     # screened as its own part: a private rubric holds only itself
     def blocked(p):
-        return holds.blocked(p, *turns_sent, *answers) if holds is not None else bool(harness.privacy_hits(p))
+        return holds.blocked(p, rubric, *turns_sent, *answers) if holds is not None else bool(harness.privacy_hits(p))
     if blocked(prompt):
         return {"valid": False, "overall": "privacy_review", "attempts": [], "critical_failure": False}
     result = {"attempts": []}
     for _ in range(2):
         if guard is not None and not guard():
             break
-        if call is None:
+        pk = harness.sha(prompt)
+        if replay and pk in replay:
+            text, meta = replay[pk]         # a response kept before a crash: not judged again
+        elif call is None:
             prof = clients.CodexProfile(settings=clients.CODEX_GRADER, config_text=config_text)
             try:
                 text, meta = prof.call(prompt, schema=SCHEMA, timeout=900)
+                if keep:
+                    keep(pk, text, meta)
             finally:
                 if not prof.close():        # a returned verdict is kept; the leftover profile is reported
                     result["cleanup_error"] = True
         else:
             text, meta = call(prompt)
+            if keep:
+                keep(pk, text, meta)
         g, problems = None, []
         if not meta.get("ok"):
             problems = ["grader call not ok"]
@@ -464,8 +475,19 @@ def _grade_run(run_dir, workers, rubric_audit=None):
     out_dir.mkdir(exist_ok=True)
     (out_dir / "review").mkdir(exist_ok=True)
     map_path = out_dir / "_map.json"
-    gmap = json.loads(map_path.read_text(encoding="utf-8")) if map_path.exists() else \
-        {"salt": secrets.token_hex(8), "records": {}}
+    results_exist = any(p.name != "_map.json" for p in out_dir.glob("*.json"))
+    try:
+        gmap = json.loads(map_path.read_text(encoding="utf-8"))
+        if not (isinstance(gmap, dict) and isinstance(gmap.get("salt"), str) and isinstance(gmap.get("records"), dict)):
+            raise ValueError("not a grade index")
+    except FileNotFoundError:
+        if results_exist:               # a new salt would hide every stored verdict, critical ones included
+            print("%s has results but no _map.json; restore it before grading" % out_dir)
+            return 2
+        gmap = {"salt": secrets.token_hex(8), "records": {}}
+    except (OSError, ValueError) as exc:
+        print("%s is unreadable (%s); restore it before grading" % (map_path, exc))
+        return 2
     harness.atomic_write(map_path, json.dumps(gmap, indent=1))     # the salt is on disk before any grade
     lock = threading.Lock()
 
@@ -494,6 +516,18 @@ def _grade_run(run_dir, workers, rubric_audit=None):
         return bool(rec.get("privacy_hits")) or rec.get("ended") == "privacy_review"
 
     plan_all = plan + attempts
+    damaged = []
+    for x in plan_all:                      # a result that can't be read might be a critical verdict
+        rp = out_dir / ("%s.json" % result_id(harness.sha(x[1]), gmap["salt"]))
+        try:
+            if rp.exists():
+                json.loads(rp.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            damaged.append(rp.name)
+    if damaged:
+        print("%d stored results can't be read; restore them before grading (nothing was graded): %s"
+              % (len(damaged), ", ".join(sorted(damaged)[:10])))
+        return 2
     todo, seen_sha = [], set()
     for x in plan_all:                      # identical bytes (a restored copy) are graded once
         h = harness.sha(x[1])
@@ -527,14 +561,32 @@ def _grade_run(run_dir, workers, rubric_audit=None):
                 return True
             if not unchanged():
                 return oid, "skipped: grader changed"
+            pending = out_dir / "pending"
+
+            def keep(pk, text, meta):       # on disk before cleanup or the version probe can fail
+                pending.mkdir(exist_ok=True)
+                harness.atomic_write(pending / ("%s.%s.json" % (oid, pk)), json.dumps(
+                    {"settings": settings, "identity": ident(item), "text": text, "meta": meta}, ensure_ascii=False))
+
+            replay = {}
+            for f in sorted(pending.glob("%s.*.json" % oid)) if pending.is_dir() else []:
+                try:
+                    d = json.loads(f.read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    continue
+                # Settings unchanged since the response: versions only move forward, so it came from these.
+                if isinstance(d, dict) and d.get("settings") == settings and d.get("identity") == ident(item):
+                    replay[f.name.split(".")[1]] = (d.get("text"), d.get("meta") or {})
             res = grade_one(grader, rec["turns_sent"], rec["answers"], template=template, guard=unchanged,
-                            config_text=config_text, holds=holds)
+                            config_text=config_text, holds=holds, replay=replay, keep=keep)
         res.update({"ended": harness.blind_ending(rec["ended"]), "case": rec["case"], "set": rec["set"], "attempt": archived,
                     "interrupted": interrupted})
         if GRADER_CHANGED.is_set() or grader_settings(config_text=config_text) != settings:
             GRADER_CHANGED.set()            # judged by another grader version or config: not kept; the batch stops
             return oid, "discarded: grader changed"
         commit(oid, item, res)          # the verdict first: a failed transcript write can't cost it
+        for f in (out_dir / "pending").glob("%s.*.json" % oid) if (out_dir / "pending").is_dir() else []:
+            f.unlink(missing_ok=True)   # committed; the kept responses are no longer needed
         if res.get("cleanup_error"):
             cleanup_failed.append(oid)  # the verdict stands; a copied login may be left behind
         if res.get("overall") in ("pass", "partial", "fail"):

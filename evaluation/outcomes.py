@@ -119,6 +119,8 @@ def case_outcome(repeats, scheduled):
 def reason(ended):
     """A failure reason coarse enough to see one cause hitting many cases: the ending's first two parts,
     such as "provider_block:codex_flag", "provider_block:claude_reroute" or "error:timeout"."""
+    if ended.startswith("event_inconclusive:"):
+        return "event_inconclusive"     # one checker outage across cases with different events is one cause
     return ":".join(ended.split(":")[:2])
 
 
@@ -234,6 +236,8 @@ def would_resume(path, manifest):
     if run.done_record(path, manifest):
         return False
     raw, rec = _read(path)
+    if isinstance(rec, dict) and run.record_matches(rec, path.name, manifest) and rec.get("ended") == "privacy_review":
+        return False                    # held until someone reviews it; a resume doesn't send it again
     if isinstance(rec, dict) and run.record_matches(rec, path.name, manifest) and \
             str(rec.get("ended", "")).startswith(run.RETRY_BUDGETED) and not run.restored_copy(path) and \
             run.error_attempts(path, manifest) >= harness.MAX_ERROR_RETRIES:
