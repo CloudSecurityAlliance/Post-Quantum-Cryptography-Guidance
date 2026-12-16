@@ -68,11 +68,12 @@ def version_pattern(version):
 
 
 def pin_contexts(version):
-    """Where a version is a release pin: the required pins (below), any "release <version>" in prose, and the
-    checker's tests' {PIN}/v<version>/ links. Anywhere else (a working file's `Format: 0.2.0`, a
-    `format_version` value, a CSV example row) it is ordinary text, so a pin-only change can't alter it."""
+    """Where a version is a release pin: the required pins (below: links at the tag, release declarations, the
+    checker's constants) and the checker's tests' {PIN}/v<version>/ links. Anywhere else (a working file's
+    `Format: 0.2.0`, a `format_version` value, a CSV example row, or a claim such as "As of release 0.2.0
+    the plugin has not been tested") it is ordinary text, so a pin-only change can't alter it."""
     v = re.escape(version.lstrip("v")) + r"(?![\w]|\.\d)"
-    return required_pin_patterns(version) + [r"(?i)\brelease v?" + v, r"\{PIN\}/v?" + v + "/"]
+    return required_pin_patterns(version) + [r"\{PIN\}/v?" + v + "/"]
 
 
 def in_pin_layout(path):

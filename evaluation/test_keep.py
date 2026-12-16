@@ -123,11 +123,14 @@ class Look0(unittest.TestCase):
 
     def test_an_invalid_look0_run_is_refused(self):
         s = self.summary({"dev/A": row(False, complete=False)}, {"dev/A": row(False, complete=False)})
-        s["validity"] = {"dev/claude/entry": {"valid": False}}
-        with self.assertRaises(keep.KeepError):
+        s.update(validity={"dev/claude/entry": {"valid": False}}, run_ids={"dev": "r"}, grading_prompt="gp",
+                 skill_hash="t")
+        with self.assertRaises(keep.Look0Invalid):
             keep.look0(s, {}, dict(s, validity={}))
-        with self.assertRaisesRegex(keep.KeepError, "audited"):       # an interrupted audited grading
+        with self.assertRaisesRegex(keep.Look0Invalid, "audited"):     # an interrupted audited grading
             keep.look0(dict(s, validity={}), {}, s)
+        with self.assertRaisesRegex(keep.KeepError, "tagged"):         # a wrong input isn't a measurement
+            keep.look0(s, {}, dict(s), tag_hash="other")
 
     def test_look0_must_measure_the_tagged_skill_and_one_run_under_both_rubrics(self):
         s = self.summary({"dev/A": row(True)}, {"dev/A": row(True)})
@@ -140,6 +143,10 @@ class Look0(unittest.TestCase):
             keep.look0(s, {}, audited=dict(s, grading_prompt="other"), tag_hash="wip")
         out = keep.look0(s, {}, audited=dict(s), roster_keys={"dev/A"}, tag_hash="wip")
         self.assertEqual((out["roster"], out["next_looks"]), (["dev/A"], [1]))
+
+    def test_a_case_counts_once_per_mode(self):
+        rows_ = {"validation/V1": row(False)}
+        self.assertEqual(keep.mode_counts(rows_, {"validation/V1": ["buried", "buried"]}, ["buried"]), {"other": 1})
 
     def test_look0_must_measure_every_frozen_validation_case(self):
         s = self.summary({"validation/V1": row(True)}, {"validation/V1": row(True)})
@@ -165,12 +172,17 @@ class Look0(unittest.TestCase):
             with mock.patch.object(keep, "set_cases", return_value={}), \
                     mock.patch.object(keep.harness, "private_path", side_effect=lambda p: Path(p)), \
                     contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                wrong = dict(merged(True, 1), skill_hash="another")
+                wrong["cases"]["dev/D8/claude/baseline"] = row(False, critical=1)
+                with mock.patch.object(keep, "load_side", side_effect=lambda *a: wrong):
+                    self.assertEqual(keep.main(argv), 2)          # the wrong runs: a mistake, not a measurement
                 with mock.patch.object(keep, "load_side", side_effect=lambda *a: merged(False, 1)):
                     self.assertEqual(keep.main(argv), 2)          # an outage: rerun look 0
                 with mock.patch.object(keep, "load_side", side_effect=lambda *a: merged(True, 0)):
                     self.assertEqual(keep.main(argv), 0)
             out = json.loads((Path(d) / "look0.json").read_text())
             self.assertIn("dev/D9", out["roster"])                  # seen only in the failed attempt
+            self.assertNotIn("dev/D8", out["roster"])               # the refused input left no trace
             self.assertTrue(out["validation_empty"])
 
     def test_validation_has_one_rubric_so_its_two_columns_must_agree(self):
@@ -289,7 +301,7 @@ class Decide(unittest.TestCase):
                     mock.patch.object(keep, "resolve_ref", side_effect=lambda ref: ref), \
                     mock.patch.object(keep, "set_cases", side_effect=set_cases), \
                     mock.patch.object(keep, "pinned_cases", side_effect=pinned), \
-                    mock.patch.object(keep, "entry_text_changed", side_effect=lambda a, b: self.entry_changed), \
+                    mock.patch.object(keep, "entry_text_changed", side_effect=lambda *a: self.entry_changed), \
                     mock.patch.object(keep.harness, "private_path", side_effect=lambda p: Path(p)):
                 buf, err = io.StringIO(), io.StringIO()
                 with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(err):
@@ -477,6 +489,7 @@ class Decide(unittest.TestCase):
         rc, _, details = self.run_decide(table(**BASE), ledger=[pending("B", ["dev/D9"])])
         self.assertEqual(rc, 0)
         self.assertIn("dev/D9", details["roster_after"])    # a critical seen in the invalid look is carried
+        self.assertNotIn("dev/D9", details["roster_used"])  # to the following looks, not to its own rerun
 
     def test_every_decision_is_appended_and_an_exact_repeat_replays(self):
         rc, text, details = self.run_decide(table(**BASE), valid=False)
@@ -595,6 +608,22 @@ class Decide(unittest.TestCase):
             objs[0]["run_id"] = "another"
             cfg["diagnostics"]["candidate"]["audited"] = put_all("b-other", objs)
         self.assertIn("different runs", self.refused(mutate=other_run))
+
+    def test_a_paused_diagnostic_run_cant_finish_look_3(self):
+        def paused(cfg, put, put_all):
+            self.chained("rejected", "A", look=3, next_looks=(3,))(cfg, put, put_all)
+            objs = [json.loads(Path(f).read_text()) for f in cfg["diagnostics"]["candidate"]["original"]]
+            objs[0]["validity"] = {"dev/claude/bundle": {"valid": True, "resumable": 1}}
+            cfg["diagnostics"]["candidate"]["original"] = put_all("b-paused", objs)
+        self.assertIn("resume", self.refused(mutate=paused))
+
+    def test_the_modes_file_cant_be_the_output(self):
+        def out_is_modes(cfg, put, put_all):
+            cfg["modes"] = put("out.json", {})
+            cfg["mode_list"] = put("ml.json", Report.MODES)
+        rc, text, _ = self.run_decide(table(**BASE), mutate=out_is_modes)
+        self.assertEqual((rc, text), (2, ""))
+        self.assertIn("inputs", self.last_error)
 
     def test_answers_waiting_for_a_grade_give_no_decision(self):
         def awaiting(cfg, put, put_all):

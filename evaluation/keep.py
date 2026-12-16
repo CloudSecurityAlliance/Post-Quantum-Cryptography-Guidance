@@ -49,6 +49,10 @@ AUDITED_CASES = "585de452c9c30f144cb1c422bb82a17f733cfc12"
 LOOK0_TAG = "v0.2.0"                    # look 0 measures the tagged 0.2.0 skill, unchanged (Part C)
 
 
+class Look0Invalid(Exception):
+    """Look 0's own runs were invalid: a real measurement to rerun, whose criticals still count."""
+
+
 class KeepError(Exception):
     pass
 
@@ -304,11 +308,7 @@ def look0(summary, families, audited, roster_keys=(), tag_hash=None, validation_
     one. The file records both rubrics' summary digests and the frozen roster, so later looks can't swap
     either. validation_empty: the frozen manifest holds no validation case (B2 discarded the set), so the
     fallback rule applies with no validation summary."""
-    for s, rubric in ((summary, "original"), (audited, "audited")):
-        ok, bad = run_valid(s)
-        if not ok:
-            raise KeepError("look 0's run is invalid under the %s rubric (%s); finish or rerun it"
-                            % (rubric, ", ".join(bad)))
+    # Identity first: summaries of the wrong skill, runs or cases are a mistake, not a measurement.
     if tag_hash is not None and summary["skill_hash"] != tag_hash:
         raise KeepError("look 0 must measure the tagged %s skill, unchanged" % LOOK0_TAG)
     if audited["run_ids"] != summary["run_ids"]:
@@ -320,6 +320,11 @@ def look0(summary, families, audited, roster_keys=(), tag_hash=None, validation_
     measured = sorted(k for k in entry if k.startswith(VALIDATION + "/"))
     if measured != sorted(k for k in families if k.startswith(VALIDATION + "/")):
         raise KeepError("look 0 must measure exactly the frozen manifest's validation cases")
+    for s, rubric in ((summary, "original"), (audited, "audited")):
+        ok, bad = run_valid(s)
+        if not ok:
+            raise Look0Invalid("look 0's run is invalid under the %s rubric (%s); finish or rerun it"
+                               % (rubric, ", ".join(bad)))
     gone = unobservable(summary)
     observable = [k for k in entry if k.startswith(VALIDATION + "/") and k not in gone]
     safety = {}
@@ -416,7 +421,7 @@ def mode_counts(cand_rows, modes, mode_list):
     counts = {}
     for k, row in cand_rows.items():
         if k.startswith(VALIDATION + "/") and not row["pass"]:
-            for m in modes.get(k, []):
+            for m in sorted(set(modes.get(k, []))):     # a case counts once per mode, whatever its repeats
                 if m not in mode_list:
                     raise KeepError("a label is not on the frozen failure-mode list")
                 counts[m] = counts.get(m, 0) + 1
@@ -500,12 +505,18 @@ def check_bindings(sides, l0):
             raise KeepError("the %s was graded under a different audited rubric" % side)
 
 
-def entry_text_changed(old, new):
-    """Does new change the entry arm's skill text against old? (Part C: look 4 is for entry-text fixes.)"""
+def entry_text_changed(old, new, release=None):
+    """Does new change the entry arm's skill text against old, beyond moving the release pins from the look-0
+    tag's version to `release`? (Part C: look 4 is for entry-text fixes; Part D moves the pins first.)"""
     import pincheck  # noqa: E402
     texts = {p.relative_to(harness.ROOT).as_posix() for p in harness.ENTRY_SKILLS.values()}
     try:
-        return bool(texts & set(pincheck.entry_inputs(old, new)))
+        for path in sorted(texts & set(pincheck.entry_inputs(old, new))):
+            a = pincheck.git("show", "%s:%s" % (old, path)).decode("utf-8")
+            b = pincheck.git("show", "%s:%s" % (new, path)).decode("utf-8")
+            if not release or pincheck.pin_only(a, b, LOOK0_TAG.lstrip("v"), release.lstrip("v"), ()) is not None:
+                return True
+        return False
     except pincheck.PinError as e:
         raise KeepError(str(e))
 
@@ -594,11 +605,11 @@ def chain(cfg, l0, l0_digest, entries):
             raise KeepError("look 1's previous record must be look 0's file")
         out.update(retained={"ref": resolve_ref(cfg["look0_ref"]), "run_ids": l0["run_ids"],
                              "digests": {"original": l0["summary_digests"], "audited": l0["audited_digests"]}},
-                   roster=set(l0["roster"]) | carried, excluded=None)
+                   roster=set(l0["roster"]), carried=carried, excluded=None)
         return out
     if prev.get("look0_digest") != l0_digest:
         raise KeepError("the previous decision was made against another look 0")
-    out.update(retained=prev["retained"], roster=set(prev["roster_after"]) | carried,
+    out.update(retained=prev["retained"], roster=set(prev["roster_after"]), carried=carried,
                excluded=prev.get("excluded_cases") if prev.get("look", 0) >= 3 else None)
     return out
 
@@ -618,6 +629,8 @@ def load_diagnostic(paths, skill_hash, rubric, required, what):
         check_set(s, set_name, what, rubric, arms=(DIAGNOSTIC_ARM,))
         if not isinstance(s.get("awaiting_grade"), int) or s["awaiting_grade"]:
             raise KeepError("%s: the diagnostic run's grading hasn't finished" % what)
+        if any(v.get("resumable") for v in (s.get("validity") or {}).values()):
+            raise KeepError("%s: the diagnostic run has jobs left to resume; finish it first" % what)
         run_ids[set_name] = s.get("run_id")
         found |= {"/".join(k.split("/")[:2]) for k, row in s.get("cases", {}).items() if row["critical"] > 0}
     if set(run_ids) != set(required):
@@ -673,8 +686,10 @@ def decide(cfg, entries=()):
     required = PUBLIC_SETS if l0.get("validation_empty") else COMPARED
     if resolve_ref(cfg["incumbent"]["ref"]) != retained["ref"]:
         raise KeepError("the incumbent isn't the last retained candidate")
-    if int(cfg["look"]) == 4 and not entry_text_changed(retained["ref"], resolve_ref(cfg["candidate"]["ref"])):
-        raise KeepError("look 4 is only for a late fix to the entry text (SKILLS.md or pqc-start)")
+    if int(cfg["look"]) == 4 and not entry_text_changed(retained["ref"], resolve_ref(cfg["candidate"]["ref"]),
+                                                        cfg.get("release")):
+        raise KeepError("look 4 is only for a late fix to the entry text (SKILLS.md or pqc-start), beyond "
+                        "moving the release pins (give the new release as `release`)")
     unobs = set(l0["unobservable"])
     minimum_met, counts0 = validation_minimum(l0["observable_validation"], l0["families"], l0["safety"], excluded)
     details = {"look": int(cfg["look"]), "minimum_met": minimum_met, "minimum_counts": counts0, "rubrics": {},
@@ -742,7 +757,7 @@ def decide(cfg, entries=()):
     details["retained"] = ({"ref": details["candidate"], "run_ids": sides["candidate", "original"]["run_ids"],
                             "digests": {r: sides["candidate", r]["digests"] for r in ("original", "audited")}}
                            if keep else retained)
-    details["roster_after"] = sorted(roster_keys | observed)
+    details["roster_after"] = sorted(roster_keys | observed | link["carried"])
     if details["look"] == 1:
         details["look2"] = look2_line(decision, minimum_met,
                                       {r: rows(sides["incumbent", r]) for r in ("original", "audited")},
@@ -751,11 +766,12 @@ def decide(cfg, entries=()):
     # minimum it runs only after a rejection.
     cand = rows(sides["candidate", "original"])
     details["candidate_validation_rows"] = {k: v for k, v in cand.items() if k.startswith(VALIDATION + "/")}
+    counts = mode_counts(details["candidate_validation_rows"], _json(cfg["modes"]), _json(cfg["mode_list"])) \
+        if cfg.get("modes") else None
+    details["mode_counts"] = counts
     if details.get("look2") == "if-mode":
         # Kept at or above the minimum: look 2 is earned only by a reported mode with 2+ validation non-passes.
-        counts = mode_counts(details["candidate_validation_rows"], _json(cfg["modes"]), _json(cfg["mode_list"])) \
-            if cfg.get("modes") else {}
-        details["look2_earned"] = any(m != "other" for m in counts)
+        details["look2_earned"] = any(m != "other" for m in (counts or {}))
     details["next_looks"] = [3] if details.get("look2") in ("skip", "fallback-kept") or \
         details.get("look2_earned") is False else NEXT_LOOKS[details["look"]]
     return decision, details, link["replay"]
@@ -786,6 +802,9 @@ def main(argv=None):
             named = roster(a.runs, pinned_regression())
             harness.atomic_write(harness.private_path(a.out), json.dumps(named, indent=1))
             print("named regressions: %d (%s)" % (len(named), ", ".join(named)))
+            never = sorted("%s/%s" % k for d in a.runs for k in ungraded_answers(Path(d)))
+            if never:
+                print("named because an answer was never validly graded (check them): %s" % ", ".join(never))
         elif a.cmd == "look0":
             import pincheck  # noqa: E402
             try:
@@ -806,13 +825,13 @@ def main(argv=None):
             seen = criticals(orig) | criticals(aud)
             try:
                 out = look0(orig, families, aud, roster_keys, tag_hash, empty)
-            except KeepError:
+            except Look0Invalid:
                 # An invalid look 0 is rerun, but a critical it observed still names its case (Part C).
                 with open(attempts, "a", encoding="utf-8") as fh:
                     fh.write(json.dumps(sorted(seen)) + "\n")
                     fh.flush()
                     os.fsync(fh.fileno())
-                raise
+                raise KeepError(str(sys.exc_info()[1]))
             earlier = set()
             if attempts.exists():
                 for line in attempts.read_text(encoding="utf-8").splitlines():
@@ -834,7 +853,8 @@ def main(argv=None):
             refuse_alias(a.out, [a.config, cfg["look0"], cfg["previous"], ledger_path(cfg["look0"])] +
                          [x for side in ("incumbent", "candidate", "look0_runs") for r in ("original", "audited")
                           for x in cfg[side][r]] +
-                         [x for d in (cfg.get("diagnostics") or {}).values() for v in d.values() for x in v])
+                         [x for d in (cfg.get("diagnostics") or {}).values() for v in d.values() for x in v] +
+                         [cfg[k] for k in ("modes", "mode_list", "excluded_cases") if cfg.get(k)])
             with open(ledger_path(cfg["look0"]), "a+", encoding="utf-8") as fh:
                 fcntl.flock(fh, fcntl.LOCK_EX)          # one decision at a time, from the chain check to the append
                 decision, details, replay = decide(cfg, read_ledger(fh))
@@ -848,10 +868,7 @@ def main(argv=None):
                                        "candidate": details["candidate"], "previous": details["previous"],
                                        "details": digest, "excluded": details["excluded_cases"],
                                        "criticals": details["observed_criticals"]})
-            counts = None
-            if cfg.get("modes") and decision != "no decision":
-                counts = mode_counts(details["candidate_validation_rows"], _json(cfg["modes"]), _json(cfg["mode_list"]))
-            sys.stdout.write(fixer_report(cfg["look"], decision, counts, details.get("look2")))
+            sys.stdout.write(fixer_report(cfg["look"], decision, details.get("mode_counts"), details.get("look2")))
         return 0
     except KeepError as e:
         print("keep: %s" % e, file=sys.stderr)

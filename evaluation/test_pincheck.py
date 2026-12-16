@@ -15,7 +15,7 @@ import harness  # noqa: E402
 import pincheck  # noqa: E402
 
 RAW = "https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/"
-SKILL = "# Skill\n\nFetch %sv0.2.0/SKILLS.md (release 0.2.0).\nKeep 10.2.0 and 0.2.01.\n" % RAW
+SKILL = "# Skill\n\nFetch %sv0.2.0/SKILLS.md (the pinned copy).\nKeep 10.2.0 and 0.2.01.\n" % RAW
 
 
 class Repo(unittest.TestCase):
@@ -146,6 +146,14 @@ class Pins(Repo):
             self.assertEqual([p.split(":")[0] for p, _ in pincheck.pins(base, self.commit(), ("0.2.0", "0.3.0"))],
                              ["SKILLS.md"], changed)
 
+    def test_a_claim_about_a_release_inside_a_pin_layout_is_not_a_pin(self):
+        text = "As of release 0.2.0 the plugin has not been tested in Claude Code.\n"
+        self.write({"demo-plugin/README.md": text})
+        base = self.commit()
+        self.write({"demo-plugin/README.md": text.replace("0.2.0", "0.3.0")})
+        self.assertEqual(edits(pincheck.pins(base, self.commit(), ("0.2.0", "0.3.0"))),
+                         [("demo-plugin/README.md", "differs beyond moving release pins at line 1")])
+
     def test_a_release_named_outside_the_pin_layouts_is_history(self):
         text = "Release 0.2.0 shipped as a preview on December 15, 2026, from the final pass.\n"
         self.write({"docs/testing.md": text})
@@ -180,6 +188,19 @@ class Pins(Repo):
         self.assertIn("pin-only: yes", out.getvalue())
         with contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(pincheck.main(["pins", self.old, new, "--from", "0.2.0", "--to", "0.2.0"]), 2)
+
+
+class LateEntryFix(Repo):
+    def test_moving_the_pins_is_not_an_entry_text_fix(self):
+        import keep
+        self.write({"SKILLS.md": self.pin(SKILL), "skills/pqc-start/SKILL.md": self.pin(SKILL)})
+        pinned = self.commit()
+        with mock.patch.object(keep.harness, "ROOT", self.dir), \
+                mock.patch.object(keep.harness, "ENTRY_SKILLS", {"entry": self.dir / "SKILLS.md"}):
+            self.assertFalse(keep.entry_text_changed(self.old, pinned, "0.3.0"))
+            self.assertTrue(keep.entry_text_changed(self.old, pinned))           # without a release: any change
+            self.write({"SKILLS.md": self.pin(SKILL) + "A late fix.\n"})
+            self.assertTrue(keep.entry_text_changed(self.old, self.commit(), "0.3.0"))
 
 
 class Entry(Repo):

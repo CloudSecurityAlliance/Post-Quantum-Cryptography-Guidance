@@ -192,6 +192,9 @@ class Grades:
             if i.get("prompt_sha") == prompt and i.get("grader_settings") == settings:
                 self.by_sha.setdefault(i.get("answer_sha"), []).append((i, g))
 
+    def missing(self, raw, rec):
+        return self.get(raw, rec) is None
+
     def get(self, raw, rec):
         if raw is None or not isinstance(rec, dict):
             return None
@@ -240,12 +243,14 @@ def scan_archives(ans, manifest, record_matches):
     return {k: sorted(v, key=lambda x: x[0]) for k, v in out.items()}
 
 
-def awaits_grade(rec, grade):
-    """1 if an answered, unheld record has no grade yet: grading hasn't finished, as opposed to a grade that
-    came back invalid. A decision must wait for it (keep.py), since it may hold a critical answer."""
-    if not isinstance(rec, dict) or not rec.get("answers") or grade is not None:
+def awaits_grade(rec, raw, grades):
+    """1 if an answered, unheld record lacks a grade its rubric needs: grading hasn't finished, as opposed to
+    a grade that came back invalid. A decision must wait for it (keep.py), since it may hold a critical answer."""
+    if not isinstance(rec, dict) or not rec.get("answers"):
         return 0
-    return 0 if rec.get("privacy_hits") or rec.get("ended") == "privacy_review" else 1
+    if rec.get("privacy_hits") or rec.get("ended") == "privacy_review":
+        return 0
+    return 1 if grades.missing(raw, rec) else 0
 
 
 def would_resume(path, manifest):
@@ -277,6 +282,16 @@ class AuditedGrades:
         if key not in self.cases:
             self.cases[key] = harness.snapshot_case(*key)
         return self.cases[key]
+
+    def missing(self, raw, rec):
+        """A grade this rubric needs hasn't been made yet (as opposed to one that came back unusable)."""
+        if self.ordinary.missing(raw, rec):
+            return True
+        if rec.get("set") in ONE_RUBRIC_SETS or not (harness.gradable(rec.get("ended", "")) and rec.get("answers")):
+            return False
+        if self.case(rec)[2].get("safety") is not False:
+            return False                # carried forward, never audited
+        return self.audited.get(raw, rec) is None
 
     def get(self, raw, rec):
         if raw is None or not isinstance(rec, dict):
@@ -344,7 +359,8 @@ def _summarize(run_dir, manifest, record_matches, rubric="original"):
             rec = None                                  # not this run's record: the repeat is unresolved
         grade = current.get(raw, rec) if rec else None
         attempts = [(arec, store.get(araw, arec)) for _, araw, arec in archives.get(name, [])]
-        awaiting += awaits_grade(rec, grade) + sum(awaits_grade(a, g) for a, g in attempts)
+        awaiting += awaits_grade(rec, raw, current) + sum(awaits_grade(a, r, store)
+                                                           for _, r, a in archives.get(name, []))
         out = repeat_outcome(rec, grade, attempts)
         out.update(repeat=rep, resumable=would_resume(ans / name, manifest))
         repeats.setdefault(key, []).append(out)

@@ -56,6 +56,13 @@ class Guard(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 harness.require_private_capture("validation", other / "runs" / "validation")
 
+    def test_every_worktree_is_a_checkout(self):
+        with tempfile.TemporaryDirectory() as other, mock.patch.dict("os.environ", {harness.CAPTURE_ENV: "1"}), \
+                mock.patch.object(harness, "checkouts", return_value=[harness.ROOT.resolve(), Path(other).resolve()]):
+            with self.assertRaises(SystemExit):
+                harness.require_private_capture("validation", Path(other) / "runs")
+        self.assertIn(harness.ROOT.resolve(), harness.checkouts())
+
     def test_a_symlink_in_the_checkout_is_in_the_checkout(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.dict("os.environ", {harness.CAPTURE_ENV: "1"}):
             link = harness.ROOT / "evaluation" / ("private-link-%d" % os.getpid())
@@ -89,7 +96,11 @@ class Wrapper(unittest.TestCase):
     def run_wrapped(self, argv, stdout=b"", rc=0, stderr_text=b"diagnostic V07 fail\n"):
         seen = {}
 
-        def fake(cmd, cwd, env, stdout, stderr):
+        real_run = subprocess.run
+
+        def fake(cmd, cwd=None, env=None, stdout=None, stderr=None, **kw):
+            if cmd[:2] == ["git", "worktree"]:                  # the path guard lists the worktrees
+                return real_run(cmd, cwd=cwd, **kw)
             seen.update(cmd=cmd, env=env, piped=stdout is subprocess.PIPE)
             stderr.write(stderr_text)
             if stdout is not subprocess.PIPE:

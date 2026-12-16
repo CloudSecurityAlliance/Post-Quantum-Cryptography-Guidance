@@ -630,6 +630,15 @@ class SummaryTests(CaseDir):
         self.place(out, self.rec(m, answers=()), attempt=2)      # no answer: nothing to grade
         self.assertEqual(outcomes.summarize(out)["awaiting_grade"], 1)
 
+    def test_an_unusable_grade_is_not_unfinished_grading(self):
+        out, m = self.make("T3")
+        rec = self.rec(m)
+        self.place(out, rec, g={"valid": False, "overall": "invalid"})
+        self.assertEqual(outcomes.summarize(out, "audited")["awaiting_grade"], 1)    # the audit hasn't run
+        self.place(out, rec, g=self.PASS, gname="grades-audited")
+        self.assertEqual(outcomes.summarize(out, "audited")["awaiting_grade"], 0)
+        self.assertEqual(outcomes.summarize(out)["awaiting_grade"], 0)
+
     def test_the_audited_rubric_reads_audited_grades_for_non_safety_answers(self):
         out, m = self.make("T3")
         path = self.place(out, self.rec(m), self.FAIL)

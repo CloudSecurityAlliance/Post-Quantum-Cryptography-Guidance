@@ -9,6 +9,7 @@ import json
 import math
 import os
 import re
+import subprocess
 import sys
 import tempfile
 import threading
@@ -617,21 +618,37 @@ def private_path(path):
     checkout, where it could be committed or read as public material."""
     p = Path(path).resolve()        # exactly as the scripts open it: no "~" expansion, relative to the cwd
     written = Path(os.path.abspath(path))   # the path as written: a symlink in the checkout is in the checkout
-    root = ROOT.resolve()
-    root_stat = os.stat(root)
-    for candidate in (p, written):
-        inside = candidate == root or root in candidate.parents
-        # By identity too: on a case-insensitive volume another spelling of the checkout is the checkout.
-        for q in (candidate, *candidate.parents):
+    for root in checkouts():
+        root_stat = os.stat(root)
+        for candidate in (p, written):
+            inside = candidate == root or root in candidate.parents
+            # By identity too: on a case-insensitive volume another spelling of the checkout is the checkout.
+            for q in (candidate, *candidate.parents):
+                if inside:
+                    break
+                try:
+                    inside = os.path.samestat(os.stat(q), root_stat)
+                except OSError:
+                    continue
             if inside:
-                break
-            try:
-                inside = os.path.samestat(os.stat(q), root_stat)
-            except OSError:
-                continue
-        if inside:
-            raise SystemExit("refusing to write private output inside the checkout: %s" % candidate)
+                raise SystemExit("refusing to write private output inside a checkout: %s" % candidate)
     return p
+
+
+def checkouts():
+    """This checkout and every other worktree of the repository (a fixer may work in any of them)."""
+    roots = [ROOT.resolve()]
+    try:
+        out = subprocess.run(["git", "worktree", "list", "--porcelain"], cwd=ROOT, capture_output=True,
+                             text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return roots
+    for line in out.stdout.splitlines() if out.returncode == 0 else []:
+        if line.startswith("worktree "):
+            q = Path(line[len("worktree "):]).resolve()
+            if q.exists() and q not in roots:
+                roots.append(q)
+    return roots
 
 
 def require_private_terms():
