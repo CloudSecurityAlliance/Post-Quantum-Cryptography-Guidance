@@ -24,7 +24,7 @@ class Repo(unittest.TestCase):
         self.addCleanup(subprocess.run, ["rm", "-rf", str(self.dir)])
         self.git("init", "-q")
         self.write({"SKILLS.md": SKILL, "skills/pqc-start/SKILL.md": SKILL, "skills/pqc-vendors/SKILL.md": "vendors\n",
-                    "llms.txt": "v0.2.0\n"})
+                    "llms.txt": RAW + "v0.2.0/llms.txt\n"})
         self.old = self.commit()
         patch = mock.patch.object(pincheck, "ROOT", self.dir)
         patch.start()
@@ -58,7 +58,7 @@ def edits(problems):
 
 class Pins(Repo):
     def test_a_pin_only_change_passes(self):
-        self.write({"SKILLS.md": self.pin(SKILL), "skills/pqc-start/SKILL.md": self.pin(SKILL), "llms.txt": "v0.3.0\n"})
+        self.write({"SKILLS.md": self.pin(SKILL), "skills/pqc-start/SKILL.md": self.pin(SKILL), "llms.txt": RAW + "v0.3.0/llms.txt\n"})
         self.assertEqual(pincheck.pins(self.old, self.commit(), ("0.2.0", "0.3.0")), [])
 
     def test_any_other_edit_fails_and_names_the_line(self):
@@ -78,9 +78,9 @@ class Pins(Repo):
         self.assertEqual(got, {"new.md": "added", "llms.txt": "deleted"})
 
     def test_also_masks_a_named_pair(self):
-        self.write({"llms.txt": "v0.2.0\nDecember 15, 2026\n"})
+        self.write({"llms.txt": RAW + "v0.2.0/llms.txt\nDecember 15, 2026\n"})
         old = self.commit()
-        self.write({"llms.txt": "v0.3.0\nJanuary 5, 2027\n"})
+        self.write({"llms.txt": RAW + "v0.3.0/llms.txt\nJanuary 5, 2027\n"})
         new = self.commit()
         self.assertEqual(len(edits(pincheck.pins(old, new, ("0.2.0", "0.3.0")))), 1)
         self.assertEqual(edits(pincheck.pins(old, new, ("0.2.0", "0.3.0"), [("December 15, 2026", "January 5, 2027")])), [])
@@ -95,10 +95,10 @@ class Pins(Repo):
 
     def test_comparing_a_commit_to_itself_finds_the_outstanding_pins(self):
         got = dict(pincheck.pins(self.old, self.old, ("0.2.0", "0.3.0")))
-        self.assertEqual(sorted(got), ["SKILLS.md:3", "skills/pqc-start/SKILL.md:3"])
+        self.assertEqual(sorted(got), ["SKILLS.md:3", "llms.txt:1", "skills/pqc-start/SKILL.md:3"])
 
     def test_a_pin_left_unmoved_in_one_file_fails(self):
-        self.write({"SKILLS.md": self.pin(SKILL), "llms.txt": "v0.3.0\n"})
+        self.write({"SKILLS.md": self.pin(SKILL), "llms.txt": RAW + "v0.3.0/llms.txt\n"})
         got = pincheck.pins(self.old, self.commit(), ("0.2.0", "0.3.0"))
         self.assertEqual(got, [("skills/pqc-start/SKILL.md:3", STILL)])
 
@@ -126,13 +126,25 @@ class Pins(Repo):
         self.assertIn("SKILLS.md:5", pincheck.outstanding(base, "0.2.0"))
         # Moving every pin, the release statement included, is pin-only...
         self.write({"SKILLS.md": self.pin(SKILL + line), "skills/pqc-start/SKILL.md": self.pin(SKILL + line),
-                    "llms.txt": "v0.3.0\n"})
+                    "llms.txt": RAW + "v0.3.0/llms.txt\n"})
         self.assertEqual(pincheck.pins(base, self.commit(), ("0.2.0", "0.3.0")), [])
         # ...but changing the working-file format users are told to write is not.
         moved = self.pin(SKILL + line).replace("Format: 0.2.0", "Format: 0.3.0")
         self.write({"SKILLS.md": moved, "skills/pqc-start/SKILL.md": moved})
         self.assertIn("SKILLS.md", [p.split(":")[0] for p, _ in edits(pincheck.pins(base, self.commit(),
                                                                                     ("0.2.0", "0.3.0")))])
+
+    def test_format_versions_in_prose_and_csv_are_not_pins(self):
+        text = SKILL + "The header row has `format_version` `0.2.0`.\nformat_version,id\n0.2.0,C1\n"
+        self.write({"SKILLS.md": text})
+        base = self.commit()
+        for changed in ("`format_version` `0.3.0`", "0.3.0,C1"):
+            moved = self.pin(text).replace({"`format_version` `0.3.0`": "`format_version` `0.2.0`",
+                                            "0.3.0,C1": "0.2.0,C1"}[changed], changed)
+            self.write({"SKILLS.md": moved, "skills/pqc-start/SKILL.md": self.pin(SKILL),
+                        "llms.txt": RAW + "v0.3.0/llms.txt\n"})
+            self.assertEqual([p.split(":")[0] for p, _ in pincheck.pins(base, self.commit(), ("0.2.0", "0.3.0"))],
+                             ["SKILLS.md"], changed)
 
     def test_a_mode_change_or_a_binary_file_fails(self):
         (self.dir / "llms.txt").chmod(0o755)
@@ -152,7 +164,8 @@ class Pins(Repo):
         self.assertEqual(pincheck.release_hash(self.old), h.hexdigest()[:16])
 
     def test_the_cli_exit_codes(self):
-        self.write({"SKILLS.md": self.pin(SKILL), "skills/pqc-start/SKILL.md": self.pin(SKILL)})
+        self.write({"SKILLS.md": self.pin(SKILL), "skills/pqc-start/SKILL.md": self.pin(SKILL),
+                    "llms.txt": RAW + "v0.3.0/llms.txt\n"})
         new = self.commit()
         with contextlib.redirect_stdout(io.StringIO()) as out:
             self.assertEqual(pincheck.main(["pins", self.old, new, "--from", "0.2.0", "--to", "v0.3.0"]), 0)

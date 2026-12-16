@@ -63,18 +63,36 @@ def changed(old, new):
 
 
 def version_pattern(version):
-    """A release string. A version after "Format: " is a working-file format, not a release pin: it stays
-    literal text, so a pin-only change can't alter the format users are told to write."""
     v = re.escape(version.lstrip("v"))
-    return r"(?<![\w.])(?<!Format: )v?%s(?![\w]|\.\d)" % v
+    return r"(?<![\w.])v?%s(?![\w]|\.\d)" % v
+
+
+def pin_contexts(version):
+    """Where a version is a release pin: the required pins (below), any "release <version>" in prose, and the
+    checker's tests' {PIN}/v<version>/ links. Anywhere else (a working file's `Format: 0.2.0`, a
+    `format_version` value, a CSV example row) it is ordinary text, so a pin-only change can't alter it."""
+    v = re.escape(version.lstrip("v")) + r"(?![\w]|\.\d)"
+    return required_pin_patterns(version) + [r"(?i)\brelease v?" + v, r"\{PIN\}/v?" + v + "/"]
 
 
 def slots(text, old, new, also):
-    """Split text on release strings: (literal parts, release strings)."""
-    alts = [re.escape(a) for pair in also for a in pair] + [version_pattern(old), version_pattern(new)]
-    pattern = re.compile("(" + "|".join(alts) + ")")
-    parts = pattern.split(text)
-    return parts[0::2], parts[1::2]
+    """Split text on release strings: (literal parts, release strings). A version counts only inside a pin
+    context; an --also pair counts wherever it appears, since it is named explicitly."""
+    hits = [m.span() for a in sorted({x for pair in also for x in pair}, key=len, reverse=True)
+            for m in re.finditer(re.escape(a), text)]
+    spans = [m.span() for ver in (old, new) for pat in pin_contexts(ver) for m in re.finditer(pat, text, re.M)]
+    for m in re.finditer(version_pattern(old) + "|" + version_pattern(new), text):
+        if any(a <= m.start() and m.end() <= b for a, b in spans):
+            hits.append(m.span())
+    literal, pins, at = [], [], 0
+    for a, b in sorted(set(hits)):
+        if a < at:
+            continue                        # overlapping: the earlier match stands
+        literal.append(text[at:a])
+        pins.append(text[a:b])
+        at = b
+    literal.append(text[at:])
+    return literal, pins
 
 
 def pin_only(a, b, old, new, also):

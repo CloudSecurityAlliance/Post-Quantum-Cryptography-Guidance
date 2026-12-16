@@ -47,6 +47,14 @@ class Guard(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 harness.require_private_capture("validation", "~/runs/validation")
 
+    def test_another_spelling_of_the_checkout_is_the_checkout(self):
+        other = Path(str(harness.ROOT).swapcase())
+        if not other.exists():
+            self.skipTest("this volume is case-sensitive")
+        with mock.patch.dict("os.environ", {harness.CAPTURE_ENV: "1"}):
+            with self.assertRaises(SystemExit):
+                harness.require_private_capture("validation", other / "runs" / "validation")
+
     def test_outcomes_refuses_a_validation_run_before_printing_anything(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.dict("os.environ", {}, clear=False) as env:
             env.pop(harness.CAPTURE_ENV, None)

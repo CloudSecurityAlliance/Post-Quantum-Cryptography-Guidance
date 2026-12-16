@@ -486,6 +486,48 @@ class RunnerTests(CaseDir):
         self.assertEqual((todo, len(held)), ([], 1))
         harness.Holds.at(out / "privacy-holds.json").write_failed = False
 
+    def test_the_hold_marker_stands_while_a_new_hold_is_written(self):
+        out = Path(tempfile.mkdtemp(prefix="run-", dir=self.root))
+        (out / "answers").mkdir()
+        harness.prepare_hold_guard(out)
+        real, seen = harness.atomic_write, []
+
+        def spy(path, text):
+            if Path(path).name == "privacy-holds.json":       # a kill here must leave the marker behind
+                seen.append(((out / harness.HOLD_FAILED).exists(), (out / harness.HOLD_GUARD).exists()))
+            return real(path, text)
+        with mock.patch.object(harness, "atomic_write", spy):
+            ended, _ = self._job(out, "fine", "first question")
+        self.assertEqual((ended, seen), ("privacy_review", [(True, False)]))
+        self.assertFalse((out / harness.HOLD_FAILED).exists())  # the write landed: back to the guard
+        self.assertTrue((out / harness.HOLD_GUARD).exists())
+
+    def test_an_answer_that_cant_be_saved_marks_the_run(self):
+        out = Path(tempfile.mkdtemp(prefix="run-", dir=self.root))
+        (out / "answers").mkdir()
+        harness.prepare_guard(out, harness.WRITE_GUARD)
+        real, writes = harness.atomic_write, []
+
+        def full_after_first(path, text):
+            writes.append(path)
+            if len(writes) > 1:                                 # the in_progress record lands; nothing after
+                raise OSError("no space")
+            return real(path, text)
+        try:
+            with mock.patch.object(harness, "atomic_write", full_after_first), self.assertRaises(OSError):
+                run.run_job(("t", "T1", "claude", "entry", 1), out, self.manifest(), harness.Budget(), 2.0,
+                            answer_fn=lambda *a: ("critical text", {"ok": True}),
+                            event_fn=lambda q, m: ("yes", {}))
+            self.assertTrue(run.STOP.is_set())
+        finally:
+            run.STOP.clear()
+        self.assertTrue((out / harness.WRITE_FAILED).exists())
+        with self.assertRaises(SystemExit):
+            harness.check_write_marker(out)                    # resume refuses; outcomes refuses too
+        (out / "manifest.json").write_text(json.dumps(self.manifest()))
+        with self.assertRaises(SystemExit):
+            outcomes.summarize(out)
+
     def test_two_attempts_failing_alike_are_still_two(self):
         recs = []
         for _ in range(2):

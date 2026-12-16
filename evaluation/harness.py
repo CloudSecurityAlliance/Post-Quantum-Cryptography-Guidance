@@ -501,12 +501,17 @@ class Holds:
                 return True
             if privacy_hits(request) or any(privacy_hits(p) for p in parts):
                 hit = [p for p in parts if privacy_hits(p)] or parts
+                # The marker stands while the new hold is written: a process killed mid-write leaves it,
+                # and the next one refuses to send until someone reconciles the ledger.
+                trip_guard(self.path.parent, HOLD_GUARD, HOLD_FAILED, "a privacy hold was being recorded")
                 try:
                     atomic_write(self.path, json.dumps(sorted(held | {sha(request)} | {sha(p) for p in hit}),
                                                        indent=1))
                 except OSError as exc:      # held all the same; the caller stops the run
                     self.write_failed = True
                     print("WARNING: could not record a privacy hold in %s: %s" % (self.path, exc), file=sys.stderr)
+                else:
+                    reset_guard(self.path.parent, HOLD_GUARD, HOLD_FAILED)
                 return True
         return False
 
@@ -537,31 +542,55 @@ def check_hold_marker(run_dir):
 
 
 HOLD_GUARD = ".hold-guard"
+WRITE_GUARD = ".write-guard"
+WRITE_FAILED = "ANSWER-WRITE-FAILED"    # an answer may have been lost: the run can't be resumed or reported
 
 
-def prepare_hold_guard(run_dir):
-    """Before anything is screened or sent: an empty guard file that a ledger failure renames to the marker.
-    A rename needs no new data, so the marker appears even on a full disk. No guard, nothing is sent."""
-    guard = Path(run_dir) / HOLD_GUARD
+def check_write_marker(run_dir):
+    if (Path(run_dir) / WRITE_FAILED).exists():
+        raise SystemExit("%s: an answer record couldn't be written, so an answer may be lost; measure the "
+                         "jobs again in a new run" % WRITE_FAILED)
+
+
+def prepare_guard(run_dir, guard):
+    """Before anything is screened or sent: an empty guard file that a failure renames to its marker. A
+    rename needs no new data, so the marker appears even on a full disk. No guard, nothing is sent."""
+    path = Path(run_dir) / guard
     try:
-        os.close(os.open(str(guard), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600))
+        os.close(os.open(str(path), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600))
     except FileExistsError:
         pass
     except OSError as exc:
-        raise SystemExit("can't create %s (%s): nothing is sent without it" % (HOLD_GUARD, exc))
+        raise SystemExit("can't create %s (%s): nothing is sent without it" % (guard, exc))
 
 
-def mark_hold_failure(run_dir):
-    marker = Path(run_dir) / HOLD_FAILED
+def prepare_hold_guard(run_dir):
+    prepare_guard(run_dir, HOLD_GUARD)
+
+
+def trip_guard(run_dir, guard, marker, why):
+    """Put the marker in place: rename the guard (works on a full disk), else write it."""
     try:
-        os.replace(Path(run_dir) / HOLD_GUARD, marker)
+        os.replace(Path(run_dir) / guard, Path(run_dir) / marker)
         return
     except OSError:
         pass
     try:
-        atomic_write(marker, "privacy-hold ledger write failed; reconcile before sending\n")
+        atomic_write(Path(run_dir) / marker, why + "\n")
     except OSError as exc:
-        print("WARNING: could not write %s: %s" % (HOLD_FAILED, exc), file=sys.stderr)
+        print("WARNING: could not write %s: %s" % (marker, exc), file=sys.stderr)
+
+
+def reset_guard(run_dir, guard, marker):
+    """Back to the guard once the write the marker covered is durable."""
+    try:
+        os.replace(Path(run_dir) / marker, Path(run_dir) / guard)
+    except OSError as exc:
+        print("WARNING: %s stays in place (%s); reconcile, then remove it" % (marker, exc), file=sys.stderr)
+
+
+def mark_hold_failure(run_dir):
+    trip_guard(run_dir, HOLD_GUARD, HOLD_FAILED, "privacy-hold ledger write failed; reconcile before sending")
 
 
 def require_private_capture(set_name, *paths):
@@ -588,8 +617,19 @@ def private_path(path):
     checkout, where it could be committed or read as public material."""
     p = Path(path).resolve()        # exactly as the scripts open it: no "~" expansion, relative to the cwd
     root = ROOT.resolve()
-    if p == root or root in p.parents:
-        raise SystemExit("refusing to write private output inside the checkout: %s" % p.relative_to(root))
+    inside = p == root or root in p.parents
+    if not inside:
+        # By identity too: on a case-insensitive volume another spelling of the checkout is the checkout.
+        root_stat = os.stat(root)
+        for q in (p, *p.parents):
+            try:
+                if os.path.samestat(os.stat(q), root_stat):
+                    inside = True
+                    break
+            except OSError:
+                continue
+    if inside:
+        raise SystemExit("refusing to write private output inside the checkout: %s" % p)
     return p
 
 

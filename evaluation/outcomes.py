@@ -295,6 +295,7 @@ def summarize(run_dir, rubric="original"):
         raise SystemExit("unknown rubric %r" % rubric)
     from run import record_matches  # noqa: E402  (imported late: run imports the grader and clients)
     run_dir = Path(run_dir)
+    harness.check_write_marker(run_dir)
     manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
     if not manifest.get("jobs"):
         raise SystemExit("the run's manifest schedules no jobs")

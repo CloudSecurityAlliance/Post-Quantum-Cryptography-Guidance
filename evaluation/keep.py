@@ -15,6 +15,7 @@ All three files are private: they can name validation cases. Standard library on
 """
 
 import argparse
+import fcntl
 import hashlib
 import json
 import os
@@ -39,6 +40,7 @@ DECISIONS = ("kept", "rejected", "no decision")
 PLAN_SETTINGS = {"claude_model": "claude-sonnet-5-5", "claude_effort": "medium",
                  "codex_grader": {"model": "gpt-6.3-astra", "model_reasoning_effort": "high"}}
 PLAN_REPEAT_SAFETY = 3
+DIAGNOSTIC_ARM = "bundle"
 # The public sets' two rubrics, pinned by commit (plan Part D.6: "the original and audited case trees are
 # pinned by hash"): the tree before #133's criteria audit, and the audited tree it produced. Runs are made
 # under the original tree; grade.py --rubric-audit then grades them under the audited one.
@@ -67,7 +69,9 @@ def _json_digest(path):
 # ---- roster ---------------------------------------------------------------------------------------
 
 def critical_cases(run_dir):
-    """(set, case) pairs with a valid critical verdict in any grade folder of one retained run.
+    """(set, case) pairs that a retained run names: a valid critical verdict in any grade folder, or an answer
+    grades/ never validly graded (a grader failure, or an older harness's not_gradable for an interrupted
+    answer), since it may have been critical. Naming such a case only makes a keep harder.
 
     The run folder must be one set's (its name "dev", "regression", or either with a suffix such as
     "dev-rep2"); any other folder is refused before anything in it is opened, so holdout data stays
@@ -77,10 +81,9 @@ def critical_cases(run_dir):
     if run_dir.name.split("-")[0] not in PUBLIC_SETS:
         raise KeepError("%s is not a development or regression run folder" % run_dir.name)
     gdirs = [g for g in sorted(run_dir.glob("grades*")) if g.is_dir()]
-    if not gdirs:
+    if not gdirs or not (run_dir / "grades").is_dir():
         raise KeepError("%s holds no grades; check the folder name" % run_dir.name)
     out = set()
-    check_coverage(run_dir)
     for gdir in gdirs:
         gmap = _json(gdir / "_map.json").get("records", {})
         if not isinstance(gmap, dict):
@@ -101,26 +104,34 @@ def critical_cases(run_dir):
                 raise KeepError("%s holds a result for another set" % gdir.name)
             if res.get("valid") is True and res.get("critical_failure") is True:
                 out.add((set_name, case))
-    return out
+    return out | ungraded_answers(run_dir)
 
 
-def check_coverage(run_dir):
-    """The run's grades/ must index a result for every answered record, attempts included: a grading pass
-    that stopped early would otherwise drop its criticals silently. (grades-audited/ and similar folders
-    cover only the cases a rubric change touched, so they aren't held to this.)"""
+def ungraded_answers(run_dir):
+    """(set, case) of every answered, unheld record (attempts included) without a valid result in grades/.
+    A record grades/ doesn't index at all stops the extraction: its grading pass didn't finish."""
     ans = run_dir / "answers"
-    gmap = _json(run_dir / "grades" / "_map.json").get("records", {})
-    graded = {str(e.get("answer")) for e in gmap.values() if isinstance(e, dict)}
-    missing = 0
+    gdir = run_dir / "grades"
+    gmap = _json(gdir / "_map.json").get("records", {})
+    by_answer = {str(e.get("answer")): oid for oid, e in gmap.items() if isinstance(e, dict)}
+    out, missing = set(), 0
     for path in sorted(ans.glob("*.json")) + sorted((ans / "attempts").glob("*.json")):
         rec = _json(path)
         if not isinstance(rec, dict):
             raise KeepError("%s holds a record that isn't an object" % run_dir.name)
         held = rec.get("privacy_hits") or rec.get("ended") == "privacy_review"
-        if rec.get("answers") and not held and path.relative_to(ans).as_posix() not in graded:
+        if not rec.get("answers") or held:
+            continue
+        oid = by_answer.get(path.relative_to(ans).as_posix())
+        if oid is None:
             missing += 1
+        elif _json(gdir / ("%s.json" % oid)).get("valid") is not True:
+            out.add((rec.get("set"), rec.get("case")))
     if missing:
         raise KeepError("%s: %d answered records have no grade; finish grading first" % (run_dir.name, missing))
+    if any(k[0] not in PUBLIC_SETS or not k[1] for k in out):
+        raise KeepError("%s holds a record for another set" % run_dir.name)
+    return out
 
 
 def roster(run_dirs, regression_cases):
@@ -170,6 +181,12 @@ def pinned_cases(commit, set_name):
     return _PINNED[commit, set_name]
 
 
+def pinned_regression():
+    """The regression case ids, from the pinned public tree: never from EVAL_CASES_ROOT, which may point
+    at a private tree."""
+    return [k.split("/", 1)[1] for k in pinned_cases(ORIGINAL_CASES, "regression")]
+
+
 def set_cases(set_name):
     """{"set/case": safety} for the cases a set must schedule."""
     if set_name in PUBLIC_SETS:
@@ -211,7 +228,7 @@ def check_set(s, set_name, what, rubric):
                                 % (what, set_name, row.get("scheduled"), arm, expected))
 
 
-def load_side(paths, rubric, what):
+def load_side(paths, rubric, what, required=COMPARED):
     """Merge one look's per-set outcome summaries (outcomes.py writes one per run, and a run is one set).
 
     Every compared set must be there once, under this rubric, from one skill, with entry and baseline rows
@@ -225,7 +242,7 @@ def load_side(paths, rubric, what):
         if s.get("rubric") != rubric:
             raise KeepError("%s: a summary was made under another rubric" % what)
         set_name = s.get("set")
-        if set_name not in COMPARED or set_name in out["run_ids"]:
+        if set_name not in required or set_name in out["run_ids"]:
             raise KeepError("%s: a summary is for no compared set, or a set appears twice" % what)
         check_set(s, set_name, what, rubric)
         if out["grading_prompt"] not in (None, s.get("grading_prompt")):
@@ -244,7 +261,7 @@ def load_side(paths, rubric, what):
         out["cases"].update(s["cases"])
         out["validity"].update(s["validity"])
     out["digests"].sort()
-    missing = [x for x in COMPARED if x not in out["run_ids"]]
+    missing = [x for x in required if x not in out["run_ids"]]
     if missing:
         raise KeepError("%s: no summary for %s" % (what, ", ".join(missing)))
     entry, base = rows(out, ENTRY), rows(out, BASELINE)
@@ -267,17 +284,33 @@ def validation_minimum(cases, families, safety, excluded=()):
     return all(got[k] >= v for k, v in VALIDATION_MINIMUM.items()), got
 
 
-def look0(summary, families, audited=None, roster_keys=(), tag_hash=None):
-    """summary, audited: look 0's merged summaries under each rubric (load_side). Refuses an invalid run (an
-    outage must not freeze its cases as unobservable) and a skill other than the tagged 0.2.0 one. The file
-    records both rubrics' summary digests and the frozen roster, so later looks can't swap either."""
-    ok, bad = run_valid(summary)
-    if not ok:
-        raise KeepError("look 0's run is invalid (%s); rerun it after recovery" % ", ".join(bad))
+def same_validation(orig, aud, what):
+    """Validation has one rubric (Part B), so its two columns must be the same measurement: identical rows and
+    validity. A run regraded between the two summaries would otherwise let the older verdict decide."""
+    def part(d):
+        return {k: v for k, v in d.items() if k.startswith(VALIDATION + "/")}
+    if part(orig["cases"]) != part(aud["cases"]) or part(orig["validity"]) != part(aud["validity"]):
+        raise KeepError("%s: validation's two columns differ; summarize one grading of the run for both" % what)
+
+
+def look0(summary, families, audited, roster_keys=(), tag_hash=None, validation_empty=False):
+    """summary, audited: look 0's merged summaries under each rubric (load_side). Refuses an invalid run under
+    either rubric (an outage must not freeze its cases as unobservable) and a skill other than the tagged 0.2.0
+    one. The file records both rubrics' summary digests and the frozen roster, so later looks can't swap
+    either. validation_empty: the frozen manifest holds no validation case (B2 discarded the set), so the
+    fallback rule applies with no validation summary."""
+    for s, rubric in ((summary, "original"), (audited, "audited")):
+        ok, bad = run_valid(s)
+        if not ok:
+            raise KeepError("look 0's run is invalid under the %s rubric (%s); finish or rerun it"
+                            % (rubric, ", ".join(bad)))
     if tag_hash is not None and summary["skill_hash"] != tag_hash:
         raise KeepError("look 0 must measure the tagged %s skill, unchanged" % LOOK0_TAG)
-    if audited is not None and audited["run_ids"] != summary["run_ids"]:
+    if audited["run_ids"] != summary["run_ids"]:
         raise KeepError("look 0's two rubrics summarize different runs")
+    if audited["grading_prompt"] != summary["grading_prompt"]:
+        raise KeepError("look 0's two rubrics were graded with different grading prompts")
+    same_validation(summary, audited, "look 0")
     entry = rows(summary, ENTRY)
     gone = unobservable(summary)
     observable = [k for k in entry if k.startswith(VALIDATION + "/") and k not in gone]
@@ -292,7 +325,7 @@ def look0(summary, families, audited=None, roster_keys=(), tag_hash=None):
             "families": {k: families[k] for k in observable}, "safety": safety,
             "minimum_met": met, "minimum_counts": got, "run_ids": summary["run_ids"],
             "skill_hash": summary["skill_hash"], "summary_digests": summary["digests"],
-            "audited_digests": audited["digests"] if audited is not None else None,
+            "audited_digests": audited["digests"], "validation_empty": validation_empty,
             "roster": sorted(roster_keys), "look": 0, "next_looks": [1]}
 
 
@@ -394,6 +427,7 @@ LOOK2 = {
     "if-mode": "Look 2: runs only if a failure mode above has at least 2 validation non-passes.",
     "if-public-repair": "Look 2: runs only if look 1 was rejected and the public development or regression "
                         "results point to a repair.",
+    "fallback-kept": "Look 2: skipped; below the validation minimum it runs only after a rejection.",
 }
 
 
@@ -417,7 +451,7 @@ def fixer_report(look, decision, counts, look2=None):
 def look2_line(decision, minimum_met, inc_rows, cand_rows):
     """Part C's scheduling of look 2, from look 1's result. inc_rows, cand_rows: {rubric: {"set/case": row}}."""
     if not minimum_met:
-        return "if-public-repair"
+        return "if-public-repair" if decision == "rejected" else "fallback-kept"
     unchanged = all((inc_rows[r][k]["pass"], inc_rows[r][k]["critical"]) == (cand_rows[r][k]["pass"],
                                                                                cand_rows[r][k]["critical"])
                     for r in inc_rows for k in cand_rows[r] if k.startswith(VALIDATION + "/"))
@@ -469,77 +503,131 @@ def criticals(merged):
     return {"/".join(k.split("/")[:2]) for k, row in all_rows(merged).items() if row["critical"] > 0}
 
 
-def read_ledger(path):
-    """The private ledger: one JSON object per decide call, in order."""
+def ledger_path(look0_file):
+    """The decision ledger lives beside look 0's file: one ledger per look 0, whatever a config names."""
+    p = harness.private_path(look0_file)
+    return p.with_name(p.name + ".ledger.jsonl")
+
+
+def read_ledger(fh):
+    """The ledger's entries, one JSON object per decide call, in order (fh: the locked ledger, opened a+)."""
+    fh.seek(0)
     try:
-        text = harness.private_path(path).read_text(encoding="utf-8")
-    except FileNotFoundError:
-        return []
-    except OSError as e:
-        raise KeepError("can't read the ledger: %s" % e)
-    try:
-        return [json.loads(line) for line in text.splitlines() if line.strip()]
+        return [json.loads(line) for line in fh.read().splitlines() if line.strip()]
     except ValueError:
         raise KeepError("the ledger is damaged; restore it before deciding")
 
 
-def append_ledger(path, entry):
-    with open(harness.private_path(path), "a", encoding="utf-8") as fh:
-        fh.write(json.dumps(entry, sort_keys=True) + "\n")
-        fh.flush()
-        os.fsync(fh.fileno())
+def append_ledger(fh, entry):
+    fh.seek(0, os.SEEK_END)
+    fh.write(json.dumps(entry, sort_keys=True) + "\n")
+    fh.flush()
+    os.fsync(fh.fileno())
 
 
-def chain(cfg, l0, l0_digest):
+# Part C's looks: 0 starts, 1 is the rewrite, 2 is optional, 3 is milestone 02's, 4 only for a late entry
+# fix; after look 3 (or 4) the candidate is locked. Look 1's record narrows its entry (see decide).
+NEXT_LOOKS = {0: [1], 1: [2, 3], 2: [3], 3: [4], 4: []}
+
+
+def chain(cfg, l0, l0_digest, entries):
     """Part C compares each look against the last retained candidate. The previous record (look 0's file for
     look 1, else the latest decision's private details) fixes the incumbent, the roster and the exclusions;
-    the ledger fixes which record is latest, and holds a look that reached no decision to a rerun on the
-    same candidate. Returns (retained, roster, exclusions, previous digest)."""
+    the ledger fixes which record is latest, holds a look that reached no decision to a rerun on the same
+    candidate, and carries the criticals such a look observed. Repeating the latest decision exactly is a
+    replay: it reports again and appends nothing."""
     look = int(cfg["look"])
     prev, prev_digest = _json_digest(cfg["previous"])
-    entries = read_ledger(cfg["ledger"])
+    cand = resolve_ref(cfg["candidate"]["ref"])
+    out = {"prev_digest": prev_digest, "replay": None, "retry": None}
     last = entries[-1] if entries else None
-    if last is not None and last["decision"] == "no decision":
-        if (last["look"], last["candidate"], last["previous"]) != (look, resolve_ref(cfg["candidate"]["ref"]),
-                                                                    prev_digest):
+    same = last is not None and (last["look"], last["candidate"], last["previous"]) == (look, cand, prev_digest)
+    end = len(entries)
+    if same and last["decision"] != "no decision":
+        out["replay"] = last["details"]
+        end -= 1
+    elif last is not None and last["decision"] == "no decision":
+        if not same:
             raise KeepError("the last look reached no decision: rerun the same look on the same candidate")
+        out["retry"] = last
     elif prev_digest != (last["details"] if last else l0_digest):
         raise KeepError("the previous record isn't the latest decision")
+    carried = set()
+    for e in reversed(entries[:end]):
+        if e["decision"] != "no decision":
+            break
+        carried |= set(e.get("criticals", []))
     if look not in prev.get("next_looks", []):
         raise KeepError("look %d doesn't follow the previous record (next: %s)" % (look, prev.get("next_looks")))
     if prev.get("look") == 0:
         if prev_digest != l0_digest:
             raise KeepError("look 1's previous record must be look 0's file")
-        retained = {"ref": resolve_ref(cfg["look0_ref"]), "run_ids": l0["run_ids"],
-                    "digests": {"original": l0["summary_digests"], "audited": l0["audited_digests"]}}
-        return retained, set(l0["roster"]), set(), prev_digest
+        out.update(retained={"ref": resolve_ref(cfg["look0_ref"]), "run_ids": l0["run_ids"],
+                             "digests": {"original": l0["summary_digests"], "audited": l0["audited_digests"]}},
+                   roster=set(l0["roster"]) | carried, excluded=None)
+        return out
     if prev.get("look0_digest") != l0_digest:
         raise KeepError("the previous decision was made against another look 0")
-    return prev["retained"], set(prev["roster_after"]), set(prev.get("excluded_cases", [])), prev_digest
-
-
-def load_diagnostic(paths, skill_hash, what):
-    """A diagnostic arm's summaries (look 3's bundle arm): reported and added to the roster, never decisive."""
-    out = {"cases": {}, "digests": []}
-    for path in paths:
-        s, digest = _json_digest(path)
-        out["digests"].append(digest)
-        settings = s.get("client_settings") or {}
-        if any(settings.get(k) != v for k, v in PLAN_SETTINGS.items()) or s.get("skill_hash") != skill_hash:
-            raise KeepError("%s: a diagnostic run doesn't match its side's skill or the plan's settings" % what)
-        out["cases"].update(s.get("cases", {}))
+    out.update(retained=prev["retained"], roster=set(prev["roster_after"]) | carried,
+               excluded=prev.get("excluded_cases") if prev.get("look", 0) >= 3 else None)
     return out
 
 
-def decide(cfg):
-    """Returns (decision, details). cfg is the private config: see README."""
-    l0, l0_digest = _json_digest(cfg["look0"])
-    retained, roster_keys, prior_excluded, prev_digest = chain(cfg, l0, l0_digest)
-    excluded = set(_json(cfg["excluded_cases"])) if cfg.get("excluded_cases") else set()
-    if prior_excluded and excluded != prior_excluded:
+def load_diagnostic(paths, skill_hash, rubric, required, what):
+    """A diagnostic arm's summaries (look 3's bundle arm), one per set: bundle rows only, from the side's skill
+    and the plan's settings. Returns the criticals they observed, unioned file by file; never decisive."""
+    found, seen = set(), set()
+    for path in paths:
+        s, _ = _json_digest(path)
+        settings = s.get("client_settings") or {}
+        if any(settings.get(k) != v for k, v in PLAN_SETTINGS.items()) or s.get("skill_hash") != skill_hash \
+                or s.get("rubric") != rubric:
+            raise KeepError("%s: a diagnostic run doesn't match its side's skill, the rubric or the plan's "
+                            "settings" % what)
+        if s.get("set") not in required or s.get("set") in seen:
+            raise KeepError("%s: a diagnostic summary is for no compared set, or a set appears twice" % what)
+        seen.add(s.get("set"))
+        cases = s.get("cases", {})
+        if not cases or any(k.split("/")[3] != DIAGNOSTIC_ARM for k in cases):
+            raise KeepError("%s: a diagnostic summary must hold %s rows only" % (what, DIAGNOSTIC_ARM))
+        found |= {"/".join(k.split("/")[:2]) for k, row in cases.items() if row["critical"] > 0}
+    if seen != set(required):
+        raise KeepError("%s: the diagnostic arm doesn't cover every compared set" % what)
+    return found
+
+
+def overlap_exclusions(cfg, look, link):
+    """Part B1: milestone 02's overlap exclusions are decided blind before look 3 and frozen for looks 3 and 4.
+    Look 3 must name them (an empty list included); a rerun of look 3 and look 4 must name the same."""
+    given = sorted(set(_json(cfg["excluded_cases"]))) if cfg.get("excluded_cases") is not None else None
+    if look < 3:
+        if given is not None:
+            raise KeepError("overlap exclusions apply from look 3; none before it")
+        return []
+    if look == 3:
+        if given is None:
+            raise KeepError("look 3 needs the frozen overlap exclusions (excluded_cases), even if empty")
+        frozen = link["retry"]["excluded"] if link["retry"] else None
+    else:
+        frozen = link["excluded"]
+        if frozen is None:
+            raise KeepError("look 4's previous record carries no frozen exclusions")
+        given = sorted(frozen) if given is None else given
+    if frozen is not None and given != sorted(frozen):
         raise KeepError("the overlap exclusions changed after they were frozen")
-    if not excluded <= set(set_cases(VALIDATION)):
+    if not set(given) <= set(set_cases(VALIDATION)):
         raise KeepError("an exclusion names a case outside the validation set")
+    return given
+
+
+def decide(cfg, entries=()):
+    """Returns (decision, details, replay digest or None). cfg is the private config: see README. entries:
+    the decision ledger's (read under its lock)."""
+    l0, l0_digest = _json_digest(cfg["look0"])
+    link = chain(cfg, l0, l0_digest, list(entries))
+    retained, roster_keys, prev_digest = link["retained"], link["roster"], link["prev_digest"]
+    excluded = set(overlap_exclusions(cfg, int(cfg["look"]), link))
+    required = PUBLIC_SETS if l0.get("validation_empty") else COMPARED
     if resolve_ref(cfg["incumbent"]["ref"]) != retained["ref"]:
         raise KeepError("the incumbent isn't the last retained candidate")
     unobs = set(l0["unobservable"])
@@ -547,9 +635,11 @@ def decide(cfg):
     details = {"look": int(cfg["look"]), "minimum_met": minimum_met, "minimum_counts": counts0, "rubrics": {},
                "look0_digest": l0_digest, "excluded_cases": sorted(excluded), "previous": prev_digest,
                "candidate": resolve_ref(cfg["candidate"]["ref"])}
-    sides = {(side, rubric): load_side(cfg[side][rubric], rubric, side)
+    sides = {(side, rubric): load_side(cfg[side][rubric], rubric, side, required)
              for side in ("incumbent", "candidate", "look0_runs") for rubric in ("original", "audited")}
     check_bindings(sides, l0)
+    for side in ("incumbent", "candidate", "look0_runs"):
+        same_validation(sides[side, "original"], sides[side, "audited"], side)
     if sides["incumbent", "original"]["run_ids"] != retained["run_ids"] or \
             any(sides["incumbent", r]["digests"] != retained["digests"][r] for r in ("original", "audited")):
         raise KeepError("the incumbent's summaries aren't the last retained candidate's")
@@ -559,14 +649,27 @@ def decide(cfg):
         if sides[side, "original"]["skill_hash"] != h:
             raise KeepError("the %s's runs don't match the skill at its commit" % side)
         details[side + "_words"] = words
-    diagnostics = {}
-    for side in ("incumbent", "candidate"):
-        if (cfg.get("diagnostics") or {}).get(side):
-            diagnostics[side] = load_diagnostic(cfg["diagnostics"][side], sides[side, "original"]["skill_hash"], side)
-    details["diagnostics"] = {side: d["cases"] for side, d in diagnostics.items()}
+    diag = cfg.get("diagnostics") or {}
+    if details["look"] == 3 and not all((diag.get(side) or {}).get(r) for side in ("incumbent", "candidate")
+                                        for r in ("original", "audited")):
+        raise KeepError("look 3 needs the bundle arm's diagnostic summaries for both sides, under both rubrics")
+    observed = set()
+    for side in diag:
+        if side not in ("incumbent", "candidate"):
+            raise KeepError("diagnostics are for the incumbent and the candidate")
+        for rubric in ("original", "audited"):
+            if diag[side].get(rubric):
+                observed |= load_diagnostic(diag[side][rubric], sides[side, "original"]["skill_hash"], rubric,
+                                            required, "%s diagnostic" % side)
     if details["look"] == 1:
         # Look 0 is a look: its criticals, in any arm, name cases for look 1 onward (Part C).
-        roster_keys |= criticals(sides["look0_runs", "original"]) | criticals(sides["look0_runs", "audited"])
+        roster_keys = roster_keys | criticals(sides["look0_runs", "original"]) | \
+            criticals(sides["look0_runs", "audited"])
+    # Part C: a case on any set that gives a critical answer during the looks joins the roster, in any arm,
+    # even in a look that reaches no decision (the ledger carries it through the rerun).
+    observed |= {k for side in ("incumbent", "candidate") for rubric in ("original", "audited")
+                 for k in criticals(sides[side, rubric])}
+    details["observed_criticals"] = sorted(observed)
     details["roster_used"] = sorted(roster_keys)
     invalid = []
     for (side, rubric), merged in sides.items():
@@ -576,7 +679,7 @@ def decide(cfg):
     details["invalid"] = invalid
     if invalid:
         details["decision"] = "no decision"
-        return "no decision", details
+        return "no decision", details, link["replay"]
     shorter = details["candidate_words"] < details["incumbent_words"]
     keep = True
     for rubric in ("original", "audited"):
@@ -590,21 +693,18 @@ def decide(cfg):
     details["retained"] = ({"ref": details["candidate"], "run_ids": sides["candidate", "original"]["run_ids"],
                             "digests": {r: sides["candidate", r]["digests"] for r in ("original", "audited")}}
                            if keep else retained)
-    # Part C: a case on any set that gives a critical answer during the looks joins the roster, in any arm.
-    details["roster_after"] = sorted(roster_keys | {k for side in ("incumbent", "candidate")
-                                                    for rubric in ("original", "audited")
-                                                    for k in criticals(sides[side, rubric])}
-                                     | {k for d in diagnostics.values() for k in criticals(d)})
+    details["roster_after"] = sorted(roster_keys | observed)
     if details["look"] == 1:
         details["look2"] = look2_line(decision, minimum_met,
                                       {r: rows(sides["incumbent", r]) for r in ("original", "audited")},
                                       {r: rows(sides["candidate", r]) for r in ("original", "audited")})
-    # Look 2 is optional (Part C) and skipped when the custodian reports no validation change.
-    details["next_looks"] = ([3] if details.get("look2") == "skip" else [2, 3]) if details["look"] == 1 \
-        else [details["look"] + 1]
+    # Look 2 is optional (Part C): skipped when the custodian reports no validation change, and below the
+    # minimum it runs only after a rejection.
+    details["next_looks"] = [3] if details.get("look2") in ("skip", "fallback-kept") \
+        else NEXT_LOOKS[details["look"]]
     cand = rows(sides["candidate", "original"])
     details["candidate_validation_rows"] = {k: v for k, v in cand.items() if k.startswith(VALIDATION + "/")}
-    return decision, details
+    return decision, details, link["replay"]
 
 
 def main(argv=None):
@@ -626,7 +726,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     try:
         if a.cmd == "roster":
-            named = roster(a.runs, harness.list_cases("regression"))
+            named = roster(a.runs, pinned_regression())
             harness.atomic_write(harness.private_path(a.out), json.dumps(named, indent=1))
             print("named regressions: %d (%s)" % (len(named), ", ".join(named)))
         elif a.cmd == "look0":
@@ -635,20 +735,35 @@ def main(argv=None):
                 tag_hash = pincheck.release_hash(LOOK0_TAG)
             except pincheck.PinError as e:
                 raise KeepError(str(e))
-            out = look0(load_side(a.summary, "original", "look 0"), _json(a.families),
-                        load_side(a.audited, "audited", "look 0"), _json(a.roster), tag_hash)
+            families = _json(a.families)
+            empty = not any(k.startswith(VALIDATION + "/") for k in families) and not set_cases(VALIDATION)
+            required = PUBLIC_SETS if empty else COMPARED
+            roster_keys = set(_json(a.roster))
+            lacking = [k for k in ["regression/" + c for c in pinned_regression()] +
+                       ["dev/" + c for c in PUBLISHED_ROSTER] if k not in roster_keys]
+            if lacking:
+                raise KeepError("the roster lacks named regressions: %s" % ", ".join(lacking))
+            out = look0(load_side(a.summary, "original", "look 0", required), families,
+                        load_side(a.audited, "audited", "look 0", required), roster_keys, tag_hash, empty)
             harness.atomic_write(harness.private_path(a.out), json.dumps(out, indent=1, sort_keys=True))
             public = [k for k in out["unobservable"] if k.split("/")[0] in PUBLIC_SETS]
             print("unobservable development and regression cases: %s" % (", ".join(public) or "none"))
             print("validation minimum met: %s" % ("yes" if out["minimum_met"] else "no; the fallback rule applies"))
         else:
             cfg = _json(a.config)
-            decision, details = decide(cfg)
-            text = json.dumps(details, indent=1, sort_keys=True)
-            harness.atomic_write(harness.private_path(a.out), text)
-            append_ledger(cfg["ledger"], {"look": details["look"], "decision": decision, "candidate": details["candidate"],
-                                          "previous": details["previous"],
-                                          "details": hashlib.sha256(text.encode("utf-8")).hexdigest()})
+            with open(ledger_path(cfg["look0"]), "a+", encoding="utf-8") as fh:
+                fcntl.flock(fh, fcntl.LOCK_EX)          # one decision at a time, from the chain check to the append
+                decision, details, replay = decide(cfg, read_ledger(fh))
+                text = json.dumps(details, indent=1, sort_keys=True)
+                digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+                if replay is not None and digest != replay:
+                    raise KeepError("this look was already decided on other inputs")
+                harness.atomic_write(harness.private_path(a.out), text)
+                if replay is None:
+                    append_ledger(fh, {"look": details["look"], "decision": decision,
+                                       "candidate": details["candidate"], "previous": details["previous"],
+                                       "details": digest, "excluded": details["excluded_cases"],
+                                       "criticals": details["observed_criticals"]})
             counts = None
             if cfg.get("modes") and decision != "no decision":
                 counts = mode_counts(details["candidate_validation_rows"], _json(cfg["modes"]), _json(cfg["mode_list"]))

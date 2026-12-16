@@ -230,6 +230,17 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
                 "tool_markup": sum(1 for m in metas if m and m.get("tool_markup")),
                 "finished": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
     path = out_dir / "answers" / harness.record_name(job)
+
+    def save(state):
+        """Write the record. If it can't be written, an answer may be lost, and a passing retry must not
+        stand in for it: the run stops and is marked, and it can't be resumed or reported."""
+        try:
+            harness.atomic_write(path, json.dumps(record(state), indent=1, ensure_ascii=False))
+        except OSError:
+            STOP.set()
+            harness.trip_guard(out_dir, harness.WRITE_GUARD, harness.WRITE_FAILED,
+                               "an answer record couldn't be written")
+            raise
     inp, turns, answers, metas, ended = {"entry": None}, [], [], [], "completed"
     profile = None
     try:
@@ -251,7 +262,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
         if client == "codex":
             profile = clients.CodexProfile(skill, settings=clients.CODEX_ANSWER, config_text=config_text)
         # The attempt is on disk before its first call, so a crash mid-call still leaves its trace.
-        harness.atomic_write(path, json.dumps(record("in_progress"), indent=1, ensure_ascii=False))
+        save("in_progress")
         for i, turn in enumerate(turns if ended == "completed" else []):
             if STOP.is_set():
                 ended = "stopped"
@@ -299,7 +310,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
                 answers.append(text)
                 # Checkpoint at once, before anything else can fail (spend settlement, version probes):
                 # if the process dies, this answer survives to be archived and checked.
-                harness.atomic_write(path, json.dumps(record("in_progress"), indent=1, ensure_ascii=False))
+                save("in_progress")
             if client == "claude":
                 budget.commit(reserved, meta.get("cost_usd"))
             if clients_changed():
@@ -328,7 +339,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
     if holds.write_failed:
         STOP.set()                      # the ledger can't be trusted to keep holds: no more sends this run
         harness.mark_hold_failure(out_dir)
-    harness.atomic_write(path, json.dumps(record(ended), indent=1, ensure_ascii=False))
+    save(ended)
     name = path.name
     return name, ended
 
@@ -430,7 +441,9 @@ def _resume(a, out):
         raise SystemExit(str(exc))
     mpath = out / "manifest.json"
     harness.check_hold_marker(out)
+    harness.check_write_marker(out)
     harness.prepare_hold_guard(out)
+    harness.prepare_guard(out, harness.WRITE_GUARD)
     if mpath.exists():
         manifest = json.loads(mpath.read_text(encoding="utf-8"))
         harness.require_private_capture([manifest.get("set")] + [j[0] for j in manifest.get("jobs", [])], out)
