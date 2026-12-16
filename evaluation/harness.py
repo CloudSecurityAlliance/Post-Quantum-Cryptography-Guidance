@@ -271,27 +271,40 @@ def gradable(ended):
 def provider_intervention(meta):
     """The kind of a verified provider-level intervention behind a call that isn't ok, or None.
 
-    Codex: the turn fails with the provider's cybersecurity flag.
-    Claude: the call completes without error, but Claude Code ran it again on a model other than the
-    pinned one (two turns, another non-Haiku model in the usage). The answer isn't the pinned model's,
-    so it is never used, and the repeat is recorded as a provider block rather than an error.
-    Anything else is an ordinary error.
+    Only the exact signatures seen in the retained DEV33 runs count; anything else stays an ordinary error,
+    so a block can never hide another failure.
+    Codex: every failure the turn reports is the provider's cybersecurity flag, and no tool was called.
+    Claude: the call completes without error in exactly two turns, and the usage shows the pinned model
+    plus exactly one other, non-Haiku model: Claude Code ran it again on that model. That answer isn't
+    the pinned model's, so it is never used.
     """
     if not meta or meta.get("ok"):
         return None
     if meta.get("client") == "codex":
-        if any(flag in str(f) for f in meta.get("failures") or [] for flag in CODEX_FLAGS):
+        failures = [str(f) for f in meta.get("failures") or []]
+        if failures and not meta.get("tool_calls") and \
+                all(any(flag in f for flag in CODEX_FLAGS) for f in failures):
             return "codex_flag"
         return None
     if meta.get("client") == "claude":
-        others = sorted(m for m in meta.get("models") or [] if m != meta.get("model") and "haiku" not in m)
-        if meta.get("exit") == 0 and not meta.get("is_error") and others and (meta.get("num_turns") or 0) > 1:
-            return "claude_reroute:" + ",".join(others)
+        models = list(meta.get("models") or [])
+        pinned = meta.get("model")
+        others = [m for m in models if m != pinned and "haiku" not in m]
+        if meta.get("exit") == 0 and not meta.get("is_error") and pinned in models and len(others) == 1 \
+                and meta.get("num_turns") == 2:
+            return "claude_reroute:" + others[0]
     return None
 
 
-def provider_blocked(ended):
-    return ended.startswith("provider_block:")
+def provider_blocked(ended, client=None):
+    """The record ended in a verified provider block. With a client, the kind must be that client's."""
+    if not ended.startswith("provider_block:"):
+        return False
+    if client is None:
+        return True
+    kind = ended[len("provider_block:"):]
+    return (client == "codex" and kind == "codex_flag") or \
+        (client == "claude" and kind.startswith("claude_reroute:") and len(kind) > len("claude_reroute:"))
 
 
 def sha(text):
