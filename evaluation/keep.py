@@ -17,7 +17,6 @@ All three files are private: they can name validation cases. Standard library on
 import argparse
 import json
 import re
-import subprocess
 import sys
 from pathlib import Path
 
@@ -187,21 +186,14 @@ def run_valid(summary):
 
 
 def skill_words(ref):
-    """(hash, words) of the hashed skill files at a git commit, as harness.read_skills hashes them."""
-    def git(*args):
-        p = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, timeout=60)
-        if p.returncode:
-            raise KeepError("git %s failed: %s" % (args[0], p.stderr.decode("utf-8", "replace").strip()[:200]))
-        return p.stdout
-    names = git("ls-tree", "-r", "--name-only", ref, "--", "skills").decode("utf-8").split("\n")
-    paths = ["SKILLS.md"] + sorted(n for n in names if re.fullmatch(r"skills/pqc-[^/]+/SKILL\.md", n))
-    import hashlib
-    h, words = hashlib.sha256(), 0
-    for p in paths:
-        data = git("show", "%s:%s" % (ref, p))
-        h.update(data)
-        words += len(data.decode("utf-8").split())
-    return h.hexdigest()[:16], words
+    """(hash, words) of the hashed skill files at a git commit, as harness.read_skills hashes them. "Shorter"
+    in the tie rule means fewer words across those files."""
+    import pincheck  # noqa: E402
+    try:
+        files = pincheck.skill_files(ref)
+    except pincheck.PinError as e:
+        raise KeepError(str(e))
+    return pincheck.release_hash(ref), sum(len(data.decode("utf-8").split()) for _, data in files)
 
 
 def mode_counts(cand_rows, modes, mode_list):
