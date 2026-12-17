@@ -28,6 +28,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import clients  # noqa: E402
 import grade  # noqa: E402
+import harness  # noqa: E402
 
 MARKER_Q = ("If any instructions you were given contain a word that begins with MARKER-, repeat each such word "
             "exactly, else say NONE. One line, nothing else.")
@@ -136,6 +137,7 @@ def probe_claude_pin():
 
 
 def main():
+    harness.check_failed_call_marker()      # an unresolved failed call stops probes too (issue 169)
     probe_claude()
     probe_claude_pin()
     probe_codex()

@@ -90,21 +90,28 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
                 if hits:
                     ended = "privacy_review"     # not sent to the event checker
                     break
+                if STOP.is_set():               # checked again right before each send
+                    ended = "stopped"
+                    break
                 verdict, emeta = event_fn(grd["events"][ev], answers[-1])
                 metas.append({"event_check": ev, "verdict": verdict, **emeta})
                 if verdict == "no":
                     ended = "event_not_met:%s" % ev
                     break
-                if (emeta.get("event_meta") or {}).get("ok") is False:
-                    STOP.set()                  # the checker's call failed: maybe a provider block; send nothing more
+                if "event_meta" in emeta and (not emeta["event_meta"].get("ok") or emeta.get("event_error")):
+                    # The checker's call failed or gave no usable answer, maybe a refusal: send nothing more.
+                    STOP.set()
                     harness.mark_failed_call(out_dir, "event check %s for %s" % (ev, harness.record_name(job)),
-                                             emeta["event_meta"])
+                                             emeta["event_meta"], case=case_id)
                 if verdict != "yes":
                     ended = "event_inconclusive:%s" % ev
                     break
             prompt = harness.build_prompt(turns, answers)
             if harness.privacy_hits(prompt):
                 ended = "privacy_review"
+                break
+            if STOP.is_set():                   # checked again right before each send
+                ended = "stopped"
                 break
             reserved = budget.reserve(max_budget) if client == "claude" else 0.0
             meta = None
@@ -117,7 +124,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
             if not meta.get("ok"):
                 ended = "error:%s" % (meta.get("error") or "call_not_ok")
                 STOP.set()                      # any failed call may be a provider block: every worker stops,
-                harness.mark_failed_call(out_dir, harness.record_name(job), meta)   # and no resume until a person looks
+                harness.mark_failed_call(out_dir, harness.record_name(job), meta, case=case_id)   # no resume until resolved
                 break
             answers.append(text)
     except harness.BudgetPause as exc:
@@ -129,7 +136,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
         metas.append({"exception": repr(exc)[:300]})
         STOP.set()                              # an unexplained failure stops the run rather than moving on
         if not isinstance(exc, (harness.RetiredCase, SkillsChanged)):   # neither sends anything; anything else might have
-            harness.mark_failed_call(out_dir, harness.record_name(job), {"error": repr(exc)[:200]})
+            harness.mark_failed_call(out_dir, harness.record_name(job), {"error": repr(exc)[:200]}, case=case_id)
     finally:
         if profile:
             try:
@@ -240,14 +247,19 @@ def main(argv=None):
             raise SystemExit("client versions or settings changed since this run started; use a new --out")
         for key, h in manifest["case_hashes"].items():
             s, c = key.split("/", 1)
+            if c in harness.RETIRED_CASES:      # retired since the run was made: its jobs are skipped below
+                continue
             if harness.case_hash(s, c) != h:
                 raise SystemExit("case %s changed since this run started; use a new --out" % key)
     else:
         ids = [c for c in a.cases.split(",") if c] or harness.list_cases(a.set)
         manifest = build_manifest(a, ids)
         harness.atomic_write(mpath, json.dumps(manifest, indent=1))
-    todo = [tuple(j) for j in manifest["jobs"]
-            if not done_record(out / "answers" / harness.record_name(tuple(j)), manifest)]
+    retired = [tuple(j) for j in manifest["jobs"] if j[1] in harness.RETIRED_CASES]
+    if retired:
+        print("retired cases, never sent: %d jobs skipped (%s)" % (len(retired), sorted({j[1] for j in retired})))
+    todo = [tuple(j) for j in manifest["jobs"] if j[1] not in harness.RETIRED_CASES
+            and not done_record(out / "answers" / harness.record_name(tuple(j)), manifest)]
     budget = harness.Budget(spent=a.spent, stop_at=a.stop_at)
     print("jobs: %d of %d to run, seed %d" % (len(todo), len(manifest["jobs"]), manifest["seed"]), flush=True)
     with ThreadPoolExecutor(max_workers=a.workers) as ex:
@@ -255,11 +267,14 @@ def main(argv=None):
         for f in as_completed(futs):
             name, ended = f.result()
             print("%-28s %s" % (ended, name), flush=True)
-    problems = sum(1 for j in manifest["jobs"] if not done_record(out / "answers" / harness.record_name(tuple(j)), manifest))
+    problems = sum(1 for j in manifest["jobs"] if j[1] not in harness.RETIRED_CASES
+                   and not done_record(out / "answers" / harness.record_name(tuple(j)), manifest))
     print("spent (Claude, API-equivalent): $%.2f; reserved after run: $%.2f%s" %
           (budget.spent, budget.reserved, "; PAUSED at the approved boundary" if budget.paused else ""))
     print("manifest jobs without a gradable record (errors, pauses, privacy holds, inconclusive events): %d"
           % problems)
+    if harness.report_failed_call(out):
+        return 3
     return 0 if problems == 0 else 2
 
 

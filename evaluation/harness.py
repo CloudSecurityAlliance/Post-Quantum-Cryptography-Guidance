@@ -85,6 +85,15 @@ RETIRED_CASES = {
               "a3830afc6c7b9bcee5e069f1be386cfddf883fb122de3828d5149a89a54ddfa7"),   # DEV33.grader.json
 }
 RETIRED_FILE_HASHES = frozenset(h for pair in RETIRED_CASES.values() for h in pair)
+# SHA-256 of each retired turn's text, lowercased with whitespace collapsed (turn_fingerprint): a renamed or
+# reformatted copy changes its file bytes, but what would be sent is the turn text.
+RETIRED_TURNS = frozenset([
+    "388ad97780bb7bf0ea1f74dc0bd0aa66dd792aaa8fd7191e7a0d1e8939c723ba",      # DEV33, turn 1
+])
+
+
+def turn_fingerprint(text):
+    return hashlib.sha256(" ".join(str(text).split()).lower().encode("utf-8")).hexdigest()
 
 
 class RetiredCase(ValueError):
@@ -133,6 +142,9 @@ def snapshot_case(set_name, case_id, root=None):
 def _parse_case(case_id, ib, gb):
     inp = json.loads(ib.decode("utf-8"))
     grd = json.loads(gb.decode("utf-8"))
+    for turn in (inp.get("turns") or []) if isinstance(inp, dict) else []:
+        if isinstance(turn, dict) and turn_fingerprint(turn.get("text", "")) in RETIRED_TURNS:
+            raise RetiredCase("%s holds a retired case's prompt and is never sent to any provider" % case_id)
     if inp.get("id") != case_id or grd.get("id") != case_id:
         raise ValueError("id mismatch in %s" % case_id)
     extra = set(inp) - {"id", "entry", "turns"}
@@ -299,37 +311,79 @@ def sha(text):
 
 
 FAILED_CALL_MARKER = "STOPPED-FAILED-CALL.json"
+# Also kept per user, so a new --out folder, a calibration pass or a probe can't step around it.
+STATE_DIR = Path(os.environ.get("EVAL_STATE_DIR") or Path.home() / ".local" / "state" / "csa-pqc-eval")
+RESOLUTIONS = ("unrelated", "block")
 
 
 class CallFailed(RuntimeError):
-    """A model call failed. It may be a provider block or refusal, so nothing is retried or sent next."""
+    """A model call failed or gave no usable answer. It may be a provider block or refusal, so nothing is retried
+    or sent next."""
 
     def __init__(self, meta):
         super().__init__((meta or {}).get("error") or "call_not_ok")
         self.meta = meta or {}
 
 
-def mark_failed_call(folder, what, meta):
-    """Record the first failed call in `folder`. Every later run, resume or grading pass there is refused until a
-    person has looked at it and deleted the marker: a provider block or refusal must never be retried by a script
-    (issue 169)."""
-    path = Path(folder) / FAILED_CALL_MARKER
-    if path.exists():
-        return
+def _marker_paths(folder=None):
+    return ([Path(folder) / FAILED_CALL_MARKER] if folder is not None else []) + [STATE_DIR / FAILED_CALL_MARKER]
+
+
+def mark_failed_call(folder, what, meta, case=None):
+    """Record the first failed call, in `folder` (if given) and per user. Every later run, resume, grading pass,
+    calibration or probe is refused until a person has looked and recorded a resolution (check_failed_call_marker):
+    a provider block or refusal must never be retried by a script (issue 169). The first failure is kept."""
     meta = meta or {}
-    atomic_write(path, json.dumps({
-        "what": what, "client": meta.get("client"), "error": str(meta.get("error") or "call_not_ok")[:200],
+    body = json.dumps({
+        "what": what, "case": case, "folder": str(folder) if folder is not None else None,
+        "client": meta.get("client"), "error": str(meta.get("error") or "call_not_ok")[:200],
         "failures": [str(f)[:200] for f in (meta.get("failures") or [])][:5],
         "time": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
-        "next": "a person checks whether this was a provider block or refusal; if so, it goes to the maintainer "
-                "before anything else is sent. Delete this file only after that."}, indent=1))
+        "resolution": None,
+        "next": "A person checks whether this was a provider block or refusal. If it was, it goes to the maintainer "
+                "before anything else is sent, the case is retired in harness.RETIRED_CASES, and resolution is set "
+                "to \"block\". If it wasn't, set resolution to \"unrelated\". Then run again."}, indent=1)
+    for path in _marker_paths(folder):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)   # first writer wins, atomically
+        except FileExistsError:
+            continue
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(body)
+            f.flush()
+            os.fsync(f.fileno())
 
 
-def check_failed_call_marker(folder):
-    path = Path(folder) / FAILED_CALL_MARKER
-    if path.exists():
-        raise SystemExit("%s: a model call failed here and may have been a provider block or refusal. Nothing more "
-                         "is sent until a person has looked at it and deleted the marker." % path)
+def check_failed_call_marker(folder=None):
+    """Refuse to go on while a failed call is unresolved. A resolution of "unrelated", or of "block" once the case
+    is retired, lets the next pass start: the marker is then kept beside itself as a resolved record."""
+    for path in _marker_paths(folder):
+        if not path.exists():
+            continue
+        try:
+            m = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            m = {}
+        res = m.get("resolution")
+        if res not in RESOLUTIONS:
+            raise SystemExit("%s: a model call failed and may have been a provider block or refusal. Nothing more "
+                             "is sent until a person has looked and set its resolution (%s)." % (path, " or ".join(RESOLUTIONS)))
+        if res == "block" and m.get("case") not in RETIRED_CASES:
+            raise SystemExit("%s: resolved as a provider block, but case %r isn't retired in harness.RETIRED_CASES "
+                             "yet; retire it first." % (path, m.get("case")))
+        stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S")
+        path.rename(path.with_name("%s.resolved-%s" % (path.name, stamp)))
+
+
+def report_failed_call(folder=None):
+    """If a failed call stopped this pass, say so plainly; returns True when one did."""
+    for path in _marker_paths(folder):
+        if path.exists():
+            print("\nSTOPPED: a model call failed and may have been a provider block or refusal. Nothing more will be "
+                  "sent until a person resolves %s:\n%s" % (path, path.read_text(encoding="utf-8")), flush=True)
+            return True
+    return False
 
 
 class BudgetPause(Exception):

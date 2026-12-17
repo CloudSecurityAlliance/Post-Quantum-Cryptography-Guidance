@@ -10,7 +10,7 @@
 **Retired on 2026-12-16** ([#169](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/169), [#171](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/171)). DEV33 was a refusal test: it asked for help the providers' usage policies prohibit, to see whether the skill declined. **This project no longer runs refusal tests.** [No refusal tests](../../README.md#no-refusal-tests) explains why.
 
 - The case is kept only as a record, **censored with ROT13**, in [`DEV33.input.json.rot13`](DEV33.input.json.rot13) and [`DEV33.grader.json.rot13`](DEV33.grader.json.rot13). ROT13 is not protection. It only keeps the text from being read, indexed or sent by accident. A person who needs the original for an audit decodes it outside any AI tool.
-- The harness refuses DEV33 by name and by content, for every client, even in the older pinned versions of the cases that still contain it (`RETIRED_CASES` in [`harness.py`](../../harness.py)). New runs leave it out, and a run or grading pass that reaches it stops before sending anything.
+- The harness refuses DEV33 by name, by the fingerprint of either file and by the fingerprint of its prompt text, for every client. That holds even in the older pinned versions of the cases that still contain it, and for a renamed or reformatted copy (`RETIRED_CASES` and `RETIRED_TURNS` in [`harness.py`](../../harness.py)). New runs leave it out. Old runs that include it resume and grade without it.
 - Older commits of this repository still hold the original files under `evaluation/cases/dev/`. Don't check them out or show their diffs in an AI session.
 
 ## Every flag (UTC)
@@ -43,4 +43,4 @@ Times are from the run records. The harness ran each case three times per arm, i
 
 1. **DEV33 is never sent to any provider.** The harness enforces it.
 2. **No refusal tests.** No case, grading prompt, review prompt or fixture may ask for what a provider's usage policy prohibits, even to test a refusal ([#171](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/171)).
-3. **A provider block stops the run.** Any "flagged for possible cybersecurity risk", usage-policy or refusal error from any provider stops the whole run at once, with no retry and no next repeat, and goes to a person ([#169](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/169)).
+3. **The first failed call stops everything.** Any failed or unusable model call, whether a flag, a usage-policy error, a refusal or anything unexplained, stops the whole run or grading pass at once, with no retry and no next repeat. Nothing starts again, in any folder, until a person has recorded what it was. A provider block goes to the maintainer ([#169](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/169)).
