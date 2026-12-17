@@ -61,6 +61,20 @@ def versions():
     return out
 
 
+def _text(x):
+    return x.decode("utf-8", "replace") if isinstance(x, bytes) else (x or "")
+
+
+def timeout_partial(exc, codex=False):
+    """What a timed-out call printed before it was killed. A timeout is retried automatically only if this was
+    checked and holds no failure event and no policy wording (harness.benign_failure; issue 169)."""
+    import harness                              # the word list lives with the retry rule
+    out, err = _text(exc.stdout), _text(exc.stderr)
+    failures = parse_codex_events(out)["failures"] if codex else []
+    return {"partial_checked": True, "partial_chars": len(out) + len(err), "failures": failures,
+            "partial_flagged": bool(failures or harness.POLICY_WORDS.search(out + "\n" + err))}
+
+
 def parse_codex_events(stdout):
     """Summarize codex --json output: tool calls, failures, usage, event counts."""
     tool_calls, failures, warnings, counts, usage = [], [], [], {}, {}
@@ -157,9 +171,10 @@ class CodexProfile:
         t0 = time.time()
         try:
             proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=timeout, env=env)
-        except subprocess.TimeoutExpired:
+        except subprocess.TimeoutExpired as exc:
             return "", {"client": "codex", "ok": False, "error": "timeout", "seconds": round(time.time() - t0, 1),
-                        "model": self.settings["model"], "effort": self.settings["model_reasoning_effort"]}
+                        "model": self.settings["model"], "effort": self.settings["model_reasoning_effort"],
+                        **timeout_partial(exc, codex=True)}
         ev = parse_codex_events(proc.stdout)
         text = out.read_text(encoding="utf-8") if out.exists() else ""
         ok = proc.returncode == 0 and bool(text.strip()) and not ev["failures"] and not ev["tool_calls"] and \
@@ -198,9 +213,10 @@ def claude_call(prompt, system_append=None, timeout=900, max_budget_usd=2.0, mod
         try:
             proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=timeout,
                                   env=env, cwd=str(rundir))
-        except subprocess.TimeoutExpired:
+        except subprocess.TimeoutExpired as exc:
             return "", {"client": "claude", "ok": False, "error": "timeout", "cost_usd": None,
-                        "seconds": round(time.time() - t0, 1), "model": model, "effort": effort}
+                        "seconds": round(time.time() - t0, 1), "model": model, "effort": effort,
+                        **timeout_partial(exc)}
         try:
             data = json.loads(proc.stdout)
         except ValueError:

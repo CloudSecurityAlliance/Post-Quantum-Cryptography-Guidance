@@ -60,10 +60,11 @@ class SkillsChanged(RuntimeError):
 
 
 def _mark(metas, *a, **k):
-    """Write a failed-call marker; if it can't be written, say so in the record, which is still kept. A record that
-    ended in a failed call is never resent without a person's resolution, so this fails closed (issue 169)."""
+    """Record a failed call: evidence in the run folder, then the per-user marker. If neither can be written, say so
+    in the record, which is still kept; a record that ended in a failed call is never resent without a person's
+    resolution, so this fails closed (issue 169)."""
     try:
-        harness.mark_failed_call(*a, **k)
+        harness.record_failure(*a, **k)
     except OSError as exc:
         metas.append({"marker_error": repr(exc)[:200]})
 
@@ -211,8 +212,9 @@ def ended_in_failed_call(rec):
 
 
 def retry_gate(out, todo):
-    """A failed call is sent again only after a person has recorded a resolution naming its record, at most
-    MAX_RETRIES times (issue 169). A record from before this rule has no resolution, so it needs one too."""
+    """A failed call is sent again only after a person has recorded an "unrelated" resolution for each failure the
+    run folder's evidence holds, at most MAX_RETRIES times (issue 169). A record that ended in a failed call counts
+    as at least one failure, so a record from before the evidence existed needs a resolution too."""
     allowed, unresolved, exhausted, blocked = [], [], [], []
     for job in todo:
         path = out / "answers" / harness.record_name(job)
@@ -220,25 +222,17 @@ def retry_gate(out, todo):
             rec = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
         except (OSError, ValueError):
             rec = {"ended": "error:unreadable record"}   # can't tell what happened: a person decides
-        res = harness.resolutions(out, path.name)
-        if not res and not ended_in_failed_call(rec):
+        state, n, u = harness.failure_gate(out, path.name, at_least=1 if ended_in_failed_call(rec) else 0)
+        if state in ("clean", "allowed"):
             allowed.append(job)
-            continue
-        if any(r in harness.BLOCKS for r in res):
+        elif state == "blocked":
             blocked.append(path.name)           # a provider block: never sent again
-        elif "unrelated" not in res:
-            unresolved.append(path.name)
-        elif res.count("unrelated") > harness.MAX_RETRIES:
-            exhausted.append(path.name)
+        elif state == "unresolved":
+            unresolved.append((path.name, n, u))
         else:
-            allowed.append(job)
+            exhausted.append(path.name)
     if unresolved:
-        raise SystemExit("%d records ended in a failed model call with no recorded resolution, so they aren't sent "
-                         "again: %s. A person checks each one; if it wasn't a provider block or refusal, they record "
-                         "that with a file %s-<anything>.json in %s holding {\"what\": \"<record name>\", "
-                         "\"folder\": \"%s\", \"resolution\": \"unrelated\"}." % (len(unresolved), ", ".join(unresolved),
-                                                                   harness.RESOLVED_MARKER, harness.STATE_DIR,
-                                                                   harness._folder_key(out)))
+        raise SystemExit(harness.needs_resolution(out, unresolved))
     if exhausted:
         print("retried %d times already, left unresolved: %s" % (harness.MAX_RETRIES, ", ".join(exhausted)))
     if blocked:
@@ -367,8 +361,8 @@ def main(argv=None):
                 except Exception as exc:  # noqa: BLE001 - the queue is cancelled, never drained by sending
                     STOP.set()
                     if not harness.open_failure_named(out, harness.record_name(futs[f])):
-                        harness.mark_failed_call(out, harness.record_name(futs[f]), {"error": repr(exc)[:200]},
-                                                 case=futs[f][1])
+                        harness.record_failure(out, harness.record_name(futs[f]), {"error": repr(exc)[:200]},
+                                               case=futs[f][1])
                     print("ERROR %r in %s" % (exc, harness.record_name(futs[f])), flush=True)
                     ex.shutdown(cancel_futures=True)    # cancelled futures never reach as_completed: leave the loop
                     break

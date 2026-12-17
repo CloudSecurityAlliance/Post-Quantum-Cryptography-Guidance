@@ -16,6 +16,7 @@ so the exposed-channel control is the operator's user-level instructions,
 recognized by EVAL_CONTROL_PHRASE, which stays out of the repository.
 """
 
+import json
 import os
 import re
 import secrets
@@ -44,7 +45,7 @@ class ProbeStopped(Exception):
 def sent(name, ok, meta):
     """Every probe call that was meant to succeed goes through here: a failure stops the probes (issue 169)."""
     if ok is not True:
-        harness.mark_failed_call(None, "probe: %s" % name, meta)
+        harness.record_failure(None, "probe: %s" % name, meta)
         raise ProbeStopped(name)
     if harness.halted():                        # another process failed meanwhile
         raise ProbeStopped("halted")
@@ -165,8 +166,30 @@ def probe_claude_pin():
            str(meta.get("stop_reason")))
 
 
+def probe_gate():
+    """Earlier probe failures, from the evidence in this checkout (not only the per-user markers, which another
+    state folder wouldn't see): every one needs its own "unrelated" resolution before any probe is sent again."""
+    open_ = []
+    for path in sorted(harness.LOCAL_FAILURES.glob("probe*.jsonl")):
+        whats = set()
+        for ln in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            try:
+                whats.add(json.loads(ln)["what"])
+            except (ValueError, KeyError, TypeError):
+                if ln.strip():
+                    raise SystemExit("%s can't be read; a person checks it by hand." % path)
+        for what in sorted(whats):
+            state, n, u = harness.failure_gate(None, what)
+            if state not in ("clean", "allowed"):
+                open_.append(("%s (%s)" % (what, state), n, u))
+    if open_:
+        raise SystemExit(harness.needs_resolution(None, open_) + " A probe failure resolved as a block, or failed "
+                         "more than %d times, needs the maintainer; nothing is probed until then." % harness.MAX_RETRIES)
+
+
 def main():
     harness.check_failed_call_marker()      # an unresolved failed call stops probes too (issue 169)
+    probe_gate()
     try:
         probe_claude()
         probe_claude_pin()
@@ -179,7 +202,7 @@ def main():
         harness.mark_failed_call(None, "probe", {"error": "the operator stopped the probes"}, step="interrupt")
         raise
     except Exception as exc:  # noqa: BLE001 - an unexplained error stops the probes like a failed call
-        harness.mark_failed_call(None, "probe", {"error": repr(exc)[:200]})
+        harness.record_failure(None, "probe", {"error": repr(exc)[:200]})
         print("PROBE STOPPED: %r" % exc)
         harness.report_failed_call()
         return 3

@@ -13,7 +13,6 @@ Nothing is sent to the grader until it passes the privacy screen.
 """
 
 import argparse
-import datetime
 import json
 import secrets
 import sys
@@ -110,7 +109,11 @@ def check_event(question, message, call=None, may_send=None, wait=None):
         with clients.CodexProfile(settings=clients.CODEX_GRADER) as prof:
             return prof.call(prompt, schema=EVENT_SCHEMA, timeout=600)
 
-    text, meta = harness.send_with_retries(send, may_send or (lambda: not harness.halted()), wait=wait)
+    if may_send is None:                        # a caller that can't stop a retry (a probe) sends exactly once
+        text, meta = send()
+        meta = meta or {}
+    else:
+        text, meta = harness.send_with_retries(send, may_send, wait=wait)
     if meta.get("stopped"):                     # the run stopped before a retry: nothing sent, not a failed call
         return "inconclusive", {"event_meta": meta, "stopped": True}
     if meta.get("ok") is not True:
@@ -122,50 +125,20 @@ def check_event(question, message, call=None, may_send=None, wait=None):
     return (ans if ans in ("yes", "no") else "inconclusive"), {"event_meta": meta}
 
 
-def record_grading_failure(run_dir, name, meta, case, lock):
-    """A failed grading call leaves evidence in the run folder as well as the per-user marker, so it is never
-    graded again without a recorded resolution, even from another state folder or after the run folder has moved
-    (issue 169). Both are attempted; if neither can be written, the error is raised."""
-    errors = []
-    try:
-        with lock:
-            path = run_dir / harness.GRADING_FAILURES / name
-            path.parent.mkdir(exist_ok=True)
-            past = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
-            past = past if isinstance(past, list) else [past]
-            harness.atomic_write(path, json.dumps(past + [{
-                "what": "grading %s" % name, "case": case, "error": str((meta or {}).get("error") or "call_not_ok")[:200],
-                "time": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}], indent=1))
-    except (OSError, ValueError) as exc:
-        errors.append(exc)
-        print("WARNING: the grading failure couldn't be recorded in the run folder: %r" % exc, flush=True)
-    try:
-        harness.mark_failed_call(run_dir, "grading %s" % name, meta, case=case)
-    except OSError as exc:
-        errors.append(exc)
-        print("WARNING: the per-user failure marker couldn't be written: %r" % exc, flush=True)
-    if len(errors) == 2:
-        raise errors[0]
-
-
 def grading_gate(run_dir, todo):
-    """Answers whose grading call failed before are graded again only with a recorded "unrelated" resolution, at
-    most MAX_RETRIES times; the evidence is the file in the run folder, not the marker (issue 169)."""
+    """Answers whose grading calls failed before are graded again only with an "unrelated" resolution recorded for
+    each failure in the run folder's evidence, at most MAX_RETRIES times (issue 169)."""
     allowed, unresolved, exhausted = [], [], []
     for item in todo:
-        name = item[0].name
-        if not (run_dir / harness.GRADING_FAILURES / name).exists():
+        what = "grading %s" % item[0].name
+        state, n, u = harness.failure_gate(run_dir, what)
+        if state in ("clean", "allowed"):
             allowed.append(item)
-            continue
-        res = harness.resolutions(run_dir, "grading %s" % name)
-        if any(r in harness.BLOCKS for r in res):
-            continue                            # filtered out as blocked before this; never sent
-        if "unrelated" not in res:
-            unresolved.append("grading %s" % name)
-        elif res.count("unrelated") > harness.MAX_RETRIES:
-            exhausted.append(name)
-        else:
-            allowed.append(item)
+        elif state == "unresolved":
+            unresolved.append((what, n, u))
+        elif state == "exhausted":
+            exhausted.append(item[0].name)
+        # blocked: filtered out before this; never sent
     if unresolved:
         raise SystemExit(harness.needs_resolution(run_dir, unresolved))
     if exhausted:
@@ -454,7 +427,7 @@ def grade_run(run_dir, workers, rubric_audit=None):
                 return None, "retired: not sent"
             except harness.CallFailed as exc:
                 stop.set()
-                record_grading_failure(run_dir, p.name, exc.meta, rec["case"], lock)
+                harness.record_failure(run_dir, "grading %s" % p.name, exc.meta, case=rec["case"])
                 return None, "stopped: grader call failed"
             harness.atomic_write(out_dir / "review" / ("%s.txt" % oid),
                                  harness.transcript_text(rec["turns_sent"], rec["answers"]))
@@ -476,8 +449,8 @@ def grade_run(run_dir, workers, rubric_audit=None):
                 except Exception as exc:  # noqa: BLE001
                     stop.set()                  # an unexplained failure stops grading rather than moving on
                     item = futs[f]
-                    record_grading_failure(run_dir, item[0].name, {"error": repr(exc)[:200]},
-                                           item[2].get("case"), lock)
+                    harness.record_failure(run_dir, "grading %s" % item[0].name, {"error": repr(exc)[:200]},
+                                           case=item[2].get("case"))
                     print("ERROR %r" % exc, flush=True)
         except BaseException:                   # Ctrl-C: nothing queued is sent
             stop.set()
@@ -512,23 +485,41 @@ def calibrate(workers, call=None):
         return 1
 
     harness.check_failed_call_marker()
+    # Checked here, before anything is submitted: the evidence of earlier failures (kept in LOCAL_FAILURES, so
+    # another state folder can't lose it), its resolutions, and retired cases. Nothing skipped here was sent.
+    ready, skipped, unresolved = {}, [], []
+    for name in items:
+        state, n, u = harness.failure_gate(None, "calibration %s" % name)
+        if state == "unresolved":
+            unresolved.append(("calibration %s" % name, n, u))
+            continue
+        if state in ("blocked", "exhausted"):
+            skipped.append("%s (%s)" % (name, state))
+            continue
+        item = json.loads((cal / name).read_text(encoding="utf-8"))
+        try:
+            _, grader = harness.load_case(item["set"], item["case"])
+        except harness.RetiredCase:
+            skipped.append("%s (retired case)" % name)
+            continue
+        ready[name] = (item, grader)
+    if unresolved:
+        raise SystemExit(harness.needs_resolution(None, unresolved))
+    if skipped:
+        print("calibration items not sent, so calibration is incomplete: %s" % ", ".join(skipped), flush=True)
     stop = threading.Event()
 
     def work(name):
         if stop.is_set():
             return None
-        if any(r in harness.BLOCKS for r in harness.resolutions(None, "calibration %s" % name)):
-            print("calibration %s: resolved as a provider block, never sent again" % name, flush=True)
-            return None                         # calibration then reports itself incomplete
-        item = json.loads((cal / name).read_text(encoding="utf-8"))
-        _, grader = harness.load_case(item["set"], item["case"])
+        item, grader = ready[name]
         try:
             res = grade_one(grader, item["turns_sent"], item["answers"], call=call, stop=stop)
         except (GradingStopped, harness.RetiredCase):   # nothing was sent
             return None
         except harness.CallFailed as exc:
             stop.set()                          # maybe a provider block: no further calibration calls
-            harness.mark_failed_call(None, "calibration %s" % name, exc.meta, case=item["case"])
+            harness.record_failure(None, "calibration %s" % name, exc.meta, case=item["case"])
             raise
         exp = item["expected"]
         allowed_overall = exp["overall"] if isinstance(exp["overall"], list) else [exp["overall"]]
@@ -546,7 +537,7 @@ def calibrate(workers, call=None):
 
     rows, failed = [], []
     with ThreadPoolExecutor(max_workers=min(workers, 4)) as ex:
-        futs = {ex.submit(work, n): n for n in items}
+        futs = {ex.submit(work, n): n for n in ready}
         try:
             for f in as_completed(futs):
                 try:
@@ -557,7 +548,8 @@ def calibrate(workers, call=None):
                     continue
                 except Exception as exc:  # noqa: BLE001
                     stop.set()
-                    harness.mark_failed_call(None, "calibration %s" % futs[f], {"error": repr(exc)[:200]}, case=futs[f].split("-")[0])
+                    harness.record_failure(None, "calibration %s" % futs[f], {"error": repr(exc)[:200]},
+                                           case=futs[f].split("-")[0])
                     failed.append(repr(exc)[:200])
                     continue
                 if row is not None:

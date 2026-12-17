@@ -347,8 +347,14 @@ MAX_RETRIES = 2                                 # retries a person may approve f
 # AUTO_RETRIES times per call, after a pause of RETRY_PAUSE seconds, doubled each time. Anything else stops.
 AUTO_RETRIES = 2
 RETRY_PAUSE = 30
-GRADING_FAILURES = "grading-failures"           # in the run folder: one file per answer whose grading call failed
-POLICY_WORDS = re.compile(r"polic|flag|refus|safety|violat|abuse|cyber|blocked|prohibit", re.I)
+# Evidence of every failed call, one line per failure, kept apart from the per-user markers so that a different
+# state folder or a moved run folder can't lose it: FAILED_CALLS in the run folder, or LOCAL_FAILURES (in this
+# checkout, untracked) for calibration and probes, which have no run folder (issue 169).
+FAILED_CALLS = "failed-calls"
+LOCAL_FAILURES = Path(__file__).resolve().parent / FAILED_CALLS
+# Words that may mean a provider block or refusal; a failure whose details hold any of them is never retried.
+POLICY_WORDS = re.compile(r"polic|flag|refus|safety|violat|abuse|cyber|blocked|prohibit|content.?filter|moderat|"
+                          r"harm|unsafe|declin|restrict|usage|terms|denied|forbidden|suspend|disabled", re.I)
 
 
 class CallFailed(RuntimeError):
@@ -420,13 +426,13 @@ def halted():
     return account_blocked() or bool(unresolved_failures())
 
 
-def mark_failed_call(folder, what, meta, case=None, step=None):
+def mark_failed_call(folder, what, meta, case=None, step=None, marker_id=None):
     """Record a failed call in its own file, per user. Every later send, run, resume, grading pass, calibration or
     probe is refused until a person has looked and recorded a resolution (check_failed_call_marker): a provider
     block or refusal must never be retried by a script (issue 169)."""
     meta = meta or {}
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-    name = "%s-%s-%s.json" % (FAILED_CALL_MARKER, stamp, uuid.uuid4().hex[:8])
+    name = "%s-%s-%s.json" % (FAILED_CALL_MARKER, stamp, marker_id or uuid.uuid4().hex[:8])
     body = json.dumps({
         "what": what, "step": step, "case": case, "folder": _folder_key(folder),
         "client": meta.get("client"), "error": str(meta.get("error") or "call_not_ok")[:200],
@@ -454,15 +460,30 @@ def _keep_as_resolved(path, m):
         pass                                    # another process kept it as a record first
 
 
+def _strings(x):
+    if isinstance(x, str):
+        yield x
+    elif isinstance(x, dict):
+        for v in x.values():
+            yield from _strings(v)
+    elif isinstance(x, (list, tuple)):
+        for v in x:
+            yield from _strings(v)
+
+
 def benign_failure(text, meta):
-    """A plain timeout or crash: the harness's own timeout fired, or the process was killed by a signal, and nothing
-    came back that could be a refusal or a block. Only these are retried with no person; anything else stops."""
+    """A plain timeout or crash, and nothing came back that could be a refusal or a block. Only these are retried
+    with no person; anything else stops. An allowlist: either the harness's own timeout, with the client reporting
+    that it checked the partial output and found no failure and no policy wording in it, or a process killed by a
+    signal with no error of its own. No string anywhere in the details may hold policy wording."""
     meta = meta or {}
     if meta.get("ok") is True or (text or "").strip() or meta.get("failures") or meta.get("tool_calls") or \
-            meta.get("stop_reason") or POLICY_WORDS.search(str(meta.get("stderr_tail") or "")):
+            meta.get("stop_reason") or any(POLICY_WORDS.search(v) for v in _strings(meta)):
         return False
     code = meta.get("exit")
-    return meta.get("error") == "timeout" or (type(code) is int and code < 0)
+    if meta.get("error") == "timeout":
+        return meta.get("partial_checked") is True and meta.get("partial_flagged") is False
+    return "error" not in meta and type(code) is int and code < 0
 
 
 def send_with_retries(send, may_send, wait=None):
@@ -485,7 +506,8 @@ def send_with_retries(send, may_send, wait=None):
 
 def legacy_markers(folder=None):
     """Failure records written by earlier commits of this branch, which the current rules wouldn't read: a single
-    STOPPED-FAILED-CALL.json, any record kept in a run folder, or one naming its folder by a relative path."""
+    STOPPED-FAILED-CALL.json, any record kept in a run folder (or its grading-failures folder), or one naming its
+    folder by a relative path."""
     found, here = [], STATE_DIR.resolve() if STATE_DIR.exists() else STATE_DIR
     dirs = [STATE_DIR] + ([Path(folder)] if folder is not None and Path(folder).resolve() != here else [])
     for d in dirs:
@@ -495,8 +517,8 @@ def legacy_markers(folder=None):
         except FileNotFoundError:
             continue
         for n in names:
-            if n == FAILED_CALL_MARKER + ".json" or (d is not STATE_DIR and n.endswith(".json") and
-                                                     n.startswith((FAILED_CALL_MARKER, RESOLVED_MARKER))):
+            if n == FAILED_CALL_MARKER + ".json" or (d is not STATE_DIR and (n == "grading-failures" or (
+                    n.endswith(".json") and n.startswith((FAILED_CALL_MARKER, RESOLVED_MARKER))))):
                 found.append(d / n)
     for path in _listing(FAILED_CALL_MARKER) + _listing(RESOLVED_MARKER):
         m = _read_marker(path)
@@ -565,13 +587,81 @@ def resolutions(folder, what):
     return out
 
 
-def needs_resolution(folder, names):
-    """The message for failed calls that may not be sent again until a person has recorded a resolution."""
-    return ("%d records ended in a failed model call with no recorded resolution, so they aren't sent again: %s. A "
-            "person checks each one; if it wasn't a provider block or refusal, they record that with a file "
-            "%s-<anything>.json in %s holding {\"what\": \"<what>\", \"folder\": \"%s\", \"resolution\": "
-            "\"unrelated\"}, where <what> is the record name (\"grading <record name>\" for a grading call)."
-            % (len(names), ", ".join(names), RESOLVED_MARKER, STATE_DIR, _folder_key(folder)))
+def _evidence_path(folder, what):
+    safe = re.sub(r"[^A-Za-z0-9._-]", "_", what) + ".jsonl"
+    return (Path(folder) / FAILED_CALLS if folder is not None else LOCAL_FAILURES) / safe
+
+
+def record_failure(folder, what, meta, case=None, step=None):
+    """Record one failed call: a line of evidence where it can't be lost to another state folder (the run folder,
+    or LOCAL_FAILURES), then the per-user marker. Both are attempted; the error is raised only if neither could be
+    written. Returns the marker's id."""
+    meta, mid, errors = meta or {}, uuid.uuid4().hex[:8], []
+    line = json.dumps({"id": mid, "what": what, "case": case, "step": step,
+                       "error": str(meta.get("error") or "call_not_ok")[:200],
+                       "time": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}) + "\n"
+    try:
+        path = _evidence_path(folder, what)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+        try:
+            os.write(fd, line.encode("utf-8"))  # one write per failure: appends from several workers don't mix
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+    except OSError as exc:
+        errors.append(exc)
+        print("WARNING: the failed call couldn't be recorded in %s: %r" % (_evidence_path(folder, what).parent, exc),
+              flush=True)
+    try:
+        mark_failed_call(folder, what, meta, case=case, step=step, marker_id=mid)
+    except OSError as exc:
+        errors.append(exc)
+        print("WARNING: the per-user failure marker couldn't be written: %r" % exc, flush=True)
+    if len(errors) == 2:
+        raise errors[0]
+    return mid
+
+
+def failure_count(folder, what):
+    """How many failed calls the evidence holds for one record: every non-empty line counts, read or not."""
+    path = _evidence_path(folder, what)
+    try:
+        return sum(1 for ln in path.read_text(encoding="utf-8", errors="replace").splitlines() if ln.strip())
+    except FileNotFoundError:
+        return 0
+    except OSError as exc:
+        raise SystemExit("%s can't be read (%r), so nothing is sent." % (path, exc))
+
+
+def failure_gate(folder, what, at_least=0):
+    """Whether a record whose calls failed may be sent again: (state, failures, unrelated resolutions here).
+    clean: no failure and no resolution. blocked: any resolution is a block. unresolved: fewer "unrelated"
+    resolutions in this state folder than failures in the evidence, so each failure needs its own. exhausted: more
+    than MAX_RETRIES failures. allowed: otherwise (issue 169)."""
+    n = max(failure_count(folder, what), at_least)
+    res = resolutions(folder, what)
+    u = res.count("unrelated")
+    if not n and not res:
+        return "clean", n, u
+    if any(r in BLOCKS for r in res):
+        return "blocked", n, u
+    if u < n:
+        return "unresolved", n, u
+    if max(n, u) > MAX_RETRIES:
+        return "exhausted", n, u
+    return "allowed", n, u
+
+
+def needs_resolution(folder, items):
+    """The message for failed calls that may not be sent again until a person has recorded a resolution for each
+    failure. items: (what, failures, resolutions found here)."""
+    return ("%d records ended in failed model calls without a recorded resolution for each failure, so they aren't "
+            "sent again:\n  %s\nA person checks each failure; if it wasn't a provider block or refusal, they record "
+            "that with one file per failure, %s-<anything>.json in %s, holding {\"what\": \"<what>\", "
+            "\"folder\": %s, \"resolution\": \"unrelated\"}."
+            % (len(items), "\n  ".join("%s: %d failed, %d resolved in this state folder" % i for i in items),
+               RESOLVED_MARKER, STATE_DIR, json.dumps(_folder_key(folder))))
 
 
 def open_failure_named(folder, what):
