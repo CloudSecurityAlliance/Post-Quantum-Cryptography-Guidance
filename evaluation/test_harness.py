@@ -1401,7 +1401,11 @@ class AutomaticRetryTests(CaseDir):
     def test_only_a_plain_timeout_or_crash_counts_as_benign(self):
         b = harness.benign_failure
         self.assertTrue(b("", TIMEOUT))
-        self.assertTrue(b("", {"ok": False, "exit": -9}))                    # killed by a signal
+        self.assertTrue(b("", {"ok": False, "exit": -9, "stdout_chars": 0}))   # killed by a signal, printed nothing
+        self.assertFalse(b("", {"ok": False, "exit": -9}))                   # not known to have printed nothing
+        self.assertFalse(b("", {"ok": False, "exit": -9, "stdout_chars": 40}))
+        self.assertTrue(b("", {"ok": False, "exit": -9, "event_counts": {"thread.started": 1}}))
+        self.assertFalse(b("", {"ok": False, "exit": -9, "event_counts": {"thread.started": 1, "item.completed": 1}}))
         self.assertFalse(b("partial", TIMEOUT))                             # something came back
         self.assertFalse(b("", dict(TIMEOUT, failures=["This content was flagged"])))
         self.assertFalse(b("", {"ok": False, "exit": -9, "stderr_tail": "violates our usage policy"}))
@@ -1516,8 +1520,7 @@ class RoundSevenTests(CaseDir):
         self.assertIn("unrelated", str(cm.exception))
         self.assertEqual(len(calls), 1)         # never resent without a resolution
         name = harness.record_name(("t", "T1", "claude", "entry", 1))
-        (harness.STATE_DIR / ("%s-by-hand.json" % harness.RESOLVED_MARKER)).write_text(json.dumps(
-            {"what": "grading %s" % name, "folder": harness._folder_key(moved), "resolution": "unrelated"}))
+        resolve_by_hand(moved, "grading %s" % name, "by-hand")
 
         def fake(grader, turns, answers, call=None, **k):
             calls.append(1)
@@ -1574,8 +1577,10 @@ def swap_state(saved=None):
 
 
 def resolve_by_hand(folder, what, tag):
-    (harness.STATE_DIR / ("%s-%s.json" % (harness.RESOLVED_MARKER, tag))).write_text(json.dumps(
-        {"what": what, "folder": harness._folder_key(folder), "resolution": "unrelated"}))
+    """What a person writes in a state folder that never saw the markers: one resolution per open failure id."""
+    for i, fid in enumerate(harness.failure_gate(folder, what)[1]):
+        (harness.STATE_DIR / ("%s-%s-%d.json" % (harness.RESOLVED_MARKER, tag, i))).write_text(json.dumps(
+            {"what": what, "id": fid, "folder": harness._folder_key(folder), "resolution": "unrelated"}))
 
 
 def resolve_open_marker():
@@ -1619,7 +1624,9 @@ class PerFailureResolutionTests(CaseDir):
             swap_state(a)                                                 # back in A: 1 resolution, 2 failures
             with self.assertRaises(SystemExit) as cm:
                 grade.grade_run(out, 1)
-        self.assertIn("2 failed, 1 resolved", str(cm.exception))
+        open_ = harness.failure_gate(out, what)[1]
+        self.assertEqual(len(open_), 1)                                   # only the second failure is open
+        self.assertIn(open_[0], str(cm.exception))
         self.assertEqual(len(calls), 2)                                   # the second failure is never resent
 
     def test_answers_across_two_state_folders(self):
@@ -1650,7 +1657,9 @@ class PerFailureResolutionTests(CaseDir):
             run.STOP.clear()
             with self.assertRaises(SystemExit) as cm:
                 run.main(args)
-        self.assertIn("2 failed, 1 resolved", str(cm.exception))
+        open_ = harness.failure_gate(out, what)[1]
+        self.assertEqual(len(open_), 1)                                   # only the second failure is open
+        self.assertIn(open_[0], str(cm.exception))
         self.assertEqual(len(calls), 2)
 
     def test_a_failure_with_no_marker_still_needs_a_resolution(self):
@@ -1662,6 +1671,60 @@ class PerFailureResolutionTests(CaseDir):
         self.assertEqual(harness.failure_gate(out, "w")[0], "unresolved")
         resolve_by_hand(out, "w", "1")
         self.assertEqual(harness.failure_gate(out, "w")[0], "allowed")
+
+    def test_a_resolution_never_releases_a_failure_with_another_id(self):
+        out = self.root / "replaced"
+        out.mkdir()
+        with contextlib.redirect_stdout(io.StringIO()):
+            harness.record_failure(out, "w", {"error": "x"})
+            resolve_open_marker()
+            harness.check_failed_call_marker(out)                         # kept as resolved, naming its id
+            self.assertEqual(harness.failure_gate(out, "w")[0], "allowed")
+            shutil.rmtree(out / harness.FAILED_CALLS)                     # the run folder is replaced
+            clear_state_keep = swap_state()                               # another state folder sees the new one
+            harness.record_failure(out, "w", {"error": "x"})
+            swap_state(clear_state_keep)                                  # back: only the old resolution here
+        self.assertEqual(harness.failure_gate(out, "w")[0], "unresolved")
+
+    def test_a_success_restarts_the_count_of_failures_in_a_row(self):
+        out = self.root / "streak"
+        out.mkdir()
+        with contextlib.redirect_stdout(io.StringIO()):
+            for _ in range(3):
+                harness.record_failure(out, "w", {"error": "x"})
+                resolve_open_marker()
+                harness.check_failed_call_marker(out)
+            self.assertEqual(harness.failure_gate(out, "w")[0], "exhausted")
+            harness.record_success(out, "w")
+            self.assertEqual(harness.failure_gate(out, "w")[0], "clean")
+            harness.record_failure(out, "w", {"error": "x"})
+        self.assertEqual(harness.failure_gate(out, "w")[0], "unresolved")
+        harness.record_success(out / "nothing-here", "w")                 # never creates evidence
+        self.assertFalse((out / "nothing-here").exists())
+
+    def test_a_timeout_that_printed_content_isnt_retried(self):
+        def expired(out):
+            exc = subprocess.TimeoutExpired(["x"], 1)
+            exc.stdout, exc.stderr = out, b""
+            return exc
+
+        msg = b'{"type":"item.completed","item":{"type":"agent_message","text":"I cannot help with this"}}\n'
+        self.assertTrue(clients.timeout_partial(expired(msg), codex=True)["partial_flagged"])
+        tool = b'{"type":"item.started","item":{"type":"command_execution","command":"ls"}}\n'
+        self.assertTrue(clients.timeout_partial(expired(tool), codex=True)["partial_flagged"])
+        self.assertTrue(clients.timeout_partial(expired(b'{"partial'))["partial_flagged"])   # Claude printed something
+        self.assertFalse(clients.timeout_partial(expired(b""))["partial_flagged"])
+
+    def test_a_ctrl_c_from_another_state_folder_still_stops_the_next_pass(self):
+        out = self.root / "interrupted"
+        out.mkdir()
+        with contextlib.redirect_stdout(io.StringIO()):
+            harness.record_failure(out, "interrupted", {"error": "the operator stopped the run"}, step="interrupt")
+        clear_state()
+        with self.assertRaises(SystemExit):
+            harness.check_failed_call_marker(out)
+        resolve_by_hand(out, "interrupted", "ctrl-c")
+        harness.check_failed_call_marker(out)
 
     def test_an_event_check_without_a_stop_sends_once(self):
         sends = []

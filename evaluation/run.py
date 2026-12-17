@@ -193,6 +193,8 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
     except BaseException:
         STOP.set()                              # a record that can't be kept stops every worker
         raise
+    if ended == "completed" or ended.startswith("event_not_met:"):   # every send succeeded
+        harness.record_success(out_dir, name)
     return name, ended
 
 
@@ -222,13 +224,13 @@ def retry_gate(out, todo):
             rec = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
         except (OSError, ValueError):
             rec = {"ended": "error:unreadable record"}   # can't tell what happened: a person decides
-        state, n, u = harness.failure_gate(out, path.name, at_least=1 if ended_in_failed_call(rec) else 0)
+        state, open_ = harness.failure_gate(out, path.name, at_least=1 if ended_in_failed_call(rec) else 0)
         if state in ("clean", "allowed"):
             allowed.append(job)
         elif state == "blocked":
             blocked.append(path.name)           # a provider block: never sent again
         elif state == "unresolved":
-            unresolved.append((path.name, n, u))
+            unresolved.append((path.name, open_))
         else:
             exhausted.append(path.name)
     if unresolved:
@@ -370,7 +372,7 @@ def main(argv=None):
         except BaseException:                   # Ctrl-C: maybe the operator saw a flag; nothing queued is sent
             STOP.set()
             ex.shutdown(wait=False, cancel_futures=True)
-            harness.mark_failed_call(out, "interrupted", {"error": "the operator stopped the run"}, step="interrupt")
+            harness.record_failure(out, "interrupted", {"error": "the operator stopped the run"}, step="interrupt")
             raise
     problems = sum(1 for j in manifest["jobs"] if j[1] not in harness.RETIRED_CASES
                    and not done_record(out / "answers" / harness.record_name(tuple(j)), manifest))

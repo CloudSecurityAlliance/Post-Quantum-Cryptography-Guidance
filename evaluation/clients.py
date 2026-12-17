@@ -70,9 +70,15 @@ def timeout_partial(exc, codex=False):
     checked and holds no failure event and no policy wording (harness.benign_failure; issue 169)."""
     import harness                              # the word list lives with the retry rule
     out, err = _text(exc.stdout), _text(exc.stderr)
-    failures = parse_codex_events(out)["failures"] if codex else []
-    return {"partial_checked": True, "partial_chars": len(out) + len(err), "failures": failures,
-            "partial_flagged": bool(failures or harness.POLICY_WORDS.search(out + "\n" + err))}
+    worded = bool(harness.POLICY_WORDS.search(out + "\n" + err))
+    if not codex:                               # Claude prints its JSON only at the end: any output is content
+        return {"partial_checked": True, "partial_chars": len(out) + len(err), "stdout_chars": len(out),
+                "partial_flagged": bool(out.strip()) or worded}
+    ev = parse_codex_events(out)
+    beyond_start = set(ev["event_counts"]) - harness.QUIET_START   # a message, reasoning, a tool: something came back
+    return {"partial_checked": True, "partial_chars": len(out) + len(err), "failures": ev["failures"],
+            "tool_calls": ev["tool_calls"], "event_counts": ev["event_counts"],
+            "partial_flagged": bool(ev["failures"] or ev["tool_calls"] or beyond_start or worded)}
 
 
 def parse_codex_events(stdout):
@@ -234,7 +240,7 @@ def claude_call(prompt, system_append=None, timeout=900, max_budget_usd=2.0, mod
         meta = {"client": "claude", "ok": ok, **({"error": "refusal" if stop_reason == "refusal" else "stop_reason:%s" % stop_reason} if refusal else {}), "exit": proc.returncode, "stop_reason": stop_reason, "seconds": round(time.time() - t0, 1),
                 "is_error": bool(data.get("is_error")), "cost_usd": data.get("total_cost_usd"),
                 "model": model, "effort": effort, "models": reported, "usage": data.get("usage"),
-                "num_turns": data.get("num_turns"), "tool_markup": markup,
+                "num_turns": data.get("num_turns"), "tool_markup": markup, "stdout_chars": len(proc.stdout or ""),
                 "stderr_tail": proc.stderr[-300:] if proc.returncode else ""}
         return text, meta
     finally:

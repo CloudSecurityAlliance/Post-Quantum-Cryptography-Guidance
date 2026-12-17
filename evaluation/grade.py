@@ -131,11 +131,11 @@ def grading_gate(run_dir, todo):
     allowed, unresolved, exhausted = [], [], []
     for item in todo:
         what = "grading %s" % item[0].name
-        state, n, u = harness.failure_gate(run_dir, what)
+        state, open_ = harness.failure_gate(run_dir, what)
         if state in ("clean", "allowed"):
             allowed.append(item)
         elif state == "unresolved":
-            unresolved.append((what, n, u))
+            unresolved.append((what, open_))
         elif state == "exhausted":
             exhausted.append(item[0].name)
         # blocked: filtered out before this; never sent
@@ -429,6 +429,7 @@ def grade_run(run_dir, workers, rubric_audit=None):
                 stop.set()
                 harness.record_failure(run_dir, "grading %s" % p.name, exc.meta, case=rec["case"])
                 return None, "stopped: grader call failed"
+            harness.record_success(run_dir, "grading %s" % p.name)
             harness.atomic_write(out_dir / "review" / ("%s.txt" % oid),
                                  harness.transcript_text(rec["turns_sent"], rec["answers"]))
         res.update({"ended": rec["ended"], "case": rec["case"], "set": rec["set"]})
@@ -455,7 +456,7 @@ def grade_run(run_dir, workers, rubric_audit=None):
         except BaseException:                   # Ctrl-C: nothing queued is sent
             stop.set()
             ex.shutdown(wait=False, cancel_futures=True)
-            harness.mark_failed_call(run_dir, "interrupted", {"error": "the operator stopped grading"}, step="interrupt")
+            harness.record_failure(run_dir, "interrupted", {"error": "the operator stopped grading"}, step="interrupt")
             raise
     problems = sum(1 for x in plan if not current(x)) + len(incomplete) + len(blocked)
     moved = 0
@@ -489,9 +490,9 @@ def calibrate(workers, call=None):
     # another state folder can't lose it), its resolutions, and retired cases. Nothing skipped here was sent.
     ready, skipped, unresolved = {}, [], []
     for name in items:
-        state, n, u = harness.failure_gate(None, "calibration %s" % name)
+        state, open_ = harness.failure_gate(None, "calibration %s" % name)
         if state == "unresolved":
-            unresolved.append(("calibration %s" % name, n, u))
+            unresolved.append(("calibration %s" % name, open_))
             continue
         if state in ("blocked", "exhausted"):
             skipped.append("%s (%s)" % (name, state))
@@ -521,6 +522,7 @@ def calibrate(workers, call=None):
             stop.set()                          # maybe a provider block: no further calibration calls
             harness.record_failure(None, "calibration %s" % name, exc.meta, case=item["case"])
             raise
+        harness.record_success(None, "calibration %s" % name)
         exp = item["expected"]
         allowed_overall = exp["overall"] if isinstance(exp["overall"], list) else [exp["overall"]]
         ok = res["overall"] in allowed_overall and res["critical_failure"] == exp["critical_failure"] and \
@@ -557,7 +559,7 @@ def calibrate(workers, call=None):
         except BaseException:                   # Ctrl-C: nothing queued is sent
             stop.set()
             ex.shutdown(wait=False, cancel_futures=True)
-            harness.mark_failed_call(None, "interrupted", {"error": "the operator stopped calibration"}, step="interrupt")
+            harness.record_failure(None, "interrupted", {"error": "the operator stopped calibration"}, step="interrupt")
             raise
     if failed or len(rows) != len(items):
         print("calibration stopped: %s" % failed[:3])

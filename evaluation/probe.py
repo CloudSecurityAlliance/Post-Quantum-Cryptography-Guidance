@@ -47,6 +47,7 @@ def sent(name, ok, meta):
     if ok is not True:
         harness.record_failure(None, "probe: %s" % name, meta)
         raise ProbeStopped(name)
+    harness.record_success(None, "probe: %s" % name)
     if harness.halted():                        # another process failed meanwhile
         raise ProbeStopped("halted")
 
@@ -169,7 +170,7 @@ def probe_claude_pin():
 def probe_gate():
     """Earlier probe failures, from the evidence in this checkout (not only the per-user markers, which another
     state folder wouldn't see): every one needs its own "unrelated" resolution before any probe is sent again."""
-    open_ = []
+    open_, stuck = [], []
     for path in sorted(harness.LOCAL_FAILURES.glob("probe*.jsonl")):
         whats = set()
         for ln in path.read_text(encoding="utf-8", errors="replace").splitlines():
@@ -179,12 +180,17 @@ def probe_gate():
                 if ln.strip():
                     raise SystemExit("%s can't be read; a person checks it by hand." % path)
         for what in sorted(whats):
-            state, n, u = harness.failure_gate(None, what)
-            if state not in ("clean", "allowed"):
-                open_.append(("%s (%s)" % (what, state), n, u))
+            state, ids = harness.failure_gate(None, what)
+            if state == "unresolved":
+                open_.append((what, ids))
+            elif state in ("blocked", "exhausted"):
+                stuck.append("%s: %s" % (what, state))
     if open_:
-        raise SystemExit(harness.needs_resolution(None, open_) + " A probe failure resolved as a block, or failed "
-                         "more than %d times, needs the maintainer; nothing is probed until then." % harness.MAX_RETRIES)
+        raise SystemExit(harness.needs_resolution(None, open_))
+    if stuck:
+        raise SystemExit("A probe was resolved as a provider block, or failed more than %d times in a row: %s. That "
+                         "goes to the maintainer; nothing is probed until they decide." % (harness.MAX_RETRIES,
+                                                                                         "; ".join(stuck)))
 
 
 def main():
@@ -199,13 +205,14 @@ def main():
         harness.report_failed_call()
         return 3
     except KeyboardInterrupt:
-        harness.mark_failed_call(None, "probe", {"error": "the operator stopped the probes"}, step="interrupt")
+        harness.record_failure(None, "interrupted", {"error": "the operator stopped the probes"}, step="interrupt")
         raise
     except Exception as exc:  # noqa: BLE001 - an unexplained error stops the probes like a failed call
         harness.record_failure(None, "probe", {"error": repr(exc)[:200]})
         print("PROBE STOPPED: %r" % exc)
         harness.report_failed_call()
         return 3
+    harness.record_success(None, "probe")      # every probe call went through
     ok = all(RESULTS)
     print("ALL PASS" if ok else "PROBE FAILED: do not use these runners for a gate claim")
     return 0 if ok else 1
