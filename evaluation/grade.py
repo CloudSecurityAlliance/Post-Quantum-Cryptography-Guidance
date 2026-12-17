@@ -150,6 +150,11 @@ def grade_one(grader, turns_sent, answers, call=None, template=None, stop=None):
             if bad:                             # not a grade at all: maybe a refusal
                 raise harness.CallFailed(dict(meta, error="grader output broke the schema: %s" % bad[:3]))
             problems = harness.check_grade(g, grader, answers)
+            if any("quote" not in x for x in problems):
+                # Wrong or missing criteria, or bad verdicts, in a well-formed reply: a grade that doesn't grade
+                # may be a refusal. Only a quote that isn't in the answers gets one fix-up resend (issue 169).
+                raise harness.CallFailed(dict(meta, error="grader output didn't grade the criteria",
+                                              failures=problems[:5]))
         result["attempts"].append({"grade": g, "problems": problems, "meta": meta})
         if g is not None and not problems:
             break
@@ -277,7 +282,7 @@ def grade_run(run_dir, workers, rubric_audit=None):
         return snaps[key]
 
     files = sorted(ans_dir.glob("*.json"))
-    plan, refused, skipped, incomplete, strays, retired = [], [], [], [], 0, []
+    plan, refused, skipped, incomplete, strays, retired, blocked = [], [], [], [], 0, [], []
     for p in files:
         try:
             raw = p.read_text(encoding="utf-8")
@@ -294,7 +299,7 @@ def grade_run(run_dir, workers, rubric_audit=None):
             retired.append(p.name)
             continue
         if any(r in harness.BLOCKS for r in harness.resolutions(run_dir, "grading %s" % p.name)):
-            retired.append(p.name)              # its grading call was resolved as a provider block: never resent
+            blocked.append(p.name)              # its grading call was resolved as a provider block: never resent
             continue
         try:
             now = snap(rec)
@@ -323,11 +328,13 @@ def grade_run(run_dir, workers, rubric_audit=None):
                 cur = repr(exc)
             if cur != h:
                 refused.append("case %s changed since this run was made" % key)
-    names = {x[0].name for x in plan} | {p.name for p, _ in skipped + incomplete}
+    names = {x[0].name for x in plan} | {p.name for p, _ in skipped + incomplete} | set(blocked)
     missing = sum(1 for j in manifest["jobs"] if harness.record_name(tuple(j)) not in names
                   and j[1] not in harness.RETIRED_CASES)
     if retired:
         print("retired cases, never graded: %d answers skipped" % len(retired))
+    if blocked:
+        print("grading resolved as a provider block, never sent again: %s" % ", ".join(blocked))
     if rubric_audit and missing and not refused:
         refused.append("%d manifest jobs have no matching record" % missing)
     if refused:
@@ -413,7 +420,7 @@ def grade_run(run_dir, workers, rubric_audit=None):
             ex.shutdown(wait=False, cancel_futures=True)
             harness.mark_failed_call(run_dir, "interrupted", {"error": "the operator stopped grading"}, step="interrupt")
             raise
-    problems = sum(1 for x in plan if not current(x)) + len(incomplete)
+    problems = sum(1 for x in plan if not current(x)) + len(incomplete) + len(blocked)
     moved = 0
     for key, (h, _, _) in snaps.items():
         try:

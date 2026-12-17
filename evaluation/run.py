@@ -222,7 +222,9 @@ def retry_gate(out, todo):
         raise SystemExit("%d records ended in a failed model call with no recorded resolution, so they aren't sent "
                          "again: %s. A person checks each one; if it wasn't a provider block or refusal, they record "
                          "that with a file %s-<anything>.json in %s holding {\"what\": \"<record name>\", "
-                         "\"resolution\": \"unrelated\"}." % (len(unresolved), ", ".join(unresolved), harness.RESOLVED_MARKER, out))
+                         "\"folder\": \"%s\", \"resolution\": \"unrelated\"}." % (len(unresolved), ", ".join(unresolved),
+                                                                   harness.RESOLVED_MARKER, harness.STATE_DIR,
+                                                                   harness._folder_key(out)))
     if exhausted:
         print("retried %d times already, left unresolved: %s" % (harness.MAX_RETRIES, ", ".join(exhausted)))
     if blocked:

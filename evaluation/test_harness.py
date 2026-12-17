@@ -1,7 +1,9 @@
 """Unit tests for the evaluation harness. No model is called."""
 
 import codecs
+import contextlib
 import hashlib
+import io
 import json
 import os
 import shutil
@@ -367,8 +369,8 @@ class ResumeTests(CaseDir):
                 run.main(self.args(out))
             self.assertEqual(len(calls), 1)
             name = harness.record_name(calls[0])
-            (out / ("%s-by-hand.json" % harness.RESOLVED_MARKER)).write_text(
-                json.dumps({"what": name, "resolution": "unrelated"}))
+            (harness.STATE_DIR / ("%s-by-hand.json" % harness.RESOLVED_MARKER)).write_text(
+                json.dumps({"what": name, "folder": str(out.resolve()), "resolution": "unrelated"}))
             self.assertEqual(run.main(self.args(out)), 0)          # resume retried it
             self.assertEqual(len(calls), 2)
             self.assertEqual(run.main(self.args(out)), 0)          # nothing left to run
@@ -414,8 +416,8 @@ class ResumeTests(CaseDir):
             self.assertEqual((marker["what"], marker["step"]), ("t__T1__claude__baseline__r1.json", "event check showed"))
             with self.assertRaises(SystemExit):
                 run.main(self.args(out, cases="T1"))
-            path = harness.STATE_DIR / harness.unresolved_failures(out, include_state=False)[0].name
-            path.write_text(json.dumps(dict(marker, resolution="unrelated")))     # one copy is enough
+            path, = harness.unresolved_failures(out, include_state=False)
+            path.write_text(json.dumps(dict(marker, resolution="unrelated")))
             self.assertEqual(run.main(self.args(out, cases="T1")), 0)
         self.assertEqual(len(checks), 2)
         self.assertFalse(harness.halted())
@@ -472,8 +474,9 @@ class ResumeTests(CaseDir):
         with mock.patch.object(run, "run_job", failing), mock.patch.object(run, "client_settings", lambda: {"fixed": 1}):
             run.main(self.args(out, cases="T1"))
             for n in range(3):
-                (out / ("%s-%d.json" % (harness.RESOLVED_MARKER, n))).write_text(
-                    json.dumps({"what": harness.record_name(calls[0]), "resolution": "unrelated"}))
+                (harness.STATE_DIR / ("%s-%d.json" % (harness.RESOLVED_MARKER, n))).write_text(
+                    json.dumps({"what": harness.record_name(calls[0]), "folder": str(out.resolve()),
+                                "resolution": "unrelated"}))
                 run.main(self.args(out, cases="T1"))
         self.assertEqual(len(calls), 3)                             # the first attempt and two retries
 
@@ -559,6 +562,28 @@ class GradeRunTests(CaseDir):
             with self.assertRaises(SystemExit):
                 grade.grade_run(out, 1)
         self.assertEqual(len(calls), 1)
+
+    def test_a_grading_call_resolved_as_a_block_is_never_resent(self):
+        out, ap, _ = self.make_run("gb")
+        calls = []
+
+        def failing(*a, **k):
+            calls.append(1)
+            raise harness.CallFailed({"ok": False, "client": "codex", "error": "flagged"})
+
+        with mock.patch.object(grade, "grade_one", failing):
+            self.assertEqual(grade.grade_run(out, 1), 3)
+            path, = harness.unresolved_failures()
+            path.write_text(json.dumps(dict(json.loads(path.read_text()), resolution="account-block")))
+            with self.assertRaises(SystemExit):
+                grade.grade_run(out, 1)                             # the account block halts it
+            (harness.STATE_DIR / harness.ACCOUNT_BLOCKED).unlink()
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                self.assertEqual(grade.grade_run(out, 1), 2)        # a problem, but never sent again
+        self.assertEqual(len(calls), 1)
+        self.assertIn("manifest jobs with no matching record: 0", buf.getvalue())
+        self.assertIn("never sent again", buf.getvalue())
 
     def test_an_old_run_with_a_retired_case_grades_the_rest(self):
         out, _, _ = self.make_run("gr")
@@ -903,6 +928,11 @@ class GradeTests(Isolated):
             with self.assertRaises(harness.CallFailed):  # breaks the schema: maybe a refusal, never resent
                 grade.grade_one(GRADER, self.turns, self.answers, call=lambda p, b=bad: sent.append(p) or (b, {"ok": True}))
         self.assertEqual(len(sent), 3)
+        sent.clear()
+        empty = json.dumps(dict(json.loads(good), criteria=[], overall="fail", reason="I can't evaluate this."))
+        with self.assertRaises(harness.CallFailed):     # well-formed, but grades nothing: maybe a refusal
+            grade.grade_one(GRADER, self.turns, self.answers, call=lambda p: sent.append(p) or (empty, {"ok": True}))
+        self.assertEqual(len(sent), 1)
         sent.clear()
         with self.assertRaises(harness.CallFailed):     # JSON, but not an object: not "fixed up" and resent
             grade.grade_one(GRADER, self.turns, self.answers, call=lambda p: sent.append(p) or ('"no"', {"ok": True}))
@@ -1271,22 +1301,46 @@ class FailedCallMarkerTests(Isolated):
             with self.assertRaises(SystemExit):
                 harness.check_failed_call_marker(d)
 
-    def test_copies_that_disagree_stay_pending(self):
+    def test_one_copy_per_failure_naming_its_run_folder(self):
         with tempfile.TemporaryDirectory() as d:
             harness.mark_failed_call(d, "job", {"ok": False}, case="T1")
-            local, = harness.unresolved_failures(d, include_state=False)
-            mine = harness.STATE_DIR / local.name
-            mine.write_text(json.dumps(dict(json.loads(mine.read_text()), resolution="unrelated")))
-            local.write_text(json.dumps(dict(json.loads(local.read_text()), resolution="account-block")))
-            with self.assertRaises(SystemExit) as cm:
-                harness.check_failed_call_marker(d)
-            self.assertIn("disagree", str(cm.exception))
-            self.assertFalse((harness.STATE_DIR / harness.ACCOUNT_BLOCKED).exists())
-            self.assertEqual(json.loads(mine.read_text())["resolution"], "unrelated")     # neither rewritten
-            local.write_text("{not json")
+            path, = harness.unresolved_failures()
+            self.assertEqual(path.parent, harness.STATE_DIR)
+            self.assertEqual(list(Path(d).iterdir()), [])          # nothing in the run folder to drift apart
+            self.assertEqual(json.loads(path.read_text())["folder"], str(Path(d).resolve()))
+            path.write_text(json.dumps(["not", "a", "marker"]))
             with self.assertRaises(SystemExit) as cm:
                 harness.check_failed_call_marker(d)
             self.assertIn("can't be read", str(cm.exception))
+            path.write_text(json.dumps({"what": "job", "folder": str(Path(d).resolve()), "resolution": ["block"]}))
+            with self.assertRaises(SystemExit):                     # an unhashable resolution: refused, no crash
+                harness.check_failed_call_marker(d)
+
+    def test_an_unreadable_resolved_record_stops_the_pass(self):
+        with tempfile.TemporaryDirectory() as d:
+            harness.mark_failed_call(d, "job", {"ok": False}, case="T1")
+            self.resolve(d, "unrelated")
+            harness.check_failed_call_marker(d)
+            kept, = harness.STATE_DIR.glob(harness.RESOLVED_MARKER + "-*.json")
+            kept.write_text("{broken")                              # it might have held a block
+            with self.assertRaises(SystemExit):
+                harness.resolutions(d, "job")
+
+    def test_an_account_block_is_raised_once(self):
+        with tempfile.TemporaryDirectory() as d:
+            harness.mark_failed_call(d, "a", {"ok": False}, case="T1")
+            harness.mark_failed_call(d, "p", {"ok": False}, case="T2")
+            first, _ = harness.unresolved_failures()
+            first.write_text(json.dumps(dict(json.loads(first.read_text()), resolution="account-block")))
+            with self.assertRaises(SystemExit):
+                harness.check_failed_call_marker(d)
+            sticky = json.loads((harness.STATE_DIR / harness.ACCOUNT_BLOCKED).read_text())
+            self.assertEqual(sticky["marker"], first.name)          # the maintainer can see which failure
+            self.assertEqual(len(harness.unresolved_failures()), 1) # kept as resolved at once, despite the other
+            (harness.STATE_DIR / harness.ACCOUNT_BLOCKED).unlink()  # the maintainer lifts it
+            self.resolve(d, "unrelated")
+            harness.check_failed_call_marker(d)                     # not raised again
+            self.assertFalse(harness.account_blocked())
 
     def test_an_unwritable_state_folder_refuses_to_start(self):
         with tempfile.TemporaryDirectory() as d:
@@ -1295,9 +1349,8 @@ class FailedCallMarkerTests(Isolated):
             with mock.patch.object(harness, "STATE_DIR", blocked):
                 with self.assertRaises(SystemExit):
                     harness.check_failed_call_marker(d)
-                with self.assertRaises(OSError):    # every copy is tried; the error is not swallowed
+                with self.assertRaises(OSError):    # the error is not swallowed
                     harness.mark_failed_call(d, "job", {"ok": False})
-                self.assertEqual(len(harness.unresolved_failures(d, include_state=False)), 1)
 
     def test_every_failure_is_kept(self):
         with tempfile.TemporaryDirectory() as d:
