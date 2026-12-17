@@ -15,7 +15,7 @@ This file holds the shared instructions for agents working on this repository, w
 
 ## Provider safety filters
 
-**Do not open, quote or send evaluation case DEV33 to OpenAI Codex.** It is a refusal test, and it drew an OpenAI cyber-abuse deactivation warning on the maintainer's account (2026-12-15). If any model or provider refuses or flags a request (for example "flagged for possible cybersecurity risk"), stop at once: no retry, no rephrasing to get past it. Tell the person you are working for. See [evaluation/cases/dev/DEV33-WARNING.md](evaluation/cases/dev/DEV33-WARNING.md).
+**Never decode, open, quote or send evaluation case DEV33 to any AI provider, and don't write refusal tests.** DEV33 was a refusal test; it drew an OpenAI cyber-abuse deactivation warning on the maintainer's account (2026-12-15), and it is retired and censored in [evaluation/cases/retired/](evaluation/cases/retired/DEV33-WARNING.md). Nothing we send to a model may ask for what a provider's usage policy prohibits, even to test a refusal: see [No refusal tests](evaluation/README.md#no-refusal-tests). If any model or provider refuses or flags a request (for example "flagged for possible cybersecurity risk"), stop at once: no retry, no rephrasing to get past it. Tell the person you are working for.
 
 ## Working rules
 

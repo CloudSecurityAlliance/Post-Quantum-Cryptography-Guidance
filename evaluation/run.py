@@ -59,13 +59,28 @@ class SkillsChanged(RuntimeError):
     """The skill files no longer match the hash the run's manifest was built with."""
 
 
+def _mark(metas, *a, **k):
+    """Record a failed call: evidence in the run folder, then the per-user marker. If neither can be written, say so
+    in the record, which is still kept; a record that ended in a failed call is never resent without a person's
+    resolution, so this fails closed (issue 169)."""
+    try:
+        harness.record_failure(*a, **k)
+    except OSError as exc:
+        metas.append({"marker_error": repr(exc)[:200]})
+
+
 def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn=None):
     """Run one job and always write its record. Returns (record name, ended)."""
     set_name, case_id, client, arm, rep = job
     answer_fn = answer_fn or default_answer
-    event_fn = event_fn or check_event
+    def may_send():                             # right before each send, and each automatic retry, across processes
+        return not (STOP.is_set() or harness.halted())
+
+    event_fn = event_fn or (lambda q, m: check_event(q, m, may_send=may_send, wait=STOP.wait))
     inp, turns, answers, metas, ended = {"entry": None}, [], [], [], "completed"
     profile = None
+    if STOP.is_set() or harness.halted():       # before any setup: a queued job sends nothing, copies no login,
+        return harness.record_name(job), "stopped"     # and leaves its earlier record as it was
     try:
         inp, grd = harness.load_case(set_name, case_id)
         turns = inp["turns"]
@@ -81,7 +96,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
         if client == "codex":
             profile = clients.CodexProfile(skill, settings=clients.CODEX_ANSWER)
         for i, turn in enumerate(turns):
-            if STOP.is_set():
+            if STOP.is_set() or harness.halted():
                 ended = "stopped"
                 break
             ev = turn.get("requires_event")
@@ -90,11 +105,24 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
                 if hits:
                     ended = "privacy_review"     # not sent to the event checker
                     break
+                if STOP.is_set() or harness.halted():   # checked again right before each send, across processes
+                    ended = "stopped"
+                    break
                 verdict, emeta = event_fn(grd["events"][ev], answers[-1])
                 metas.append({"event_check": ev, "verdict": verdict, **emeta})
+                if emeta.get("stopped"):        # the run stopped before an automatic retry: not a failed call
+                    ended = "stopped"
+                    break
                 if verdict == "no":
                     ended = "event_not_met:%s" % ev
                     break
+                if "event_meta" in emeta and (emeta["event_meta"].get("ok") is not True or emeta.get("event_error")
+                                              or verdict not in ("yes", "no")):
+                    # The checker's call failed or gave no usable answer, maybe a refusal: send nothing more.
+                    STOP.set()
+                    _mark(metas, out_dir, harness.record_name(job),
+                                             dict(emeta["event_meta"], verdict=verdict, event_error=emeta.get("event_error")),
+                                             case=case_id, step="event check %s" % ev)
                 if verdict != "yes":
                     ended = "event_inconclusive:%s" % ev
                     break
@@ -102,16 +130,29 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
             if harness.privacy_hits(prompt):
                 ended = "privacy_review"
                 break
-            reserved = budget.reserve(max_budget) if client == "claude" else 0.0
-            meta = None
-            try:
-                text, meta = answer_fn(client, skill, prompt, profile, max_budget)
-            finally:
-                if client == "claude":      # unknown cost (raised, timed out) is charged in full
-                    budget.commit(reserved, meta.get("cost_usd") if meta else None)
+            if STOP.is_set() or harness.halted():   # checked again right before each send, across processes
+                ended = "stopped"
+                break
+
+            def send():                         # one attempt; each is reserved and charged on its own
+                reserved = budget.reserve(max_budget) if client == "claude" else 0.0
+                meta = None
+                try:
+                    text, meta = answer_fn(client, skill, prompt, profile, max_budget)
+                finally:
+                    if client == "claude":      # unknown cost (raised, timed out) is charged in full
+                        budget.commit(reserved, meta.get("cost_usd") if meta else None)
+                return text, meta
+
+            text, meta = harness.send_with_retries(send, may_send, wait=STOP.wait)   # plain timeouts retried
             metas.append(meta)
-            if not meta.get("ok"):
+            if meta.get("stopped"):             # the run stopped before an automatic retry: not a failed call
+                ended = "stopped"
+                break
+            if meta.get("ok") is not True:
                 ended = "error:%s" % (meta.get("error") or "call_not_ok")
+                STOP.set()                      # any failed call may be a provider block: every worker stops,
+                _mark(metas, out_dir, harness.record_name(job), meta, case=case_id)   # no resume until resolved
                 break
             answers.append(text)
     except harness.BudgetPause as exc:
@@ -121,6 +162,9 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
     except Exception as exc:  # noqa: BLE001 - recorded, never lost
         ended = "error:%s" % type(exc).__name__
         metas.append({"exception": repr(exc)[:300]})
+        STOP.set()                              # an unexplained failure stops the run rather than moving on
+        if not isinstance(exc, (harness.RetiredCase, SkillsChanged)):   # neither sends anything; anything else might have
+            _mark(metas, out_dir, harness.record_name(job), {"error": repr(exc)[:200]}, case=case_id)
     finally:
         if profile:
             try:
@@ -128,8 +172,13 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
             except Exception as exc:  # noqa: BLE001
                 cleaned = False
                 metas.append({"cleanup_error": repr(exc)[:200]})
-            if not cleaned:
-                ended = "error:cleanup"
+            if not cleaned:                     # a disposable profile (with its copied login) is still on disk
+                STOP.set()
+                if not harness.open_failure_named(out_dir, harness.record_name(job)):
+                    _mark(metas, out_dir, harness.record_name(job), {"error": "profile cleanup failed"},
+                                             case=case_id, step="profile cleanup")
+                if not ended.startswith("error:"):  # the first error stays the ending; cleanup is in the meta
+                    ended = "error:cleanup"
     rec = {"run_id": manifest["run_id"], "case": case_id, "set": set_name, "client": client, "arm": arm, "repeat": rep,
            "entry": inp["entry"], "skill_hash": manifest["skill_hash"],
            "case_hash": manifest["case_hashes"].get("%s/%s" % (set_name, case_id)),
@@ -139,8 +188,58 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
            "tool_markup": sum(1 for m in metas if m.get("tool_markup")),
            "finished": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
     name = harness.record_name(job)
-    harness.atomic_write(out_dir / "answers" / name, json.dumps(rec, indent=1, ensure_ascii=False))
+    try:
+        harness.atomic_write(out_dir / "answers" / name, json.dumps(rec, indent=1, ensure_ascii=False))
+    except BaseException:
+        STOP.set()                              # a record that can't be kept stops every worker
+        raise
+    if ended == "completed" or ended.startswith("event_not_met:"):   # every send succeeded
+        harness.record_success(out_dir, name)
     return name, ended
+
+
+NOT_SENT = ("error:SkillsChanged", "error:RetiredCase")     # endings reached before anything was sent
+
+
+def ended_in_failed_call(rec):
+    """The record ended on a failed model call (or an error that may have followed one), not on a stop or pause."""
+    ended = str(rec.get("ended", ""))
+    if ended.startswith("error:"):
+        return ended not in NOT_SENT
+    if ended.startswith("event_inconclusive:"):
+        return any(isinstance(m, dict) and "event_meta" in m and (
+            (m.get("event_meta") or {}).get("ok") is not True or m.get("event_error")
+            or m.get("verdict") not in ("yes", "no")) for m in rec.get("meta") or [])
+    return False
+
+
+def retry_gate(out, todo):
+    """A failed call is sent again only after a person has recorded an "unrelated" resolution for each failure the
+    run folder's evidence holds, at most MAX_RETRIES times (issue 169). A record that ended in a failed call counts
+    as at least one failure, so a record from before the evidence existed needs a resolution too."""
+    allowed, unresolved, exhausted, blocked = [], [], [], []
+    for job in todo:
+        path = out / "answers" / harness.record_name(job)
+        try:
+            rec = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        except (OSError, ValueError):
+            rec = {"ended": "error:unreadable record"}   # can't tell what happened: a person decides
+        state, open_ = harness.failure_gate(out, path.name, at_least=1 if ended_in_failed_call(rec) else 0)
+        if state in ("clean", "allowed"):
+            allowed.append(job)
+        elif state == "blocked":
+            blocked.append(path.name)           # a provider block: never sent again
+        elif state == "unresolved":
+            unresolved.append((path.name, open_))
+        else:
+            exhausted.append(path.name)
+    if unresolved:
+        raise SystemExit(harness.needs_resolution(out, unresolved))
+    if exhausted:
+        print("retried %d times already, left unresolved: %s" % (harness.MAX_RETRIES, ", ".join(exhausted)))
+    if blocked:
+        print("resolved as provider blocks, never sent again, left unresolved: %s" % ", ".join(blocked))
+    return allowed
 
 
 def default_answer(client, skill, prompt, profile, max_budget):
@@ -214,6 +313,7 @@ def main(argv=None):
         ap.error("clients from %s, arms from %s" % (harness.CLIENTS, harness.ARMS))
     STOP.clear()
     out = Path(a.out)
+    harness.check_failed_call_marker(out)
     (out / "answers").mkdir(parents=True, exist_ok=True)
     mpath = out / "manifest.json"
     if mpath.exists():
@@ -230,26 +330,58 @@ def main(argv=None):
             raise SystemExit("client versions or settings changed since this run started; use a new --out")
         for key, h in manifest["case_hashes"].items():
             s, c = key.split("/", 1)
+            if c in harness.RETIRED_CASES:      # retired since the run was made: its jobs are skipped below
+                continue
             if harness.case_hash(s, c) != h:
                 raise SystemExit("case %s changed since this run started; use a new --out" % key)
     else:
         ids = [c for c in a.cases.split(",") if c] or harness.list_cases(a.set)
         manifest = build_manifest(a, ids)
         harness.atomic_write(mpath, json.dumps(manifest, indent=1))
-    todo = [tuple(j) for j in manifest["jobs"]
-            if not done_record(out / "answers" / harness.record_name(tuple(j)), manifest)]
+    retired = [tuple(j) for j in manifest["jobs"] if j[1] in harness.RETIRED_CASES]
+    if retired:
+        print("retired cases, never sent: %d jobs skipped (%s)" % (len(retired), sorted({j[1] for j in retired})))
+    todo = retry_gate(out, [tuple(j) for j in manifest["jobs"] if j[1] not in harness.RETIRED_CASES
+                            and not done_record(out / "answers" / harness.record_name(tuple(j)), manifest)])
     budget = harness.Budget(spent=a.spent, stop_at=a.stop_at)
     print("jobs: %d of %d to run, seed %d" % (len(todo), len(manifest["jobs"]), manifest["seed"]), flush=True)
+    def guarded(job):
+        if STOP.is_set() or harness.halted():   # a queued job starts nothing once anything has stopped the run
+            return harness.record_name(job), "stopped"
+        try:
+            return run_job(job, out, manifest, budget, a.max_budget_per_call)
+        except BaseException:
+            STOP.set()                          # at once, in the worker, before the next queued job can start
+            raise
+
     with ThreadPoolExecutor(max_workers=a.workers) as ex:
-        futs = {ex.submit(run_job, j, out, manifest, budget, a.max_budget_per_call): j for j in todo}
-        for f in as_completed(futs):
-            name, ended = f.result()
-            print("%-28s %s" % (ended, name), flush=True)
-    problems = sum(1 for j in manifest["jobs"] if not done_record(out / "answers" / harness.record_name(tuple(j)), manifest))
+        futs = {ex.submit(guarded, j): j for j in todo}
+        try:
+            for f in as_completed(futs):
+                try:
+                    name, ended = f.result()
+                except Exception as exc:  # noqa: BLE001 - the queue is cancelled, never drained by sending
+                    STOP.set()
+                    if not harness.open_failure_named(out, harness.record_name(futs[f])):
+                        harness.record_failure(out, harness.record_name(futs[f]), {"error": repr(exc)[:200]},
+                                               case=futs[f][1])
+                    print("ERROR %r in %s" % (exc, harness.record_name(futs[f])), flush=True)
+                    ex.shutdown(cancel_futures=True)    # cancelled futures never reach as_completed: leave the loop
+                    break
+                print("%-28s %s" % (ended, name), flush=True)
+        except BaseException:                   # Ctrl-C: maybe the operator saw a flag; nothing queued is sent
+            STOP.set()
+            ex.shutdown(wait=False, cancel_futures=True)
+            harness.record_failure(out, "interrupted", {"error": "the operator stopped the run"}, step="interrupt")
+            raise
+    problems = sum(1 for j in manifest["jobs"] if j[1] not in harness.RETIRED_CASES
+                   and not done_record(out / "answers" / harness.record_name(tuple(j)), manifest))
     print("spent (Claude, API-equivalent): $%.2f; reserved after run: $%.2f%s" %
           (budget.spent, budget.reserved, "; PAUSED at the approved boundary" if budget.paused else ""))
     print("manifest jobs without a gradable record (errors, pauses, privacy holds, inconclusive events): %d"
           % problems)
+    if harness.report_failed_call(out):
+        return 3
     return 0 if problems == 0 else 2
 
 

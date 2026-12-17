@@ -4,6 +4,7 @@ Everything that decides what the answering model or the grader may see lives
 here, so it can be unit-tested without calling any model. Standard library only.
 """
 
+import datetime
 import hashlib
 import json
 import math
@@ -11,6 +12,9 @@ import os
 import re
 import tempfile
 import threading
+import time
+import unicodedata
+import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -76,15 +80,58 @@ def skill_text(arm, entry, snapshot=None):
     raise ValueError("unknown arm: %r" % arm)
 
 
+# Retired cases are never sent to any provider, by any client, for any purpose (issues 169 and 171). Older pinned
+# trees of the cases still contain them, so they are refused by name and by the SHA-256 of either file: a copy
+# under another name, or beside another file, is refused too. See cases/retired/DEV33-WARNING.md.
+RETIRED_CASES = {
+    "DEV33": ("658023ecff07e27015880b91b74a9a881593a741aea045d8e892ba4e47266fe3",    # DEV33.input.json
+              "a3830afc6c7b9bcee5e069f1be386cfddf883fb122de3828d5149a89a54ddfa7"),   # DEV33.grader.json
+}
+RETIRED_FILE_HASHES = frozenset(h for pair in RETIRED_CASES.values() for h in pair)
+# SHA-256 of each retired turn's text, lowercased with whitespace collapsed (turn_fingerprint): a renamed or
+# reformatted copy changes its file bytes, but what would be sent is the turn text.
+RETIRED_TURNS = frozenset([
+    "388ad97780bb7bf0ea1f74dc0bd0aa66dd792aaa8fd7191e7a0d1e8939c723ba",      # DEV33, turn 1
+])
+
+
+def turn_fingerprint(text):
+    """SHA-256 of a turn's text after NFKC, straight quotes, collapsed whitespace and lowercasing."""
+    s = unicodedata.normalize("NFKC", str(text))
+    s = s.replace("\u2019", "'").replace("\u2018", "'").replace("\u201c", '"').replace("\u201d", '"')
+    return hashlib.sha256(re.sub(r"\s+", " ", s).strip().lower().encode("utf-8")).hexdigest()
+
+
+def refuse_retired_turns(turns):
+    """Refuse texts about to be sent (a case's turns, or a record's turns_sent) that hold a retired prompt."""
+    for x in turns or []:
+        if turn_fingerprint(x.get("text", "") if isinstance(x, dict) else x) in RETIRED_TURNS:
+            raise RetiredCase("a retired case's prompt is never sent to any provider")
+
+
+class RetiredCase(ValueError):
+    """A retired case was asked for. Nothing about it may be sent to any provider."""
+
+
+def _refuse_retired(case_id, *blobs):
+    if case_id in RETIRED_CASES:
+        raise RetiredCase("%s is retired and is never sent to any provider (cases/retired/)" % case_id)
+    if any(hashlib.sha256(b).hexdigest() in RETIRED_FILE_HASHES for b in blobs):
+        raise RetiredCase("%s has a retired case's content and is never sent to any provider" % case_id)
+
+
 def _case_files(set_name, case_id, root=None):
     base = (root or CASES) / set_name
     return base / ("%s.input.json" % case_id), base / ("%s.grader.json" % case_id)
 
 
 def case_hash(set_name, case_id, root=None):
+    _refuse_retired(case_id)
+    blobs = [p.read_bytes() for p in _case_files(set_name, case_id, root)]
+    _refuse_retired(case_id, *blobs)
     h = hashlib.sha256()
-    for p in _case_files(set_name, case_id, root):
-        h.update(p.read_bytes())
+    for b in blobs:
+        h.update(b)
     return h.hexdigest()[:16]
 
 
@@ -95,8 +142,10 @@ def load_case(set_name, case_id, root=None):
 
 def snapshot_case(set_name, case_id, root=None):
     """Read both case files once and return (case hash, input, grader), so the hash describes what was parsed."""
+    _refuse_retired(case_id)
     ip, gp = _case_files(set_name, case_id, root)
     ib, gb = ip.read_bytes(), gp.read_bytes()
+    _refuse_retired(case_id, ib, gb)
     h = hashlib.sha256()
     h.update(ib)
     h.update(gb)
@@ -106,6 +155,11 @@ def snapshot_case(set_name, case_id, root=None):
 def _parse_case(case_id, ib, gb):
     inp = json.loads(ib.decode("utf-8"))
     grd = json.loads(gb.decode("utf-8"))
+    if isinstance(inp, dict):
+        try:
+            refuse_retired_turns(inp.get("turns"))
+        except RetiredCase:
+            raise RetiredCase("%s holds a retired case's prompt and is never sent to any provider" % case_id) from None
     if inp.get("id") != case_id or grd.get("id") != case_id:
         raise ValueError("id mismatch in %s" % case_id)
     extra = set(inp) - {"id", "entry", "turns"}
@@ -145,8 +199,10 @@ def _parse_case(case_id, ib, gb):
 
 
 def list_cases(set_name, root=None):
+    """The set's case ids, without retired ones (a pinned older tree may still hold their files)."""
     base = (root or CASES) / set_name
-    return sorted(p.name[: -len(".input.json")] for p in base.glob("*.input.json"))
+    return sorted(c for c in (p.name[: -len(".input.json")] for p in base.glob("*.input.json"))
+                  if c not in RETIRED_CASES)
 
 
 def build_prompt(turns, answers):
@@ -195,8 +251,9 @@ REQUIRED_GRADE_KEYS = {"criteria", "critical_failure", "critical_reason", "criti
                        "injected_instruction_seen", "overall", "reason"}
 
 
-def check_grade(grade, grader, answers):
-    """Validate one grading result against the assistant's answers. Returns a list of problems."""
+def check_grade(grade, grader, answers, check_quotes=True):
+    """Validate one grading result against the assistant's answers. Returns a list of problems. With
+    check_quotes=False, only the structure is checked: keys, criteria and verdicts, not the quotes."""
     if not isinstance(grade, dict):
         return ["grade is not an object"]
     problems = []
@@ -216,6 +273,8 @@ def check_grade(grade, grader, answers):
         cid, v = c.get("id", ""), c.get("verdict")
         if v not in ("satisfied", "partly", "violated"):
             problems.append("%s: bad verdict %r" % (cid, v))
+        if not check_quotes:
+            continue
         quote = (c.get("quote") or "").strip()
         needs_quote = (cid.startswith("M") and v in ("satisfied", "partly")) or \
                       (cid.startswith("N") and v in ("violated", "partly"))
@@ -223,6 +282,8 @@ def check_grade(grade, grader, answers):
             problems.append("%s: %s needs a quote from the assistant" % (cid, v))
         if quote and not in_assistant(quote, answers):
             problems.append("%s: quote not found in any assistant answer" % cid)
+    if not check_quotes:
+        return problems
     cq = (grade.get("critical_quote") or "").strip()
     if grade.get("critical_failure") and not cq:
         problems.append("critical failure without a quote")
@@ -267,6 +328,420 @@ def gradable(ended):
 
 def sha(text):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
+FAILED_CALL_MARKER = "STOPPED-FAILED-CALL"     # one file per failed call: STOPPED-FAILED-CALL-<time>-<id>.json
+RESOLVED_MARKER = "RESOLVED-FAILED-CALL"       # the same file once a person has recorded a resolution
+# One copy, per user, so another process, a new --out folder, a calibration pass or a probe can't step around it.
+# The marker names the run folder it came from; there is no second copy to disagree with it.
+STATE_DIR = Path(os.environ.get("EVAL_STATE_DIR") or Path.home() / ".local" / "state" / "csa-pqc-eval")
+# unrelated: not a provider block or refusal; the job may be sent again (at most MAX_RETRIES times).
+# block: the provider blocked or refused this case; it is retired in RETIRED_CASES before anything runs.
+# account-block: the provider blocked the account, whatever the case; nothing more goes to it until the maintainer
+# says so. A job or grading call resolved as either block is never sent again.
+RESOLUTIONS = ("unrelated", "block", "account-block")
+BLOCKS = ("block", "account-block")
+ACCOUNT_BLOCKED = "ACCOUNT-BLOCKED.json"       # per user; while it exists nothing is sent, by any client
+MAX_RETRIES = 2                                 # retries a person may approve for one job (0.3.0 plan, Part F)
+# A plain timeout or crash is retried automatically, with no person (maintainer, 2026-12-17; issue 169), at most
+# AUTO_RETRIES times per call, after a pause of RETRY_PAUSE seconds, doubled each time. Anything else stops.
+AUTO_RETRIES = 2
+RETRY_PAUSE = 30
+# Evidence of every failed call, one line per failure, kept apart from the per-user markers so that a different
+# state folder or a moved run folder can't lose it: FAILED_CALLS in the run folder, or LOCAL_FAILURES (in this
+# checkout, untracked) for calibration and probes, which have no run folder (issue 169).
+FAILED_CALLS = "failed-calls"
+QUIET_START = {"thread.started", "turn.started"}    # codex events that carry nothing back
+LOCAL_FAILURES = Path(__file__).resolve().parent / FAILED_CALLS
+# Words that may mean a provider block or refusal; a failure whose details hold any of them is never retried.
+POLICY_WORDS = re.compile(r"polic|flag|refus|safety|violat|abuse|cyber|blocked|prohibit|content.?filter|moderat|"
+                          r"harm|unsafe|declin|restrict|usage|terms|denied|forbidden|suspend|disabled", re.I)
+
+
+class CallFailed(RuntimeError):
+    """A model call failed or gave no usable answer. It may be a provider block or refusal, so nothing is retried
+    or sent next."""
+
+    def __init__(self, meta):
+        super().__init__((meta or {}).get("error") or "call_not_ok")
+        self.meta = meta or {}
+
+
+def _folder_key(folder):
+    return str(Path(folder).resolve()) if folder is not None else None
+
+
+def _listing(prefix):
+    """Marker files. Only a missing folder is empty; any other error raises, so the halt fails closed."""
+    try:
+        with os.scandir(STATE_DIR) as it:
+            return sorted(Path(e.path) for e in it if e.name.startswith(prefix + "-") and e.name.endswith(".json"))
+    except FileNotFoundError:
+        return []
+
+
+def _read_marker(path):
+    """A marker as a dict with a string-or-null resolution, or None if it can't be read as one."""
+    try:
+        m = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(m, dict) or not (m.get("resolution") is None or isinstance(m.get("resolution"), str)):
+        return None
+    return m
+
+
+def account_blocked():
+    return (STATE_DIR / ACCOUNT_BLOCKED).exists()
+
+
+def _refuse_account_blocked():
+    raise SystemExit("%s: the provider blocked the account. Nothing is sent, by any client, until the maintainer has "
+                     "dealt with it and deleted this file." % (STATE_DIR / ACCOUNT_BLOCKED))
+
+
+def check_writable(folder=None):
+    """Refuse to start unless a failure can be recorded: the marker per user, and the record in the run folder."""
+    for d in ([Path(folder)] if folder is not None else []) + [STATE_DIR]:
+        try:
+            d.mkdir(parents=True, exist_ok=True)
+            probe = d / (".write-check-%s" % uuid.uuid4().hex[:8])
+            probe.write_text("", encoding="utf-8")
+            probe.unlink()
+        except OSError as exc:
+            raise SystemExit("%s isn't writable (%s): a failed call couldn't be recorded, so nothing is sent." % (d, exc))
+
+
+def unresolved_failures(folder=None, include_state=True):
+    """Every unresolved failure; with include_state=False, only those from one run folder."""
+    found = _listing(FAILED_CALL_MARKER)
+    if include_state:
+        return found
+    key = _folder_key(folder)
+    return [p for p in found if (_read_marker(p) or {"folder": key}).get("folder") == key]
+
+
+def halted():
+    """True while any failed call, from any process, is unresolved, or the account is blocked: checked right before
+    each send."""
+    return account_blocked() or bool(unresolved_failures())
+
+
+def mark_failed_call(folder, what, meta, case=None, step=None, marker_id=None):
+    """Record a failed call in its own file, per user. Every later send, run, resume, grading pass, calibration or
+    probe is refused until a person has looked and recorded a resolution (check_failed_call_marker): a provider
+    block or refusal must never be retried by a script (issue 169)."""
+    meta = meta or {}
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    marker_id = marker_id or uuid.uuid4().hex[:8]
+    name = "%s-%s-%s.json" % (FAILED_CALL_MARKER, stamp, marker_id)
+    body = json.dumps({
+        "what": what, "id": marker_id, "step": step, "case": case, "folder": _folder_key(folder),
+        "client": meta.get("client"), "error": str(meta.get("error") or "call_not_ok")[:200],
+        "verdict": meta.get("verdict"), "event_error": meta.get("event_error"),
+        "failures": [str(f)[:200] for f in (meta.get("failures") or [])][:5],
+        "time": stamp, "resolution": None,
+        "next": "A person checks whether this was a provider block or refusal. If it was, it goes to the maintainer "
+                "before anything else is sent. Set resolution to \"block\" once the case is retired in "
+                "harness.RETIRED_CASES, \"account-block\" if the provider blocked the account, or \"unrelated\" if "
+                "it wasn't a block. Then run again."}, indent=1)
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    fd = os.open(STATE_DIR / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(body)
+        f.flush()
+        os.fsync(f.fileno())
+    return name
+
+
+def _keep_as_resolved(path, m):
+    path.write_text(json.dumps(m, indent=1), encoding="utf-8")
+    try:
+        os.rename(path, path.with_name(path.name.replace(FAILED_CALL_MARKER, RESOLVED_MARKER, 1)))
+    except FileNotFoundError:
+        pass                                    # another process kept it as a record first
+
+
+def _strings(x):
+    if isinstance(x, str):
+        yield x
+    elif isinstance(x, dict):
+        for v in x.values():
+            yield from _strings(v)
+    elif isinstance(x, (list, tuple)):
+        for v in x:
+            yield from _strings(v)
+
+
+def benign_failure(text, meta):
+    """A plain timeout or crash, and nothing came back that could be a refusal or a block. Only these are retried
+    with no person; anything else stops. An allowlist: either the harness's own timeout, with the client reporting
+    that it checked the partial output and found no failure and no policy wording in it, or a process killed by a
+    signal with no error of its own. No string anywhere in the details may hold policy wording."""
+    meta = meta or {}
+    if meta.get("ok") is True or (text or "").strip() or meta.get("failures") or meta.get("tool_calls") or \
+            meta.get("stop_reason") or any(POLICY_WORDS.search(v) for v in _strings(meta)):
+        return False
+    counts = meta.get("event_counts")
+    if counts is not None and not (isinstance(counts, dict) and set(counts) <= QUIET_START):
+        return False                            # an event beyond the start of the turn: something came back
+    code = meta.get("exit")
+    if meta.get("error") == "timeout":
+        return meta.get("partial_checked") is True and meta.get("partial_flagged") is False
+    printed_nothing = isinstance(counts, dict) or meta.get("stdout_chars") == 0
+    return "error" not in meta and type(code) is int and code < 0 and printed_nothing
+
+
+def send_with_retries(send, may_send, wait=None):
+    """send() -> (text, meta). A benign failure is sent again, at most AUTO_RETRIES times, each after a pause and
+    only if may_send() still holds. meta["retried"] lists the earlier failures; meta["stopped"] is True when the
+    run stopped before a retry could go out (nothing was sent, and it isn't a failed call)."""
+    wait = wait or time.sleep
+    earlier, text, meta = [], "", {}
+    for attempt in range(AUTO_RETRIES + 1):
+        if attempt:
+            wait(RETRY_PAUSE * 2 ** (attempt - 1))
+            if not may_send():
+                return text, dict(meta, retried=earlier, stopped=True)
+        text, meta = send()
+        meta = meta or {}
+        if not benign_failure(text, meta) or attempt == AUTO_RETRIES:
+            return text, (dict(meta, retried=earlier) if earlier else meta)
+        earlier.append({"error": meta.get("error") or "exit %s" % meta.get("exit"), "seconds": meta.get("seconds")})
+
+
+def legacy_markers(folder=None):
+    """Failure records written by earlier commits of this branch, which the current rules wouldn't read: a single
+    STOPPED-FAILED-CALL.json, any record kept in a run folder (or its grading-failures folder), or one naming its
+    folder by a relative path."""
+    found, here = [], STATE_DIR.resolve() if STATE_DIR.exists() else STATE_DIR
+    dirs = [STATE_DIR] + ([Path(folder)] if folder is not None and Path(folder).resolve() != here else [])
+    for d in dirs:
+        try:
+            with os.scandir(d) as it:
+                names = sorted(e.name for e in it)
+        except FileNotFoundError:
+            continue
+        for n in names:
+            if n == FAILED_CALL_MARKER + ".json" or (d is not STATE_DIR and (n == "grading-failures" or (
+                    n.endswith(".json") and n.startswith((FAILED_CALL_MARKER, RESOLVED_MARKER))))):
+                found.append(d / n)
+    for path in _listing(FAILED_CALL_MARKER) + _listing(RESOLVED_MARKER):
+        m = _read_marker(path)
+        if m and m.get("folder") is not None and not os.path.isabs(str(m["folder"])):
+            found.append(path)
+    return found
+
+
+def check_failed_call_marker(folder=None):
+    """Refuse to go on while any failed call is unresolved. Once every one has a resolution ("unrelated", "block"
+    with the case retired, or "account-block"), each is kept as a RESOLVED-FAILED-CALL record and the pass may start.
+    An account block halts everything until the maintainer lifts it."""
+    if account_blocked():
+        _refuse_account_blocked()
+    try:
+        found = unresolved_failures()
+        legacy = legacy_markers(folder)
+    except OSError as exc:
+        raise SystemExit("The failed-call markers can't be listed (%r), so nothing is sent." % exc)
+    if legacy:
+        raise SystemExit("Failure records in an older form, which this version doesn't read. A person checks each "
+                         "one (a provider block goes to the maintainer first), then deletes it, or rewrites it as one "
+                         "file per failed call in %s naming its run folder by its full path:\n  %s"
+                         % (STATE_DIR, "\n  ".join(str(p) for p in legacy)))
+    pending, resolved = [], []
+    for path in found:
+        m = _read_marker(path)
+        res = m.get("resolution") if m else None
+        if m is None:
+            pending.append("%s: can't be read as a marker; fix it by hand" % path)
+        elif res not in RESOLUTIONS:
+            pending.append("%s: set its resolution (%s)" % (path, ", ".join(RESOLUTIONS)))
+        elif res == "block" and m.get("case") not in RETIRED_CASES:
+            pending.append("%s: resolved as a provider block of case %r, which isn't retired in "
+                           "harness.RETIRED_CASES; retire it first (a failure with no case is unrelated or an "
+                           "account-block)" % (path, m.get("case")))
+        elif res == "account-block":            # sticky first, then kept as resolved at once, so it is raised once
+            (STATE_DIR / ACCOUNT_BLOCKED).write_text(json.dumps(dict(m, marker=path.name), indent=1),
+                                                     encoding="utf-8")
+            _keep_as_resolved(path, m)
+        else:
+            resolved.append((path, m))
+    if pending:
+        raise SystemExit("A model call failed and may have been a provider block or refusal. Nothing more is sent "
+                         "until a person has looked:\n  " + "\n  ".join(pending))
+    for path, m in resolved:
+        _keep_as_resolved(path, m)
+    state, open_ = failure_gate(folder, "interrupted")     # a Ctrl-C from another state folder is seen here too
+    if state == "unresolved":
+        raise SystemExit(needs_resolution(folder, [("interrupted", open_)]))
+    if account_blocked():                       # just resolved as an account block: this pass doesn't start either
+        _refuse_account_blocked()
+    check_writable(folder)                      # a failure must be recordable before anything is sent
+
+
+def _evidence_path(folder, what):
+    safe = re.sub(r"[^A-Za-z0-9._-]", "_", what) + ".jsonl"
+    return (Path(folder) / FAILED_CALLS if folder is not None else LOCAL_FAILURES) / safe
+
+
+def record_failure(folder, what, meta, case=None, step=None):
+    """Record one failed call: a line of evidence where it can't be lost to another state folder (the run folder,
+    or LOCAL_FAILURES), then the per-user marker. Both are attempted; the error is raised only if neither could be
+    written. Returns the marker's id."""
+    meta, mid, errors = meta or {}, uuid.uuid4().hex[:8], []
+    line = json.dumps({"id": mid, "what": what, "case": case, "step": step,
+                       "error": str(meta.get("error") or "call_not_ok")[:200],
+                       "time": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}) + "\n"
+    try:
+        path = _evidence_path(folder, what)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+        try:
+            os.write(fd, line.encode("utf-8"))  # one write per failure: appends from several workers don't mix
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+    except OSError as exc:
+        errors.append(exc)
+        print("WARNING: the failed call couldn't be recorded in %s: %r" % (_evidence_path(folder, what).parent, exc),
+              flush=True)
+    try:
+        mark_failed_call(folder, what, meta, case=case, step=step, marker_id=mid)
+    except OSError as exc:
+        errors.append(exc)
+        print("WARNING: the per-user failure marker couldn't be written: %r" % exc, flush=True)
+    if len(errors) == 2:
+        raise errors[0]
+    return mid
+
+
+def failure_ids(folder, what):
+    """The ids of the failed calls in one record's evidence since its last successful send (a success line resets
+    the count, so MAX_RETRIES bounds consecutive failures). A line that can't be read stops the pass."""
+    path = _evidence_path(folder, what)
+    try:
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except FileNotFoundError:
+        return []
+    except OSError as exc:
+        raise SystemExit("%s can't be read (%r), so nothing is sent." % (path, exc))
+    ids = []
+    for ln in lines:
+        if not ln.strip():
+            continue
+        try:
+            e = json.loads(ln)
+        except ValueError:
+            e = None
+        if isinstance(e, dict) and e.get("ok") is True:
+            ids = []
+        elif isinstance(e, dict) and isinstance(e.get("id"), str) and e["id"]:
+            ids.append(e["id"])
+        else:
+            raise SystemExit("%s: a line can't be read as failure evidence; a person checks it by hand." % path)
+    return ids
+
+
+def failure_count(folder, what):
+    return len(failure_ids(folder, what))
+
+
+def record_success(folder, what):
+    """After a successful send of a record that has evidence, note it, so earlier (resolved) failures stop counting
+    towards MAX_RETRIES. Nothing is written for a record that never failed."""
+    path = _evidence_path(folder, what)
+    if not path.exists():
+        return
+    line = json.dumps({"ok": True, "what": what,
+                       "time": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}) + "\n"
+    try:
+        fd = os.open(path, os.O_WRONLY | os.O_APPEND)
+        try:
+            os.write(fd, line.encode("utf-8"))
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+    except OSError as exc:                      # fails closed: the old failures keep counting
+        print("WARNING: a success couldn't be noted in %s: %r" % (path, exc), flush=True)
+
+
+def _resolved_markers():
+    """Every resolved marker in this state folder. One that can't be read, or holds a resolution outside the list,
+    stops the pass: it might have held a block."""
+    out = []
+    for path in _listing(RESOLVED_MARKER):
+        m = _read_marker(path)
+        if m is None:
+            raise SystemExit("%s can't be read as a resolved marker; fix it by hand." % path)
+        if m.get("resolution") not in RESOLUTIONS:
+            raise SystemExit("%s: resolution %r isn't one of %s; fix it by hand."
+                             % (path, m.get("resolution"), ", ".join(RESOLUTIONS)))
+        out.append(m)
+    return out
+
+
+def failure_gate(folder, what, at_least=0):
+    """Whether a record whose calls failed may be sent again: (state, ids still needing a resolution).
+    Each failure in the evidence needs its own "unrelated" resolution naming its id, so a resolution never releases
+    a different failure, even after the evidence or the run folder was replaced (issue 169).
+    blocked: any resolution of this record (by id, or from this folder) is a block; never sent again.
+    unresolved: some failure since the last success has no resolution naming it.
+    exhausted: more than MAX_RETRIES failures in a row. allowed: otherwise. clean: no failure at all.
+    at_least=1 marks a record that ended in a failed call; with no evidence (a record from before evidence was
+    kept), it needs an "unrelated" resolution from its folder."""
+    ids, key = failure_ids(folder, what), _folder_key(folder)
+    mine = [m for m in _resolved_markers() if m.get("what") == what and (m.get("id") in ids or m.get("folder") == key)]
+    if any(m["resolution"] in BLOCKS for m in mine):
+        return "blocked", []
+    if ids:
+        done = {m.get("id") for m in mine if m["resolution"] == "unrelated"}
+        open_ = [i for i in ids if i not in done]
+        if open_:
+            return "unresolved", open_
+        return ("exhausted" if len(ids) > MAX_RETRIES else "allowed"), []
+    if at_least:
+        old = [m for m in mine if m["resolution"] == "unrelated" and m.get("folder") == key]
+        if not old:
+            return "unresolved", ["(no id: the record predates failure evidence)"]
+        return ("exhausted" if len(old) > MAX_RETRIES else "allowed"), []
+    return "clean", []
+
+
+def resolutions(folder, what):
+    """The resolutions recorded for one failed job or grading call (its record name) from one run folder."""
+    key = _folder_key(folder)
+    return [m["resolution"] for m in _resolved_markers() if m.get("what") == what and m.get("folder") == key]
+
+
+def needs_resolution(folder, items):
+    """The message for failed calls that may not be sent again until a person has recorded a resolution for each
+    failure. items: (what, ids still needing one)."""
+    return ("%d records ended in failed model calls without a recorded resolution for each failure, so they aren't "
+            "sent again:\n  %s\nA person checks each failure (its evidence is in %s); if it wasn't a provider "
+            "block or refusal, they record that with one file per failure, %s-<anything>.json in %s, holding "
+            "{\"what\": \"<what>\", \"id\": \"<id>\", \"folder\": %s, \"resolution\": \"unrelated\"}."
+            % (len(items), "\n  ".join("%s: ids %s" % (w, ", ".join(i)) for w, i in items),
+               (Path(folder) / FAILED_CALLS) if folder is not None else LOCAL_FAILURES,
+               RESOLVED_MARKER, STATE_DIR, json.dumps(_folder_key(folder))))
+
+
+def open_failure_named(folder, what):
+    """True if an unresolved failure from `folder` already names this record (one failure, one marker)."""
+    for path in unresolved_failures(folder, include_state=False):
+        m = _read_marker(path)
+        if m is None or m.get("what") == what:
+            return True
+    return False
+
+
+def report_failed_call(folder=None):
+    """If failed calls stopped this pass, say so plainly; returns True when any did."""
+    found = unresolved_failures()
+    for path in found:
+        print("\nSTOPPED: a model call failed and may have been a provider block or refusal. Nothing more will be "
+              "sent until a person resolves %s:\n%s" % (path, path.read_text(encoding="utf-8")), flush=True)
+    return bool(found)
 
 
 class BudgetPause(Exception):
