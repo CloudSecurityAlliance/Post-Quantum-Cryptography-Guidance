@@ -215,7 +215,7 @@ def claude_call(prompt, system_append=None, timeout=900, max_budget_usd=2.0, mod
         refusal = stop_reason not in (None, "end_turn", "stop_sequence")   # a refusal, or anything unknown, fails
         ok = proc.returncode == 0 and not data.get("is_error") and bool(text.strip()) and not refusal and \
             (data.get("num_turns") or 1) <= 1 and pinned_answered(data, model)
-        meta = {"client": "claude", "ok": ok, **({"error": "refusal" if stop_reason == "refusal" else "stop_reason:%s" % stop_reason} if refusal else {}), "exit": proc.returncode, "seconds": round(time.time() - t0, 1),
+        meta = {"client": "claude", "ok": ok, **({"error": "refusal" if stop_reason == "refusal" else "stop_reason:%s" % stop_reason} if refusal else {}), "exit": proc.returncode, "stop_reason": stop_reason, "seconds": round(time.time() - t0, 1),
                 "is_error": bool(data.get("is_error")), "cost_usd": data.get("total_cost_usd"),
                 "model": model, "effort": effort, "models": reported, "usage": data.get("usage"),
                 "num_turns": data.get("num_turns"), "tool_markup": markup,

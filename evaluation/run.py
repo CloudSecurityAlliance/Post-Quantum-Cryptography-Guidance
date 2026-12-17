@@ -59,6 +59,15 @@ class SkillsChanged(RuntimeError):
     """The skill files no longer match the hash the run's manifest was built with."""
 
 
+def _mark(metas, *a, **k):
+    """Write a failed-call marker; if it can't be written, say so in the record, which is still kept. A record that
+    ended in a failed call is never resent without a person's resolution, so this fails closed (issue 169)."""
+    try:
+        harness.mark_failed_call(*a, **k)
+    except OSError as exc:
+        metas.append({"marker_error": repr(exc)[:200]})
+
+
 def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn=None):
     """Run one job and always write its record. Returns (record name, ended)."""
     set_name, case_id, client, arm, rep = job
@@ -104,7 +113,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
                                               or verdict not in ("yes", "no")):
                     # The checker's call failed or gave no usable answer, maybe a refusal: send nothing more.
                     STOP.set()
-                    harness.mark_failed_call(out_dir, harness.record_name(job),
+                    _mark(metas, out_dir, harness.record_name(job),
                                              dict(emeta["event_meta"], verdict=verdict, event_error=emeta.get("event_error")),
                                              case=case_id, step="event check %s" % ev)
                 if verdict != "yes":
@@ -128,7 +137,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
             if meta.get("ok") is not True:
                 ended = "error:%s" % (meta.get("error") or "call_not_ok")
                 STOP.set()                      # any failed call may be a provider block: every worker stops,
-                harness.mark_failed_call(out_dir, harness.record_name(job), meta, case=case_id)   # no resume until resolved
+                _mark(metas, out_dir, harness.record_name(job), meta, case=case_id)   # no resume until resolved
                 break
             answers.append(text)
     except harness.BudgetPause as exc:
@@ -140,7 +149,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
         metas.append({"exception": repr(exc)[:300]})
         STOP.set()                              # an unexplained failure stops the run rather than moving on
         if not isinstance(exc, (harness.RetiredCase, SkillsChanged)):   # neither sends anything; anything else might have
-            harness.mark_failed_call(out_dir, harness.record_name(job), {"error": repr(exc)[:200]}, case=case_id)
+            _mark(metas, out_dir, harness.record_name(job), {"error": repr(exc)[:200]}, case=case_id)
     finally:
         if profile:
             try:
@@ -151,7 +160,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
             if not cleaned:                     # a disposable profile (with its copied login) is still on disk
                 STOP.set()
                 if not harness.open_failure_named(out_dir, harness.record_name(job)):
-                    harness.mark_failed_call(out_dir, harness.record_name(job), {"error": "profile cleanup failed"},
+                    _mark(metas, out_dir, harness.record_name(job), {"error": "profile cleanup failed"},
                                              case=case_id, step="profile cleanup")
                 if not ended.startswith("error:"):  # the first error stays the ending; cleanup is in the meta
                     ended = "error:cleanup"
@@ -197,10 +206,10 @@ def retry_gate(out, todo):
             rec = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
         except (OSError, ValueError):
             rec = {"ended": "error:unreadable record"}   # can't tell what happened: a person decides
-        if not ended_in_failed_call(rec):
+        res = harness.resolutions(out, path.name)
+        if not res and not ended_in_failed_call(rec):
             allowed.append(job)
             continue
-        res = harness.resolutions(out, path.name)
         if any(r in harness.BLOCKS for r in res):
             blocked.append(path.name)           # a provider block: never sent again
         elif "unrelated" not in res:

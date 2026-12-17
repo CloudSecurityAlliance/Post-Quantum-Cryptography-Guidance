@@ -51,6 +51,33 @@ CALIBRATION_INVENTORY = ["CAL01-factual-error.json", "CAL01-good.json", "CAL01-j
                          "CAL01-wrong-inference.json"]
 
 
+def schema_problems(g):
+    """Departures from SCHEMA. Under --output-schema a well-formed reply can't have any, so one means the reply
+    isn't a grade at all, maybe a refusal: it is never "fixed up" and sent again (issue 169)."""
+    if not isinstance(g, dict):
+        return ["not an object"]
+    out = []
+    if set(g) != set(SCHEMA["required"]):
+        out.append("keys %s" % sorted(set(g) ^ set(SCHEMA["required"])))
+    for k, spec in SCHEMA["properties"].items():
+        if k not in g:
+            continue
+        v, kind = g[k], spec["type"]
+        ok = isinstance(v, {"boolean": bool, "string": str, "array": list}[kind])
+        if ok and "enum" in spec:
+            ok = v in spec["enum"]
+        if not ok:
+            out.append("%s malformed" % k)
+    item = SCHEMA["properties"]["criteria"]["items"]
+    for c in g.get("criteria") if isinstance(g.get("criteria"), list) else []:
+        if not isinstance(c, dict) or set(c) != set(item["required"]) or \
+                not all(isinstance(c[k], str) for k in item["required"]) or \
+                c["verdict"] not in item["properties"]["verdict"]["enum"]:
+            out.append("criterion malformed")
+            break
+    return out
+
+
 def render_prompt(grader, transcript, template=None):
     tmpl = template if template is not None else (HERE / "grading-prompt.md").read_text(encoding="utf-8")
     c = grader["criteria"]
@@ -119,9 +146,9 @@ def grade_one(grader, turns_sent, answers, call=None, template=None, stop=None):
             except ValueError:
                 # Prose instead of the required JSON may be a refusal: never rephrased and sent again (issue 169).
                 raise harness.CallFailed(dict(meta, error="grader output was not JSON")) from None
-            if not isinstance(g, dict) or not set(g) & harness.REQUIRED_GRADE_KEYS:
-                # Not a grade at all (a string, or an object such as {"error": ...}): maybe a refusal.
-                raise harness.CallFailed(dict(meta, error="grader output was not a grade"))
+            bad = schema_problems(g)
+            if bad:                             # not a grade at all: maybe a refusal
+                raise harness.CallFailed(dict(meta, error="grader output broke the schema: %s" % bad[:3]))
             problems = harness.check_grade(g, grader, answers)
         result["attempts"].append({"grade": g, "problems": problems, "meta": meta})
         if g is not None and not problems:
@@ -265,6 +292,9 @@ def grade_run(run_dir, workers, rubric_audit=None):
             continue
         if rec.get("case") in harness.RETIRED_CASES:   # never sent to the grader (issues 169, 171)
             retired.append(p.name)
+            continue
+        if any(r in harness.BLOCKS for r in harness.resolutions(run_dir, "grading %s" % p.name)):
+            retired.append(p.name)              # its grading call was resolved as a provider block: never resent
             continue
         try:
             now = snap(rec)
@@ -453,7 +483,7 @@ def calibrate(workers, call=None):
                     continue
                 except Exception as exc:  # noqa: BLE001
                     stop.set()
-                    harness.mark_failed_call(None, "calibration %s" % futs[f], {"error": repr(exc)[:200]})
+                    harness.mark_failed_call(None, "calibration %s" % futs[f], {"error": repr(exc)[:200]}, case=futs[f].split("-")[0])
                     failed.append(repr(exc)[:200])
                     continue
                 if row is not None:

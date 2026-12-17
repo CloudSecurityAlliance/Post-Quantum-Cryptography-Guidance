@@ -160,6 +160,9 @@ def probe_claude_pin():
     sent("claude pinned", meta.get("ok") is True, meta)
     result("claude pinned answer settings (%s, effort %s) run on that model" % (clients.CLAUDE_MODEL, clients.CLAUDE_EFFORT),
            meta["ok"] and meta.get("models") == [clients.CLAUDE_MODEL], str(meta.get("models")))
+    # A client update that drops stop_reason would let a structured refusal pass as an answer: fail the probe.
+    result("claude reports why it stopped (stop_reason end_turn)", meta.get("stop_reason") == "end_turn",
+           str(meta.get("stop_reason")))
 
 
 def main():
@@ -172,6 +175,9 @@ def main():
         print("PROBE STOPPED at %s" % exc)
         harness.report_failed_call()
         return 3
+    except KeyboardInterrupt:
+        harness.mark_failed_call(None, "probe", {"error": "the operator stopped the probes"}, step="interrupt")
+        raise
     except Exception as exc:  # noqa: BLE001 - an unexplained error stops the probes like a failed call
         harness.mark_failed_call(None, "probe", {"error": repr(exc)[:200]})
         print("PROBE STOPPED: %r" % exc)

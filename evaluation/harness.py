@@ -334,6 +334,7 @@ STATE_DIR = Path(os.environ.get("EVAL_STATE_DIR") or Path.home() / ".local" / "s
 # says so. A job resolved as either block is never sent again.
 RESOLUTIONS = ("unrelated", "block", "account-block")
 BLOCKS = ("block", "account-block")
+ACCOUNT_BLOCKED = "ACCOUNT-BLOCKED.json"       # per user; while it exists nothing is sent, by any client
 MAX_RETRIES = 2                                 # retries a person may approve for one job (0.3.0 plan, Part F)
 
 
@@ -351,11 +352,28 @@ def _dirs(folder=None):
 
 
 def _listing(d, prefix):
-    """Marker files in d. An unreadable folder raises rather than looking empty: the halt fails closed."""
-    if not d.exists():
+    """Marker files in d. Only a missing folder is empty; any other error raises, so the halt fails closed."""
+    try:
+        with os.scandir(d) as it:
+            return [Path(e.path) for e in it if e.name.startswith(prefix + "-") and e.name.endswith(".json")]
+    except FileNotFoundError:
         return []
-    with os.scandir(d) as it:
-        return [Path(e.path) for e in it if e.name.startswith(prefix + "-") and e.name.endswith(".json")]
+
+
+def account_blocked():
+    return (STATE_DIR / ACCOUNT_BLOCKED).exists()
+
+
+def check_writable(folder=None):
+    """Refuse to start unless the stop markers can be written: per user, and in the run folder if given."""
+    for d in _dirs(folder):
+        try:
+            d.mkdir(parents=True, exist_ok=True)
+            probe = d / (".write-check-%s" % uuid.uuid4().hex[:8])
+            probe.write_text("", encoding="utf-8")
+            probe.unlink()
+        except OSError as exc:
+            raise SystemExit("%s isn't writable (%s): a failed call couldn't be recorded, so nothing is sent." % (d, exc))
 
 
 def unresolved_failures(folder=None, include_state=True):
@@ -364,8 +382,9 @@ def unresolved_failures(folder=None, include_state=True):
 
 
 def halted():
-    """True while any failed call, from any process, is unresolved: checked right before each send."""
-    return bool(unresolved_failures())
+    """True while any failed call, from any process, is unresolved, or the account is blocked: checked right before
+    each send."""
+    return account_blocked() or bool(unresolved_failures())
 
 
 def mark_failed_call(folder, what, meta, case=None, step=None):
@@ -385,21 +404,34 @@ def mark_failed_call(folder, what, meta, case=None, step=None):
                 "before anything else is sent. Set resolution to \"block\" once the case is retired in "
                 "harness.RETIRED_CASES, \"account-block\" if the provider blocked the account, or \"unrelated\" if "
                 "it wasn't a block. Setting it in either copy is enough. Then run again."}, indent=1)
-    for d in reversed(_dirs(folder)):               # per user first: other processes halt even if the folder fails
-        d.mkdir(parents=True, exist_ok=True)
-        fd = os.open(d / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            f.write(body)
-            f.flush()
-            os.fsync(f.fileno())
+    errors = []
+    for d in reversed(_dirs(folder)):           # every copy is tried, each on its own
+        try:
+            d.mkdir(parents=True, exist_ok=True)
+            fd = os.open(d / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                f.write(body)
+                f.flush()
+                os.fsync(f.fileno())
+        except OSError as exc:
+            errors.append("%s: %r" % (d, exc))
+    if errors:
+        raise OSError("a failed-call marker couldn't be written: %s" % "; ".join(errors))
     return name
 
 
 def check_failed_call_marker(folder=None):
     """Refuse to go on while any failed call is unresolved. Once every one has a resolution ("unrelated", or "block"
     with the case retired), each is kept as a RESOLVED-FAILED-CALL record and the pass may start."""
+    if account_blocked():
+        raise SystemExit("%s: the provider blocked the account. Nothing is sent, by any client, until the maintainer "
+                         "has dealt with it and deleted this file." % (STATE_DIR / ACCOUNT_BLOCKED))
     pending, resolved, by_name = [], [], {}
-    for path in unresolved_failures(folder):
+    try:
+        found = unresolved_failures(folder)
+    except OSError as exc:
+        raise SystemExit("The failed-call markers can't be listed (%r), so nothing is sent." % exc)
+    for path in found:
         by_name.setdefault(path.name, []).append(path)
     for name, paths in sorted(by_name.items()):    # the same failure, in the run folder and per user
         marks = []
@@ -407,18 +439,30 @@ def check_failed_call_marker(folder=None):
             try:
                 marks.append(json.loads(path.read_text(encoding="utf-8")))
             except (OSError, ValueError):
-                marks.append({})
-        m = next((x for x in marks if x.get("resolution") in RESOLUTIONS), marks[0])
-        res = m.get("resolution")
+                marks.append(None)
+        if None in marks:
+            pending.append("%s: a copy can't be read; fix it by hand" % paths[marks.index(None)])
+            continue
+        given = {x.get("resolution") for x in marks if x.get("resolution") is not None}
+        if len(given) > 1:
+            pending.append("%s: its copies disagree (%s); make them the same" % (paths[0], sorted(map(str, given))))
+            continue
+        res = given.pop() if given else None
+        m = next(x for x in marks if x.get("resolution") == res)
         if res not in RESOLUTIONS:
             pending.append("%s: set its resolution (%s)" % (paths[0], ", ".join(RESOLUTIONS)))
-        elif res == "block" and m.get("case") is not None and m.get("case") not in RETIRED_CASES:
-            pending.append("%s: resolved as a provider block, but case %r isn't retired in harness.RETIRED_CASES "
-                           "yet; retire it first" % (paths[0], m.get("case")))
+        elif res == "block" and m.get("case") not in RETIRED_CASES:
+            pending.append("%s: resolved as a provider block of case %r, which isn't retired in "
+                           "harness.RETIRED_CASES; retire it first (a failure with no case is unrelated or an "
+                           "account-block)" % (paths[0], m.get("case")))
         else:
             for path in paths:                  # both copies keep the resolution as their record
                 path.write_text(json.dumps(dict(m, resolution=res), indent=1), encoding="utf-8")
             resolved.extend(paths)
+            if res == "account-block":          # sticky: halts everything until the maintainer lifts it
+                STATE_DIR.mkdir(parents=True, exist_ok=True)
+                (STATE_DIR / ACCOUNT_BLOCKED).write_text(json.dumps(dict(m, resolution=res), indent=1),
+                                                         encoding="utf-8")
     if pending:
         raise SystemExit("A model call failed and may have been a provider block or refusal. Nothing more is sent "
                          "until a person has looked:\n  " + "\n  ".join(pending))
@@ -427,18 +471,26 @@ def check_failed_call_marker(folder=None):
             os.rename(path, path.with_name(path.name.replace(FAILED_CALL_MARKER, RESOLVED_MARKER, 1)))
         except FileNotFoundError:
             pass                                # another process kept it as a record first
+    if account_blocked():                       # just resolved as an account block: this pass doesn't start either
+        raise SystemExit("%s: the provider blocked the account. Nothing is sent, by any client, until the maintainer "
+                         "has dealt with it and deleted this file." % (STATE_DIR / ACCOUNT_BLOCKED))
+    check_writable(folder)                      # a failure must be recordable before anything is sent
 
 
 def resolutions(folder, what):
     """The resolutions recorded in `folder` for one failed job (its record name)."""
-    out = []
-    for path in _listing(Path(folder), RESOLVED_MARKER):
-        try:
-            m = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            continue
-        if m.get("what") == what:
-            out.append(m.get("resolution"))
+    out, seen = [], set()
+    for d, own in ((Path(folder), True), (STATE_DIR, False)):
+        for path in _listing(d, RESOLVED_MARKER):
+            if path.name in seen:               # one failure, two copies: counted once
+                continue
+            try:
+                m = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if m.get("what") == what and (own or m.get("folder") == str(folder)):
+                seen.add(path.name)
+                out.append(m.get("resolution"))
     return out
 
 
