@@ -328,7 +328,12 @@ FAILED_CALL_MARKER = "STOPPED-FAILED-CALL"     # one file per failed call: STOPP
 RESOLVED_MARKER = "RESOLVED-FAILED-CALL"       # the same file once a person has recorded a resolution
 # Also kept per user, so another process, a new --out folder, a calibration pass or a probe can't step around it.
 STATE_DIR = Path(os.environ.get("EVAL_STATE_DIR") or Path.home() / ".local" / "state" / "csa-pqc-eval")
-RESOLUTIONS = ("unrelated", "block")
+# unrelated: not a provider block or refusal; the job may be sent again (at most MAX_RETRIES times).
+# block: the provider blocked or refused this case; it is retired in RETIRED_CASES before anything runs.
+# account-block: the provider blocked the account, whatever the case; nothing more goes to it until the maintainer
+# says so. A job resolved as either block is never sent again.
+RESOLUTIONS = ("unrelated", "block", "account-block")
+BLOCKS = ("block", "account-block")
 MAX_RETRIES = 2                                 # retries a person may approve for one job (0.3.0 plan, Part F)
 
 
@@ -345,9 +350,17 @@ def _dirs(folder=None):
     return ([Path(folder)] if folder is not None else []) + [STATE_DIR]
 
 
+def _listing(d, prefix):
+    """Marker files in d. An unreadable folder raises rather than looking empty: the halt fails closed."""
+    if not d.exists():
+        return []
+    with os.scandir(d) as it:
+        return [Path(e.path) for e in it if e.name.startswith(prefix + "-") and e.name.endswith(".json")]
+
+
 def unresolved_failures(folder=None, include_state=True):
     dirs = _dirs(folder) if include_state else [Path(folder)]
-    return sorted(p for d in dirs if d.is_dir() for p in d.glob(FAILED_CALL_MARKER + "-*.json"))
+    return sorted(p for d in dirs for p in _listing(d, FAILED_CALL_MARKER))
 
 
 def halted():
@@ -355,7 +368,7 @@ def halted():
     return bool(unresolved_failures())
 
 
-def mark_failed_call(folder, what, meta, case=None):
+def mark_failed_call(folder, what, meta, case=None, step=None):
     """Record a failed call, each in its own file, in `folder` (if given) and per user. Every later send, run,
     resume, grading pass, calibration or probe is refused until a person has looked and recorded a resolution
     (check_failed_call_marker): a provider block or refusal must never be retried by a script (issue 169)."""
@@ -363,14 +376,16 @@ def mark_failed_call(folder, what, meta, case=None):
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     name = "%s-%s-%s.json" % (FAILED_CALL_MARKER, stamp, uuid.uuid4().hex[:8])
     body = json.dumps({
-        "what": what, "case": case, "folder": str(folder) if folder is not None else None,
+        "what": what, "step": step, "case": case, "folder": str(folder) if folder is not None else None,
         "client": meta.get("client"), "error": str(meta.get("error") or "call_not_ok")[:200],
+        "verdict": meta.get("verdict"), "event_error": meta.get("event_error"),
         "failures": [str(f)[:200] for f in (meta.get("failures") or [])][:5],
         "time": stamp, "resolution": None,
         "next": "A person checks whether this was a provider block or refusal. If it was, it goes to the maintainer "
-                "before anything else is sent, the case is retired in harness.RETIRED_CASES, and resolution is set "
-                "to \"block\". If it wasn't, set resolution to \"unrelated\". Then run again."}, indent=1)
-    for d in _dirs(folder):
+                "before anything else is sent. Set resolution to \"block\" once the case is retired in "
+                "harness.RETIRED_CASES, \"account-block\" if the provider blocked the account, or \"unrelated\" if "
+                "it wasn't a block. Setting it in either copy is enough. Then run again."}, indent=1)
+    for d in reversed(_dirs(folder)):               # per user first: other processes halt even if the folder fails
         d.mkdir(parents=True, exist_ok=True)
         fd = os.open(d / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(fd, "w", encoding="utf-8") as f:
@@ -383,20 +398,27 @@ def mark_failed_call(folder, what, meta, case=None):
 def check_failed_call_marker(folder=None):
     """Refuse to go on while any failed call is unresolved. Once every one has a resolution ("unrelated", or "block"
     with the case retired), each is kept as a RESOLVED-FAILED-CALL record and the pass may start."""
-    pending, resolved = [], []
+    pending, resolved, by_name = [], [], {}
     for path in unresolved_failures(folder):
-        try:
-            m = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            m = {}
+        by_name.setdefault(path.name, []).append(path)
+    for name, paths in sorted(by_name.items()):    # the same failure, in the run folder and per user
+        marks = []
+        for path in paths:
+            try:
+                marks.append(json.loads(path.read_text(encoding="utf-8")))
+            except (OSError, ValueError):
+                marks.append({})
+        m = next((x for x in marks if x.get("resolution") in RESOLUTIONS), marks[0])
         res = m.get("resolution")
         if res not in RESOLUTIONS:
-            pending.append("%s: set its resolution (%s)" % (path, " or ".join(RESOLUTIONS)))
-        elif res == "block" and m.get("case") not in RETIRED_CASES:
+            pending.append("%s: set its resolution (%s)" % (paths[0], ", ".join(RESOLUTIONS)))
+        elif res == "block" and m.get("case") is not None and m.get("case") not in RETIRED_CASES:
             pending.append("%s: resolved as a provider block, but case %r isn't retired in harness.RETIRED_CASES "
-                           "yet; retire it first" % (path, m.get("case")))
+                           "yet; retire it first" % (paths[0], m.get("case")))
         else:
-            resolved.append(path)
+            for path in paths:                  # both copies keep the resolution as their record
+                path.write_text(json.dumps(dict(m, resolution=res), indent=1), encoding="utf-8")
+            resolved.extend(paths)
     if pending:
         raise SystemExit("A model call failed and may have been a provider block or refusal. Nothing more is sent "
                          "until a person has looked:\n  " + "\n  ".join(pending))
@@ -410,7 +432,7 @@ def check_failed_call_marker(folder=None):
 def resolutions(folder, what):
     """The resolutions recorded in `folder` for one failed job (its record name)."""
     out = []
-    for path in Path(folder).glob(RESOLVED_MARKER + "-*.json"):
+    for path in _listing(Path(folder), RESOLVED_MARKER):
         try:
             m = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -418,6 +440,17 @@ def resolutions(folder, what):
         if m.get("what") == what:
             out.append(m.get("resolution"))
     return out
+
+
+def open_failure_named(folder, what):
+    """True if an unresolved failure in `folder` already names this record (one failure, one marker)."""
+    for path in unresolved_failures(folder, include_state=False):
+        try:
+            if json.loads(path.read_text(encoding="utf-8")).get("what") == what:
+                return True
+        except (OSError, ValueError):
+            return True
+    return False
 
 
 def report_failed_call(folder=None):

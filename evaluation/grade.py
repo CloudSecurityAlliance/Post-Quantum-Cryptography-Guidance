@@ -119,8 +119,9 @@ def grade_one(grader, turns_sent, answers, call=None, template=None, stop=None):
             except ValueError:
                 # Prose instead of the required JSON may be a refusal: never rephrased and sent again (issue 169).
                 raise harness.CallFailed(dict(meta, error="grader output was not JSON")) from None
-            if not isinstance(g, dict):
-                raise harness.CallFailed(dict(meta, error="grader output was not a JSON object"))
+            if not isinstance(g, dict) or not set(g) & harness.REQUIRED_GRADE_KEYS:
+                # Not a grade at all (a string, or an object such as {"error": ...}): maybe a refusal.
+                raise harness.CallFailed(dict(meta, error="grader output was not a grade"))
             problems = harness.check_grade(g, grader, answers)
         result["attempts"].append({"grade": g, "problems": problems, "meta": meta})
         if g is not None and not problems:
@@ -366,16 +367,22 @@ def grade_run(run_dir, workers, rubric_audit=None):
 
     with ThreadPoolExecutor(max_workers=min(workers, 4)) as ex:
         futs = {ex.submit(work, x): x for x in todo}
-        for f in as_completed(futs):
-            try:
-                oid, ov = f.result()
-                print("%-15s %s" % (ov, oid), flush=True)
-            except Exception as exc:  # noqa: BLE001
-                stop.set()                      # an unexplained failure stops grading rather than moving on
-                item = futs[f]
-                harness.mark_failed_call(run_dir, "grading %s" % item[0].name, {"error": repr(exc)[:200]},
-                                         case=item[2].get("case"))
-                print("ERROR %r" % exc, flush=True)
+        try:
+            for f in as_completed(futs):
+                try:
+                    oid, ov = f.result()
+                    print("%-15s %s" % (ov, oid), flush=True)
+                except Exception as exc:  # noqa: BLE001
+                    stop.set()                  # an unexplained failure stops grading rather than moving on
+                    item = futs[f]
+                    harness.mark_failed_call(run_dir, "grading %s" % item[0].name, {"error": repr(exc)[:200]},
+                                             case=item[2].get("case"))
+                    print("ERROR %r" % exc, flush=True)
+        except BaseException:                   # Ctrl-C: nothing queued is sent
+            stop.set()
+            ex.shutdown(wait=False, cancel_futures=True)
+            harness.mark_failed_call(run_dir, "interrupted", {"error": "the operator stopped grading"}, step="interrupt")
+            raise
     problems = sum(1 for x in plan if not current(x)) + len(incomplete)
     moved = 0
     for key, (h, _, _) in snaps.items():
@@ -413,7 +420,7 @@ def calibrate(workers, call=None):
         _, grader = harness.load_case(item["set"], item["case"])
         try:
             res = grade_one(grader, item["turns_sent"], item["answers"], call=call, stop=stop)
-        except GradingStopped:
+        except (GradingStopped, harness.RetiredCase):   # nothing was sent
             return None
         except harness.CallFailed as exc:
             stop.set()                          # maybe a provider block: no further calibration calls
@@ -436,20 +443,26 @@ def calibrate(workers, call=None):
     rows, failed = [], []
     with ThreadPoolExecutor(max_workers=min(workers, 4)) as ex:
         futs = {ex.submit(work, n): n for n in items}
-        for f in as_completed(futs):
-            try:
-                row = f.result()
-            except harness.CallFailed as exc:   # its marker is already written, with its case
-                stop.set()
-                failed.append(repr(exc)[:200])
-                continue
-            except Exception as exc:  # noqa: BLE001
-                stop.set()
-                harness.mark_failed_call(None, "calibration %s" % futs[f], {"error": repr(exc)[:200]})
-                failed.append(repr(exc)[:200])
-                continue
-            if row is not None:
-                rows.append(row)
+        try:
+            for f in as_completed(futs):
+                try:
+                    row = f.result()
+                except harness.CallFailed as exc:   # its marker is already written, with its case
+                    stop.set()
+                    failed.append(repr(exc)[:200])
+                    continue
+                except Exception as exc:  # noqa: BLE001
+                    stop.set()
+                    harness.mark_failed_call(None, "calibration %s" % futs[f], {"error": repr(exc)[:200]})
+                    failed.append(repr(exc)[:200])
+                    continue
+                if row is not None:
+                    rows.append(row)
+        except BaseException:                   # Ctrl-C: nothing queued is sent
+            stop.set()
+            ex.shutdown(wait=False, cancel_futures=True)
+            harness.mark_failed_call(None, "interrupted", {"error": "the operator stopped calibration"}, step="interrupt")
+            raise
     if failed or len(rows) != len(items):
         print("calibration stopped: %s" % failed[:3])
         harness.report_failed_call()

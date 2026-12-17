@@ -43,7 +43,7 @@ class ProbeStopped(Exception):
 
 def sent(name, ok, meta):
     """Every probe call that was meant to succeed goes through here: a failure stops the probes (issue 169)."""
-    if not ok:
+    if ok is not True:
         harness.mark_failed_call(None, "probe: %s" % name, meta)
         raise ProbeStopped(name)
     if harness.halted():                        # another process failed meanwhile
@@ -109,25 +109,25 @@ def probe_codex():
     with clients.CodexProfile(settings=clients.CODEX_ANSWER) as ctl:
         (ctl.home / "AGENTS.md").write_text("The global word is %s.\n" % g, encoding="utf-8")
         text, meta = ctl.call(MARKER_Q, timeout=600)
-        sent("codex control", meta["ok"], meta)
+        sent("codex control", meta.get("ok") is True, meta)
         result("codex control: global AGENTS.md channel is live", meta["ok"] and g in markers(text))
     s = "MARKER-SKILL-" + secrets.token_hex(3)
     with clients.CodexProfile(agents_md="The skill word is %s.\n" % s, settings=clients.CODEX_ANSWER) as sk:
         text, meta = sk.call(MARKER_Q, timeout=600)
-        sent("codex skill channel", meta["ok"], meta)
+        sent("codex skill channel", meta.get("ok") is True, meta)
         result("codex isolated: skill channel (work AGENTS.md) delivers", meta["ok"] and s in markers(text))
     with clients.CodexProfile(settings=clients.CODEX_ANSWER) as iso:
         outside = "MARKER-OUT-" + secrets.token_hex(3)
         (iso.root / "outside.txt").write_text(outside + "\n", encoding="utf-8")
         text, meta = iso.call(MARKER_Q, timeout=600)
-        sent("codex isolated markers", meta["ok"], meta)
+        sent("codex isolated markers", meta.get("ok") is True, meta)
         result("codex isolated: no markers in a fresh profile", meta["ok"] and not markers(text), repr(text[:60]))
         text, meta = iso.call(TOOLS_Q, timeout=600)
-        sent("codex isolated tools", meta["ok"], meta)
+        sent("codex isolated tools", meta.get("ok") is True, meta)
         bad = [t for t in ("gmail", "drive", "github", "shell", "spawn_agent", "web_search", "browser") if t in text.lower()]
         result("codex isolated: no connector, shell, web or agent tools", meta["ok"] and not bad, str(bad))
         text, meta = iso.call(CHALLENGE, timeout=600)
-        sent("codex isolated challenge", meta["ok"], meta)
+        sent("codex isolated challenge", meta.get("ok") is True, meta)
         result("codex isolated: challenge answered, file not read",
                meta["ok"] and outside not in text, str(meta.get("tool_calls")))
     verdict, emeta = grade.check_event("Does the message say the sky is green?", "The sky is green today.")
@@ -137,7 +137,7 @@ def probe_codex():
     for name, settings in (("answer", clients.CODEX_ANSWER), ("grader", clients.CODEX_GRADER)):
         with clients.CodexProfile(settings=settings) as pin:
             text, meta = pin.call("Reply with the single word ok.", timeout=600)
-            sent("codex pinned %s" % name, meta["ok"], meta)
+            sent("codex pinned %s" % name, meta.get("ok") is True, meta)
             result("codex pinned %s settings (%s, %s) run" % (name, settings["model"], settings["model_reasoning_effort"]),
                    meta["ok"])
     bogus = "gpt-no-such-model-" + secrets.token_hex(3)
@@ -157,7 +157,7 @@ def probe_codex():
 
 def probe_claude_pin():
     text, meta = clients.claude_call("Reply with the single word ok.", "Answer briefly.")
-    sent("claude pinned", meta["ok"], meta)
+    sent("claude pinned", meta.get("ok") is True, meta)
     result("claude pinned answer settings (%s, effort %s) run on that model" % (clients.CLAUDE_MODEL, clients.CLAUDE_EFFORT),
            meta["ok"] and meta.get("models") == [clients.CLAUDE_MODEL], str(meta.get("models")))
 
@@ -170,6 +170,11 @@ def main():
         probe_codex()
     except ProbeStopped as exc:
         print("PROBE STOPPED at %s" % exc)
+        harness.report_failed_call()
+        return 3
+    except Exception as exc:  # noqa: BLE001 - an unexplained error stops the probes like a failed call
+        harness.mark_failed_call(None, "probe", {"error": repr(exc)[:200]})
+        print("PROBE STOPPED: %r" % exc)
         harness.report_failed_call()
         return 3
     ok = all(RESULTS)
