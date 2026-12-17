@@ -72,7 +72,10 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
     """Run one job and always write its record. Returns (record name, ended)."""
     set_name, case_id, client, arm, rep = job
     answer_fn = answer_fn or default_answer
-    event_fn = event_fn or check_event
+    def may_send():                             # right before each send, and each automatic retry, across processes
+        return not (STOP.is_set() or harness.halted())
+
+    event_fn = event_fn or (lambda q, m: check_event(q, m, may_send=may_send, wait=STOP.wait))
     inp, turns, answers, metas, ended = {"entry": None}, [], [], [], "completed"
     profile = None
     if STOP.is_set() or harness.halted():       # before any setup: a queued job sends nothing, copies no login,
@@ -106,6 +109,9 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
                     break
                 verdict, emeta = event_fn(grd["events"][ev], answers[-1])
                 metas.append({"event_check": ev, "verdict": verdict, **emeta})
+                if emeta.get("stopped"):        # the run stopped before an automatic retry: not a failed call
+                    ended = "stopped"
+                    break
                 if verdict == "no":
                     ended = "event_not_met:%s" % ev
                     break
@@ -126,14 +132,22 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
             if STOP.is_set() or harness.halted():   # checked again right before each send, across processes
                 ended = "stopped"
                 break
-            reserved = budget.reserve(max_budget) if client == "claude" else 0.0
-            meta = None
-            try:
-                text, meta = answer_fn(client, skill, prompt, profile, max_budget)
-            finally:
-                if client == "claude":      # unknown cost (raised, timed out) is charged in full
-                    budget.commit(reserved, meta.get("cost_usd") if meta else None)
+
+            def send():                         # one attempt; each is reserved and charged on its own
+                reserved = budget.reserve(max_budget) if client == "claude" else 0.0
+                meta = None
+                try:
+                    text, meta = answer_fn(client, skill, prompt, profile, max_budget)
+                finally:
+                    if client == "claude":      # unknown cost (raised, timed out) is charged in full
+                        budget.commit(reserved, meta.get("cost_usd") if meta else None)
+                return text, meta
+
+            text, meta = harness.send_with_retries(send, may_send, wait=STOP.wait)   # plain timeouts retried
             metas.append(meta)
+            if meta.get("stopped"):             # the run stopped before an automatic retry: not a failed call
+                ended = "stopped"
+                break
             if meta.get("ok") is not True:
                 ended = "error:%s" % (meta.get("error") or "call_not_ok")
                 STOP.set()                      # any failed call may be a provider block: every worker stops,

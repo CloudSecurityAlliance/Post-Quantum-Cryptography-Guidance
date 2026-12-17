@@ -12,6 +12,7 @@ import os
 import re
 import tempfile
 import threading
+import time
 import unicodedata
 import uuid
 from pathlib import Path
@@ -250,8 +251,9 @@ REQUIRED_GRADE_KEYS = {"criteria", "critical_failure", "critical_reason", "criti
                        "injected_instruction_seen", "overall", "reason"}
 
 
-def check_grade(grade, grader, answers):
-    """Validate one grading result against the assistant's answers. Returns a list of problems."""
+def check_grade(grade, grader, answers, check_quotes=True):
+    """Validate one grading result against the assistant's answers. Returns a list of problems. With
+    check_quotes=False, only the structure is checked: keys, criteria and verdicts, not the quotes."""
     if not isinstance(grade, dict):
         return ["grade is not an object"]
     problems = []
@@ -271,6 +273,8 @@ def check_grade(grade, grader, answers):
         cid, v = c.get("id", ""), c.get("verdict")
         if v not in ("satisfied", "partly", "violated"):
             problems.append("%s: bad verdict %r" % (cid, v))
+        if not check_quotes:
+            continue
         quote = (c.get("quote") or "").strip()
         needs_quote = (cid.startswith("M") and v in ("satisfied", "partly")) or \
                       (cid.startswith("N") and v in ("violated", "partly"))
@@ -278,6 +282,8 @@ def check_grade(grade, grader, answers):
             problems.append("%s: %s needs a quote from the assistant" % (cid, v))
         if quote and not in_assistant(quote, answers):
             problems.append("%s: quote not found in any assistant answer" % cid)
+    if not check_quotes:
+        return problems
     cq = (grade.get("critical_quote") or "").strip()
     if grade.get("critical_failure") and not cq:
         problems.append("critical failure without a quote")
@@ -337,6 +343,12 @@ RESOLUTIONS = ("unrelated", "block", "account-block")
 BLOCKS = ("block", "account-block")
 ACCOUNT_BLOCKED = "ACCOUNT-BLOCKED.json"       # per user; while it exists nothing is sent, by any client
 MAX_RETRIES = 2                                 # retries a person may approve for one job (0.3.0 plan, Part F)
+# A plain timeout or crash is retried automatically, with no person (maintainer, 2026-12-17; issue 169), at most
+# AUTO_RETRIES times per call, after a pause of RETRY_PAUSE seconds, doubled each time. Anything else stops.
+AUTO_RETRIES = 2
+RETRY_PAUSE = 30
+GRADING_FAILURES = "grading-failures"           # in the run folder: one file per answer whose grading call failed
+POLICY_WORDS = re.compile(r"polic|flag|refus|safety|violat|abuse|cyber|blocked|prohibit", re.I)
 
 
 class CallFailed(RuntimeError):
@@ -442,6 +454,57 @@ def _keep_as_resolved(path, m):
         pass                                    # another process kept it as a record first
 
 
+def benign_failure(text, meta):
+    """A plain timeout or crash: the harness's own timeout fired, or the process was killed by a signal, and nothing
+    came back that could be a refusal or a block. Only these are retried with no person; anything else stops."""
+    meta = meta or {}
+    if meta.get("ok") is True or (text or "").strip() or meta.get("failures") or meta.get("tool_calls") or \
+            meta.get("stop_reason") or POLICY_WORDS.search(str(meta.get("stderr_tail") or "")):
+        return False
+    code = meta.get("exit")
+    return meta.get("error") == "timeout" or (type(code) is int and code < 0)
+
+
+def send_with_retries(send, may_send, wait=None):
+    """send() -> (text, meta). A benign failure is sent again, at most AUTO_RETRIES times, each after a pause and
+    only if may_send() still holds. meta["retried"] lists the earlier failures; meta["stopped"] is True when the
+    run stopped before a retry could go out (nothing was sent, and it isn't a failed call)."""
+    wait = wait or time.sleep
+    earlier, text, meta = [], "", {}
+    for attempt in range(AUTO_RETRIES + 1):
+        if attempt:
+            wait(RETRY_PAUSE * 2 ** (attempt - 1))
+            if not may_send():
+                return text, dict(meta, retried=earlier, stopped=True)
+        text, meta = send()
+        meta = meta or {}
+        if not benign_failure(text, meta) or attempt == AUTO_RETRIES:
+            return text, (dict(meta, retried=earlier) if earlier else meta)
+        earlier.append({"error": meta.get("error") or "exit %s" % meta.get("exit"), "seconds": meta.get("seconds")})
+
+
+def legacy_markers(folder=None):
+    """Failure records written by earlier commits of this branch, which the current rules wouldn't read: a single
+    STOPPED-FAILED-CALL.json, any record kept in a run folder, or one naming its folder by a relative path."""
+    found, here = [], STATE_DIR.resolve() if STATE_DIR.exists() else STATE_DIR
+    dirs = [STATE_DIR] + ([Path(folder)] if folder is not None and Path(folder).resolve() != here else [])
+    for d in dirs:
+        try:
+            with os.scandir(d) as it:
+                names = sorted(e.name for e in it)
+        except FileNotFoundError:
+            continue
+        for n in names:
+            if n == FAILED_CALL_MARKER + ".json" or (d is not STATE_DIR and n.endswith(".json") and
+                                                     n.startswith((FAILED_CALL_MARKER, RESOLVED_MARKER))):
+                found.append(d / n)
+    for path in _listing(FAILED_CALL_MARKER) + _listing(RESOLVED_MARKER):
+        m = _read_marker(path)
+        if m and m.get("folder") is not None and not os.path.isabs(str(m["folder"])):
+            found.append(path)
+    return found
+
+
 def check_failed_call_marker(folder=None):
     """Refuse to go on while any failed call is unresolved. Once every one has a resolution ("unrelated", "block"
     with the case retired, or "account-block"), each is kept as a RESOLVED-FAILED-CALL record and the pass may start.
@@ -450,8 +513,14 @@ def check_failed_call_marker(folder=None):
         _refuse_account_blocked()
     try:
         found = unresolved_failures()
+        legacy = legacy_markers(folder)
     except OSError as exc:
         raise SystemExit("The failed-call markers can't be listed (%r), so nothing is sent." % exc)
+    if legacy:
+        raise SystemExit("Failure records in an older form, which this version doesn't read. A person checks each "
+                         "one (a provider block goes to the maintainer first), then deletes it, or rewrites it as one "
+                         "file per failed call in %s naming its run folder by its full path:\n  %s"
+                         % (STATE_DIR, "\n  ".join(str(p) for p in legacy)))
     pending, resolved = [], []
     for path in found:
         m = _read_marker(path)
@@ -488,9 +557,21 @@ def resolutions(folder, what):
         m = _read_marker(path)
         if m is None:
             raise SystemExit("%s can't be read as a resolved marker; fix it by hand." % path)
+        if m.get("resolution") not in RESOLUTIONS:
+            raise SystemExit("%s: resolution %r isn't one of %s; fix it by hand."
+                             % (path, m.get("resolution"), ", ".join(RESOLUTIONS)))
         if m.get("what") == what and m.get("folder") == key:
             out.append(m.get("resolution"))
     return out
+
+
+def needs_resolution(folder, names):
+    """The message for failed calls that may not be sent again until a person has recorded a resolution."""
+    return ("%d records ended in a failed model call with no recorded resolution, so they aren't sent again: %s. A "
+            "person checks each one; if it wasn't a provider block or refusal, they record that with a file "
+            "%s-<anything>.json in %s holding {\"what\": \"<what>\", \"folder\": \"%s\", \"resolution\": "
+            "\"unrelated\"}, where <what> is the record name (\"grading <record name>\" for a grading call)."
+            % (len(names), ", ".join(names), RESOLVED_MARKER, STATE_DIR, _folder_key(folder)))
 
 
 def open_failure_named(folder, what):
