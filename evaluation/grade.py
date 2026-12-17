@@ -81,7 +81,7 @@ def check_event(question, message, call=None):
             text, meta = prof.call(prompt, schema=EVENT_SCHEMA, timeout=600)
     else:
         text, meta = call(prompt)
-    if not meta.get("ok"):
+    if meta.get("ok") is not True:
         return "inconclusive", {"event_meta": meta}
     try:
         ans = json.loads(text)["answer"]
@@ -95,13 +95,14 @@ class GradingStopped(Exception):
 
 
 def grade_one(grader, turns_sent, answers, call=None, template=None, stop=None):
+    harness.refuse_retired_turns(turns_sent)    # a retired prompt in a stored record never reaches the grader
     transcript = harness.transcript_text(turns_sent, answers)
     prompt = render_prompt(grader, transcript, template)
     if harness.privacy_hits(prompt):
         return {"valid": False, "overall": "privacy_review", "attempts": [], "critical_failure": False}
     result = {"attempts": []}
     for _ in range(2):
-        if stop is not None and stop.is_set():  # checked right before each send
+        if (stop is not None and stop.is_set()) or harness.halted():   # right before each send, across processes
             raise GradingStopped()
         if call is None:
             with clients.CodexProfile(settings=clients.CODEX_GRADER) as prof:
@@ -109,7 +110,7 @@ def grade_one(grader, turns_sent, answers, call=None, template=None, stop=None):
         else:
             text, meta = call(prompt)
         g, problems = None, []
-        if not meta.get("ok"):
+        if meta.get("ok") is not True:
             # Maybe a provider block or refusal: never send it again. The caller stops grading (issue 169).
             raise harness.CallFailed(meta)
         else:
@@ -118,6 +119,8 @@ def grade_one(grader, turns_sent, answers, call=None, template=None, stop=None):
             except ValueError:
                 # Prose instead of the required JSON may be a refusal: never rephrased and sent again (issue 169).
                 raise harness.CallFailed(dict(meta, error="grader output was not JSON")) from None
+            if not isinstance(g, dict):
+                raise harness.CallFailed(dict(meta, error="grader output was not a JSON object"))
             problems = harness.check_grade(g, grader, answers)
         result["attempts"].append({"grade": g, "problems": problems, "meta": meta})
         if g is not None and not problems:
@@ -345,6 +348,8 @@ def grade_run(run_dir, workers, rubric_audit=None):
                 res = grade_one(grader, rec["turns_sent"], rec["answers"], template=template, stop=stop)
             except GradingStopped:
                 return None, "stopped"
+            except harness.RetiredCase:
+                return None, "retired: not sent"
             except harness.CallFailed as exc:
                 stop.set()
                 harness.mark_failed_call(run_dir, "grading %s" % p.name, exc.meta, case=rec["case"])
@@ -360,13 +365,16 @@ def grade_run(run_dir, workers, rubric_audit=None):
         return oid, res["overall"]
 
     with ThreadPoolExecutor(max_workers=min(workers, 4)) as ex:
-        for f in as_completed([ex.submit(work, x) for x in todo]):
+        futs = {ex.submit(work, x): x for x in todo}
+        for f in as_completed(futs):
             try:
                 oid, ov = f.result()
                 print("%-15s %s" % (ov, oid), flush=True)
             except Exception as exc:  # noqa: BLE001
                 stop.set()                      # an unexplained failure stops grading rather than moving on
-                harness.mark_failed_call(run_dir, "grading", {"error": repr(exc)[:200]})
+                item = futs[f]
+                harness.mark_failed_call(run_dir, "grading %s" % item[0].name, {"error": repr(exc)[:200]},
+                                         case=item[2].get("case"))
                 print("ERROR %r" % exc, flush=True)
     problems = sum(1 for x in plan if not current(x)) + len(incomplete)
     moved = 0
@@ -427,20 +435,25 @@ def calibrate(workers, call=None):
 
     rows, failed = [], []
     with ThreadPoolExecutor(max_workers=min(workers, 4)) as ex:
-        for f in as_completed([ex.submit(work, n) for n in items]):
+        futs = {ex.submit(work, n): n for n in items}
+        for f in as_completed(futs):
             try:
                 row = f.result()
+            except harness.CallFailed as exc:   # its marker is already written, with its case
+                stop.set()
+                failed.append(repr(exc)[:200])
+                continue
             except Exception as exc:  # noqa: BLE001
                 stop.set()
-                harness.mark_failed_call(None, "calibration", {"error": repr(exc)[:200]})
+                harness.mark_failed_call(None, "calibration %s" % futs[f], {"error": repr(exc)[:200]})
                 failed.append(repr(exc)[:200])
                 continue
             if row is not None:
                 rows.append(row)
     if failed or len(rows) != len(items):
-        print("calibration stopped: a grader call failed and may have been a provider block or refusal; a person "
-              "looks before anything else is sent: %s" % failed[:3])
-        return 1
+        print("calibration stopped: %s" % failed[:3])
+        harness.report_failed_call()
+        return 3
     agree = 0
     for name, exp, res, verdicts, ok in sorted(rows, key=lambda r: r[0]):
         agree += ok
