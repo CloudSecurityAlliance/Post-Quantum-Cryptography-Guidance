@@ -1,5 +1,7 @@
 """Unit tests for the evaluation harness. No model is called."""
 
+import codecs
+import hashlib
 import json
 import os
 import shutil
@@ -129,12 +131,21 @@ class LeakageTests(CaseDir):
 
 
 class RunJobTests(CaseDir):
+    def setUp(self):
+        super().setUp()
+        run.STOP.clear()
+
+    def tearDown(self):
+        run.STOP.clear()
+        super().tearDown()
+
     def manifest(self):
         return {"run_id": "R1", "skill_hash": harness.skill_hash(), "case_hashes": {"t/T1": harness.case_hash("t", "T1")}}
 
     def run_with(self, answer, event=lambda q, m: ("yes", {})):
         out = Path(tempfile.mkdtemp(prefix="run-", dir=self.root))
         (out / "answers").mkdir()
+        self.out = out
         name, ended = run.run_job(("t", "T1", "claude", "entry", 1), out, self.manifest(), harness.Budget(),
                                   2.0, answer_fn=answer, event_fn=event)
         return ended, json.loads((out / "answers" / name).read_text())
@@ -203,6 +214,38 @@ class RunJobTests(CaseDir):
         ended, rec = self.run_with(lambda *a: ("partial text", {"ok": False, "error": "timeout", "cost_usd": None}))
         self.assertEqual(ended, "error:timeout")
         self.assertEqual(rec["answers"], [])
+
+    def test_a_failed_call_stops_every_worker_and_blocks_a_resume(self):
+        # Issue 169: a failed call may be a provider block or refusal. Nothing else is sent, and no script retries it.
+        calls = []
+        flagged = {"ok": False, "client": "codex", "error": "call_not_ok", "cost_usd": None,
+                   "failures": ["This content was flagged for possible cybersecurity risk"]}
+        ended, _ = self.run_with(lambda *a: calls.append(1) or ("", flagged))
+        self.assertEqual(ended, "error:call_not_ok")
+        self.assertTrue(run.STOP.is_set())
+        marker = json.loads((self.out / harness.FAILED_CALL_MARKER).read_text())
+        self.assertEqual(marker["client"], "codex")
+        self.assertIn("flagged", marker["failures"][0])
+        with self.assertRaises(SystemExit):
+            harness.check_failed_call_marker(self.out)
+        ended, rec = self.run_with(lambda *a: calls.append(1) or ("x", {"ok": True, "cost_usd": 0.0}))
+        self.assertEqual(ended, "stopped")              # the next job sends nothing while the stop holds
+        self.assertEqual(len(calls), 1)
+
+    def test_a_failed_event_check_call_stops_the_run(self):
+        ok = lambda *a: ("answer", {"ok": True, "cost_usd": 0.0})  # noqa: E731
+        ended, _ = self.run_with(ok, lambda q, m: ("inconclusive", {"event_meta": {"ok": False, "client": "codex"}}))
+        self.assertEqual(ended, "event_inconclusive:showed")
+        self.assertTrue(run.STOP.is_set())
+        self.assertTrue((self.out / harness.FAILED_CALL_MARKER).exists())
+
+    def test_an_unexplained_exception_stops_the_run(self):
+        def boom(*a):
+            raise OSError("pipe closed")
+        ended, _ = self.run_with(boom)
+        self.assertEqual(ended, "error:OSError")
+        self.assertTrue(run.STOP.is_set())
+        self.assertTrue((self.out / harness.FAILED_CALL_MARKER).exists())
 
     def test_event_gate_three_outcomes(self):
         ok = lambda *a: ("answer", {"ok": True, "cost_usd": 0.0})  # noqa: E731
@@ -621,8 +664,10 @@ class GradeTests(unittest.TestCase):
 
     def test_grade_one_rejects_failed_grader_call(self):
         good = json.dumps(self.g())
-        res = grade.grade_one(GRADER, self.turns, self.answers, call=lambda p: (good, {"ok": False}))
-        self.assertEqual(res["overall"], "invalid")
+        sent = []
+        with self.assertRaises(harness.CallFailed):     # never asked again: a failed call may be a provider block
+            grade.grade_one(GRADER, self.turns, self.answers, call=lambda p: sent.append(p) or (good, {"ok": False}))
+        self.assertEqual(len(sent), 1)
         res = grade.grade_one(GRADER, self.turns, self.answers, call=lambda p: (good, {"ok": True}))
         self.assertEqual(res["overall"], "pass")
 
@@ -825,7 +870,8 @@ class CodexProfileTests(unittest.TestCase):
                 return "", {"ok": False}
 
         with mock.patch.object(clients, "CodexProfile", Prof):
-            grade.grade_one(GRADER, ["q"], ["a"])
+            with self.assertRaises(harness.CallFailed):
+                grade.grade_one(GRADER, ["q"], ["a"])
             grade.check_event("did it?", "a message")
         self.assertTrue(seen)
         self.assertTrue(all(x == clients.CODEX_GRADER for x in seen))
@@ -856,3 +902,49 @@ class CodexProfileTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RetiredCaseTests(CaseDir):
+    """Issues 169 and 171: a retired case never reaches any provider, by name or by content."""
+
+    def test_retired_cases_are_left_out_and_refused_by_name(self):
+        write_case(self.root, "t", "DEV33", INPUT, GRADER)      # an older pinned tree still holds the files
+        self.assertEqual(harness.list_cases("t"), ["T1"])
+        for fn in (harness.load_case, harness.snapshot_case, harness.case_hash):
+            with self.assertRaises(harness.RetiredCase):
+                fn("t", "DEV33")
+
+    def test_a_copy_under_another_name_is_refused_by_content(self):
+        ip, _ = harness._case_files("t", "T1")
+        digest = hashlib.sha256(ip.read_bytes()).hexdigest()
+        with mock.patch.object(harness, "RETIRED_FILE_HASHES", frozenset([digest])):
+            for fn in (harness.load_case, harness.snapshot_case, harness.case_hash):
+                with self.assertRaises(harness.RetiredCase):
+                    fn("t", "T1")
+
+    def test_the_censored_record_matches_the_fingerprints(self):
+        # Decoded in memory only, to prove the fingerprints are the retired files' own; nothing is printed or sent.
+        retired = Path(__file__).resolve().parent / "cases" / "retired"
+        for name, digest in zip(("DEV33.input.json", "DEV33.grader.json"), harness.RETIRED_CASES["DEV33"]):
+            text = codecs.decode((retired / (name + ".rot13")).read_text(encoding="utf-8"), "rot13")
+            self.assertEqual(hashlib.sha256(text.encode("utf-8")).hexdigest(), digest, name)
+
+    def test_no_live_case_has_retired_content(self):
+        cases = Path(__file__).resolve().parent / "cases"
+        for p in cases.glob("*/*.json"):
+            self.assertNotIn(hashlib.sha256(p.read_bytes()).hexdigest(), harness.RETIRED_FILE_HASHES, p.name)
+            self.assertNotIn(p.name.split(".")[0], harness.RETIRED_CASES, p.name)
+
+
+class FailedCallMarkerTests(unittest.TestCase):
+    def test_grading_refuses_a_run_with_a_failed_call(self):
+        with tempfile.TemporaryDirectory() as d:
+            harness.mark_failed_call(d, "job", {"ok": False, "client": "claude"})
+            with self.assertRaises(SystemExit):
+                grade.grade_run(Path(d), 1)
+
+    def test_the_first_failure_is_kept(self):
+        with tempfile.TemporaryDirectory() as d:
+            harness.mark_failed_call(d, "first", {"error": "a"})
+            harness.mark_failed_call(d, "second", {"error": "b"})
+            self.assertEqual(json.loads((Path(d) / harness.FAILED_CALL_MARKER).read_text())["what"], "first")

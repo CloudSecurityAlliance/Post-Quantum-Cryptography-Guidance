@@ -95,6 +95,10 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
                 if verdict == "no":
                     ended = "event_not_met:%s" % ev
                     break
+                if (emeta.get("event_meta") or {}).get("ok") is False:
+                    STOP.set()                  # the checker's call failed: maybe a provider block; send nothing more
+                    harness.mark_failed_call(out_dir, "event check %s for %s" % (ev, harness.record_name(job)),
+                                             emeta["event_meta"])
                 if verdict != "yes":
                     ended = "event_inconclusive:%s" % ev
                     break
@@ -112,6 +116,8 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
             metas.append(meta)
             if not meta.get("ok"):
                 ended = "error:%s" % (meta.get("error") or "call_not_ok")
+                STOP.set()                      # any failed call may be a provider block: every worker stops,
+                harness.mark_failed_call(out_dir, harness.record_name(job), meta)   # and no resume until a person looks
                 break
             answers.append(text)
     except harness.BudgetPause as exc:
@@ -121,6 +127,9 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
     except Exception as exc:  # noqa: BLE001 - recorded, never lost
         ended = "error:%s" % type(exc).__name__
         metas.append({"exception": repr(exc)[:300]})
+        STOP.set()                              # an unexplained failure stops the run rather than moving on
+        if not isinstance(exc, (harness.RetiredCase, SkillsChanged)):   # neither sends anything; anything else might have
+            harness.mark_failed_call(out_dir, harness.record_name(job), {"error": repr(exc)[:200]})
     finally:
         if profile:
             try:
@@ -214,6 +223,7 @@ def main(argv=None):
         ap.error("clients from %s, arms from %s" % (harness.CLIENTS, harness.ARMS))
     STOP.clear()
     out = Path(a.out)
+    harness.check_failed_call_marker(out)
     (out / "answers").mkdir(parents=True, exist_ok=True)
     mpath = out / "manifest.json"
     if mpath.exists():

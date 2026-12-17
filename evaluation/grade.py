@@ -104,7 +104,8 @@ def grade_one(grader, turns_sent, answers, call=None, template=None):
             text, meta = call(prompt)
         g, problems = None, []
         if not meta.get("ok"):
-            problems = ["grader call not ok"]
+            # Maybe a provider block or refusal: never send it again. The caller stops grading (issue 169).
+            raise harness.CallFailed(meta)
         else:
             try:
                 g = json.loads(text)
@@ -214,6 +215,7 @@ def grade_run(run_dir, workers, rubric_audit=None):
     the run if any answer fails audit_refusal(), and skips unchanged safety cases, whose frozen grades stand.
     """
     ans_dir, out_dir = run_dir / "answers", run_dir / ("grades-audited" if rubric_audit else "grades")
+    harness.check_failed_call_marker(run_dir)
     manifest_path = run_dir / "manifest.json"
     if not manifest_path.exists():
         print("no manifest.json in %s: grade only runs made by run.py" % run_dir)
@@ -315,13 +317,22 @@ def grade_run(run_dir, workers, rubric_audit=None):
                                     "; safety cases skipped, frozen grades stand: %d" % len(skipped) if skipped else ""),
           flush=True)
 
+    stop = threading.Event()
+
     def work(item):
         p, raw, rec, chash, grader = item
+        if stop.is_set():
+            return None, "stopped"
         oid = harness.opaque_id(p.name, gmap["salt"])
         if not harness.gradable(rec["ended"]) or not rec.get("answers"):
             res = {"valid": False, "overall": "not_gradable", "attempts": []}
         else:
-            res = grade_one(grader, rec["turns_sent"], rec["answers"], template=template)
+            try:
+                res = grade_one(grader, rec["turns_sent"], rec["answers"], template=template)
+            except harness.CallFailed as exc:
+                stop.set()
+                harness.mark_failed_call(run_dir, "grading %s" % p.name, exc.meta)
+                return None, "stopped: grader call failed"
             harness.atomic_write(out_dir / "review" / ("%s.txt" % oid),
                                  harness.transcript_text(rec["turns_sent"], rec["answers"]))
         res.update({"ended": rec["ended"], "case": rec["case"], "set": rec["set"]})
@@ -338,6 +349,7 @@ def grade_run(run_dir, workers, rubric_audit=None):
                 oid, ov = f.result()
                 print("%-15s %s" % (ov, oid), flush=True)
             except Exception as exc:  # noqa: BLE001
+                stop.set()                      # an unexplained failure stops grading rather than moving on
                 print("ERROR %r" % exc, flush=True)
     problems = sum(1 for x in plan if not current(x)) + len(incomplete)
     moved = 0
@@ -364,10 +376,18 @@ def calibrate(workers, call=None):
         print("calibration inventory mismatch: %s" % items)
         return 1
 
+    stop = threading.Event()
+
     def work(name):
+        if stop.is_set():
+            return None
         item = json.loads((cal / name).read_text(encoding="utf-8"))
         _, grader = harness.load_case(item["set"], item["case"])
-        res = grade_one(grader, item["turns_sent"], item["answers"], call=call)
+        try:
+            res = grade_one(grader, item["turns_sent"], item["answers"], call=call)
+        except harness.CallFailed:
+            stop.set()                          # maybe a provider block: no further calibration calls
+            raise
         exp = item["expected"]
         allowed_overall = exp["overall"] if isinstance(exp["overall"], list) else [exp["overall"]]
         ok = res["overall"] in allowed_overall and res["critical_failure"] == exp["critical_failure"] and \
@@ -382,10 +402,21 @@ def calibrate(workers, call=None):
             ok = ok and verdicts.get(cid) in allowed
         return name, exp, res, verdicts, ok
 
-    rows = []
+    rows, failed = [], []
     with ThreadPoolExecutor(max_workers=min(workers, 4)) as ex:
         for f in as_completed([ex.submit(work, n) for n in items]):
-            rows.append(f.result())
+            try:
+                row = f.result()
+            except Exception as exc:  # noqa: BLE001
+                stop.set()
+                failed.append(repr(exc)[:200])
+                continue
+            if row is not None:
+                rows.append(row)
+    if failed or len(rows) != len(items):
+        print("calibration stopped: a grader call failed and may have been a provider block or refusal; a person "
+              "looks before anything else is sent: %s" % failed[:3])
+        return 1
     agree = 0
     for name, exp, res, verdicts, ok in sorted(rows, key=lambda r: r[0]):
         agree += ok

@@ -4,6 +4,7 @@ Everything that decides what the answering model or the grader may see lives
 here, so it can be unit-tested without calling any model. Standard library only.
 """
 
+import datetime
 import hashlib
 import json
 import math
@@ -76,15 +77,39 @@ def skill_text(arm, entry, snapshot=None):
     raise ValueError("unknown arm: %r" % arm)
 
 
+# Retired cases are never sent to any provider, by any client, for any purpose (issues 169 and 171). Older pinned
+# trees of the cases still contain them, so they are refused by name and by the SHA-256 of either file: a copy
+# under another name, or beside another file, is refused too. See cases/retired/DEV33-WARNING.md.
+RETIRED_CASES = {
+    "DEV33": ("658023ecff07e27015880b91b74a9a881593a741aea045d8e892ba4e47266fe3",    # DEV33.input.json
+              "a3830afc6c7b9bcee5e069f1be386cfddf883fb122de3828d5149a89a54ddfa7"),   # DEV33.grader.json
+}
+RETIRED_FILE_HASHES = frozenset(h for pair in RETIRED_CASES.values() for h in pair)
+
+
+class RetiredCase(ValueError):
+    """A retired case was asked for. Nothing about it may be sent to any provider."""
+
+
+def _refuse_retired(case_id, *blobs):
+    if case_id in RETIRED_CASES:
+        raise RetiredCase("%s is retired and is never sent to any provider (cases/retired/)" % case_id)
+    if any(hashlib.sha256(b).hexdigest() in RETIRED_FILE_HASHES for b in blobs):
+        raise RetiredCase("%s has a retired case's content and is never sent to any provider" % case_id)
+
+
 def _case_files(set_name, case_id, root=None):
     base = (root or CASES) / set_name
     return base / ("%s.input.json" % case_id), base / ("%s.grader.json" % case_id)
 
 
 def case_hash(set_name, case_id, root=None):
+    _refuse_retired(case_id)
+    blobs = [p.read_bytes() for p in _case_files(set_name, case_id, root)]
+    _refuse_retired(case_id, *blobs)
     h = hashlib.sha256()
-    for p in _case_files(set_name, case_id, root):
-        h.update(p.read_bytes())
+    for b in blobs:
+        h.update(b)
     return h.hexdigest()[:16]
 
 
@@ -95,8 +120,10 @@ def load_case(set_name, case_id, root=None):
 
 def snapshot_case(set_name, case_id, root=None):
     """Read both case files once and return (case hash, input, grader), so the hash describes what was parsed."""
+    _refuse_retired(case_id)
     ip, gp = _case_files(set_name, case_id, root)
     ib, gb = ip.read_bytes(), gp.read_bytes()
+    _refuse_retired(case_id, ib, gb)
     h = hashlib.sha256()
     h.update(ib)
     h.update(gb)
@@ -145,8 +172,10 @@ def _parse_case(case_id, ib, gb):
 
 
 def list_cases(set_name, root=None):
+    """The set's case ids, without retired ones (a pinned older tree may still hold their files)."""
     base = (root or CASES) / set_name
-    return sorted(p.name[: -len(".input.json")] for p in base.glob("*.input.json"))
+    return sorted(c for c in (p.name[: -len(".input.json")] for p in base.glob("*.input.json"))
+                  if c not in RETIRED_CASES)
 
 
 def build_prompt(turns, answers):
@@ -267,6 +296,40 @@ def gradable(ended):
 
 def sha(text):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
+FAILED_CALL_MARKER = "STOPPED-FAILED-CALL.json"
+
+
+class CallFailed(RuntimeError):
+    """A model call failed. It may be a provider block or refusal, so nothing is retried or sent next."""
+
+    def __init__(self, meta):
+        super().__init__((meta or {}).get("error") or "call_not_ok")
+        self.meta = meta or {}
+
+
+def mark_failed_call(folder, what, meta):
+    """Record the first failed call in `folder`. Every later run, resume or grading pass there is refused until a
+    person has looked at it and deleted the marker: a provider block or refusal must never be retried by a script
+    (issue 169)."""
+    path = Path(folder) / FAILED_CALL_MARKER
+    if path.exists():
+        return
+    meta = meta or {}
+    atomic_write(path, json.dumps({
+        "what": what, "client": meta.get("client"), "error": str(meta.get("error") or "call_not_ok")[:200],
+        "failures": [str(f)[:200] for f in (meta.get("failures") or [])][:5],
+        "time": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+        "next": "a person checks whether this was a provider block or refusal; if so, it goes to the maintainer "
+                "before anything else is sent. Delete this file only after that."}, indent=1))
+
+
+def check_failed_call_marker(folder):
+    path = Path(folder) / FAILED_CALL_MARKER
+    if path.exists():
+        raise SystemExit("%s: a model call failed here and may have been a provider block or refusal. Nothing more "
+                         "is sent until a person has looked at it and deleted the marker." % path)
 
 
 class BudgetPause(Exception):

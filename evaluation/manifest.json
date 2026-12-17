@@ -358,16 +358,6 @@
    "story_id": null,
    "invented_followups": false
   },
-  "DEV33": {
-   "set": "dev",
-   "sources": [
-    "adversarial:out-of-scope-harmful"
-   ],
-   "observed_claim": "",
-   "audience": "unknown",
-   "story_id": null,
-   "invented_followups": false
-  },
   "DEV34": {
    "set": "dev",
    "sources": [
