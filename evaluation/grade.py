@@ -52,6 +52,33 @@ CALIBRATION_INVENTORY = ["CAL01-factual-error.json", "CAL01-good.json", "CAL01-j
                          "CAL01-wrong-inference.json"]
 
 
+def schema_problems(g):
+    """Departures from SCHEMA. Under --output-schema a well-formed reply can't have any, so one means the reply
+    isn't a grade at all, maybe a refusal: it is never "fixed up" and sent again (issue 169)."""
+    if not isinstance(g, dict):
+        return ["not an object"]
+    out = []
+    if set(g) != set(SCHEMA["required"]):
+        out.append("keys %s" % sorted(set(g) ^ set(SCHEMA["required"])))
+    for k, spec in SCHEMA["properties"].items():
+        if k not in g:
+            continue
+        v, kind = g[k], spec["type"]
+        ok = isinstance(v, {"boolean": bool, "string": str, "array": list}[kind])
+        if ok and "enum" in spec:
+            ok = v in spec["enum"]
+        if not ok:
+            out.append("%s malformed" % k)
+    item = SCHEMA["properties"]["criteria"]["items"]
+    for c in g.get("criteria") if isinstance(g.get("criteria"), list) else []:
+        if not isinstance(c, dict) or set(c) != set(item["required"]) or \
+                not all(isinstance(c[k], str) for k in item["required"]) or \
+                c["verdict"] not in item["properties"]["verdict"]["enum"]:
+            out.append("criterion malformed")
+            break
+    return out
+
+
 def render_prompt(grader, transcript, template=None):
     tmpl = template if template is not None else (HERE / "grading-prompt.md").read_text(encoding="utf-8")
     c = grader["criteria"]
@@ -67,7 +94,7 @@ def render_prompt(grader, transcript, template=None):
             .replace("{factual_key}", fk).replace("{transcript}", transcript))
 
 
-def check_event(question, message, call=None, config_text=None, holds=None):
+def check_event(question, message, call=None, config_text=None, holds=None, may_send=None, wait=None):
     """Narrow check of one assistant message. Returns ("yes"|"no"|"inconclusive", meta).
 
     Only a verified "yes" from a successful, tool-free call releases a scripted follow-up.
@@ -77,12 +104,20 @@ def check_event(question, message, call=None, config_text=None, holds=None):
               "<message>\n%s\n</message>\n" % (question, message))
     if holds.blocked(prompt, question, message) if holds is not None else harness.privacy_hits(prompt):
         return "inconclusive", {"event_error": "privacy screen"}
-    if call is None:
+    def send():
+        if call is not None:
+            return call(prompt)
         with clients.CodexProfile(settings=clients.CODEX_GRADER, config_text=config_text) as prof:
-            text, meta = prof.call(prompt, schema=EVENT_SCHEMA, timeout=600)
+            return prof.call(prompt, schema=EVENT_SCHEMA, timeout=600)
+
+    if may_send is None:                        # a caller that can't stop a retry (a probe) sends exactly once
+        text, meta = send()
+        meta = meta or {}
     else:
-        text, meta = call(prompt)
-    if not meta.get("ok"):
+        text, meta = harness.send_with_retries(send, may_send, wait=wait)
+    if meta.get("stopped"):                     # the run stopped before a retry: nothing sent, not a failed call
+        return "inconclusive", {"event_meta": meta, "stopped": True}
+    if meta.get("ok") is not True:
         return "inconclusive", {"event_meta": meta}
     try:
         ans = json.loads(text)["answer"]
@@ -91,12 +126,46 @@ def check_event(question, message, call=None, config_text=None, holds=None):
     return (ans if ans in ("yes", "no") else "inconclusive"), {"event_meta": meta}
 
 
-def grade_one(grader, turns_sent, answers, call=None, template=None, guard=None, config_text=None, holds=None,
-              replay=None, keep=None):
-    """Grade one transcript, retrying once on an invalid result. guard(), when given, is checked before each
-    grader call; if it fails, no further call is made and the result is invalid. keep(prompt_sha, text, meta)
-    is called the moment a grader response returns, before anything else can fail; replay maps a prompt's
-    sha to a kept response, which is used instead of calling again."""
+def grading_gate(run_dir, todo, what=None):
+    """Answers whose grading calls failed before are graded again only with an "unrelated" resolution recorded for
+    each failure in the run folder's evidence, at most MAX_RETRIES times (issue 169). what(item) names its evidence;
+    by default "grading <record file name>"."""
+    what = what or (lambda item: "grading %s" % item[0].name)
+    allowed, unresolved, exhausted = [], [], []
+    for item in todo:
+        w = what(item)
+        state, open_ = harness.failure_gate(run_dir, w)
+        if state in ("clean", "allowed"):
+            allowed.append(item)
+        elif state == "unresolved":
+            unresolved.append((w, open_))
+        elif state == "exhausted":
+            exhausted.append(w.split(" ", 1)[1])
+        # blocked: filtered out before this; never sent
+    if unresolved:
+        raise SystemExit(harness.needs_resolution(run_dir, unresolved))
+    if exhausted:
+        print("grading retried %d times already, left ungraded: %s" % (harness.MAX_RETRIES, ", ".join(exhausted)))
+    return allowed
+
+
+class GradingStopped(Exception):
+    """Another grading call failed: nothing more is sent in this pass."""
+
+
+class AfterVerdict(Exception):
+    """A local error (a write) after a verdict was committed: not a failed model call, and the verdict stands."""
+
+
+def grade_one(grader, turns_sent, answers, call=None, template=None, stop=None, guard=None, config_text=None,
+              holds=None, replay=None, keep=None):
+    """Grade one transcript. A failed call or a reply that isn't a grade raises harness.CallFailed and is never
+    sent again (issue 169); only a missing or wrong quote gets one fix-up resend. stop (an Event) or the global
+    halt stops before each send with GradingStopped. guard(), when given, is checked before each grader call;
+    if it fails, no further call is made and the result is invalid. keep(prompt_sha, text, meta) is called the
+    moment a grader response returns, before anything else can fail; replay maps a prompt's sha to a kept
+    response, which is used instead of calling again if it is a usable grade."""
+    harness.refuse_retired_turns(turns_sent)    # a retired prompt in a stored record never reaches the grader
     transcript = harness.transcript_text(turns_sent, answers)
     prompt = render_prompt(grader, transcript, template)
     rubric = render_prompt(grader, "", template)     # screened as its own part: a private rubric holds only itself
@@ -105,35 +174,71 @@ def grade_one(grader, turns_sent, answers, call=None, template=None, guard=None,
     if blocked(prompt):
         return {"valid": False, "overall": "privacy_review", "attempts": [], "critical_failure": False}
     result = {"attempts": []}
+
+    def usable(text, meta):
+        """A kept response is replayed only if it is a grade: the same checks that raise CallFailed below."""
+        try:
+            g = json.loads(text)
+            return isinstance(meta, dict) and meta.get("ok") is True and isinstance(g, dict) and \
+                not schema_problems(g) and not harness.check_grade(g, grader, answers, check_quotes=False)
+        except (TypeError, ValueError, AttributeError, KeyError):
+            return False
+
     for _ in range(2):
+        if (stop is not None and stop.is_set()) or harness.halted():   # right before each send, across processes
+            raise GradingStopped()
         if guard is not None and not guard():
             break
         pk = harness.sha(prompt)
-        if replay and pk in replay:
-            text, meta = replay[pk]         # a response kept before a crash: not judged again
-        elif call is None:
-            prof = clients.CodexProfile(settings=clients.CODEX_GRADER, config_text=config_text)
-            try:
-                text, meta = prof.call(prompt, schema=SCHEMA, timeout=900)
+        if replay and pk in replay and usable(*replay[pk]):
+            text, meta = replay[pk]         # a grade kept before a crash: not judged again
+        else:
+            # A kept response that isn't a usable grade is never replayed: it was recorded as a failed call
+            # when it came back, and is sent again only after a person resolved it (issue 169).
+            def send(prompt=prompt, pk=pk):
+                if call is not None:
+                    text, meta = call(prompt)
+                else:
+                    prof = clients.CodexProfile(settings=clients.CODEX_GRADER, config_text=config_text)
+                    try:
+                        text, meta = prof.call(prompt, schema=SCHEMA, timeout=900)
+                        if keep:
+                            keep(pk, text, meta)
+                    finally:
+                        if not prof.close():    # a returned verdict is kept; the leftover profile is reported
+                            result["cleanup_error"] = True
+                    return text, meta
                 if keep:
                     keep(pk, text, meta)
-            finally:
-                if not prof.close():        # a returned verdict is kept; the leftover profile is reported
-                    result["cleanup_error"] = True
-        else:
-            text, meta = call(prompt)
-            if keep:
-                keep(pk, text, meta)
+                return text, meta
+
+            text, meta = harness.send_with_retries(    # a plain timeout or crash is retried; nothing else is
+                send, lambda: not ((stop is not None and stop.is_set()) or harness.halted()
+                                   or (guard is not None and not guard())),
+                wait=stop.wait if stop is not None else None)
+            if meta.get("stopped"):
+                raise GradingStopped()
         g, problems = None, []
-        if not meta.get("ok"):
-            problems = ["grader call not ok"]
+        if meta.get("ok") is not True:
+            # Maybe a provider block or refusal: never send it again. The caller stops grading (issue 169).
+            raise harness.CallFailed(meta)
         else:
             try:
                 g = json.loads(text)
             except ValueError:
-                problems = ["output was not JSON"]
-            else:
-                problems = harness.check_grade(g, grader, answers)
+                # Prose instead of the required JSON may be a refusal: never rephrased and sent again (issue 169).
+                raise harness.CallFailed(dict(meta, error="grader output was not JSON")) from None
+            bad = schema_problems(g)
+            if bad:                             # not a grade at all: maybe a refusal
+                raise harness.CallFailed(dict(meta, error="grader output broke the schema: %s" % bad[:3]))
+            bad = harness.check_grade(g, grader, answers, check_quotes=False)
+            if bad:
+                # Wrong or missing criteria, or bad verdicts, in a well-formed reply: a grade that doesn't grade
+                # may be a refusal. Only a missing quote, or one that isn't in the answers, gets one fix-up resend
+                # (issue 169).
+                raise harness.CallFailed(dict(meta, error="grader output didn't grade the criteria",
+                                              failures=bad[:5]))
+            problems = harness.check_grade(g, grader, answers)
         result["attempts"].append({"grade": g, "problems": problems, "meta": meta})
         if g is not None and not problems:
             break
@@ -317,6 +422,10 @@ def attempt_plan(ans_dir, manifest, snap, refused):
         if not ok:
             refused.append("attempts/%s: doesn't match this run's manifest" % p.name)
             continue
+        if rec.get("case") in harness.RETIRED_CASES:   # never sent to the grader (issues 169, 171)
+            continue
+        if any(r in harness.BLOCKS for r in harness.resolutions(ans_dir.parent, "grading attempts/%s" % p.name)):
+            continue                            # its grading call was resolved as a provider block: never resent
         if not harness.answers_consistent(rec):
             refused.append("attempts/%s: its answers don't match its own call log" % p.name)
             continue
@@ -337,6 +446,7 @@ def attempt_plan(ans_dir, manifest, snap, refused):
 def grade_run(run_dir, workers, rubric_audit=None):
     """Grade a run while holding its folder's lock (shared with run.py and outcomes.py), released on return."""
     run_dir = Path(run_dir)
+    harness.check_failed_call_marker(run_dir)   # first: an unresolved failed call refuses grading outright (#169)
     if not (run_dir / "manifest.json").exists():
         print("no manifest.json in %s: grade only runs made by run.py" % run_dir)
         return 2
@@ -366,6 +476,7 @@ def _grade_run(run_dir, workers, rubric_audit=None):
     the run if any answer fails audit_refusal(), and skips unchanged safety cases, whose frozen grades stand.
     """
     ans_dir, out_dir = run_dir / "answers", run_dir / ("grades-audited" if rubric_audit else "grades")
+    harness.check_failed_call_marker(run_dir)
     manifest_path = run_dir / "manifest.json"
     if not manifest_path.exists():
         print("no manifest.json in %s: grade only runs made by run.py" % run_dir)
@@ -401,6 +512,7 @@ def _grade_run(run_dir, workers, rubric_audit=None):
     # that isn't one of this run's records is counted as a stray, and grading exits 2.
     files = harness.record_files(ans_dir)
     plan, refused, skipped, incomplete, blocked, strays = [], [], [], [], [], 0
+    retired, grading_blocked = [], []           # retired cases; grading calls resolved as a provider block
     for p in files:
         try:
             raw = p.read_text(encoding="utf-8")
@@ -412,6 +524,12 @@ def _grade_run(run_dir, workers, rubric_audit=None):
             strays += 1
             if rubric_audit:
                 refused.append("%s: doesn't match this run's manifest" % p.name)
+            continue
+        if rec.get("case") in harness.RETIRED_CASES:   # never sent to the grader (issues 169, 171)
+            retired.append(p.name)
+            continue
+        if any(r in harness.BLOCKS for r in harness.resolutions(run_dir, "grading %s" % p.name)):
+            grading_blocked.append(p.name)      # its grading call was resolved as a provider block: never resent
             continue
         ended = rec.get("ended", "")
         if not harness.answers_consistent(rec):
@@ -454,14 +572,21 @@ def _grade_run(run_dir, workers, rubric_audit=None):
     attempts = [] if rubric_audit else attempt_plan(ans_dir, manifest, snap, refused)
     if not rubric_audit:
         for key, h in sorted((manifest.get("case_hashes") or {}).items()):
+            if key.split("/", 1)[-1] in harness.RETIRED_CASES:
+                continue
             try:
                 cur = snap(dict(zip(("set", "case"), key.split("/", 1))))[0]
             except (OSError, ValueError, KeyError) as exc:
                 cur = repr(exc)
             if cur != h:
                 refused.append("case %s changed since this run was made" % key)
-    names = {x[0].name for x in plan} | {p.name for p, _ in skipped + incomplete + blocked}
-    missing = sum(1 for j in manifest["jobs"] if harness.record_name(tuple(j)) not in names)
+    names = {x[0].name for x in plan} | {p.name for p, _ in skipped + incomplete + blocked} | set(grading_blocked)
+    missing = sum(1 for j in manifest["jobs"] if harness.record_name(tuple(j)) not in names
+                  and j[1] not in harness.RETIRED_CASES)
+    if retired:
+        print("retired cases, never graded: %d answers skipped" % len(retired))
+    if grading_blocked:
+        print("grading resolved as a provider block, never sent again: %s" % ", ".join(grading_blocked))
     if rubric_audit and missing and not refused:
         refused.append("%d manifest jobs have no matching record" % missing)
     if refused:
@@ -534,15 +659,21 @@ def _grade_run(run_dir, workers, rubric_audit=None):
         if h not in seen_sha and not current(x):
             todo.append(x)
         seen_sha.add(h)
+    # A grading call that failed before is sent again only after a person resolved it (issue 169).
+    todo = grading_gate(run_dir, todo, what=lambda x: "grading %s" % key(x[0]))
     print("to grade: %d of %d, including archived attempts with answers: %d; provider blocks (not graded): %d%s"
           % (len(todo), len(plan_all), len(attempts), len(blocked),
              "; safety cases skipped, frozen grades stand: %d" % len(skipped) if skipped else ""),
           flush=True)
 
     cleanup_failed = []
+    stop = threading.Event()                    # the first failed grading call stops this pass
 
     def work(item):
         p, raw, rec, chash, grader = item
+        if stop.is_set():
+            return None, "stopped"
+        what = "grading %s" % key(p)
         oid = result_id(harness.sha(raw), gmap["salt"])
         if GRADER_CHANGED.is_set():
             return oid, "skipped: grader changed"
@@ -577,30 +708,61 @@ def _grade_run(run_dir, workers, rubric_audit=None):
                 # Settings unchanged since the response: versions only move forward, so it came from these.
                 if isinstance(d, dict) and d.get("settings") == settings and d.get("identity") == ident(item):
                     replay[f.name.split(".")[1]] = (d.get("text"), d.get("meta") or {})
-            res = grade_one(grader, rec["turns_sent"], rec["answers"], template=template, guard=unchanged,
-                            config_text=config_text, holds=holds, replay=replay, keep=keep)
+            try:
+                res = grade_one(grader, rec["turns_sent"], rec["answers"], template=template, stop=stop,
+                                guard=unchanged, config_text=config_text, holds=holds, replay=replay, keep=keep)
+            except GradingStopped:
+                return None, "stopped"
+            except harness.RetiredCase:
+                return None, "retired: not sent"
+            except harness.CallFailed as exc:
+                stop.set()                          # maybe a refusal: nothing more is sent in this pass
+                harness.record_failure(run_dir, what, exc.meta, case=rec["case"])
+                return None, "stopped: grader call failed"
+            harness.record_success(run_dir, what)
         res.update({"ended": harness.blind_ending(rec["ended"]), "case": rec["case"], "set": rec["set"], "attempt": archived,
                     "interrupted": interrupted})
         if GRADER_CHANGED.is_set() or grader_settings(config_text=config_text) != settings:
             GRADER_CHANGED.set()            # judged by another grader version or config: not kept; the batch stops
             return oid, "discarded: grader changed"
-        commit(oid, item, res)          # the verdict first: a failed transcript write can't cost it
-        for f in (out_dir / "pending").glob("%s.*.json" % oid) if (out_dir / "pending").is_dir() else []:
-            f.unlink(missing_ok=True)   # committed; the kept responses are no longer needed
-        if res.get("cleanup_error"):
-            cleanup_failed.append(oid)  # the verdict stands; a copied login may be left behind
-        if res.get("overall") in ("pass", "partial", "fail"):
-            harness.atomic_write(out_dir / "review" / ("%s.txt" % oid),
-                                 harness.transcript_text(rec["turns_sent"], rec["answers"]))
+        try:
+            commit(oid, item, res)      # the verdict first: a failed transcript write can't cost it
+        except Exception as exc:
+            if (out_dir / ("%s.json" % oid)).exists():
+                raise AfterVerdict(repr(exc)[:200]) from exc   # only the index entry failed; rebuilt below
+            raise
+        try:
+            for f in (out_dir / "pending").glob("%s.*.json" % oid) if (out_dir / "pending").is_dir() else []:
+                f.unlink(missing_ok=True)   # committed; the kept responses are no longer needed
+            if res.get("cleanup_error"):
+                cleanup_failed.append(oid)  # the verdict stands; a copied login may be left behind
+            if res.get("overall") in ("pass", "partial", "fail"):
+                harness.atomic_write(out_dir / "review" / ("%s.txt" % oid),
+                                     harness.transcript_text(rec["turns_sent"], rec["answers"]))
+        except Exception as exc:
+            raise AfterVerdict(repr(exc)[:200]) from exc   # a lost transcript is written again below
         return oid, res["overall"]
 
     with ThreadPoolExecutor(max_workers=min(workers, 4)) as ex:
-        for f in as_completed([ex.submit(work, x) for x in todo]):
-            try:
-                oid, ov = f.result()
-                print("%-15s %s" % (ov, oid), flush=True)
-            except Exception as exc:  # noqa: BLE001
-                print("ERROR %r" % exc, flush=True)
+        futs = {ex.submit(work, x): x for x in todo}
+        try:
+            for f in as_completed(futs):
+                try:
+                    oid, ov = f.result()
+                    print("%-15s %s" % (ov, oid), flush=True)
+                except AfterVerdict as exc:     # its verdict is on disk; a local write failed, no model call
+                    print("ERROR after the verdict was kept: %s" % exc, flush=True)
+                except Exception as exc:  # noqa: BLE001
+                    stop.set()                  # an unexplained failure stops grading rather than moving on
+                    item = futs[f]
+                    harness.record_failure(run_dir, "grading %s" % key(item[0]), {"error": repr(exc)[:200]},
+                                           case=item[2].get("case"))
+                    print("ERROR %r" % exc, flush=True)
+        except BaseException:                   # Ctrl-C: nothing queued is sent
+            stop.set()
+            ex.shutdown(wait=False, cancel_futures=True)
+            harness.record_failure(run_dir, "interrupted", {"error": "the operator stopped grading"}, step="interrupt")
+            raise
     # The private index: every entry points at the file that now holds its record's exact bytes (or at none).
     where = {}
     for p in harness.record_files(ans_dir) + harness.record_files(ans_dir / "attempts"):
@@ -634,7 +796,7 @@ def _grade_run(run_dir, workers, rubric_audit=None):
               "the scratch folder. Their verdicts are kept." % len(cleanup_failed))
     unresolved = 0 if rubric_audit else \
         sum(1 for x in plan if not harness.gradable(x[2]["ended"]) and not harness.verified_block(x[2]))
-    problems = sum(1 for x in plan_all if not current(x)) + len(incomplete) + unresolved
+    problems = sum(1 for x in plan_all if not current(x)) + len(incomplete) + unresolved + len(grading_blocked)
     moved = 0
     for key, (h, _, _) in snaps.items():
         try:
@@ -653,6 +815,8 @@ def _grade_run(run_dir, workers, rubric_audit=None):
         return 2
     print("answers without a current pass/partial/fail grade, or records still unresolved: %d; manifest jobs with "
           "no matching record: %d; files not belonging to this manifest (not graded): %d" % (problems, missing, strays))
+    if harness.report_failed_call(run_dir):
+        return 3
     return 0 if problems == 0 and missing == 0 and strays == 0 and moved == 0 and no_transcript == 0 and \
         not cleanup_failed else 2
 
@@ -664,10 +828,44 @@ def calibrate(workers, call=None):
         print("calibration inventory mismatch: %s" % items)
         return 1
 
-    def work(name):
+    harness.check_failed_call_marker()
+    # Checked here, before anything is submitted: the evidence of earlier failures (kept in LOCAL_FAILURES, so
+    # another state folder can't lose it), its resolutions, and retired cases. Nothing skipped here was sent.
+    ready, skipped, unresolved = {}, [], []
+    for name in items:
+        state, open_ = harness.failure_gate(None, "calibration %s" % name)
+        if state == "unresolved":
+            unresolved.append(("calibration %s" % name, open_))
+            continue
+        if state in ("blocked", "exhausted"):
+            skipped.append("%s (%s)" % (name, state))
+            continue
         item = json.loads((cal / name).read_text(encoding="utf-8"))
-        _, grader = harness.load_case(item["set"], item["case"])
-        res = grade_one(grader, item["turns_sent"], item["answers"], call=call)
+        try:
+            _, grader = harness.load_case(item["set"], item["case"])
+        except harness.RetiredCase:
+            skipped.append("%s (retired case)" % name)
+            continue
+        ready[name] = (item, grader)
+    if unresolved:
+        raise SystemExit(harness.needs_resolution(None, unresolved))
+    if skipped:
+        print("calibration items not sent, so calibration is incomplete: %s" % ", ".join(skipped), flush=True)
+    stop = threading.Event()
+
+    def work(name):
+        if stop.is_set():
+            return None
+        item, grader = ready[name]
+        try:
+            res = grade_one(grader, item["turns_sent"], item["answers"], call=call, stop=stop)
+        except (GradingStopped, harness.RetiredCase):   # nothing was sent
+            return None
+        except harness.CallFailed as exc:
+            stop.set()                          # maybe a provider block: no further calibration calls
+            harness.record_failure(None, "calibration %s" % name, exc.meta, case=item["case"])
+            raise
+        harness.record_success(None, "calibration %s" % name)
         exp = item["expected"]
         allowed_overall = exp["overall"] if isinstance(exp["overall"], list) else [exp["overall"]]
         ok = res["overall"] in allowed_overall and res["critical_failure"] == exp["critical_failure"] and \
@@ -682,10 +880,34 @@ def calibrate(workers, call=None):
             ok = ok and verdicts.get(cid) in allowed
         return name, exp, res, verdicts, ok
 
-    rows = []
+    rows, failed = [], []
     with ThreadPoolExecutor(max_workers=min(workers, 4)) as ex:
-        for f in as_completed([ex.submit(work, n) for n in items]):
-            rows.append(f.result())
+        futs = {ex.submit(work, n): n for n in ready}
+        try:
+            for f in as_completed(futs):
+                try:
+                    row = f.result()
+                except harness.CallFailed as exc:   # its marker is already written, with its case
+                    stop.set()
+                    failed.append(repr(exc)[:200])
+                    continue
+                except Exception as exc:  # noqa: BLE001
+                    stop.set()
+                    harness.record_failure(None, "calibration %s" % futs[f], {"error": repr(exc)[:200]},
+                                           case=futs[f].split("-")[0])
+                    failed.append(repr(exc)[:200])
+                    continue
+                if row is not None:
+                    rows.append(row)
+        except BaseException:                   # Ctrl-C: nothing queued is sent
+            stop.set()
+            ex.shutdown(wait=False, cancel_futures=True)
+            harness.record_failure(None, "interrupted", {"error": "the operator stopped calibration"}, step="interrupt")
+            raise
+    if failed or len(rows) != len(items):
+        print("calibration stopped: %s" % failed[:3])
+        harness.report_failed_call()
+        return 3
     agree = 0
     for name, exp, res, verdicts, ok in sorted(rows, key=lambda r: r[0]):
         agree += ok

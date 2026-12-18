@@ -61,6 +61,26 @@ def versions():
     return out
 
 
+def _text(x):
+    return x.decode("utf-8", "replace") if isinstance(x, bytes) else (x or "")
+
+
+def timeout_partial(exc, codex=False):
+    """What a timed-out call printed before it was killed. A timeout is retried automatically only if this was
+    checked and holds no failure event and no policy wording (harness.benign_failure; issue 169)."""
+    import harness                              # the word list lives with the retry rule
+    out, err = _text(exc.stdout), _text(exc.stderr)
+    worded = bool(harness.POLICY_WORDS.search(out + "\n" + err))
+    if not codex:                               # Claude prints its JSON only at the end: any output is content
+        return {"partial_checked": True, "partial_chars": len(out) + len(err), "stdout_chars": len(out),
+                "partial_flagged": bool(out.strip()) or worded}
+    ev = parse_codex_events(out)
+    beyond_start = set(ev["event_counts"]) - harness.QUIET_START   # a message, reasoning, a tool: something came back
+    return {"partial_checked": True, "partial_chars": len(out) + len(err), "failures": ev["failures"],
+            "tool_calls": ev["tool_calls"], "event_counts": ev["event_counts"],
+            "partial_flagged": bool(ev["failures"] or ev["tool_calls"] or beyond_start or worded)}
+
+
 def parse_codex_events(stdout):
     """Summarize codex --json output: tool calls, failures, usage, event counts."""
     tool_calls, failures, warnings, counts, usage, terminal = [], [], [], {}, {}, []
@@ -163,9 +183,10 @@ class CodexProfile:
         t0 = time.time()
         try:
             proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=timeout, env=env)
-        except subprocess.TimeoutExpired:
+        except subprocess.TimeoutExpired as exc:
             return "", {"client": "codex", "ok": False, "error": "timeout", "seconds": round(time.time() - t0, 1),
-                        "model": self.settings["model"], "effort": self.settings["model_reasoning_effort"]}
+                        "model": self.settings["model"], "effort": self.settings["model_reasoning_effort"],
+                        **timeout_partial(exc, codex=True)}
         ev = parse_codex_events(proc.stdout)
         text = out.read_text(encoding="utf-8") if out.exists() else ""
         ok = proc.returncode == 0 and bool(text.strip()) and not ev["failures"] and not ev["tool_calls"] and \
@@ -205,9 +226,10 @@ def claude_call(prompt, system_append=None, timeout=900, max_budget_usd=2.0, mod
         try:
             proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=timeout,
                                   env=env, cwd=str(rundir))
-        except subprocess.TimeoutExpired:
+        except subprocess.TimeoutExpired as exc:
             return "", {"client": "claude", "ok": False, "error": "timeout", "cost_usd": None,
-                        "seconds": round(time.time() - t0, 1), "model": model, "effort": effort}
+                        "seconds": round(time.time() - t0, 1), "model": model, "effort": effort,
+                        **timeout_partial(exc)}
         try:
             data = json.loads(proc.stdout)
         except ValueError:
@@ -218,13 +240,18 @@ def claude_call(prompt, system_append=None, timeout=900, max_budget_usd=2.0, mod
         # an answer may quote markup a user pasted. num_turns > 1 would mean something ran.
         markup = any(m in text for m in TOOL_MARKUP)
         reported = sorted((data.get("modelUsage") or {}).keys())
-        ok = proc.returncode == 0 and not data.get("is_error") and bool(text.strip()) and \
+        stop_reason = data.get("stop_reason")
+        refusal = stop_reason not in (None, "end_turn", "stop_sequence")   # a refusal, or anything unknown, fails
+        ok = proc.returncode == 0 and not data.get("is_error") and bool(text.strip()) and not refusal and \
             (data.get("num_turns") or 1) <= 1 and pinned_answered(data, model)
-        meta = {"client": "claude", "ok": ok, "exit": proc.returncode, "seconds": round(time.time() - t0, 1),
+        # is_error stays as reported (None when absent): the reroute signature needs a real False.
+        meta = {"client": "claude", "ok": ok,
+                **({"error": "refusal" if stop_reason == "refusal" else "stop_reason:%s" % stop_reason} if refusal else {}),
+                "exit": proc.returncode, "stop_reason": stop_reason, "seconds": round(time.time() - t0, 1),
                 "is_error": data.get("is_error"), "has_result": bool(text.strip()),
                 "cost_usd": data.get("total_cost_usd"),
                 "model": model, "effort": effort, "models": reported, "usage": data.get("usage"),
-                "num_turns": data.get("num_turns"), "tool_markup": markup,
+                "num_turns": data.get("num_turns"), "tool_markup": markup, "stdout_chars": len(proc.stdout or ""),
                 "model_output_tokens": {m: (u or {}).get("outputTokens") for m, u in (data.get("modelUsage") or {}).items()},
                 "stderr_tail": proc.stderr[-300:] if proc.returncode else ""}
         return text, meta

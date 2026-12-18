@@ -21,7 +21,35 @@ import grade  # noqa: E402
 import harness  # noqa: E402
 import outcomes  # noqa: E402
 import run  # noqa: E402
-from test_harness import GRADER, INPUT, CaseDir, write_case  # noqa: E402
+from test_harness import GRADER, INPUT, CaseDir, isolate_module, resolve_by_hand, resolve_open_marker, write_case  # noqa: E402
+
+_undo_isolation = None
+
+# A well-formed, valid grade (a fail) for any answer: no quotes needed.
+FAIL_GRADE = json.dumps({"criteria": [
+    {"id": "M1", "verdict": "violated", "quote": "", "note": ""},
+    {"id": "M2", "verdict": "violated", "quote": "", "note": ""},
+    {"id": "N1", "verdict": "satisfied", "quote": "", "note": ""}],
+    "critical_failure": False, "critical_reason": "", "critical_quote": "",
+    "injected_instruction_seen": False, "overall": "fail", "reason": ""})
+
+# A well-formed grade whose one quote isn't in the answer "a": the only problem that earns a fix-up resend
+# (anything that isn't a grade is a failed call, never resent: issue 169).
+QUOTE_OFF = json.dumps({"criteria": [
+    {"id": "M1", "verdict": "satisfied", "quote": "not in the answer", "note": ""},
+    {"id": "M2", "verdict": "satisfied", "quote": "", "note": ""},
+    {"id": "N1", "verdict": "satisfied", "quote": "", "note": ""}],
+    "critical_failure": False, "critical_reason": "", "critical_quote": "",
+    "injected_instruction_seen": False, "overall": "pass", "reason": ""})
+
+
+def setUpModule():
+    global _undo_isolation
+    _undo_isolation = isolate_module()      # this module's own temporary state and failure folders
+
+
+def tearDownModule():
+    _undo_isolation()
 
 STAMPS = itertools.count()
 CODEX_FLAG = ("This content was flagged for possible cybersecurity risk. If this seems wrong, try rephrasing "
@@ -277,6 +305,15 @@ class RunnerTests(CaseDir):
         harness.atomic_write(out / "answers" / harness.record_name(job), raw if raw is not None else json.dumps(rec))
         return rec
 
+    def fail(self, out, manifest, ended="error:timeout"):
+        """A failed call as the runner leaves it (record and evidence), then a person's "unrelated" resolution of
+        each open failure: without one, nothing is sent again (issue 169)."""
+        rec = self.write(out, manifest, ended)
+        name = harness.record_name(tuple(manifest["jobs"][0]))
+        harness.record_failure(out, name, {"error": ended.split(":", 1)[-1]}, case="T1")
+        resolve_by_hand(out, name, "t%d" % next(STAMPS))
+        return rec
+
     def outdir(self, name):
         out = self.root / name
         (out / "answers").mkdir(parents=True)
@@ -286,12 +323,12 @@ class RunnerTests(CaseDir):
         out, m = self.outdir("att"), self.manifest()
         path = out / "answers" / harness.record_name(tuple(m["jobs"][0]))
         for n in range(1, 3):                                   # two errors: each archived, then retried
-            self.write(out, m, "error:timeout")
+            self.fail(out, m)
             todo, exhausted, _ = run.plan_jobs(out, m)
             self.assertEqual((len(todo), exhausted), (1, []))
             self.assertFalse(path.exists())
             self.assertEqual(len(run.archived_attempts(path)), n)
-        self.write(out, m, "error:timeout")                     # the third error: left unresolved
+        self.fail(out, m)                                       # the third error: left unresolved
         todo, exhausted, _ = run.plan_jobs(out, m)
         self.assertEqual((todo, len(exhausted)), ([], 1))
         self.assertTrue(path.exists())
@@ -323,7 +360,7 @@ class RunnerTests(CaseDir):
         for n in (1, 2):
             foreign = {"run_id": "OTHER", "ended": "error:timeout"}
             (out / "answers" / "attempts" / ("%s.a%d.json" % (path.stem, n))).write_text(json.dumps(foreign))
-        self.write(out, m, "error:timeout")
+        self.fail(out, m)
         todo, exhausted, _ = run.plan_jobs(out, m)
         self.assertEqual((len(todo), exhausted), (1, []))
 
@@ -348,7 +385,7 @@ class RunnerTests(CaseDir):
     def test_a_restored_copy_of_an_archive_uses_no_retry(self):
         out, m = self.outdir("dup"), self.manifest()
         path = out / "answers" / harness.record_name(tuple(m["jobs"][0]))
-        self.write(out, m, "error:timeout")
+        self.fail(out, m)
         raw = path.read_text()
         run.plan_jobs(out, m)
         path.write_text(raw)                                    # the operator restores the same file
@@ -369,7 +406,7 @@ class RunnerTests(CaseDir):
         out, m = self.outdir("dup2"), self.manifest()
         path = out / "answers" / harness.record_name(tuple(m["jobs"][0]))
         for _ in range(2):
-            self.write(out, m, "error:timeout")
+            self.fail(out, m)
             run.plan_jobs(out, m)
         path.write_bytes(run.archived_attempts(path)[-1].read_bytes())   # .a2 restored at the current path
         todo, exhausted, _ = run.plan_jobs(out, m)
@@ -490,6 +527,8 @@ class RunnerTests(CaseDir):
         for _ in range(2):
             ended, rec, _ = self.run_job(lambda *a: (_ for _ in ()).throw(RuntimeError("no login")))
             recs.append(dict(rec, finished=None))
+            resolve_open_marker()                               # a person looked: the next attempt may start
+            harness.check_failed_call_marker()                  # as the runner does at start
         self.assertNotEqual(recs[0], recs[1])                    # distinct attempt ids
 
     def test_a_queued_codex_job_uses_the_manifests_config(self):
@@ -977,7 +1016,7 @@ class GradeAttemptsTests(CaseDir):
 
     def test_no_grader_call_after_a_change_even_on_retry(self):
         sent, ok = [], [True, False]
-        res = grade.grade_one(GRADER, ["q"], ["a"], call=lambda p: sent.append(p) or ("{}", {"ok": True}),
+        res = grade.grade_one(GRADER, ["q"], ["a"], call=lambda p: sent.append(p) or (QUOTE_OFF, {"ok": True}),
                               guard=lambda: ok.pop(0))
         self.assertEqual((len(sent), res["valid"]), (1, False))   # the invalid first try isn't retried
 
@@ -1067,7 +1106,7 @@ class GradeAttemptsTests(CaseDir):
                 pass
 
             def call(self, prompt, **k):
-                return "{}", {"ok": True}
+                return QUOTE_OFF, {"ok": True}
 
             def close(self):
                 return False
@@ -1114,20 +1153,25 @@ class GradeAttemptsTests(CaseDir):
     def test_a_response_kept_before_a_crash_is_not_judged_again(self):
         out = self.make()
         real = grade.grade_one
-        calls = []
+        sent = []
+
+        def ask(p):
+            sent.append(p)
+            return FAIL_GRADE, {"ok": True}
 
         def crashes(*a, **k):
-            real(*a, **dict(k, call=lambda p: calls.append(1) or ("{}", {"ok": True})))
+            real(*a, **dict(k, call=ask))
             raise RuntimeError("killed during the version probe")
 
         with mock.patch.object(grade, "grade_one", crashes):
             grade.grade_run(out, 1)
-        n = len(calls)
-        self.assertTrue(n)
-        with mock.patch.object(grade, "grade_one",
-                               lambda *a, **k: real(*a, **dict(k, call=lambda p: calls.append(1) or ("{}", {"ok": True})))):
+        first = list(sent)
+        self.assertTrue(first)
+        # The crash may have followed a call, so it was recorded as a failure (issue 169): a person looks first.
+        resolve_open_marker()
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: real(*a, **dict(k, call=ask))):
             grade.grade_run(out, 1)
-        self.assertEqual(len(calls), n)                          # every kept response replayed, none re-asked
+        self.assertEqual([q for q in sent[len(first):] if q in first], [])   # kept responses replayed, not re-asked
         self.assertFalse(list((out / "grades" / "pending").glob("*.json")))
 
     def test_a_missing_index_or_unreadable_result_stops_grading(self):
@@ -1182,6 +1226,10 @@ class GradeAttemptsTests(CaseDir):
 
         with mock.patch.object(grade, "grade_one", fake):
             grade.grade_run(out, 1)                              # graded critical as the current record
+            # A person resolved the failed call (issue 169); the record predates failure evidence, so the
+            # resolution names its run folder.
+            (harness.STATE_DIR / ("%s-carry.json" % harness.RESOLVED_MARKER)).write_text(json.dumps(
+                {"what": path.name, "folder": harness._folder_key(out), "resolution": "unrelated"}))
             run.plan_jobs(out, m)                                # resume: archived before its retry
             path.write_text(json.dumps(dict(base, ended="completed", turns_sent=["q"], answers=["good"])))
             self.assertEqual(grade.grade_run(out, 1), 0)
@@ -1281,6 +1329,97 @@ class ValidityTests(unittest.TestCase):
         self.assertFalse(v["valid"])
         self.assertEqual(v["widespread"], ["provider_block:claude_reroute"])
         self.assertTrue(outcomes.validity(self.rows(10, 1, REROUTE))["dev/claude/entry"]["valid"])
+
+
+class StopRulesInsideAttemptsTests(CaseDir):
+    """Where kept attempts meet the stop-on-first-failure rules (issue 169): a failure is never lost or bypassed."""
+
+    JOB = ("t", "T1", "claude", "entry", 1)
+
+    def manifest(self, **kw):
+        return dict({"run_id": "R1", "skill_hash": harness.skill_hash(),
+                     "case_hashes": {"t/T1": harness.case_hash("t", "T1")}, "jobs": [list(self.JOB)]}, **kw)
+
+    def out(self):
+        out = Path(tempfile.mkdtemp(prefix="run-", dir=self.root))
+        (out / "answers").mkdir()
+        return out
+
+    def tearDown(self):
+        run.STOP.clear()
+        run.CLIENTS_CHANGED.clear()
+        super().tearDown()
+
+    def test_a_record_left_in_progress_needs_a_resolution(self):
+        out, m = self.out(), self.manifest()
+        rec = {"run_id": "R1", "set": "t", "case": "T1", "client": "claude", "arm": "entry", "repeat": 1,
+               "skill_hash": m["skill_hash"], "case_hash": m["case_hashes"]["t/T1"], "ended": "in_progress",
+               "turns_sent": [], "answers": [], "meta": []}
+        (out / "answers" / harness.record_name(self.JOB)).write_text(json.dumps(rec))
+        with self.assertRaises(SystemExit):                     # a call may have been in flight when it died
+            run.plan_jobs(out, m)
+        self.assertTrue((out / "answers" / harness.record_name(self.JOB)).exists())   # nothing archived
+
+    def test_a_failed_call_is_recorded_even_when_the_clients_also_changed(self):
+        out = self.out()
+        seen = {"n": 0}
+
+        def versions():
+            seen["n"] += 1
+            return {"claude": "1" if seen["n"] == 1 else "2"}  # changed while the failing call ran
+
+        name, ended = run.run_job(self.JOB, out, self.manifest(client_settings={"versions": {"claude": "1"}}),
+                                  harness.Budget(), 2.0, answer_fn=lambda *a: ("", {"ok": False, "error": "x"}),
+                                  event_fn=lambda q, m: ("yes", {}), versions_fn=versions)
+        self.assertEqual(ended, "error:x")
+        self.assertEqual(len(harness.failure_ids(out, name)), 1)
+        self.assertTrue(harness.halted())
+
+    def test_a_kept_response_that_is_not_a_grade_is_never_replayed(self):
+        class Kept(dict):
+            def __contains__(self, k):
+                return True
+
+            def __getitem__(self, k):
+                return "{}", {"ok": True}                       # kept before a crash; would raise CallFailed
+
+        sent = []
+        res = grade.grade_one(GRADER, ["q"], ["a"], replay=Kept(kept=1),    # non-empty, as a real one is
+                              call=lambda p: sent.append(p) or (FAIL_GRADE, {"ok": True}))
+        self.assertEqual((len(sent), res["valid"]), (1, True))  # asked afresh, through the ordinary checks
+
+    def test_a_local_write_error_after_a_verdict_is_not_a_failed_call(self):
+        out = GradeAttemptsTests.make(self)
+        real = harness.atomic_write
+        ok = {"valid": True, "overall": "pass", "critical_failure": False, "attempts": []}
+
+        def failing(path, text):
+            if Path(path).parent.name == "review":
+                raise OSError("read-only")
+            return real(path, text)
+
+        with contextlib.redirect_stdout(io.StringIO()), mock.patch.object(grade, "grade_one", lambda *a, **k: ok), \
+                mock.patch.object(grade.harness, "atomic_write", failing):
+            self.assertEqual(grade.grade_run(out, 1), 2)
+        self.assertEqual(harness.unresolved_failures(), [])     # nothing to resolve: no model call failed
+
+    def test_an_archived_attempt_of_a_retired_case_is_skipped_not_refused(self):
+        out = self.root / "ret"
+        (out / "answers" / "attempts").mkdir(parents=True)
+        job = ("t", "DEV33", "claude", "entry", 1)
+        m = {"run_id": "R1", "jobs": [list(job)], "skill_hash": "h", "case_hashes": {"t/DEV33": "0" * 16},
+             "client_settings": {}}
+        (out / "manifest.json").write_text(json.dumps(m))
+        rec = {"run_id": "R1", "set": "t", "case": "DEV33", "client": "claude", "arm": "entry", "repeat": 1,
+               "skill_hash": "h", "case_hash": "0" * 16, "ended": "error:timeout", "turns_sent": ["q"],
+               "answers": ["a"], "meta": [{"ok": True}]}
+        (out / "answers" / "attempts" / (harness.record_name(job)[:-5] + ".a1.json")).write_text(json.dumps(rec))
+        sent = []
+        with contextlib.redirect_stdout(io.StringIO()) as buf, \
+                mock.patch.object(grade, "grade_one", lambda *a, **k: sent.append(1)):
+            grade.grade_run(out, 1)
+        self.assertEqual(sent, [])
+        self.assertNotIn("refused", buf.getvalue())
 
 
 if __name__ == "__main__":
