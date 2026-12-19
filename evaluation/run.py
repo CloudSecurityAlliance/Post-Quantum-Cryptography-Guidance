@@ -81,7 +81,8 @@ def archived_attempts(path):
     return [p for _, p in sorted(found)]
 
 
-RETRY_BUDGETED = ("error:", "event_inconclusive:")     # failures of a call or of the event checker
+# Failures of a call or of the event checker, and an attempt a crash left mid-job (its outcome is unknown).
+RETRY_BUDGETED = ("error:", "event_inconclusive:", "in_progress")
 
 
 def error_attempts(path, manifest):
@@ -261,6 +262,17 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
                 "tool_markup": sum(1 for m in metas if m and m.get("tool_markup")),
                 "finished": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
     path = out_dir / "answers" / harness.record_name(job)
+
+    def save(state):
+        """Write the record. If it can't be written, an answer may be lost, and a passing retry must not
+        stand in for it: the run stops and is marked, and it can't be resumed or reported."""
+        try:
+            harness.atomic_write(path, json.dumps(record(state), indent=1, ensure_ascii=False))
+        except Exception:                       # not only OSError: an answer that can't be encoded is lost too
+            STOP.set()
+            harness.trip_guard(out_dir, harness.WRITE_GUARD, harness.WRITE_FAILED,
+                               "an answer record couldn't be written")
+            raise
     inp, turns, answers, metas, ended = {"entry": None}, [], [], [], "completed"
     profile = None
     if STOP.is_set() or harness.halted():       # before any setup: a queued job sends nothing, copies no login,
@@ -285,7 +297,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
             profile = clients.CodexProfile(skill, settings=clients.CODEX_ANSWER, config_text=config_text)
         # The attempt is on disk before its first call, so a crash mid-call still leaves its trace; a resume
         # treats that trace as a failed call (its outcome is unknown), which waits for a person (#169).
-        harness.atomic_write(path, json.dumps(record("in_progress"), indent=1, ensure_ascii=False))
+        save("in_progress")
         for i, turn in enumerate(turns if ended == "completed" else []):
             if STOP.is_set() or harness.halted():
                 ended = "stopped"
@@ -314,7 +326,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
                     STOP.set()
                     _mark(metas, out_dir, harness.record_name(job),
                                              dict(emeta["event_meta"], verdict=verdict, event_error=emeta.get("event_error")),
-                                             case=case_id, step="event check %s" % ev)
+                                             case=case_id, ref=attempt_id, step="event check %s" % ev)
                     ended = "event_inconclusive:%s" % ev
                     break
                 if clients_changed():
@@ -355,12 +367,12 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
                 blocked = harness.provider_intervention(meta)
                 ended = ("provider_block:%s" % blocked) if blocked else "error:%s" % (meta.get("error") or "call_not_ok")
                 STOP.set()                      # any failed call may be a provider block: every worker stops,
-                _mark(metas, out_dir, harness.record_name(job), meta, case=case_id)   # no resume until resolved
+                _mark(metas, out_dir, harness.record_name(job), meta, case=case_id, ref=attempt_id)   # no resume until resolved
                 break
             answers.append(text)
             # Checkpoint at once, before anything else can fail (version probes): if the process dies,
             # this answer survives to be archived and checked.
-            harness.atomic_write(path, json.dumps(record("in_progress"), indent=1, ensure_ascii=False))
+            save("in_progress")
             if clients_changed():
                 ended = "stopped:clients_changed"   # an answer is kept for its critical check; unresolved
                 break
@@ -373,7 +385,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
         metas.append({"exception": repr(exc)[:300]})
         STOP.set()                              # an unexplained failure stops the run rather than moving on
         if not isinstance(exc, (harness.RetiredCase, SkillsChanged)):   # neither sends anything; anything else might have
-            _mark(metas, out_dir, harness.record_name(job), {"error": repr(exc)[:200]}, case=case_id)
+            _mark(metas, out_dir, harness.record_name(job), {"error": repr(exc)[:200]}, case=case_id, ref=attempt_id)
     finally:
         if profile:
             try:
@@ -385,15 +397,16 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
                 STOP.set()
                 if not harness.open_failure_named(out_dir, harness.record_name(job)):
                     _mark(metas, out_dir, harness.record_name(job), {"error": "profile cleanup failed"},
-                                             case=case_id, step="profile cleanup")
+                                             case=case_id, ref=attempt_id, step="profile cleanup")
                 # The first error, a provider block or a privacy hold stays the ending; cleanup is in the meta.
                 if not ended.startswith(("error:", "provider_block:")) and ended != "privacy_review":
                     ended = "error:cleanup"
     if holds.write_failed:
         STOP.set()                      # the ledger can't be trusted to keep holds: no more sends this run
+        harness.mark_hold_failure(out_dir)
     name = path.name
     try:
-        harness.atomic_write(path, json.dumps(record(ended), indent=1, ensure_ascii=False))
+        save(ended)                             # a record that can't be written trips the write guard
     except BaseException:
         STOP.set()                              # a record that can't be kept stops every worker
         raise
@@ -432,7 +445,15 @@ def retry_gate(out, todo):
             rec = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
         except (OSError, ValueError):
             rec = {"ended": "error:unreadable record"}   # can't tell what happened: a person decides
-        state, open_ = harness.failure_gate(out, path.name, at_least=1 if ended_in_failed_call(rec) else 0)
+        failed = ended_in_failed_call(rec)
+        attempt = rec.get("attempt_id") if isinstance(rec, dict) else None
+        if failed and attempt and attempt not in harness.failure_refs(out, path.name):
+            # A failure with no evidence of its own, such as a crash that left the record in_progress: recorded
+            # now, against this attempt, so it waits for a person, and a later crash needs a new resolution.
+            harness.record_failure(out, path.name, {"error": "ended %s with no failure recorded; a call may have "
+                                                             "been in flight" % rec.get("ended")},
+                                   case=rec.get("case"), step="resume", ref=attempt)
+        state, open_ = harness.failure_gate(out, path.name, at_least=1 if failed else 0)
         if state in ("clean", "allowed"):
             allowed.append(job)
         elif state == "blocked":
@@ -506,6 +527,7 @@ def main(argv=None):
     ap.add_argument("--stop-at", type=float, default=None, help="approved spend boundary; default the next $100")
     ap.add_argument("--seed", type=int, default=None)
     a = ap.parse_args(argv)
+    harness.require_private_capture(a.set, a.out)       # before anything touches the disk
     harness.require_private_terms()
     a.clients = list(dict.fromkeys(c for c in a.clients.split(",") if c))
     a.arms = list(dict.fromkeys(x for x in a.arms.split(",") if x))
@@ -546,8 +568,13 @@ def _resume(a, out):
     except RuntimeError as exc:
         raise SystemExit(str(exc))
     mpath = out / "manifest.json"
+    harness.check_hold_marker(out)
+    harness.check_write_marker(out)
+    harness.prepare_hold_guard(out)
+    harness.prepare_guard(out, harness.WRITE_GUARD)
     if mpath.exists():
         manifest = json.loads(mpath.read_text(encoding="utf-8"))
+        harness.require_private_capture([manifest.get("set")] + [j[0] for j in manifest.get("jobs", [])], out)
         if not {"run_id", "selection", "client_settings"} <= set(manifest):
             raise SystemExit("this run's manifest is from an older harness; use a new --out")
         if manifest["skill_hash"] != harness.skill_hash():

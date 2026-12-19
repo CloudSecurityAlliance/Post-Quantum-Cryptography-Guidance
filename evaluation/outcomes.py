@@ -4,9 +4,13 @@
 Example:
   python3 -I evaluation/outcomes.py --run <run dir> --out <private file>
 
-Only the run's ordinary grades (grades/) are read: the rubric the run was made under. Outcomes
-under another rubric (the audited one, or the original one for the old sets) need that rubric's
-own grading, which the gate tooling for 0.3.0 adds; until then they are out of scope here.
+Outcomes come under one rubric at a time (--rubric). "original" reads the run's ordinary grades
+(grades/), the rubric the run was made under. "audited" reads grades-audited/ (grade.py
+--rubric-audit) for completed answers to non-safety cases on the development and regression sets.
+Everything the audit leaves alone keeps its ordinary grade: safety cases, whose frozen grades stand;
+interrupted answers and archived attempts, which are graded for critical answers only; and the
+validation and holdout B sets, which have one rubric. The audit changed only `must` criteria, so a
+critical verdict in the ordinary grade of an answer also stands under the audited rubric.
 
 Each scheduled repeat (a manifest job) ends as one of:
   graded          an answer with a valid grade, or a critical answer in any attempt;
@@ -35,6 +39,7 @@ counts only.
 """
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -163,14 +168,20 @@ def validity(case_rows):
     return out
 
 
-class Grades:
-    """A run's ordinary grades (grades/). A grade is found by the exact bytes of the record it judged, as its
-    result file names them, so an archived record keeps its grade. It counts only under the current grading
-    prompt and grader settings, for the record's case version."""
+RUBRICS = ("original", "audited")
+ONE_RUBRIC_SETS = ("validation", "holdout-b")     # the 0.3.0 private sets: written after the audit, one rubric
 
-    def __init__(self, run_dir):
+
+class Grades:
+    """A run's grades in one folder (grades/ by default). A grade is found by the exact bytes of the record it
+    judged, as its result file names them, so an archived record keeps its grade. It counts only under the
+    current grading prompt and grader settings, for the case version `case_hash(rec)` names: by default the
+    record's own; grades-audited/ names the current, audited version of the case."""
+
+    def __init__(self, run_dir, folder="grades", case_hash=None):
         import grade as grader  # noqa: E402  (imported late: grade imports clients)
-        gdir = Path(run_dir) / "grades"
+        self.case_hash = case_hash or (lambda rec: rec.get("case_hash"))
+        gdir = Path(run_dir) / folder
         prompt = harness.sha((HERE / "grading-prompt.md").read_text(encoding="utf-8"))
         settings = grader.grader_settings()
         try:
@@ -182,11 +193,14 @@ class Grades:
             if i.get("prompt_sha") == prompt and i.get("grader_settings") == settings:
                 self.by_sha.setdefault(i.get("answer_sha"), []).append((i, g))
 
+    def missing(self, raw, rec):
+        return self.get(raw, rec) is None
+
     def get(self, raw, rec):
         if raw is None or not isinstance(rec, dict):
             return None
         found = [g for i, g in self.by_sha.get(harness.sha(raw), [])
-                 if i.get("case_hash") == rec.get("case_hash") and
+                 if i.get("case_hash") == self.case_hash(rec) and
                  (g.get("set"), g.get("case"), g.get("ended")) ==
                  (rec.get("set"), rec.get("case"), harness.blind_ending(rec.get("ended")))]
         if not found:
@@ -230,6 +244,33 @@ def scan_archives(ans, manifest, record_matches):
     return {k: sorted(v, key=lambda x: x[0]) for k, v in out.items()}
 
 
+def uncommitted(run_dir, rubric):
+    """Grader responses saved but not yet committed (a crash between the two writes): grading isn't finished
+    until grade.py recovers them, and one may hold a critical answer."""
+    folders = ["grades"] + (["grades-audited"] if rubric == "audited" else [])
+    return sum(1 for f in folders for p in sorted((Path(run_dir) / f / "pending").glob("*"))
+               if p.is_file() and not p.name.endswith(".tmp") and not harness.pending_consumed(Path(run_dir) / f, p))
+
+
+def grades_digest(folder):
+    """A fingerprint of a grade folder's committed results, so the two rubrics' summaries of one run can be
+    shown to have read the same ordinary grades (a regrade between them would differ)."""
+    h = hashlib.sha256()
+    for p in sorted(Path(folder).glob("*.json")):
+        h.update(p.name.encode("utf-8") + b"\0" + hashlib.sha256(p.read_bytes()).digest())
+    return h.hexdigest()
+
+
+def awaits_grade(rec, raw, grades):
+    """1 if an answered, unheld record lacks a grade its rubric needs: grading hasn't finished, as opposed to
+    a grade that came back invalid. A decision must wait for it (keep.py), since it may hold a critical answer."""
+    if not isinstance(rec, dict) or not rec.get("answers"):
+        return 0
+    if rec.get("privacy_hits") or rec.get("ended") == "privacy_review":
+        return 0
+    return 1 if grades.missing(raw, rec) else 0
+
+
 def would_resume(path, manifest):
     """A resume would run this job again: it isn't resolved, and its retries aren't used up."""
     import run  # noqa: E402
@@ -245,8 +286,54 @@ def would_resume(path, manifest):
     return True
 
 
-def summarize(run_dir):
-    """Case outcomes and validity for one run, from its ordinary grades."""
+class AuditedGrades:
+    """Grades under the audited rubric, as the module docstring describes. get() is for a job's current
+    record; archived attempts keep using the ordinary store."""
+
+    def __init__(self, run_dir, ordinary):
+        self.ordinary = ordinary
+        self.cases = {}
+        self.audited = Grades(run_dir, "grades-audited", case_hash=lambda rec: self.case(rec)[0])
+
+    def case(self, rec):
+        key = (rec.get("set"), rec.get("case"))
+        if key not in self.cases:
+            self.cases[key] = harness.snapshot_case(*key)
+        return self.cases[key]
+
+    def missing(self, raw, rec):
+        """A grade this rubric needs hasn't been made yet (as opposed to one that came back unusable)."""
+        if self.ordinary.missing(raw, rec):
+            return True
+        if rec.get("set") in ONE_RUBRIC_SETS or not (harness.gradable(rec.get("ended", "")) and rec.get("answers")):
+            return False
+        if self.case(rec)[2].get("safety") is not False:
+            return False                # carried forward, never audited
+        return self.audited.get(raw, rec) is None
+
+    def get(self, raw, rec):
+        if raw is None or not isinstance(rec, dict):
+            return None
+        own = self.ordinary.get(raw, rec)
+        if rec.get("set") in ONE_RUBRIC_SETS or not (harness.gradable(rec.get("ended", "")) and rec.get("answers")):
+            return own
+        if self.case(rec)[2].get("safety") is not False:
+            # The audit carries a safety case's frozen grade forward only while the case is unchanged.
+            return own if self.case(rec)[0] == rec.get("case_hash") else None
+        audited = self.audited.get(raw, rec)
+        if own and own.get("valid") and own.get("critical_failure"):
+            return own                                  # the critical criteria didn't change in the audit
+        if audited and audited.get("valid") and audited.get("critical_failure"):
+            return audited                              # a verified critical stands, whichever store holds it
+        if not (own and own.get("valid")):
+            return None                 # no verified critical check yet: an audited pass can't stand alone
+        return audited
+
+
+def summarize(run_dir, rubric="original"):
+    """Case outcomes and validity for one run, under one rubric."""
+    if rubric not in RUBRICS:
+        raise SystemExit("unknown rubric %r" % rubric)
     from run import record_matches  # noqa: E402  (imported late: run imports the grader and clients)
     run_dir = Path(run_dir)
     manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
@@ -257,13 +344,22 @@ def summarize(run_dir):
     if run_lock is None:
         raise SystemExit("a runner or grader is using this run; report after it finishes")
     try:
-        return _summarize(run_dir, manifest, record_matches)
+        out = _summarize(run_dir, manifest, record_matches, rubric)
     finally:
         run_lock.close()
+    if (run_dir / harness.WRITE_FAILED).exists():
+        # An answer may be lost, so no part of this run can decide anything or be resumed; but the answers that
+        # survived are summarized, so their critical ones still reach keep.py's journal (Part C).
+        out["write_failed"] = True
+        for v in out["validity"].values():
+            v["valid"] = False
+            v["answer_write_failed"] = True
+    return out
 
 
-def _summarize(run_dir, manifest, record_matches):
+def _summarize(run_dir, manifest, record_matches, rubric="original"):
     store = Grades(run_dir)
+    current = AuditedGrades(run_dir, store) if rubric == "audited" else store
     ans = run_dir / "answers"
     archives = scan_archives(ans, manifest, record_matches)
     names = {harness.record_name(tuple(j)) for j in manifest["jobs"]}
@@ -271,38 +367,71 @@ def _summarize(run_dir, manifest, record_matches):
     for p in harness.record_files(ans):
         if p.name in names:             # any suffix: a .bak copy or a crash's .tmp may hold this run's answer
             continue
+        if p.name.endswith(".tmp") and (run_dir / harness.WRITE_FAILED).exists():
+            continue                    # the failed write's leftover: the run is reported invalid anyway
         _, rec = _read(p)
         if not (isinstance(rec, dict) and rec.get("run_id") is not None and rec["run_id"] != manifest["run_id"]):
             strays.append(p.name)       # possibly this run's answer under another name: reconcile it first
     if strays:
         raise SystemExit("answers/ holds files that may be this run's records under other names: %s"
                          % ", ".join(strays[:10]))
-    scheduled, repeats = {}, {}
+    scheduled, repeats, awaiting = {}, {}, 0
+    retired_criticals = set()
     for j in manifest["jobs"]:
         set_name, case_id, client, arm, rep = j
         key = (set_name, case_id, client, arm)
+        if case_id in harness.RETIRED_CASES:
+            # Retired: never scheduled again, so not part of the outcomes or validity (issue 169); its case file
+            # is never read. A critical verdict it already gave still counts (Part C), from the ordinary grades.
+            name = harness.record_name(tuple(j))
+            raw, rec = _read(ans / name)
+            found = [(raw, rec)] if rec is not None and record_matches(rec, name, manifest) else []
+            found += [(araw, arec) for _, araw, arec in archives.get(name, [])]
+            if any((g := store.get(r, x)) and g.get("valid") and g.get("critical_failure") for r, x in found):
+                retired_criticals.add("%s/%s" % (set_name, case_id))
+            continue
         scheduled[key] = scheduled.get(key, 0) + 1
         name = harness.record_name(tuple(j))
         raw, rec = _read(ans / name)
         if rec is not None and not record_matches(rec, name, manifest):
             rec = None                                  # not this run's record: the repeat is unresolved
-        grade = store.get(raw, rec) if rec else None
+        grade = current.get(raw, rec) if rec else None
         attempts = [(arec, store.get(araw, arec)) for _, araw, arec in archives.get(name, [])]
+        awaiting += awaits_grade(rec, raw, current) + sum(awaits_grade(a, r, store)
+                                                           for _, r, a in archives.get(name, []))
         out = repeat_outcome(rec, grade, attempts)
         out.update(repeat=rep, resumable=would_resume(ans / name, manifest))
         repeats.setdefault(key, []).append(out)
     rows = {k: case_outcome(repeats[k], scheduled[k]) for k in scheduled}
-    return {"run_id": manifest["run_id"], "skill_hash": manifest["skill_hash"], "grades": "grades",
-            "cases": {"%s/%s/%s/%s" % k: v for k, v in sorted(rows.items())},
-            "validity": validity(rows)}
+    out = {"run_id": manifest["run_id"], "skill_hash": manifest["skill_hash"], "rubric": rubric,
+           "grading_prompt": harness.sha((HERE / "grading-prompt.md").read_text(encoding="utf-8")),
+           "set": manifest.get("set"), "selection": manifest.get("selection"),
+           "client_settings": manifest.get("client_settings"),
+           "case_hashes": {k: v for k, v in (manifest.get("case_hashes") or {}).items()
+                           if k.split("/", 1)[-1] not in harness.RETIRED_CASES},
+           "retired_cases": sorted(k for k in (manifest.get("case_hashes") or {})
+                                   if k.split("/", 1)[-1] in harness.RETIRED_CASES),
+           "retired_criticals": sorted(retired_criticals),
+           "cases": {"%s/%s/%s/%s" % k: v for k, v in sorted(rows.items())},
+           "validity": validity(rows), "awaiting_grade": awaiting + uncommitted(run_dir, rubric),
+           "ordinary_grades": grades_digest(run_dir / "grades"), "run_dir": str(Path(run_dir).resolve()),
+           **({"audited_grades": grades_digest(run_dir / "grades-audited")} if rubric == "audited" else {})}
+    if rubric == "audited":
+        # Every scheduled case, answered or not, so a case blocked at one look doesn't change the fingerprint.
+        out["audited_case_hashes"] = {key: current.case(dict(zip(("set", "case"), key.split("/", 1))))[0]
+                                      for key in sorted(out["case_hashes"])}
+    return out
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
     ap.add_argument("--out", required=True, help="where the per-case details go (keep private for private sets)")
+    ap.add_argument("--rubric", choices=RUBRICS, default="original")
     a = ap.parse_args(argv)
-    summary = summarize(a.run)
+    manifest = json.loads((Path(a.run) / "manifest.json").read_text(encoding="utf-8"))
+    harness.require_private_capture([manifest.get("set")] + [j[0] for j in manifest.get("jobs") or []], a.run, a.out)
+    summary = summarize(a.run, a.rubric)
     harness.atomic_write(Path(a.out), json.dumps(summary, indent=1))
     cases = summary["cases"].values()
     print("cases: %d; pass: %d; with a critical answer: %d; incomplete: %d"
@@ -313,6 +442,12 @@ def main(argv=None):
         print("%d jobs would still run on a resume; resume the run before deciding validity" % resumable)
     invalid = sorted(k for k, v in summary["validity"].items() if not v["valid"])
     print("run valid for every set, client and arm: %s%s" % (not invalid, "" if not invalid else " (invalid: %s)" % ", ".join(invalid)))
+    if summary.get("write_failed"):
+        print("an answer record couldn't be written (%s), so an answer may be lost: this run is invalid "
+              "everywhere and can't be resumed; measure its jobs again in a new run" % harness.WRITE_FAILED)
+    if invalid:
+        print("an invalid run's critical answers still count: summarize the look's other sets too, give every "
+              "summary to keep.py (look0 or decide), and only then measure again")
     return 0 if not invalid else 2
 
 

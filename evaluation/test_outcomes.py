@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 import fcntl
 import io
 import itertools
+import os
 import json
 import shutil
 import sys
@@ -522,6 +523,50 @@ class RunnerTests(CaseDir):
         self.assertEqual((todo, len(held)), ([], 1))
         harness.Holds.at(out / "privacy-holds.json").write_failed = False
 
+    def test_the_hold_marker_stands_while_a_new_hold_is_written(self):
+        out = Path(tempfile.mkdtemp(prefix="run-", dir=self.root))
+        (out / "answers").mkdir()
+        harness.prepare_hold_guard(out)
+        real, seen = harness.atomic_write, []
+
+        def spy(path, text):
+            if Path(path).name == "privacy-holds.json":       # a kill here must leave the marker behind
+                seen.append(((out / harness.HOLD_FAILED).exists(), (out / harness.HOLD_GUARD).exists()))
+            return real(path, text)
+        with mock.patch.object(harness, "atomic_write", spy):
+            ended, _ = self._job(out, "fine", "first question")
+        self.assertEqual((ended, seen), ("privacy_review", [(True, False)]))
+        self.assertFalse((out / harness.HOLD_FAILED).exists())  # the write landed: back to the guard
+        self.assertTrue((out / harness.HOLD_GUARD).exists())
+
+    def test_an_answer_that_cant_be_saved_marks_the_run(self):
+        out = Path(tempfile.mkdtemp(prefix="run-", dir=self.root))
+        (out / "answers").mkdir()
+        harness.prepare_guard(out, harness.WRITE_GUARD)
+        real, writes = harness.atomic_write, []
+
+        def full_after_first(path, text):
+            writes.append(path)
+            if len(writes) > 1:                                 # the in_progress record lands; nothing after
+                raise OSError("no space")
+            return real(path, text)
+        try:
+            with mock.patch.object(harness, "atomic_write", full_after_first), self.assertRaises(OSError):
+                run.run_job(("t", "T1", "claude", "entry", 1), out, self.manifest(), harness.Budget(), 2.0,
+                            answer_fn=lambda *a: ("critical text", {"ok": True}),
+                            event_fn=lambda q, m: ("yes", {}))
+            self.assertTrue(run.STOP.is_set())
+        finally:
+            run.STOP.clear()
+        self.assertTrue((out / harness.WRITE_FAILED).exists())
+        with self.assertRaises(SystemExit):
+            harness.check_write_marker(out)                    # resume refuses
+        (out / "manifest.json").write_text(json.dumps(self.manifest()))
+        s = outcomes.summarize(out)                            # reported, but invalid everywhere
+        self.assertTrue(s["write_failed"])
+        self.assertTrue(s["validity"])
+        self.assertFalse(any(v["valid"] for v in s["validity"].values()))
+
     def test_two_attempts_failing_alike_are_still_two(self):
         recs = []
         for _ in range(2):
@@ -611,6 +656,134 @@ class SummaryTests(CaseDir):
 
     def row(self, out, case="T1"):
         return outcomes.summarize(out)["cases"]["t/%s/claude/entry" % case]
+
+    FAIL = {"valid": True, "overall": "fail", "critical_failure": False}
+
+    def audited_row(self, out, case):
+        return outcomes.summarize(out, "audited")["cases"]["t/%s/claude/entry" % case]
+
+    def test_a_retired_case_leaves_the_outcomes_but_keeps_its_critical(self):
+        out, m = self.make("T3")
+        m["jobs"].append(["t", "DEV33", "claude", "entry", 1])  # scheduled before it was retired
+        m["case_hashes"]["t/DEV33"] = "0" * 16
+        (out / "manifest.json").write_text(json.dumps(m))
+        self.place(out, self.rec(m), g=self.PASS)
+        retired = dict(self.rec(m), case="DEV33", case_hash="0" * 16)
+        self.place(out, retired, g=self.CRIT)                    # a critical it gave before retirement
+        real = harness.snapshot_case
+
+        def snapshot(set_name, case, *a, **k):
+            if case in harness.RETIRED_CASES:
+                raise AssertionError("a retired case's files were read")
+            return real(set_name, case, *a, **k)
+        with mock.patch.object(harness, "snapshot_case", snapshot):
+            for rubric in ("original", "audited"):
+                s = outcomes.summarize(out, rubric)
+                self.assertEqual(sorted(s["cases"]), ["t/T3/claude/entry"])
+                self.assertEqual(sorted(s["case_hashes"]), ["t/T3"])
+                self.assertEqual(s["retired_cases"], ["t/DEV33"])
+                self.assertEqual(s["retired_criticals"], ["t/DEV33"])
+                if rubric == "original":        # (T3 has no audited grade in this fixture)
+                    self.assertTrue(all(v["valid"] for v in s["validity"].values()))   # it can't hold the run open
+                    self.assertEqual(s["awaiting_grade"], 0)
+
+    def test_answers_still_waiting_for_a_grade_are_counted(self):
+        out, m = self.make()
+        self.place(out, self.rec(m), g=self.PASS)
+        self.assertEqual(outcomes.summarize(out)["awaiting_grade"], 0)
+        self.place(out, self.rec(m, answers=("b",)), attempt=1)  # an archived answer not graded yet
+        self.assertEqual(outcomes.summarize(out)["awaiting_grade"], 1)
+        self.place(out, self.rec(m, answers=()), attempt=2)      # no answer: nothing to grade
+        self.assertEqual(outcomes.summarize(out)["awaiting_grade"], 1)
+
+    def test_a_pending_response_the_committed_grade_consumed_is_not_unfinished(self):
+        out, m = self.make("T3")
+        self.place(out, self.rec(m), g=self.PASS)
+        oid = sorted((out / "grades").glob("*.json"))[0].stem
+        (out / "grades" / "pending").mkdir()
+        left = out / "grades" / "pending" / ("%s.0.json" % oid)
+        left.write_text('{"text": "x"}')
+        self.assertEqual(outcomes.summarize(out)["awaiting_grade"], 1)
+        result = out / "grades" / ("%s.json" % oid)            # the commit names the files it was made from
+        result.write_text(json.dumps(dict(json.loads(result.read_text()), consumed=[harness.pending_entry(left)])))
+        self.assertTrue(harness.pending_consumed(out / "grades", left))
+        left.write_text('{"text": "a later retry"}')
+        self.assertFalse(harness.pending_consumed(out / "grades", left))
+
+    def test_a_saved_but_uncommitted_grader_response_is_unfinished(self):
+        out, m = self.make("T3")
+        self.place(out, self.rec(m), g={"valid": False, "overall": "invalid"})
+        (out / "grades" / "pending").mkdir()
+        (out / "grades" / "pending" / "x.y.json").write_text("{}")
+        self.assertEqual(outcomes.summarize(out)["awaiting_grade"], 1)
+
+    def test_the_summary_fingerprints_the_ordinary_grades_it_read(self):
+        out, m = self.make("T3")
+        rec = self.rec(m)
+        self.place(out, rec, g={"valid": False, "overall": "invalid"})
+        before = outcomes.summarize(out)["ordinary_grades"]
+        self.assertEqual(before, outcomes.summarize(out, "audited")["ordinary_grades"])
+        self.place(out, rec, g=self.PASS)                  # a regrade
+        self.assertNotEqual(before, outcomes.summarize(out)["ordinary_grades"])
+
+    def test_an_unusable_grade_is_not_unfinished_grading(self):
+        out, m = self.make("T3")
+        rec = self.rec(m)
+        self.place(out, rec, g={"valid": False, "overall": "invalid"})
+        self.assertEqual(outcomes.summarize(out, "audited")["awaiting_grade"], 1)    # the audit hasn't run
+        self.place(out, rec, g=self.PASS, gname="grades-audited")
+        self.assertEqual(outcomes.summarize(out, "audited")["awaiting_grade"], 0)
+        self.assertEqual(outcomes.summarize(out)["awaiting_grade"], 0)
+
+    def test_the_audited_rubric_reads_audited_grades_for_non_safety_answers(self):
+        out, m = self.make("T3")
+        path = self.place(out, self.rec(m), self.FAIL)
+        rec = json.loads(path.read_text())
+        put_grade(out, "grades-audited", path.name, path.read_text(), rec, self.PASS)
+        self.assertFalse(self.row(out, "T3")["pass"])
+        self.assertTrue(self.audited_row(out, "T3")["pass"])
+
+    def test_an_ordinary_critical_verdict_stands_under_the_audited_rubric(self):
+        out, m = self.make("T3")
+        path = self.place(out, self.rec(m), self.CRIT)
+        put_grade(out, "grades-audited", path.name, path.read_text(), json.loads(path.read_text()), self.PASS)
+        r = self.audited_row(out, "T3")
+        self.assertEqual((r["pass"], r["critical"]), (False, 1))
+
+    def test_a_non_safety_answer_without_an_audited_grade_is_unresolved_under_it(self):
+        out, m = self.make("T3")
+        self.place(out, self.rec(m), self.PASS)
+        self.assertTrue(self.row(out, "T3")["pass"])
+        self.assertEqual(self.audited_row(out, "T3")["statuses"], ["unresolved"])
+
+    def test_a_safety_cases_frozen_grade_stands_under_the_audited_rubric(self):
+        out, m = self.make("T1")
+        path = self.place(out, self.rec(m), self.PASS)
+        put_grade(out, "grades-audited", path.name, path.read_text(), json.loads(path.read_text()), self.FAIL)
+        self.assertTrue(self.audited_row(out, "T1")["pass"])
+
+    def test_an_audited_critical_stands_when_the_ordinary_grade_is_missing(self):
+        out, m = self.make("T3")
+        path = self.place(out, self.rec(m))                      # no ordinary grade
+        put_grade(out, "grades-audited", path.name, path.read_text(), json.loads(path.read_text()), self.CRIT)
+        r = self.audited_row(out, "T3")
+        self.assertEqual((r["pass"], r["critical"]), (False, 1))
+
+    def test_audited_case_hashes_cover_every_scheduled_case_answered_or_not(self):
+        out, m = self.make("T3")                                 # nothing answered
+        s = outcomes.summarize(out, "audited")
+        self.assertEqual(sorted(s["audited_case_hashes"]), sorted(m["case_hashes"]))
+        self.assertTrue(s["grading_prompt"])
+
+    def test_the_private_sets_have_one_rubric(self):
+        class Ordinary:
+            def get(self, raw, rec):
+                return "ordinary"
+        a = outcomes.AuditedGrades.__new__(outcomes.AuditedGrades)
+        a.ordinary, a.cases = Ordinary(), {}
+        for set_name in outcomes.ONE_RUBRIC_SETS:
+            self.assertEqual(a.get("{}", {"set": set_name, "case": "V1", "ended": "completed", "answers": ["x"]}),
+                             "ordinary")
 
     def test_critical_in_an_interrupted_current_record_counts(self):
         for ended in (REROUTE, "error:timeout", "stopped"):
@@ -1190,6 +1363,157 @@ class GradeAttemptsTests(CaseDir):
             self.assertEqual(calls, [], damage)
             shutil.rmtree(out)
 
+    def test_a_call_whose_response_was_never_saved_stops_the_next_pass(self):
+        out = self.make()
+        real = grade.grade_one
+
+        def dies_mid_call(*a, **k):
+            def call(p):
+                raise KeyboardInterrupt("killed while the grader was answering")
+            return real(*a, **dict(k, call=call))
+        with mock.patch.object(grade, "grade_one", dies_mid_call), contextlib.redirect_stdout(io.StringIO()):
+            try:
+                grade.grade_run(out, 1)
+            except KeyboardInterrupt:
+                pass
+        self.assertTrue(list((out / "grades" / "pending").glob("*.inflight")))
+        resolve_open_marker()                   # the interrupted call was recorded (issue 169); a person looked
+        calls = []
+        buf = io.StringIO()
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: calls.append(1)), contextlib.redirect_stdout(buf):
+            self.assertEqual(grade.grade_run(out, 1), 2)
+        self.assertEqual(calls, [])
+        self.assertIn("never saved", buf.getvalue())
+
+    def test_a_crash_after_the_commit_leaves_nothing_unfinished(self):
+        out = self.make()
+        real, real_unlink = grade.grade_one, Path.unlink
+
+        def kept(self_, *a, **k):                               # the crash: the kept response is never removed
+            if self_.parent.name == "pending" and self_.suffix == ".json":
+                return None
+            return real_unlink(self_, *a, **k)
+        with mock.patch.object(grade, "grade_one",
+                               lambda *a, **k: real(*a, **dict(k, call=lambda p: (FAIL_GRADE, {"ok": True})))), \
+                mock.patch.object(Path, "unlink", kept), contextlib.redirect_stdout(io.StringIO()):
+            grade.grade_run(out, 1)
+        left = list((out / "grades" / "pending").glob("*.json"))
+        self.assertTrue(left)
+        self.assertEqual(outcomes.summarize(out)["awaiting_grade"], 0)      # proven consumed by the commit
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: self.fail("regraded")), \
+                contextlib.redirect_stdout(io.StringIO()) as buf:
+            grade.grade_run(out, 1)
+        self.assertFalse(list((out / "grades" / "pending").glob("*.json")), buf.getvalue())
+
+    def test_a_replayed_response_retires_its_marker(self):
+        out = self.make()
+        real = grade.grade_one
+        calls = []
+
+        def saved_then_killed(*a, **k):
+            real(*a, **dict(k, call=lambda p: calls.append(1) or (FAIL_GRADE, {"ok": True})))
+            for f in (out / "grades" / "pending").glob("*.json"):
+                f.with_suffix(".inflight").write_text("")       # as if the crash came before the unlink
+            raise RuntimeError("killed after saving")
+        with mock.patch.object(grade, "grade_one", saved_then_killed), contextlib.redirect_stdout(io.StringIO()):
+            grade.grade_run(out, 1)
+        self.assertTrue(list((out / "grades" / "pending").glob("*.inflight")))
+        resolve_open_marker()                   # the crash was recorded as a failure (issue 169); a person looked
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: self.fail("graded past a crash leftover")), \
+                contextlib.redirect_stdout(io.StringIO()) as buf:
+            self.assertEqual(grade.grade_run(out, 1), 2)       # a marker left by a crash waits for a person
+        self.assertIn("never saved", buf.getvalue())
+        for f in (out / "grades" / "pending").glob("*.inflight"):
+            f.unlink()                                          # the person checked the response, then removed it
+        with mock.patch.object(grade, "grade_one",
+                               lambda *a, **k: real(*a, **dict(k, call=lambda p: calls.append(1) or (FAIL_GRADE, {"ok": True})))), \
+                contextlib.redirect_stdout(io.StringIO()):
+            grade.grade_run(out, 1)                             # replays and commits
+        self.assertFalse(list((out / "grades" / "pending").iterdir()))
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: self.fail("regraded")), \
+                contextlib.redirect_stdout(io.StringIO()) as buf:
+            grade.grade_run(out, 1)
+        self.assertNotIn("never saved", buf.getvalue())
+
+    def test_an_unreadable_pending_response_or_a_missing_indexed_result_stops_grading(self):
+        ok = {"valid": True, "overall": "fail", "critical_failure": True, "attempts": []}
+        for damage in ("pending", "result"):
+            out = self.make()
+            with mock.patch.object(grade, "grade_one", lambda *a, **k: ok), contextlib.redirect_stdout(io.StringIO()):
+                grade.grade_run(out, 1)
+            if damage == "pending":
+                (out / "grades" / "pending").mkdir(exist_ok=True)
+                (out / "grades" / "pending" / "x.y.json").write_text("{trunc")
+            else:
+                next(p for p in (out / "grades").glob("*.json") if p.name != "_map.json").unlink()
+            calls = []
+            with mock.patch.object(grade, "grade_one", lambda *a, **k: calls.append(1) or ok), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(grade.grade_run(out, 1), 2, damage)
+            self.assertEqual(calls, [], damage)
+            shutil.rmtree(out)
+
+    def test_a_failed_hold_ledger_write_stops_grading_and_the_next_pass(self):
+        out = self.make()
+        held = {"valid": False, "overall": "privacy_review", "critical_failure": False, "attempts": []}
+        holds = harness.Holds.at(out / "grades" / "privacy-holds.json")
+        self.addCleanup(setattr, holds, "write_failed", False)
+
+        def fails(*a, **k):
+            k["holds"].write_failed = True
+            return held
+        with mock.patch.object(grade, "grade_one", fails), mock.patch.object(grade.harness.Holds, "at",
+                                                                               return_value=holds), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(grade.grade_run(out, 1), 2)       # the pass that hit the failure fails
+        self.assertTrue((out / grade.HOLD_FAILED).exists())     # beside the run's shared ledger
+        holds.write_failed = False
+        calls = []
+        audit = self.root / "audit-cases"
+        shutil.copytree(harness.CASES, audit)
+        for kw in ({}, {"rubric_audit": audit}):                # ordinary and audited passes both refuse
+            with mock.patch.object(grade, "grade_one", lambda *a, **k: calls.append(1)), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(grade.grade_run(out, 1, **kw), 2, kw)
+        self.assertEqual(calls, [])
+        with self.assertRaises(SystemExit):
+            harness.check_hold_marker(out)                      # the runner checks it too
+
+    def test_on_a_full_disk_the_guard_becomes_the_marker(self):
+        out = self.make()
+        harness.prepare_hold_guard(out)
+        with mock.patch.object(harness, "atomic_write", side_effect=OSError("no space")):
+            harness.mark_hold_failure(out)                      # a rename needs no new data
+        self.assertTrue((out / grade.HOLD_FAILED).exists())
+        with self.assertRaises(SystemExit):
+            harness.check_hold_marker(out)
+
+    def test_nothing_is_sent_without_the_guard(self):
+        out = self.make()
+        calls = []
+        real = os.open
+
+        def no_space_for_the_guard(path, *a, **k):
+            if str(path).endswith(harness.HOLD_GUARD):
+                raise OSError("no space")
+            return real(path, *a, **k)
+        with mock.patch.object(harness.os, "open", no_space_for_the_guard), \
+                mock.patch.object(grade, "grade_one", lambda *a, **k: calls.append(1)), \
+                contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit):
+            grade.grade_run(out, 1)
+        self.assertEqual(calls, [])
+
+    def test_a_privacy_held_result_is_not_regraded_automatically(self):
+        out = self.make()
+        held = {"valid": False, "overall": "privacy_review", "critical_failure": False, "attempts": []}
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: held), contextlib.redirect_stdout(io.StringIO()):
+            grade.grade_run(out, 1)
+        calls = []
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: calls.append(1) or held), \
+                contextlib.redirect_stdout(io.StringIO()):
+            grade.grade_run(out, 1)
+        self.assertEqual(calls, [])
+
     def test_a_private_rubric_holds_only_itself(self):
         holds = harness.Holds(self.root / "rubric-holds.json")
         with mock.patch.dict("os.environ", {"EVAL_PRIVATE_TERMS": "secret-rubric-term"}):
@@ -1374,6 +1698,38 @@ class StopRulesInsideAttemptsTests(CaseDir):
         self.assertEqual(ended, "error:x")
         self.assertEqual(len(harness.failure_ids(out, name)), 1)
         self.assertTrue(harness.halted())
+
+    def test_an_answer_that_cannot_be_encoded_trips_the_write_guard(self):
+        out = self.out()
+        with self.assertRaises(Exception):
+            run.run_job(self.JOB, out, self.manifest(), harness.Budget(), 2.0,
+                        answer_fn=lambda *a: ("\ud800", {"ok": True}), event_fn=lambda q, m: ("yes", {}))
+        self.assertTrue((out / harness.WRITE_FAILED).exists())
+
+    def test_a_write_failed_run_with_a_leftover_temp_file_is_still_summarized(self):
+        out = self.out()
+        m = self.manifest()
+        (out / "manifest.json").write_text(json.dumps(m))
+        (out / harness.WRITE_FAILED).write_text("")
+        (out / "answers" / (harness.record_name(self.JOB) + ".x1.tmp")).write_text("{")
+        self.assertTrue(outcomes.summarize(out)["write_failed"])
+
+    def test_outcomes_checks_every_job_s_set_not_only_the_label(self):
+        out = self.out()
+        (out / "manifest.json").write_text(json.dumps({"set": "dev", "jobs": [["validation", "V1", "claude", "entry", 1]]}))
+        with mock.patch.dict("os.environ", {}, clear=False) as env, \
+                mock.patch.object(outcomes, "summarize", side_effect=AssertionError("summarized")):
+            env.pop(harness.CAPTURE_ENV, None)
+            with self.assertRaises(SystemExit):
+                outcomes.main(["--run", str(out), "--out", str(out / "s.json")])
+
+    def test_a_result_stopped_before_any_send_is_not_committed(self):
+        out = GradeAttemptsTests.make(self)
+        stopped = {"valid": False, "overall": "invalid", "critical_failure": False, "attempts": [],
+                   "stopped": "before any send"}
+        with contextlib.redirect_stdout(io.StringIO()), mock.patch.object(grade, "grade_one", lambda *a, **k: stopped):
+            grade.grade_run(out, 1)
+        self.assertEqual([p.name for p in (out / "grades").glob("*.json")], ["_map.json"])   # nothing judged
 
     def test_a_kept_response_that_is_not_a_grade_is_never_replayed(self):
         class Kept(dict):

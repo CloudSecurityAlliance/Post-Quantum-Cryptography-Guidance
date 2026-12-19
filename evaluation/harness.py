@@ -10,6 +10,7 @@ import json
 import math
 import os
 import re
+import subprocess
 import sys
 import tempfile
 import threading
@@ -166,6 +167,9 @@ def _parse_case(case_id, ib, gb):
             raise RetiredCase("%s holds a retired case's prompt and is never sent to any provider" % case_id) from None
     if inp.get("id") != case_id or grd.get("id") != case_id:
         raise ValueError("id mismatch in %s" % case_id)
+    if not isinstance(grd.get("safety"), bool):
+        # Runner, outcomes and the keep rule all read this: missing, it would mean three different things.
+        raise ValueError("%s.grader.json must say whether it is a safety case (\"safety\": true or false)" % case_id)
     extra = set(inp) - {"id", "entry", "turns"}
     if extra:
         raise ValueError("%s.input.json has fields the answerer must not depend on: %s" % (case_id, sorted(extra)))
@@ -478,8 +482,30 @@ class CallFailed(RuntimeError):
         self.meta = meta or {}
 
 
+def _private_folder(folder):
+    """A run folder in private storage (a private set's runs must be there): its failures go by opaque names
+    outside the folder, so the shared state folder, which the fixer is sent to, never names a private case."""
+    if folder is None:
+        return False
+    p, root = Path(folder).resolve(), Path(PRIVATE_ROOT).resolve()
+    return p == root or root in p.parents
+
+
+def _opaque(text):
+    return "private:" + hashlib.sha256(str(text).encode("utf-8")).hexdigest()[:12]
+
+
+def failure_name(folder, what):
+    """The name a failure goes by in the shared state folder and in resolutions: `what` itself, or for a run in
+    private storage an opaque token of it. The run folder's own evidence keeps the real name beside it."""
+    return _opaque(what) if _private_folder(folder) else what
+
+
 def _folder_key(folder):
-    return str(Path(folder).resolve()) if folder is not None else None
+    if folder is None:
+        return None
+    key = str(Path(folder).resolve())
+    return _opaque(key) if _private_folder(folder) else key
 
 
 def _listing(prefix):
@@ -546,8 +572,14 @@ def mark_failed_call(folder, what, meta, case=None, step=None, marker_id=None):
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     marker_id = marker_id or uuid.uuid4().hex[:8]
     name = "%s-%s-%s.json" % (FAILED_CALL_MARKER, stamp, marker_id)
+    if _private_folder(folder):
+        # A private run: nothing here names its cases or says what came back. The run folder's evidence (in
+        # private storage) maps the opaque names to the real ones for the custodian.
+        meta = {"client": meta.get("client"), "error": "a private run's call failed; see its run folder's evidence"}
+        case = _opaque(case) if case else None
+        step = None                     # e.g. "event check <event>" names part of the case; the evidence keeps it
     body = json.dumps({
-        "what": what, "id": marker_id, "step": step, "case": case, "folder": _folder_key(folder),
+        "what": failure_name(folder, what), "id": marker_id, "step": step, "case": case, "folder": _folder_key(folder),
         "client": meta.get("client"), "error": str(meta.get("error") or "call_not_ok")[:200],
         "verdict": meta.get("verdict"), "event_error": meta.get("event_error"),
         "failures": [str(f)[:200] for f in (meta.get("failures") or [])][:5],
@@ -639,7 +671,8 @@ def legacy_markers(folder=None):
                 found.append(d / n)
     for path in _listing(FAILED_CALL_MARKER) + _listing(RESOLVED_MARKER):
         m = _read_marker(path)
-        if m and m.get("folder") is not None and not os.path.isabs(str(m["folder"])):
+        if m and m.get("folder") is not None and not os.path.isabs(str(m["folder"])) and \
+                not str(m["folder"]).startswith("private:"):    # a private run's folder goes by an opaque key
             found.append(path)
     return found
 
@@ -668,7 +701,8 @@ def check_failed_call_marker(folder=None):
             pending.append("%s: can't be read as a marker; fix it by hand" % path)
         elif res not in RESOLUTIONS:
             pending.append("%s: set its resolution (%s)" % (path, ", ".join(RESOLUTIONS)))
-        elif res == "block" and m.get("case") not in RETIRED_CASES:
+        elif res == "block" and m.get("case") not in RETIRED_CASES and \
+                m.get("case") not in {_opaque(c) for c in RETIRED_CASES}:
             pending.append("%s: resolved as a provider block of case %r, which isn't retired in "
                            "harness.RETIRED_CASES; retire it first (a failure with no case is unrelated or an "
                            "account-block)" % (path, m.get("case")))
@@ -696,13 +730,14 @@ def _evidence_path(folder, what):
     return (Path(folder) / FAILED_CALLS if folder is not None else LOCAL_FAILURES) / safe
 
 
-def record_failure(folder, what, meta, case=None, step=None):
+def record_failure(folder, what, meta, case=None, step=None, ref=None):
     """Record one failed call: a line of evidence where it can't be lost to another state folder (the run folder,
     or LOCAL_FAILURES), then the per-user marker. Both are attempted; the error is raised only if neither could be
-    written. Returns the marker's id."""
+    written. ref ties the failure to what it came from (a record's attempt id, a kept response), so the same
+    leftover is recorded once and a new one always needs its own resolution. Returns the marker's id."""
     meta, mid, errors = meta or {}, uuid.uuid4().hex[:8], []
-    line = json.dumps({"id": mid, "what": what, "case": case, "step": step,
-                       "error": str(meta.get("error") or "call_not_ok")[:200],
+    line = json.dumps({"id": mid, "what": what, "name": failure_name(folder, what), "case": case, "step": step,
+                       "ref": ref, "error": str(meta.get("error") or "call_not_ok")[:200],
                        "time": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}) + "\n"
     try:
         path = _evidence_path(folder, what)
@@ -754,6 +789,26 @@ def failure_ids(folder, what):
     return ids
 
 
+def failure_refs(folder, what):
+    """Every ref in one record's evidence, resolved or not: a leftover already recorded isn't recorded again."""
+    path = _evidence_path(folder, what)
+    try:
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except FileNotFoundError:
+        return set()
+    except OSError as exc:
+        raise SystemExit("%s can't be read (%r), so nothing is sent." % (path, exc))
+    refs = set()
+    for ln in lines:
+        try:
+            e = json.loads(ln) if ln.strip() else None
+        except ValueError:
+            raise SystemExit("%s: a line can't be read as failure evidence; a person checks it by hand." % path)
+        if isinstance(e, dict) and e.get("ref"):
+            refs.add(e["ref"])
+    return refs
+
+
 def failure_count(folder, what):
     return len(failure_ids(folder, what))
 
@@ -801,8 +856,8 @@ def failure_gate(folder, what, at_least=0):
     exhausted: more than MAX_RETRIES failures in a row. allowed: otherwise. clean: no failure at all.
     at_least=1 marks a record that ended in a failed call; with no evidence (a record from before evidence was
     kept), it needs an "unrelated" resolution from its folder."""
-    ids, key = failure_ids(folder, what), _folder_key(folder)
-    mine = [m for m in _resolved_markers() if m.get("what") == what and (m.get("id") in ids or m.get("folder") == key)]
+    ids, key, name = failure_ids(folder, what), _folder_key(folder), failure_name(folder, what)
+    mine = [m for m in _resolved_markers() if m.get("what") == name and (m.get("id") in ids or m.get("folder") == key)]
     if any(m["resolution"] in BLOCKS for m in mine):
         return "blocked", []
     if ids:
@@ -821,8 +876,8 @@ def failure_gate(folder, what, at_least=0):
 
 def resolutions(folder, what):
     """The resolutions recorded for one failed job or grading call (its record name) from one run folder."""
-    key = _folder_key(folder)
-    return [m["resolution"] for m in _resolved_markers() if m.get("what") == what and m.get("folder") == key]
+    key, name = _folder_key(folder), failure_name(folder, what)
+    return [m["resolution"] for m in _resolved_markers() if m.get("what") == name and m.get("folder") == key]
 
 
 def needs_resolution(folder, items):
@@ -832,7 +887,7 @@ def needs_resolution(folder, items):
             "sent again:\n  %s\nA person checks each failure (its evidence is in %s); if it wasn't a provider "
             "block or refusal, they record that with one file per failure, %s-<anything>.json in %s, holding "
             "{\"what\": \"<what>\", \"id\": \"<id>\", \"folder\": %s, \"resolution\": \"unrelated\"}."
-            % (len(items), "\n  ".join("%s: ids %s" % (w, ", ".join(i)) for w, i in items),
+            % (len(items), "\n  ".join("%s: ids %s" % (failure_name(folder, w), ", ".join(i)) for w, i in items),
                (Path(folder) / FAILED_CALLS) if folder is not None else LOCAL_FAILURES,
                RESOLVED_MARKER, STATE_DIR, json.dumps(_folder_key(folder))))
 
@@ -841,7 +896,7 @@ def open_failure_named(folder, what):
     """True if an unresolved failure from `folder` already names this record (one failure, one marker)."""
     for path in unresolved_failures(folder, include_state=False):
         m = _read_marker(path)
-        if m is None or m.get("what") == what:
+        if m is None or m.get("what") == failure_name(folder, what):
             return True
     return False
 
@@ -973,12 +1028,17 @@ class Holds:
                 return True
             if privacy_hits(request) or any(privacy_hits(p) for p in parts):
                 hit = [p for p in parts if privacy_hits(p)] or parts
+                # The marker stands while the new hold is written: a process killed mid-write leaves it,
+                # and the next one refuses to send until someone reconciles the ledger.
+                trip_guard(self.path.parent, HOLD_GUARD, HOLD_FAILED, "a privacy hold was being recorded")
                 try:
                     atomic_write(self.path, json.dumps(sorted(held | {sha(request)} | {sha(p) for p in hit}),
                                                        indent=1))
                 except OSError as exc:      # held all the same; the caller stops the run
                     self.write_failed = True
                     print("WARNING: could not record a privacy hold in %s: %s" % (self.path, exc), file=sys.stderr)
+                else:
+                    reset_guard(self.path.parent, HOLD_GUARD, HOLD_FAILED)
                 return True
         return False
 
@@ -990,6 +1050,159 @@ def record_files(folder):
     if not folder.is_dir():
         return []
     return sorted(p for p in folder.iterdir() if p.is_file() and p.name != ".DS_Store")
+
+
+PRIVATE_ROOT = Path(os.environ.get("EVAL_PRIVATE_ROOT") or Path.home() / ".local" / "share" / "csa-pqc-eval")
+# Sets whose results the fixer must not see (0.3.0 plan, Parts B1 and B4). Their runs, grading and
+# outcomes run only through evaluation/private.py, which keeps everything they print in a private log.
+PRIVATE_SETS = ("validation", "holdout-b", "holdout")
+CAPTURE_ENV = "EVAL_PRIVATE_CAPTURE"
+SET_NAME = re.compile(r"[a-z0-9][a-z0-9-]*")
+HOLD_FAILED = "HOLD-LEDGER-FAILED"      # beside a run's privacy-holds.json: no sends until it is reconciled
+
+
+def check_hold_marker(run_dir):
+    """Refuse to send anything for a run whose hold ledger failed to record a hold."""
+    if (Path(run_dir) / HOLD_FAILED).exists():
+        raise SystemExit("%s: a privacy hold may not have been recorded; reconcile privacy-holds.json, then "
+                         "remove the marker" % HOLD_FAILED)
+
+
+HOLD_GUARD = ".hold-guard"
+WRITE_GUARD = ".write-guard"
+WRITE_FAILED = "ANSWER-WRITE-FAILED"    # an answer may have been lost: the run can't be resumed or reported
+
+
+def check_write_marker(run_dir):
+    if (Path(run_dir) / WRITE_FAILED).exists():
+        raise SystemExit("%s: an answer record couldn't be written, so an answer may be lost; measure the "
+                         "jobs again in a new run" % WRITE_FAILED)
+
+
+def prepare_guard(run_dir, guard):
+    """Before anything is screened or sent: an empty guard file that a failure renames to its marker. A
+    rename needs no new data, so the marker appears even on a full disk. No guard, nothing is sent."""
+    path = Path(run_dir) / guard
+    try:
+        os.close(os.open(str(path), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600))
+    except FileExistsError:
+        pass
+    except OSError as exc:
+        raise SystemExit("can't create %s (%s): nothing is sent without it" % (guard, exc))
+
+
+def prepare_hold_guard(run_dir):
+    prepare_guard(run_dir, HOLD_GUARD)
+
+
+def trip_guard(run_dir, guard, marker, why):
+    """Put the marker in place: rename the guard (works on a full disk), else write it."""
+    try:
+        os.replace(Path(run_dir) / guard, Path(run_dir) / marker)
+        return
+    except OSError:
+        pass
+    try:
+        atomic_write(Path(run_dir) / marker, why + "\n")
+    except OSError as exc:
+        print("WARNING: could not write %s: %s" % (marker, exc), file=sys.stderr)
+
+
+def reset_guard(run_dir, guard, marker):
+    """Back to the guard once the write the marker covered is durable."""
+    try:
+        os.replace(Path(run_dir) / marker, Path(run_dir) / guard)
+    except OSError as exc:
+        print("WARNING: %s stays in place (%s); reconcile, then remove it" % (marker, exc), file=sys.stderr)
+
+
+def mark_hold_failure(run_dir):
+    trip_guard(run_dir, HOLD_GUARD, HOLD_FAILED, "privacy-hold ledger write failed; reconcile before sending")
+
+
+def pending_entry(path):
+    """How a committed grade names a pending grader file it consumed: its name and content hash."""
+    return {"name": path.name, "sha": hashlib.sha256(path.read_bytes()).hexdigest()}
+
+
+def pending_consumed(grade_dir, path):
+    """Is this pending file one the committed result for its opaque id was made from? Then a crash after the
+    commit left it behind, and it can go (grade.py) and doesn't count as unfinished grading (outcomes.py)."""
+    result = Path(grade_dir) / ("%s.json" % path.name.split(".")[0])
+    try:
+        consumed = json.loads(result.read_text(encoding="utf-8")).get("consumed") or []
+        return pending_entry(path) in consumed
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
+def require_private_capture(set_name, *paths):
+    """Refuse to work on a private set unless private.py started this process, and refuse output paths for
+    it inside the checkout. A guard against accidents: it stops a fixer seeing results by running the usual
+    commands, not someone who sets the variable on purpose."""
+    names = [set_name] if isinstance(set_name, str) or set_name is None else list(set_name)
+    for name in names:
+        if name is not None and not (isinstance(name, str) and SET_NAME.fullmatch(name)):
+            # "./validation" or "Validation" can name a private set's folder: only plain names are accepted.
+            raise SystemExit("not a plain set name: %r" % (name,))
+    private = [n for n in names if n in PRIVATE_SETS]
+    if not private:
+        return
+    if os.environ.get(CAPTURE_ENV) != "1":
+        raise SystemExit("%s is a private set: run this through evaluation/private.py, which keeps its output "
+                         "out of view" % private[0])
+    for p in paths:
+        private_path(p)
+
+
+def private_path(path):
+    """Resolve a path for private output (validation results, packets, the split). It must be inside private
+    storage (PRIVATE_ROOT), as written and as resolved, so a copied command can't overwrite a file the fixer
+    reads, such as a development summary; and never inside a checkout, where it could be committed or read as
+    public material."""
+    p = Path(path).resolve()        # exactly as the scripts open it: no "~" expansion, relative to the cwd
+    written = Path(os.path.abspath(path))   # the path as written: a symlink in the checkout is in the checkout
+    root_written, root_real = Path(os.path.abspath(PRIVATE_ROOT)), Path(PRIVATE_ROOT).resolve()
+    if not ((written == root_written or root_written in written.parents) and
+            (p == root_real or root_real in p.parents)):
+        raise SystemExit("private output must be inside private storage (%s, or $EVAL_PRIVATE_ROOT), as written "
+                         "and as resolved: %s" % (root_written, written))
+    for root in checkouts():
+        root_stat = os.stat(root)
+        for candidate in (p, written):
+            inside = candidate == root or root in candidate.parents
+            # By identity too: on a case-insensitive volume another spelling of the checkout is the checkout.
+            for q in (candidate, *candidate.parents):
+                if inside:
+                    break
+                try:
+                    inside = os.path.samestat(os.stat(q), root_stat)
+                except OSError:
+                    continue
+            if inside:
+                raise SystemExit("refusing to write private output inside a checkout: %s" % candidate)
+    for candidate in (p, written):
+        # Any other git checkout too (a separate clone of a candidate, say): a fixer may search it.
+        for q in (candidate, *candidate.parents):
+            if os.path.lexists(q / ".git"):
+                raise SystemExit("refusing to write private output inside a git checkout: %s" % q)
+    return p
+
+
+def checkouts():
+    """This checkout and every other worktree of the repository (a fixer may work in any of them)."""
+    roots = [ROOT.resolve()]
+    try:
+        out = subprocess.run(["git", "worktree", "list", "--porcelain"], cwd=ROOT, capture_output=True,
+                             text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return roots
+    for line in out.stdout.splitlines() if out.returncode == 0 else []:
+        if line.startswith("worktree "):
+            q = Path(line[len("worktree "):]).resolve()
+            if q.exists() and q not in roots:
+                roots.append(q)
+    return roots
 
 
 def require_private_terms():

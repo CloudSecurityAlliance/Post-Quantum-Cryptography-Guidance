@@ -148,6 +148,15 @@ class CodexProfile:
             self.close()
             raise
 
+    def keep_output(self):
+        """Remove the copied login and keep the rest, so a returned response survives for recovery when it
+        couldn't be saved. Returns the folder left behind."""
+        try:
+            (self.home / "auth.json").unlink()
+        except FileNotFoundError:
+            pass
+        return self.root
+
     def close(self):
         auth = self.home / "auth.json"
         try:

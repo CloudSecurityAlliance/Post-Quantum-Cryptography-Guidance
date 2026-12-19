@@ -15,6 +15,7 @@ Nothing is sent to the grader until it passes the privacy screen.
 import argparse
 import fcntl
 import json
+import os
 import secrets
 import sys
 import threading
@@ -126,22 +127,54 @@ def check_event(question, message, call=None, config_text=None, holds=None, may_
     return (ans if ans in ("yes", "no") else "inconclusive"), {"event_meta": meta}
 
 
+def grading_names(raw, path_key):
+    """The names a grading call's failures go by. The first, by the answer's content, is the one recorded: archiving
+    a record or restoring a copy keeps its history (a block, a retry count). The second, by file location, is how
+    failures were named before, and is still read."""
+    return ["grading answer %s" % harness.sha(raw), "grading %s" % path_key]
+
+
+def usable_grade(grader, answers, text, meta):
+    """A grader response that is a grade: the same checks that make grade_one raise CallFailed. Only such a
+    response is ever replayed; anything else was (or is now) recorded as a failed call."""
+    try:
+        g = json.loads(text)
+        return isinstance(meta, dict) and meta.get("ok") is True and isinstance(g, dict) and \
+            not schema_problems(g) and not harness.check_grade(g, grader, answers, check_quotes=False)
+    except (TypeError, ValueError, AttributeError, KeyError):
+        return False
+
+
+def set_aside(run_dir, f):
+    """Move a kept grader response that is a failed call into the run folder's evidence, so it is recorded once and
+    never replayed, but stays for the person who checks it."""
+    dest = Path(run_dir) / harness.FAILED_CALLS / "responses"
+    dest.mkdir(parents=True, exist_ok=True)
+    target, n = dest / f.name, 1
+    while target.exists():
+        target, n = dest / ("%s.%d" % (f.name, n)), n + 1
+    os.replace(f, target)
+
+
 def grading_gate(run_dir, todo, what=None):
     """Answers whose grading calls failed before are graded again only with an "unrelated" resolution recorded for
-    each failure in the run folder's evidence, at most MAX_RETRIES times (issue 169). what(item) names its evidence;
-    by default "grading <record file name>"."""
+    each failure in the run folder's evidence, at most MAX_RETRIES times (issue 169). what(item) gives the names
+    its evidence goes by (a name or a list: see grading_names); by default "grading <record file name>"."""
     what = what or (lambda item: "grading %s" % item[0].name)
     allowed, unresolved, exhausted = [], [], []
     for item in todo:
-        w = what(item)
-        state, open_ = harness.failure_gate(run_dir, w)
-        if state in ("clean", "allowed"):
+        names = what(item)
+        names = [names] if isinstance(names, str) else list(names)
+        states = [(w,) + tuple(harness.failure_gate(run_dir, w)) for w in names]
+        if any(s == "blocked" for _, s, _ in states):
+            continue                            # filtered out before this; never sent
+        open_ = [(w, o) for w, s, o in states if s == "unresolved"]
+        if open_:
+            unresolved += open_
+        elif any(s == "exhausted" for _, s, _ in states):
+            exhausted.append(names[0].split(" ", 1)[1])
+        else:
             allowed.append(item)
-        elif state == "unresolved":
-            unresolved.append((w, open_))
-        elif state == "exhausted":
-            exhausted.append(w.split(" ", 1)[1])
-        # blocked: filtered out before this; never sent
     if unresolved:
         raise SystemExit(harness.needs_resolution(run_dir, unresolved))
     if exhausted:
@@ -158,13 +191,15 @@ class AfterVerdict(Exception):
 
 
 def grade_one(grader, turns_sent, answers, call=None, template=None, stop=None, guard=None, config_text=None,
-              holds=None, replay=None, keep=None):
+              holds=None, replay=None, keep=None, inflight=None):
     """Grade one transcript. A failed call or a reply that isn't a grade raises harness.CallFailed and is never
     sent again (issue 169); only a missing or wrong quote gets one fix-up resend. stop (an Event) or the global
     halt stops before each send with GradingStopped. guard(), when given, is checked before each grader call;
     if it fails, no further call is made and the result is invalid. keep(prompt_sha, text, meta) is called the
     moment a grader response returns, before anything else can fail; replay maps a prompt's sha to a kept
-    response, which is used instead of calling again if it is a usable grade."""
+    response, which is used instead of calling again if it is a usable grade. inflight(prompt_sha), when given, is
+    called before each grader call: it marks the call on disk, so a crash before keep() is seen on restart
+    instead of silently allowing a second judgment."""
     harness.refuse_retired_turns(turns_sent)    # a retired prompt in a stored record never reaches the grader
     transcript = harness.transcript_text(turns_sent, answers)
     prompt = render_prompt(grader, transcript, template)
@@ -177,12 +212,7 @@ def grade_one(grader, turns_sent, answers, call=None, template=None, stop=None, 
 
     def usable(text, meta):
         """A kept response is replayed only if it is a grade: the same checks that raise CallFailed below."""
-        try:
-            g = json.loads(text)
-            return isinstance(meta, dict) and meta.get("ok") is True and isinstance(g, dict) and \
-                not schema_problems(g) and not harness.check_grade(g, grader, answers, check_quotes=False)
-        except (TypeError, ValueError, AttributeError, KeyError):
-            return False
+        return usable_grade(grader, answers, text, meta)
 
     for _ in range(2):
         if (stop is not None and stop.is_set()) or harness.halted():   # right before each send, across processes
@@ -196,20 +226,26 @@ def grade_one(grader, turns_sent, answers, call=None, template=None, stop=None, 
             # A kept response that isn't a usable grade is never replayed: it was recorded as a failed call
             # when it came back, and is sent again only after a person resolved it (issue 169).
             def send(prompt=prompt, pk=pk):
+                if inflight:
+                    inflight(pk)            # on disk before the call, so a crash before keep() is seen
                 if call is not None:
                     text, meta = call(prompt)
-                else:
-                    prof = clients.CodexProfile(settings=clients.CODEX_GRADER, config_text=config_text)
-                    try:
-                        text, meta = prof.call(prompt, schema=SCHEMA, timeout=900)
-                        if keep:
-                            keep(pk, text, meta)
-                    finally:
-                        if not prof.close():    # a returned verdict is kept; the leftover profile is reported
-                            result["cleanup_error"] = True
+                    if keep:
+                        keep(pk, text, meta)
                     return text, meta
-                if keep:
-                    keep(pk, text, meta)
+                prof = clients.CodexProfile(settings=clients.CODEX_GRADER, config_text=config_text)
+                saved = False
+                try:
+                    text, meta = prof.call(prompt, schema=SCHEMA, timeout=900)
+                    if keep:
+                        keep(pk, text, meta)
+                    saved = True
+                finally:
+                    if not saved and keep:  # the response may exist only here: keep it, without the login
+                        print("WARNING: a grader response could not be saved; it is kept in %s for recovery"
+                              % prof.keep_output(), file=sys.stderr)
+                    elif not prof.close():  # a returned verdict is kept; the leftover profile is reported
+                        result["cleanup_error"] = True
                 return text, meta
 
             text, meta = harness.send_with_retries(    # a plain timeout or crash is retried; nothing else is
@@ -246,7 +282,8 @@ def grade_one(grader, turns_sent, answers, call=None, template=None, stop=None, 
         if blocked(prompt):
             break
     if not result["attempts"]:
-        return dict(result, valid=False, overall="invalid", critical_failure=False, stopped="grader changed")
+        return dict(result, valid=False, overall="invalid", critical_failure=False,
+                    stopped="before any send (the grader changed, or a privacy hold couldn't be recorded)")
     last = result["attempts"][-1]
     result["valid"] = last["grade"] is not None and not last["problems"]
     result["overall"] = harness.overall(last["grade"]) if result["valid"] else "invalid"
@@ -342,6 +379,8 @@ def frozen_grade_stands(run_dir, name, raw, rec):
 
 
 GRADER_CHANGED = threading.Event()
+HOLD_STOP = threading.Event()            # the privacy-hold ledger failed: no more grader calls this pass
+HOLD_FAILED = harness.HOLD_FAILED       # beside the run's shared ledger; refuses every sender until reconciled
 
 
 def grader_settings(codex_version=None, config_text=None):
@@ -424,7 +463,8 @@ def attempt_plan(ans_dir, manifest, snap, refused):
             continue
         if rec.get("case") in harness.RETIRED_CASES:   # never sent to the grader (issues 169, 171)
             continue
-        if any(r in harness.BLOCKS for r in harness.resolutions(ans_dir.parent, "grading attempts/%s" % p.name)):
+        if any(r in harness.BLOCKS for w in grading_names(raw, "attempts/" + p.name)
+               for r in harness.resolutions(ans_dir.parent, w)):
             continue                            # its grading call was resolved as a provider block: never resent
         if not harness.answers_consistent(rec):
             refused.append("attempts/%s: its answers don't match its own call log" % p.name)
@@ -482,6 +522,7 @@ def _grade_run(run_dir, workers, rubric_audit=None):
         print("no manifest.json in %s: grade only runs made by run.py" % run_dir)
         return 2
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    harness.require_private_capture([manifest.get("set")] + [j[0] for j in manifest.get("jobs") or []], run_dir)
     if not manifest.get("jobs") or not {"run_id", "client_settings"} <= set(manifest):
         print("manifest is empty or from an older harness")
         return 2
@@ -528,7 +569,7 @@ def _grade_run(run_dir, workers, rubric_audit=None):
         if rec.get("case") in harness.RETIRED_CASES:   # never sent to the grader (issues 169, 171)
             retired.append(p.name)
             continue
-        if any(r in harness.BLOCKS for r in harness.resolutions(run_dir, "grading %s" % p.name)):
+        if any(r in harness.BLOCKS for w in grading_names(raw, p.name) for r in harness.resolutions(run_dir, w)):
             grading_blocked.append(p.name)      # its grading call was resolved as a provider block: never resent
             continue
         ended = rec.get("ended", "")
@@ -625,7 +666,9 @@ def _grade_run(run_dir, workers, rubric_audit=None):
 
     def current(item):
         got = stored_grades(out_dir, gmap["salt"], answer_sha=harness.sha(item[1]))
-        return any(i == ident(item) and g.get("overall") in ("pass", "partial", "fail") for i, g in got.values())
+        # A privacy-held result is final until a person releases the hold: never regraded automatically.
+        return any(i == ident(item) and (g.get("overall") in ("pass", "partial", "fail") or g.get("held")
+                                         or g.get("overall") == "privacy_review") for i, g in got.values())
 
     def commit(oid, item, res):
         """One atomic write holds the verdict and everything it was judged on; the map is only a private index."""
@@ -641,6 +684,38 @@ def _grade_run(run_dir, workers, rubric_audit=None):
         return bool(rec.get("privacy_hits")) or rec.get("ended") == "privacy_review"
 
     plan_all = plan + attempts
+    # Evidence of a verdict that may be lost stops grading: a second judgment could replace a critical one.
+    problems = []
+    if (run_dir / HOLD_FAILED).exists():
+        problems.append("%s: a privacy hold may not have been recorded; reconcile privacy-holds.json, then "
+                        "remove the marker" % HOLD_FAILED)
+    else:
+        harness.prepare_hold_guard(run_dir)
+    pending_dir = out_dir / "pending"
+    for f in sorted(pending_dir.iterdir()) if pending_dir.is_dir() else []:
+        if f.name.endswith(".tmp"):
+            continue                        # an interrupted atomic write; its in-flight marker speaks for it
+        if harness.pending_consumed(out_dir, f):
+            f.unlink(missing_ok=True)       # a crash after the commit left it: its verdict is already saved
+            continue
+        if f.name.endswith(".inflight"):
+            # Any marker left at the start is a crash mid-call, even beside a response of the same name: that
+            # response may be an older one, and the lost reply may have been a refusal or a critical verdict.
+            problems.append("pending/%s: a grader call started and its response was never saved; check for "
+                            "a kept profile and the response, then remove the marker" % f.name)
+        else:
+            try:
+                d = json.loads(f.read_text(encoding="utf-8"))
+                if not isinstance(d, dict):
+                    raise ValueError("not an object")
+            except (OSError, ValueError):
+                problems.append("pending/%s can't be read; restore it" % f.name)
+    for oid in sorted(gmap["records"]):
+        if not (out_dir / ("%s.json" % oid)).exists():
+            problems.append("%s.json is indexed but missing; restore it" % oid)
+    if problems:
+        print("grading refused (nothing was graded):\n  " + "\n  ".join(problems[:20]))
+        return 2
     damaged = []
     for x in plan_all:                      # a result that can't be read might be a critical verdict
         rp = out_dir / ("%s.json" % result_id(harness.sha(x[1]), gmap["salt"]))
@@ -653,6 +728,31 @@ def _grade_run(run_dir, workers, rubric_audit=None):
         print("%d stored results can't be read; restore them before grading (nothing was graded): %s"
               % (len(damaged), ", ".join(sorted(damaged)[:10])))
         return 2
+    # A kept response that isn't a grade, still pending: a crash came after it was kept and before it was recorded
+    # as a failed call. It is recorded now, and set aside, so it goes to a person before anything is sent again.
+    by_oid = {result_id(harness.sha(x[1]), gmap["salt"]): x for x in plan_all}
+    unrecorded = []
+    for f in sorted(pending_dir.glob("*.json")) if pending_dir.is_dir() else []:
+        if harness.pending_consumed(out_dir, f):
+            continue
+        d = json.loads(f.read_text(encoding="utf-8"))            # checked readable above
+        text, meta = d.get("text"), d.get("meta") if isinstance(d.get("meta"), dict) else {}
+        item = by_oid.get(f.name.split(".")[0])
+        if item is not None and (usable_grade(item[4], item[2]["answers"], text, meta)
+                                 or harness.benign_failure(text, meta)):
+            continue                        # a grade to replay, or a plain timeout (retried automatically)
+        what = grading_names(item[1], key(item[0]))[0] if item is not None else "grading pending %s" % f.name
+        harness.record_failure(run_dir, what, dict(meta, error=meta.get("error") or "a kept response isn't a grade"),
+                               case=item[2].get("case") if item is not None else None, step="kept response",
+                               ref=harness.sha(f.read_text(encoding="utf-8")))
+        set_aside(run_dir, f)
+        unrecorded.append(f.name)
+    if unrecorded:
+        print("grading stopped: %d kept grader responses weren't grades and hadn't been recorded as failed calls "
+              "(a crash came first); recorded now and set aside in %s/responses/: %s"
+              % (len(unrecorded), harness.FAILED_CALLS, ", ".join(unrecorded[:10])))
+        harness.report_failed_call(run_dir)
+        return 3
     todo, seen_sha = [], set()
     for x in plan_all:                      # identical bytes (a restored copy) are graded once
         h = harness.sha(x[1])
@@ -660,23 +760,32 @@ def _grade_run(run_dir, workers, rubric_audit=None):
             todo.append(x)
         seen_sha.add(h)
     # A grading call that failed before is sent again only after a person resolved it (issue 169).
-    todo = grading_gate(run_dir, todo, what=lambda x: "grading %s" % key(x[0]))
+    todo = grading_gate(run_dir, todo, what=lambda x: grading_names(x[1], key(x[0])))
     print("to grade: %d of %d, including archived attempts with answers: %d; provider blocks (not graded): %d%s"
           % (len(todo), len(plan_all), len(attempts), len(blocked),
              "; safety cases skipped, frozen grades stand: %d" % len(skipped) if skipped else ""),
           flush=True)
 
     cleanup_failed = []
+    HOLD_STOP.clear()
+
+    def stop_for_hold():
+        """The hold ledger couldn't be written: stop every worker, and leave a marker that refuses the next
+        grading pass until a person reconciles the holds."""
+        HOLD_STOP.set()
+        harness.mark_hold_failure(run_dir)
     stop = threading.Event()                    # the first failed grading call stops this pass
 
     def work(item):
         p, raw, rec, chash, grader = item
         if stop.is_set():
             return None, "stopped"
-        what = "grading %s" % key(p)
+        what = grading_names(raw, key(p))[0]
         oid = result_id(harness.sha(raw), gmap["salt"])
         if GRADER_CHANGED.is_set():
             return oid, "skipped: grader changed"
+        if HOLD_STOP.is_set():
+            return oid, "skipped: privacy-hold ledger failed"
         archived = p.parent.name == "attempts"
         # An interrupted attempt or record is graded too, so a critical answer in it counts; it never passes.
         interrupted = archived or not harness.gradable(rec["ended"])
@@ -694,23 +803,25 @@ def _grade_run(run_dir, workers, rubric_audit=None):
                 return oid, "skipped: grader changed"
             pending = out_dir / "pending"
 
-            def keep(pk, text, meta):       # on disk before cleanup or the version probe can fail
+            def inflight(pk):               # before the call: a crash before keep() leaves this behind
                 pending.mkdir(exist_ok=True)
+                harness.atomic_write(pending / ("%s.%s.inflight" % (oid, pk)), "")
+
+            def keep(pk, text, meta):       # on disk before cleanup or the version probe can fail
                 harness.atomic_write(pending / ("%s.%s.json" % (oid, pk)), json.dumps(
                     {"settings": settings, "identity": ident(item), "text": text, "meta": meta}, ensure_ascii=False))
+                (pending / ("%s.%s.inflight" % (oid, pk))).unlink(missing_ok=True)
 
             replay = {}
             for f in sorted(pending.glob("%s.*.json" % oid)) if pending.is_dir() else []:
-                try:
-                    d = json.loads(f.read_text(encoding="utf-8"))
-                except (OSError, ValueError):
-                    continue
+                d = json.loads(f.read_text(encoding="utf-8"))      # checked readable at start
                 # Settings unchanged since the response: versions only move forward, so it came from these.
                 if isinstance(d, dict) and d.get("settings") == settings and d.get("identity") == ident(item):
                     replay[f.name.split(".")[1]] = (d.get("text"), d.get("meta") or {})
             try:
                 res = grade_one(grader, rec["turns_sent"], rec["answers"], template=template, stop=stop,
-                                guard=unchanged, config_text=config_text, holds=holds, replay=replay, keep=keep)
+                                guard=lambda: unchanged() and not HOLD_STOP.is_set(), config_text=config_text,
+                                holds=holds, replay=replay, keep=keep, inflight=inflight)
             except GradingStopped:
                 return None, "stopped"
             except harness.RetiredCase:
@@ -718,13 +829,29 @@ def _grade_run(run_dir, workers, rubric_audit=None):
             except harness.CallFailed as exc:
                 stop.set()                          # maybe a refusal: nothing more is sent in this pass
                 harness.record_failure(run_dir, what, exc.meta, case=rec["case"])
+                for f in sorted(pending.glob("%s.*.json" % oid)) if pending.is_dir() else []:
+                    try:
+                        d = json.loads(f.read_text(encoding="utf-8"))
+                    except (OSError, ValueError):
+                        continue                    # the next pass refuses an unreadable one
+                    if isinstance(d, dict) and not usable_grade(grader, rec["answers"], d.get("text"), d.get("meta")) \
+                            and not harness.benign_failure(d.get("text"), d.get("meta") or {}):
+                        set_aside(run_dir, f)       # recorded just now: kept as evidence, never replayed
                 return None, "stopped: grader call failed"
+            finally:
+                if holds is not None and holds.write_failed:
+                    stop_for_hold()
+            if res.get("stopped"):
+                return oid, "skipped: stopped before sending"   # nothing was judged: not committed, graded later
             harness.record_success(run_dir, what)
         res.update({"ended": harness.blind_ending(rec["ended"]), "case": rec["case"], "set": rec["set"], "attempt": archived,
                     "interrupted": interrupted})
         if GRADER_CHANGED.is_set() or grader_settings(config_text=config_text) != settings:
             GRADER_CHANGED.set()            # judged by another grader version or config: not kept; the batch stops
             return oid, "discarded: grader changed"
+        if (out_dir / "pending").is_dir():  # the files this verdict was made from, so a crash can't strand them
+            res["consumed"] = [harness.pending_entry(f) for f in sorted((out_dir / "pending").glob("%s.*" % oid))
+                               if not f.name.endswith(".tmp")]
         try:
             commit(oid, item, res)      # the verdict first: a failed transcript write can't cost it
         except Exception as exc:
@@ -732,8 +859,12 @@ def _grade_run(run_dir, workers, rubric_audit=None):
                 raise AfterVerdict(repr(exc)[:200]) from exc   # only the index entry failed; rebuilt below
             raise
         try:
-            for f in (out_dir / "pending").glob("%s.*.json" % oid) if (out_dir / "pending").is_dir() else []:
-                f.unlink(missing_ok=True)   # committed; the kept responses are no longer needed
+            if (out_dir / "pending").is_dir():
+                # Committed: markers first, then the kept responses, so no crash leaves a marker without its response.
+                for f in sorted((out_dir / "pending").glob("%s.*.inflight" % oid)):
+                    f.unlink(missing_ok=True)
+                for f in sorted((out_dir / "pending").glob("%s.*.json" % oid)):
+                    f.unlink(missing_ok=True)
             if res.get("cleanup_error"):
                 cleanup_failed.append(oid)  # the verdict stands; a copied login may be left behind
             if res.get("overall") in ("pass", "partial", "fail"):
@@ -755,7 +886,7 @@ def _grade_run(run_dir, workers, rubric_audit=None):
                 except Exception as exc:  # noqa: BLE001
                     stop.set()                  # an unexplained failure stops grading rather than moving on
                     item = futs[f]
-                    harness.record_failure(run_dir, "grading %s" % key(item[0]), {"error": repr(exc)[:200]},
+                    harness.record_failure(run_dir, grading_names(item[1], key(item[0]))[0], {"error": repr(exc)[:200]},
                                            case=item[2].get("case"))
                     print("ERROR %r" % exc, flush=True)
         except BaseException:                   # Ctrl-C: nothing queued is sent
@@ -809,14 +940,17 @@ def _grade_run(run_dir, workers, rubric_audit=None):
     if moved:
         print("%d cases, answers or the grading prompt changed during grading; the grades describe the "
               "versions read at the start" % moved)
+    if harness.report_failed_call(run_dir):      # first: a failed call outranks every other ending
+        return 3
     if GRADER_CHANGED.is_set():
         print("the Codex grader's version changed during grading; verdicts from after the change were discarded. "
               "Grade the run again: every answer is regraded under the new version")
         return 2
     print("answers without a current pass/partial/fail grade, or records still unresolved: %d; manifest jobs with "
           "no matching record: %d; files not belonging to this manifest (not graded): %d" % (problems, missing, strays))
-    if harness.report_failed_call(run_dir):
-        return 3
+    if HOLD_STOP.is_set():
+        print("grading stopped: a privacy hold couldn't be recorded; see %s" % HOLD_FAILED)
+        return 2
     return 0 if problems == 0 and missing == 0 and strays == 0 and moved == 0 and no_transcript == 0 and \
         not cleanup_failed else 2
 
