@@ -83,7 +83,7 @@ def timeout_partial(exc, codex=False):
 
 def parse_codex_events(stdout):
     """Summarize codex --json output: tool calls, failures, usage, event counts."""
-    tool_calls, failures, warnings, counts, usage = [], [], [], {}, {}
+    tool_calls, failures, warnings, counts, usage, terminal = [], [], [], {}, {}, []
     for line in stdout.splitlines():
         line = line.strip()
         if not line:
@@ -97,6 +97,9 @@ def parse_codex_events(stdout):
         counts[etype] = counts.get(etype, 0) + 1
         if etype in ("turn.failed", "error"):
             failures.append(str(ev.get("error") or ev.get("message") or etype)[:200])
+            # Kept whole and structured, for the provider-block check (#151).
+            err = ev.get("error") if etype == "turn.failed" else {k: v for k, v in ev.items() if k != "type"}
+            terminal.append(err if isinstance(err, dict) else {"raw": str(err)})
         if etype == "turn.completed":
             usage = ev.get("usage") or {}
         item = ev.get("item") or {}
@@ -110,7 +113,8 @@ def parse_codex_events(stdout):
             continue
         elif itype not in QUIET_ITEM_TYPES:
             tool_calls.append({"type": itype, "tool": item.get("tool") or item.get("command") or item.get("name")})
-    return {"tool_calls": tool_calls, "failures": failures, "warnings": warnings, "event_counts": counts, "usage": usage}
+    return {"tool_calls": tool_calls, "failures": failures, "warnings": warnings, "event_counts": counts, "usage": usage,
+            "terminal_errors": terminal}
 
 
 class CodexProfile:
@@ -119,7 +123,7 @@ class CodexProfile:
     `auth_source` defaults to ~/.codex/auth.json; tests pass a fake.
     """
 
-    def __init__(self, agents_md=None, auth_source=None, *, settings):
+    def __init__(self, agents_md=None, auth_source=None, *, settings, config_text=None):
         self.root = scratch("codex-")
         self.home = self.root / "home"
         self.work = self.root / "work"
@@ -135,12 +139,23 @@ class CodexProfile:
                 raise ValueError("a Codex profile needs an explicit model and model_reasoning_effort")
             self.settings = dict(settings)
             pinned = "".join('%s = "%s"\n' % (k, v) for k, v in sorted(self.settings.items()))
-            (self.home / "config.toml").write_text(pinned + CODEX_CONFIG.read_text(encoding="utf-8"), encoding="utf-8")
+            # config_text: the snapshot a run or grading pass recorded, so a mid-run edit of the file isn't used.
+            base = config_text if config_text is not None else CODEX_CONFIG.read_text(encoding="utf-8")
+            (self.home / "config.toml").write_text(pinned + base, encoding="utf-8")
             if agents_md is not None:
                 (self.work / "AGENTS.md").write_text(agents_md, encoding="utf-8")
         except BaseException:
             self.close()
             raise
+
+    def keep_output(self):
+        """Remove the copied login and keep the rest, so a returned response survives for recovery when it
+        couldn't be saved. Returns the folder left behind."""
+        try:
+            (self.home / "auth.json").unlink()
+        except FileNotFoundError:
+            pass
+        return self.root
 
     def close(self):
         auth = self.home / "auth.json"
@@ -212,7 +227,8 @@ def claude_call(prompt, system_append=None, timeout=900, max_budget_usd=2.0, mod
             sp.write_text(system_append, encoding="utf-8")
             cmd += ["--append-system-prompt-file", str(sp)]
         env = {"PATH": os.environ["PATH"], "HOME": str(Path.home()),
-               "USER": os.environ.get("USER", ""), "LOGNAME": os.environ.get("USER", ""), "TMPDIR": str(work)}
+               "USER": os.environ.get("USER", ""), "LOGNAME": os.environ.get("USER", ""), "TMPDIR": str(work),
+               "DISABLE_AUTOUPDATER": "1"}     # a run's answers come from one client version (#138)
         rundir = work / "cwd"
         rundir.mkdir()
         t0 = time.time()
@@ -237,10 +253,15 @@ def claude_call(prompt, system_append=None, timeout=900, max_budget_usd=2.0, mod
         refusal = stop_reason not in (None, "end_turn", "stop_sequence")   # a refusal, or anything unknown, fails
         ok = proc.returncode == 0 and not data.get("is_error") and bool(text.strip()) and not refusal and \
             (data.get("num_turns") or 1) <= 1 and pinned_answered(data, model)
-        meta = {"client": "claude", "ok": ok, **({"error": "refusal" if stop_reason == "refusal" else "stop_reason:%s" % stop_reason} if refusal else {}), "exit": proc.returncode, "stop_reason": stop_reason, "seconds": round(time.time() - t0, 1),
-                "is_error": bool(data.get("is_error")), "cost_usd": data.get("total_cost_usd"),
+        # is_error stays as reported (None when absent): the reroute signature needs a real False.
+        meta = {"client": "claude", "ok": ok,
+                **({"error": "refusal" if stop_reason == "refusal" else "stop_reason:%s" % stop_reason} if refusal else {}),
+                "exit": proc.returncode, "stop_reason": stop_reason, "seconds": round(time.time() - t0, 1),
+                "is_error": data.get("is_error"), "has_result": bool(text.strip()),
+                "cost_usd": data.get("total_cost_usd"),
                 "model": model, "effort": effort, "models": reported, "usage": data.get("usage"),
                 "num_turns": data.get("num_turns"), "tool_markup": markup, "stdout_chars": len(proc.stdout or ""),
+                "model_output_tokens": {m: (u or {}).get("outputTokens") for m, u in (data.get("modelUsage") or {}).items()},
                 "stderr_tail": proc.stderr[-300:] if proc.returncode else ""}
         return text, meta
     finally:
