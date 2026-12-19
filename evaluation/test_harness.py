@@ -1944,10 +1944,11 @@ class CrashLeftoverTests(CaseDir):
         folder = private / "validation-look1"
         folder.mkdir()
         what = "validation__V07__claude__entry__r1.json"
-        harness.record_failure(folder, what, {"error": "details of what came back", "client": "claude"}, case="V07")
+        harness.record_failure(folder, what, {"error": "details of what came back", "client": "claude"}, case="V07",
+                               step="event check gated-turn-secret")
         marker, = harness.unresolved_failures()
         shared = marker.read_text()
-        for leak in ("V07", "validation", "details of what came back", str(folder)):
+        for leak in ("V07", "validation", "details of what came back", str(folder), "gated-turn-secret"):
             self.assertNotIn(leak, shared)
         evidence = (folder / harness.FAILED_CALLS).iterdir().__next__().read_text()
         self.assertIn(what, evidence)                                 # the custodian's mapping, kept privately

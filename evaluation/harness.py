@@ -577,6 +577,7 @@ def mark_failed_call(folder, what, meta, case=None, step=None, marker_id=None):
         # private storage) maps the opaque names to the real ones for the custodian.
         meta = {"client": meta.get("client"), "error": "a private run's call failed; see its run folder's evidence"}
         case = _opaque(case) if case else None
+        step = None                     # e.g. "event check <event>" names part of the case; the evidence keeps it
     body = json.dumps({
         "what": failure_name(folder, what), "id": marker_id, "step": step, "case": case, "folder": _folder_key(folder),
         "client": meta.get("client"), "error": str(meta.get("error") or "call_not_ok")[:200],
