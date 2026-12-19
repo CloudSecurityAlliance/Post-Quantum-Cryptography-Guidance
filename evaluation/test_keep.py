@@ -222,6 +222,17 @@ class Look0(unittest.TestCase):
                     self.assertEqual(keep.main(argv), 2)          # an outage: rerun look 0
                 with mock.patch.object(keep, "load_side", side_effect=lambda *a: merged(True, 0)):
                     self.assertEqual(keep.main(argv), 0)
+                    self.assertEqual(keep.main(argv), 0)          # the same file again: fine
+                    first = (Path(d) / "look0.json").read_text()
+                    aliased = list(argv)
+                    aliased[aliased.index("--out") + 1] = str(Path(d) / "roster.json")
+                    self.assertEqual(keep.main(aliased), 2)       # --out may not be an input
+                    self.assertEqual(len(json.loads((Path(d) / "roster.json").read_text())), len(roster))
+                with mock.patch.object(keep, "load_side", side_effect=lambda *a: merged(True, 0)), \
+                        mock.patch.object(keep, "look0", side_effect=lambda *a, **k: dict(
+                            json.loads(first), unobservable=["dev/D7"])):    # another measurement's result
+                    self.assertEqual(keep.main(argv), 2)          # a different look 0 file isn't overwritten
+                self.assertEqual((Path(d) / "look0.json").read_text(), first)
             out = json.loads((Path(d) / "look0.json").read_text())
             self.assertIn("dev/D9", out["roster"])                  # seen only in the failed attempt
             self.assertNotIn("dev/D8", out["roster"])               # the refused input left no trace
@@ -264,6 +275,12 @@ class Look0(unittest.TestCase):
     def test_retired_criticals_reach_the_roster(self):
         merged = {"cases": {"dev/D1/claude/entry": row(True)}, "retired_criticals": ["dev/DEV33"]}
         self.assertEqual(keep.criticals(merged), {"dev/DEV33"})
+
+    def test_no_validation_look_is_computed_without_the_second_grading(self):
+        with mock.patch.object(keep, "SECOND_GRADING", False):
+            with self.assertRaises(keep.KeepError):
+                keep.require_second_grading(keep.COMPARED)
+            keep.require_second_grading(keep.PUBLIC_SETS)        # no validation set: the fallback rule
 
     def test_a_busy_run_is_never_decided_on(self):
         import grade
@@ -891,6 +908,7 @@ def setUpModule():
     scratch = Path(_private.name) / "tmp"           # each test's folders, inside private storage as in real use
     scratch.mkdir()
     for patcher in (mock.patch.object(keep.harness, "PRIVATE_ROOT", Path(_private.name)),
+                    mock.patch.object(keep, "SECOND_GRADING", True),   # the logic past it (issue 176)
                     mock.patch.object(tempfile, "tempdir", str(scratch)),
                     mock.patch.dict("os.environ", {keep.harness.CAPTURE_ENV: "1"})):   # as private.py runs it
         patcher.start()

@@ -268,7 +268,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
         stand in for it: the run stops and is marked, and it can't be resumed or reported."""
         try:
             harness.atomic_write(path, json.dumps(record(state), indent=1, ensure_ascii=False))
-        except OSError:
+        except Exception:                       # not only OSError: an answer that can't be encoded is lost too
             STOP.set()
             harness.trip_guard(out_dir, harness.WRITE_GUARD, harness.WRITE_FAILED,
                                "an answer record couldn't be written")

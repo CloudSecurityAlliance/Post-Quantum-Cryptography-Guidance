@@ -367,6 +367,8 @@ def _summarize(run_dir, manifest, record_matches, rubric="original"):
     for p in harness.record_files(ans):
         if p.name in names:             # any suffix: a .bak copy or a crash's .tmp may hold this run's answer
             continue
+        if p.name.endswith(".tmp") and (run_dir / harness.WRITE_FAILED).exists():
+            continue                    # the failed write's leftover: the run is reported invalid anyway
         _, rec = _read(p)
         if not (isinstance(rec, dict) and rec.get("run_id") is not None and rec["run_id"] != manifest["run_id"]):
             strays.append(p.name)       # possibly this run's answer under another name: reconcile it first
@@ -428,7 +430,7 @@ def main(argv=None):
     ap.add_argument("--rubric", choices=RUBRICS, default="original")
     a = ap.parse_args(argv)
     manifest = json.loads((Path(a.run) / "manifest.json").read_text(encoding="utf-8"))
-    harness.require_private_capture(manifest.get("set"), a.run, a.out)
+    harness.require_private_capture([manifest.get("set")] + [j[0] for j in manifest.get("jobs") or []], a.run, a.out)
     summary = summarize(a.run, a.rubric)
     harness.atomic_write(Path(a.out), json.dumps(summary, indent=1))
     cases = summary["cases"].values()

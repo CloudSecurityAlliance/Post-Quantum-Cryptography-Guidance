@@ -282,7 +282,8 @@ def grade_one(grader, turns_sent, answers, call=None, template=None, stop=None, 
         if blocked(prompt):
             break
     if not result["attempts"]:
-        return dict(result, valid=False, overall="invalid", critical_failure=False, stopped="grader changed")
+        return dict(result, valid=False, overall="invalid", critical_failure=False,
+                    stopped="before any send (the grader changed, or a privacy hold couldn't be recorded)")
     last = result["attempts"][-1]
     result["valid"] = last["grade"] is not None and not last["problems"]
     result["overall"] = harness.overall(last["grade"]) if result["valid"] else "invalid"
@@ -840,6 +841,8 @@ def _grade_run(run_dir, workers, rubric_audit=None):
             finally:
                 if holds is not None and holds.write_failed:
                     stop_for_hold()
+            if res.get("stopped"):
+                return oid, "skipped: stopped before sending"   # nothing was judged: not committed, graded later
             harness.record_success(run_dir, what)
         res.update({"ended": harness.blind_ending(rec["ended"]), "case": rec["case"], "set": rec["set"], "attempt": archived,
                     "interrupted": interrupted})

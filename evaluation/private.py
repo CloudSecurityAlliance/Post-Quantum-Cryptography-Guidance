@@ -1,7 +1,7 @@
 """Run an evaluation script on a private set without showing what it prints (0.3.0 plan, Parts B1 and B4).
 
     python3 evaluation/private.py run --set validation --out ~/.local/share/csa-pqc-eval/runs/look1/validation ...
-    python3 evaluation/private.py grade ~/.local/share/csa-pqc-eval/runs/look1/validation
+    python3 evaluation/private.py grade --run ~/.local/share/csa-pqc-eval/runs/look1/validation
     python3 evaluation/private.py keep decide --config ... --out ...
 
 The script runs isolated (python3 -I) with both output streams written to a new log under private storage

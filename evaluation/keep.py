@@ -32,6 +32,15 @@ CLIENT, ENTRY, BASELINE = "claude", "entry", "baseline"
 PUBLIC_SETS = ("dev", "regression")
 VALIDATION = "validation"
 COMPARED = PUBLIC_SETS + (VALIDATION,)
+# Plan Part B4: validation answers need an independent second grading (the stricter verdict stands) before the
+# custodian computes anything. Not built yet (issue 176): until it is, no look that measures validation is computed.
+SECOND_GRADING = False
+
+
+def require_second_grading(required):
+    if VALIDATION in required and not SECOND_GRADING:
+        raise KeepError("validation answers need plan B4's second grading before anything is computed from them, "
+                        "and it isn't built yet (issue 176)")
 # Named regressions the published reports already show (plan Part C); the extracted roster must hold them.
 PUBLISHED_ROSTER = ("DEV03", "DEV04", "DEV06", "DEV08", "DEV18", "DEV21", "DEV24", "DEV27", "DEV31", "DEV37", "DEV39")
 VALIDATION_MINIMUM = {"families": 6, "cases": 12, "safety": 5, "ordinary": 5}
@@ -816,6 +825,7 @@ def decide(cfg, entries=()):
     retained, roster_keys, prev_digest = link["retained"], link["roster"], link["prev_digest"]
     excluded = set(overlap_exclusions(cfg, int(cfg["look"]), entries))
     required = PUBLIC_SETS if l0.get("validation_empty") else COMPARED
+    require_second_grading(required)
     if resolve_ref(cfg["incumbent"]["ref"]) != retained["ref"]:
         raise KeepError("the incumbent isn't the last retained candidate")
     if int(cfg["look"]) == 4:
@@ -955,9 +965,11 @@ def main(argv=None):
                 tag_hash = pincheck.release_hash(LOOK0_TAG)
             except pincheck.PinError as e:
                 raise KeepError(str(e))
+            refuse_alias(a.out, [a.manifest, a.roster] + list(a.summary) + list(a.audited))
             families, hashes = frozen_manifest(a.manifest)
             empty = not any(k.startswith(VALIDATION + "/") for k in families) and not set_cases(VALIDATION)
             required = PUBLIC_SETS if empty else COMPARED
+            require_second_grading(required)
             roster_keys = set(_json(a.roster))
             lacking = [k for k in ["regression/" + c for c in pinned_regression()] +
                        ["dev/" + c for c in PUBLISHED_ROSTER] if k not in roster_keys]
@@ -983,7 +995,12 @@ def main(argv=None):
                         earlier |= set(json.loads(line))
                 out["roster"] = sorted(set(out["roster"]) | earlier)
                 out["failed_attempt_criticals"] = sorted(earlier)
-                harness.atomic_write(harness.private_path(a.out), json.dumps(out, indent=1, sort_keys=True))
+                text = json.dumps(out, indent=1, sort_keys=True)
+                target = harness.private_path(a.out)
+                if target.exists() and target.read_text(encoding="utf-8") != text:
+                    # A look 0 file in use names a ledger by its content: overwriting it would strand the chain.
+                    raise KeepError("--out already holds a different look 0 file; choose a new file")
+                harness.atomic_write(target, text)
             public = [k for k in out["unobservable"] if k.split("/")[0] in PUBLIC_SETS]
             print("unobservable development and regression cases: %s" % (", ".join(public) or "none"))
             print("validation minimum met: %s" % ("yes" if out["minimum_met"] else "no; the fallback rule applies"))

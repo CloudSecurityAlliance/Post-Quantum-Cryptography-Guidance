@@ -1699,6 +1699,38 @@ class StopRulesInsideAttemptsTests(CaseDir):
         self.assertEqual(len(harness.failure_ids(out, name)), 1)
         self.assertTrue(harness.halted())
 
+    def test_an_answer_that_cannot_be_encoded_trips_the_write_guard(self):
+        out = self.out()
+        with self.assertRaises(Exception):
+            run.run_job(self.JOB, out, self.manifest(), harness.Budget(), 2.0,
+                        answer_fn=lambda *a: ("\ud800", {"ok": True}), event_fn=lambda q, m: ("yes", {}))
+        self.assertTrue((out / harness.WRITE_FAILED).exists())
+
+    def test_a_write_failed_run_with_a_leftover_temp_file_is_still_summarized(self):
+        out = self.out()
+        m = self.manifest()
+        (out / "manifest.json").write_text(json.dumps(m))
+        (out / harness.WRITE_FAILED).write_text("")
+        (out / "answers" / (harness.record_name(self.JOB) + ".x1.tmp")).write_text("{")
+        self.assertTrue(outcomes.summarize(out)["write_failed"])
+
+    def test_outcomes_checks_every_job_s_set_not_only_the_label(self):
+        out = self.out()
+        (out / "manifest.json").write_text(json.dumps({"set": "dev", "jobs": [["validation", "V1", "claude", "entry", 1]]}))
+        with mock.patch.dict("os.environ", {}, clear=False) as env, \
+                mock.patch.object(outcomes, "summarize", side_effect=AssertionError("summarized")):
+            env.pop(harness.CAPTURE_ENV, None)
+            with self.assertRaises(SystemExit):
+                outcomes.main(["--run", str(out), "--out", str(out / "s.json")])
+
+    def test_a_result_stopped_before_any_send_is_not_committed(self):
+        out = GradeAttemptsTests.make(self)
+        stopped = {"valid": False, "overall": "invalid", "critical_failure": False, "attempts": [],
+                   "stopped": "before any send"}
+        with contextlib.redirect_stdout(io.StringIO()), mock.patch.object(grade, "grade_one", lambda *a, **k: stopped):
+            grade.grade_run(out, 1)
+        self.assertEqual([p.name for p in (out / "grades").glob("*.json")], ["_map.json"])   # nothing judged
+
     def test_a_kept_response_that_is_not_a_grade_is_never_replayed(self):
         class Kept(dict):
             def __contains__(self, k):
