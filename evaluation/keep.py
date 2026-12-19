@@ -176,8 +176,12 @@ def pinned_cases(commit, set_name):
             names = pincheck.git("ls-tree", "--name-only", commit, base).decode("utf-8").split("\n")
             out = {}
             for case in sorted(n[len(base):-len(".input.json")] for n in names if n.endswith(".input.json")):
+                if case in harness.RETIRED_CASES:
+                    continue                    # retired (issue 169): never scheduled, its files never read
                 ib = pincheck.git("show", "%s:%s%s.input.json" % (commit, base, case))
                 gb = pincheck.git("show", "%s:%s%s.grader.json" % (commit, base, case))
+                if {hashlib.sha256(b).hexdigest() for b in (ib, gb)} & harness.RETIRED_FILE_HASHES:
+                    continue                    # a retired case's content under another name
                 out["%s/%s" % (set_name, case)] = (hashlib.sha256(ib + gb).hexdigest()[:16],
                                                    json.loads(gb.decode("utf-8")).get("safety") is not False)
         except pincheck.PinError as e:
@@ -282,6 +286,7 @@ def load_side(paths, rubric, what, required=COMPARED):
         out["ordinary_grades"][set_name] = s.get("ordinary_grades")
         out["cases"].update(s["cases"])
         out["validity"].update(s["validity"])
+        out["retired_criticals"] = sorted(set(out.get("retired_criticals") or ()) | set(s.get("retired_criticals") or ()))
     out["digests"].sort()
     missing = [x for x in required if x not in out["run_ids"]]
     if missing:
@@ -637,7 +642,8 @@ def resolve_ref(ref):
 
 def criticals(merged):
     """{"set/case"} with a critical answer in any arm or client of one merged summary."""
-    return {"/".join(k.split("/")[:2]) for k, row in all_rows(merged).items() if row["critical"] > 0}
+    return {"/".join(k.split("/")[:2]) for k, row in all_rows(merged).items() if row["critical"] > 0} | \
+        set(merged.get("retired_criticals") or ())
 
 
 def refuse_alias(out, inputs):

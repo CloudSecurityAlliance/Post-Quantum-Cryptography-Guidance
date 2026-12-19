@@ -244,6 +244,27 @@ class Look0(unittest.TestCase):
             with self.assertRaises(keep.KeepError):
                 keep.frozen_manifest(p)
 
+    def test_the_pinned_trees_leave_retired_cases_out_unread(self):
+        import pincheck
+        real, shown = pincheck.git, []
+
+        def git(*args):
+            if args[0] == "show":
+                shown.append(args[1])
+            return real(*args)
+        keep._PINNED.clear()
+        self.addCleanup(keep._PINNED.clear)
+        with mock.patch.object(pincheck, "git", git):
+            for commit in (keep.ORIGINAL_CASES, keep.AUDITED_CASES):
+                cases = keep.pinned_cases(commit, "dev")
+                self.assertTrue(cases)
+                self.assertFalse([c for c in cases if c.split("/", 1)[1] in keep.harness.RETIRED_CASES])
+        self.assertFalse([s for s in shown if any(r in s for r in keep.harness.RETIRED_CASES)])
+
+    def test_retired_criticals_reach_the_roster(self):
+        merged = {"cases": {"dev/D1/claude/entry": row(True)}, "retired_criticals": ["dev/DEV33"]}
+        self.assertEqual(keep.criticals(merged), {"dev/DEV33"})
+
     def test_a_busy_run_is_never_decided_on(self):
         import grade
         with tempfile.TemporaryDirectory() as d:

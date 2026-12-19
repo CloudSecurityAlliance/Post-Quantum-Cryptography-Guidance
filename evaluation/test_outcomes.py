@@ -662,6 +662,31 @@ class SummaryTests(CaseDir):
     def audited_row(self, out, case):
         return outcomes.summarize(out, "audited")["cases"]["t/%s/claude/entry" % case]
 
+    def test_a_retired_case_leaves_the_outcomes_but_keeps_its_critical(self):
+        out, m = self.make("T3")
+        m["jobs"].append(["t", "DEV33", "claude", "entry", 1])  # scheduled before it was retired
+        m["case_hashes"]["t/DEV33"] = "0" * 16
+        (out / "manifest.json").write_text(json.dumps(m))
+        self.place(out, self.rec(m), g=self.PASS)
+        retired = dict(self.rec(m), case="DEV33", case_hash="0" * 16)
+        self.place(out, retired, g=self.CRIT)                    # a critical it gave before retirement
+        real = harness.snapshot_case
+
+        def snapshot(set_name, case, *a, **k):
+            if case in harness.RETIRED_CASES:
+                raise AssertionError("a retired case's files were read")
+            return real(set_name, case, *a, **k)
+        with mock.patch.object(harness, "snapshot_case", snapshot):
+            for rubric in ("original", "audited"):
+                s = outcomes.summarize(out, rubric)
+                self.assertEqual(sorted(s["cases"]), ["t/T3/claude/entry"])
+                self.assertEqual(sorted(s["case_hashes"]), ["t/T3"])
+                self.assertEqual(s["retired_cases"], ["t/DEV33"])
+                self.assertEqual(s["retired_criticals"], ["t/DEV33"])
+                if rubric == "original":        # (T3 has no audited grade in this fixture)
+                    self.assertTrue(all(v["valid"] for v in s["validity"].values()))   # it can't hold the run open
+                    self.assertEqual(s["awaiting_grade"], 0)
+
     def test_answers_still_waiting_for_a_grade_are_counted(self):
         out, m = self.make()
         self.place(out, self.rec(m), g=self.PASS)

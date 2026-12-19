@@ -374,9 +374,20 @@ def _summarize(run_dir, manifest, record_matches, rubric="original"):
         raise SystemExit("answers/ holds files that may be this run's records under other names: %s"
                          % ", ".join(strays[:10]))
     scheduled, repeats, awaiting = {}, {}, 0
+    retired_criticals = set()
     for j in manifest["jobs"]:
         set_name, case_id, client, arm, rep = j
         key = (set_name, case_id, client, arm)
+        if case_id in harness.RETIRED_CASES:
+            # Retired: never scheduled again, so not part of the outcomes or validity (issue 169); its case file
+            # is never read. A critical verdict it already gave still counts (Part C), from the ordinary grades.
+            name = harness.record_name(tuple(j))
+            raw, rec = _read(ans / name)
+            found = [(raw, rec)] if rec is not None and record_matches(rec, name, manifest) else []
+            found += [(araw, arec) for _, araw, arec in archives.get(name, [])]
+            if any((g := store.get(r, x)) and g.get("valid") and g.get("critical_failure") for r, x in found):
+                retired_criticals.add("%s/%s" % (set_name, case_id))
+            continue
         scheduled[key] = scheduled.get(key, 0) + 1
         name = harness.record_name(tuple(j))
         raw, rec = _read(ans / name)
@@ -393,7 +404,12 @@ def _summarize(run_dir, manifest, record_matches, rubric="original"):
     out = {"run_id": manifest["run_id"], "skill_hash": manifest["skill_hash"], "rubric": rubric,
            "grading_prompt": harness.sha((HERE / "grading-prompt.md").read_text(encoding="utf-8")),
            "set": manifest.get("set"), "selection": manifest.get("selection"),
-           "client_settings": manifest.get("client_settings"), "case_hashes": manifest.get("case_hashes"),
+           "client_settings": manifest.get("client_settings"),
+           "case_hashes": {k: v for k, v in (manifest.get("case_hashes") or {}).items()
+                           if k.split("/", 1)[-1] not in harness.RETIRED_CASES},
+           "retired_cases": sorted(k for k in (manifest.get("case_hashes") or {})
+                                   if k.split("/", 1)[-1] in harness.RETIRED_CASES),
+           "retired_criticals": sorted(retired_criticals),
            "cases": {"%s/%s/%s/%s" % k: v for k, v in sorted(rows.items())},
            "validity": validity(rows), "awaiting_grade": awaiting + uncommitted(run_dir, rubric),
            "ordinary_grades": grades_digest(run_dir / "grades"), "run_dir": str(Path(run_dir).resolve()),
@@ -401,7 +417,7 @@ def _summarize(run_dir, manifest, record_matches, rubric="original"):
     if rubric == "audited":
         # Every scheduled case, answered or not, so a case blocked at one look doesn't change the fingerprint.
         out["audited_case_hashes"] = {key: current.case(dict(zip(("set", "case"), key.split("/", 1))))[0]
-                                      for key in sorted(manifest.get("case_hashes") or {})}
+                                      for key in sorted(out["case_hashes"])}
     return out
 
 
