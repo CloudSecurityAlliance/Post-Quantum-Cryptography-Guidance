@@ -1419,6 +1419,12 @@ class GradeAttemptsTests(CaseDir):
             grade.grade_run(out, 1)
         self.assertTrue(list((out / "grades" / "pending").glob("*.inflight")))
         resolve_open_marker()                   # the crash was recorded as a failure (issue 169); a person looked
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: self.fail("graded past a crash leftover")), \
+                contextlib.redirect_stdout(io.StringIO()) as buf:
+            self.assertEqual(grade.grade_run(out, 1), 2)       # a marker left by a crash waits for a person
+        self.assertIn("never saved", buf.getvalue())
+        for f in (out / "grades" / "pending").glob("*.inflight"):
+            f.unlink()                                          # the person checked the response, then removed it
         with mock.patch.object(grade, "grade_one",
                                lambda *a, **k: real(*a, **dict(k, call=lambda p: calls.append(1) or (FAIL_GRADE, {"ok": True})))), \
                 contextlib.redirect_stdout(io.StringIO()):

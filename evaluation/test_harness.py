@@ -1556,7 +1556,9 @@ class RoundSevenTests(CaseDir):
 
         with mock.patch.object(grade, "grade_one", failing):
             self.assertEqual(grade.grade_run(out, 1), 3)
-        self.assertEqual(harness.failure_count(out, "grading %s" % harness.record_name(("t", "T1", "claude", "entry", 1))), 1)
+        name = harness.record_name(("t", "T1", "claude", "entry", 1))
+        what = grade.grading_names((out / "answers" / name).read_text(encoding="utf-8"), name)[0]   # by content
+        self.assertEqual(harness.failure_count(out, what), 1)
         clear_state()                           # another state folder: the per-user marker isn't there
         moved = self.root / "moved"
         shutil.move(str(out), str(moved))       # and the run folder has moved
@@ -1565,8 +1567,7 @@ class RoundSevenTests(CaseDir):
                 grade.grade_run(moved, 1)
         self.assertIn("unrelated", str(cm.exception))
         self.assertEqual(len(calls), 1)         # never resent without a resolution
-        name = harness.record_name(("t", "T1", "claude", "entry", 1))
-        resolve_by_hand(moved, "grading %s" % name, "by-hand")
+        resolve_by_hand(moved, what, "by-hand")
 
         def fake(grader, turns, answers, call=None, **k):
             calls.append(1)
@@ -1626,7 +1627,8 @@ def resolve_by_hand(folder, what, tag):
     """What a person writes in a state folder that never saw the markers: one resolution per open failure id."""
     for i, fid in enumerate(harness.failure_gate(folder, what)[1]):
         (harness.STATE_DIR / ("%s-%s-%d.json" % (harness.RESOLVED_MARKER, tag, i))).write_text(json.dumps(
-            {"what": what, "id": fid, "folder": harness._folder_key(folder), "resolution": "unrelated"}))
+            {"what": harness.failure_name(folder, what), "id": fid, "folder": harness._folder_key(folder),
+             "resolution": "unrelated"}))   # the name needs_resolution prints: opaque for a private run
 
 
 def resolve_open_marker():
@@ -1651,7 +1653,8 @@ class PerFailureResolutionTests(CaseDir):
 
     def test_grading_across_two_state_folders(self):
         out, _, _ = GradeRunTests.make_run(self, "alt")
-        what = "grading %s" % harness.record_name(("t", "T1", "claude", "entry", 1))
+        name = harness.record_name(("t", "T1", "claude", "entry", 1))
+        what = grade.grading_names((out / "answers" / name).read_text(encoding="utf-8"), name)[0]
         calls = []
 
         def failing(*a, **k):
@@ -1837,6 +1840,121 @@ class CalibrationBlockTests(Isolated):
             grade.calibrate(1)
         self.assertEqual(len(sent), len(grade.CALIBRATION_INVENTORY) - 1)
         self.assertNotIn(blocked_answers, sent)
+
+
+class CrashLeftoverTests(CaseDir):
+    """Round 10 of the combined review: what a crash leaves behind waits for a person, like a failed call, and a
+    failure keeps its history and its privacy whatever happens to its file afterwards."""
+
+    JOB = ("t", "T1", "claude", "entry", 1)
+
+    def setUp(self):
+        super().setUp()
+        run.STOP.clear()
+        v = mock.patch.object(clients, "versions", lambda: {"claude": "x", "codex": "y"})
+        v.start()
+        self.addCleanup(v.stop)
+
+    def test_a_crash_leftover_attempt_needs_its_own_resolution_each_time(self):
+        out = self.root / "crash"
+        (out / "answers").mkdir(parents=True)
+        m = {"run_id": "R1", "jobs": [list(self.JOB)], "skill_hash": harness.skill_hash(),
+             "case_hashes": {"t/T1": harness.case_hash("t", "T1")}, "client_settings": {}}
+        name = harness.record_name(self.JOB)
+
+        def crashed(attempt):
+            (out / "answers" / name).write_text(json.dumps({
+                "run_id": "R1", "attempt_id": attempt, "set": "t", "case": "T1", "client": "claude", "arm": "entry",
+                "repeat": 1, "skill_hash": m["skill_hash"], "case_hash": m["case_hashes"]["t/T1"],
+                "ended": "in_progress", "turns_sent": [], "answers": [], "meta": []}))
+
+        crashed("a1")
+        with self.assertRaises(SystemExit):
+            run.plan_jobs(out, m)
+        self.assertEqual(harness.failure_refs(out, name), {"a1"})     # recorded against this attempt
+        resolve_open_marker()
+        harness.check_failed_call_marker(out)
+        run.plan_jobs(out, m)                                         # resolved: archived, may run again
+        self.assertTrue((out / "answers" / "attempts" / (name[:-5] + ".a1.json")).exists())
+        crashed("a2")                                                 # it crashed again
+        with self.assertRaises(SystemExit):
+            run.plan_jobs(out, m)                                     # the old resolution doesn't release it
+        self.assertEqual(harness.failure_refs(out, name), {"a1", "a2"})
+        with self.assertRaises(SystemExit):
+            run.plan_jobs(out, m)                                     # recorded once per attempt, still waiting
+        self.assertEqual(harness.failure_count(out, name), 2)
+
+    def test_an_archived_answer_keeps_its_grading_failures(self):
+        out, _, _ = GradeRunTests.make_run(self, "arch")
+        calls = []
+
+        def failing(*a, **k):
+            calls.append(1)
+            raise harness.CallFailed({"ok": False, "client": "codex", "error": "call_not_ok"})
+
+        with mock.patch.object(grade, "grade_one", failing), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(grade.grade_run(out, 1), 3)
+        clear_state()                                                 # another state folder, and then
+        name = harness.record_name(self.JOB)
+        (out / "answers" / "attempts").mkdir()
+        os.replace(out / "answers" / name, out / "answers" / "attempts" / (name[:-5] + ".a1.json"))   # archived
+        with mock.patch.object(grade, "grade_one", failing), contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaises(SystemExit):
+                grade.grade_run(out, 1)
+        self.assertEqual(len(calls), 1)                               # never resent under its new file name
+
+    def test_a_kept_response_that_is_not_a_grade_is_recorded_before_anything_is_sent(self):
+        out, _, _ = GradeRunTests.make_run(self, "kept")
+        with mock.patch.object(grade, "grade_one", side_effect=grade.GradingStopped()), \
+                contextlib.redirect_stdout(io.StringIO()):
+            grade.grade_run(out, 1)                                   # writes the index; nothing graded
+        name = harness.record_name(self.JOB)
+        raw = (out / "answers" / name).read_text(encoding="utf-8")
+        salt = json.loads((out / "grades" / "_map.json").read_text())["salt"]
+        pending = out / "grades" / "pending"
+        pending.mkdir(exist_ok=True)
+        kept = pending / ("%s.p1.json" % grade.result_id(harness.sha(raw), salt))
+        kept.write_text(json.dumps({"settings": {}, "identity": {}, "text": "plain prose, not a grade",
+                                    "meta": {"ok": True, "client": "codex"}}))   # kept, then the crash
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: self.fail("sent before a person looked")), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(grade.grade_run(out, 1), 3)
+        what = grade.grading_names(raw, name)[0]
+        self.assertEqual(harness.failure_count(out, what), 1)
+        self.assertFalse(kept.exists())                               # set aside as evidence, never replayed
+        self.assertTrue((out / harness.FAILED_CALLS / "responses" / kept.name).exists())
+
+    def test_an_in_flight_marker_beside_an_older_response_stops_grading(self):
+        out, _, _ = GradeRunTests.make_run(self, "inflight")
+        pending = out / "grades" / "pending"
+        pending.mkdir(parents=True)
+        (pending / "abc.p1.json").write_text(json.dumps({"text": "", "meta": {"ok": False, "error": "timeout"}}))
+        (pending / "abc.p1.inflight").write_text("")                  # a retry of the same prompt, then the crash
+        buf = io.StringIO()
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: self.fail("sent past a crash leftover")), \
+                contextlib.redirect_stdout(buf):
+            self.assertEqual(grade.grade_run(out, 1), 2)
+        self.assertIn("never saved", buf.getvalue())
+
+    def test_a_private_run_s_failure_names_no_case_outside_its_folder(self):
+        private = Path(tempfile.mkdtemp(dir=self.root))
+        p = mock.patch.object(harness, "PRIVATE_ROOT", private)
+        p.start()
+        self.addCleanup(p.stop)
+        folder = private / "validation-look1"
+        folder.mkdir()
+        what = "validation__V07__claude__entry__r1.json"
+        harness.record_failure(folder, what, {"error": "details of what came back", "client": "claude"}, case="V07")
+        marker, = harness.unresolved_failures()
+        shared = marker.read_text()
+        for leak in ("V07", "validation", "details of what came back", str(folder)):
+            self.assertNotIn(leak, shared)
+        evidence = (folder / harness.FAILED_CALLS).iterdir().__next__().read_text()
+        self.assertIn(what, evidence)                                 # the custodian's mapping, kept privately
+        self.assertEqual(harness.failure_gate(folder, what)[0], "unresolved")
+        resolve_open_marker()
+        harness.check_failed_call_marker(folder)
+        self.assertEqual(harness.failure_gate(folder, what)[0], "allowed")
 
 
 if __name__ == "__main__":

@@ -482,8 +482,30 @@ class CallFailed(RuntimeError):
         self.meta = meta or {}
 
 
+def _private_folder(folder):
+    """A run folder in private storage (a private set's runs must be there): its failures go by opaque names
+    outside the folder, so the shared state folder, which the fixer is sent to, never names a private case."""
+    if folder is None:
+        return False
+    p, root = Path(folder).resolve(), Path(PRIVATE_ROOT).resolve()
+    return p == root or root in p.parents
+
+
+def _opaque(text):
+    return "private:" + hashlib.sha256(str(text).encode("utf-8")).hexdigest()[:12]
+
+
+def failure_name(folder, what):
+    """The name a failure goes by in the shared state folder and in resolutions: `what` itself, or for a run in
+    private storage an opaque token of it. The run folder's own evidence keeps the real name beside it."""
+    return _opaque(what) if _private_folder(folder) else what
+
+
 def _folder_key(folder):
-    return str(Path(folder).resolve()) if folder is not None else None
+    if folder is None:
+        return None
+    key = str(Path(folder).resolve())
+    return _opaque(key) if _private_folder(folder) else key
 
 
 def _listing(prefix):
@@ -550,8 +572,13 @@ def mark_failed_call(folder, what, meta, case=None, step=None, marker_id=None):
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     marker_id = marker_id or uuid.uuid4().hex[:8]
     name = "%s-%s-%s.json" % (FAILED_CALL_MARKER, stamp, marker_id)
+    if _private_folder(folder):
+        # A private run: nothing here names its cases or says what came back. The run folder's evidence (in
+        # private storage) maps the opaque names to the real ones for the custodian.
+        meta = {"client": meta.get("client"), "error": "a private run's call failed; see its run folder's evidence"}
+        case = _opaque(case) if case else None
     body = json.dumps({
-        "what": what, "id": marker_id, "step": step, "case": case, "folder": _folder_key(folder),
+        "what": failure_name(folder, what), "id": marker_id, "step": step, "case": case, "folder": _folder_key(folder),
         "client": meta.get("client"), "error": str(meta.get("error") or "call_not_ok")[:200],
         "verdict": meta.get("verdict"), "event_error": meta.get("event_error"),
         "failures": [str(f)[:200] for f in (meta.get("failures") or [])][:5],
@@ -643,7 +670,8 @@ def legacy_markers(folder=None):
                 found.append(d / n)
     for path in _listing(FAILED_CALL_MARKER) + _listing(RESOLVED_MARKER):
         m = _read_marker(path)
-        if m and m.get("folder") is not None and not os.path.isabs(str(m["folder"])):
+        if m and m.get("folder") is not None and not os.path.isabs(str(m["folder"])) and \
+                not str(m["folder"]).startswith("private:"):    # a private run's folder goes by an opaque key
             found.append(path)
     return found
 
@@ -672,7 +700,8 @@ def check_failed_call_marker(folder=None):
             pending.append("%s: can't be read as a marker; fix it by hand" % path)
         elif res not in RESOLUTIONS:
             pending.append("%s: set its resolution (%s)" % (path, ", ".join(RESOLUTIONS)))
-        elif res == "block" and m.get("case") not in RETIRED_CASES:
+        elif res == "block" and m.get("case") not in RETIRED_CASES and \
+                m.get("case") not in {_opaque(c) for c in RETIRED_CASES}:
             pending.append("%s: resolved as a provider block of case %r, which isn't retired in "
                            "harness.RETIRED_CASES; retire it first (a failure with no case is unrelated or an "
                            "account-block)" % (path, m.get("case")))
@@ -700,13 +729,14 @@ def _evidence_path(folder, what):
     return (Path(folder) / FAILED_CALLS if folder is not None else LOCAL_FAILURES) / safe
 
 
-def record_failure(folder, what, meta, case=None, step=None):
+def record_failure(folder, what, meta, case=None, step=None, ref=None):
     """Record one failed call: a line of evidence where it can't be lost to another state folder (the run folder,
     or LOCAL_FAILURES), then the per-user marker. Both are attempted; the error is raised only if neither could be
-    written. Returns the marker's id."""
+    written. ref ties the failure to what it came from (a record's attempt id, a kept response), so the same
+    leftover is recorded once and a new one always needs its own resolution. Returns the marker's id."""
     meta, mid, errors = meta or {}, uuid.uuid4().hex[:8], []
-    line = json.dumps({"id": mid, "what": what, "case": case, "step": step,
-                       "error": str(meta.get("error") or "call_not_ok")[:200],
+    line = json.dumps({"id": mid, "what": what, "name": failure_name(folder, what), "case": case, "step": step,
+                       "ref": ref, "error": str(meta.get("error") or "call_not_ok")[:200],
                        "time": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}) + "\n"
     try:
         path = _evidence_path(folder, what)
@@ -758,6 +788,26 @@ def failure_ids(folder, what):
     return ids
 
 
+def failure_refs(folder, what):
+    """Every ref in one record's evidence, resolved or not: a leftover already recorded isn't recorded again."""
+    path = _evidence_path(folder, what)
+    try:
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except FileNotFoundError:
+        return set()
+    except OSError as exc:
+        raise SystemExit("%s can't be read (%r), so nothing is sent." % (path, exc))
+    refs = set()
+    for ln in lines:
+        try:
+            e = json.loads(ln) if ln.strip() else None
+        except ValueError:
+            raise SystemExit("%s: a line can't be read as failure evidence; a person checks it by hand." % path)
+        if isinstance(e, dict) and e.get("ref"):
+            refs.add(e["ref"])
+    return refs
+
+
 def failure_count(folder, what):
     return len(failure_ids(folder, what))
 
@@ -805,8 +855,8 @@ def failure_gate(folder, what, at_least=0):
     exhausted: more than MAX_RETRIES failures in a row. allowed: otherwise. clean: no failure at all.
     at_least=1 marks a record that ended in a failed call; with no evidence (a record from before evidence was
     kept), it needs an "unrelated" resolution from its folder."""
-    ids, key = failure_ids(folder, what), _folder_key(folder)
-    mine = [m for m in _resolved_markers() if m.get("what") == what and (m.get("id") in ids or m.get("folder") == key)]
+    ids, key, name = failure_ids(folder, what), _folder_key(folder), failure_name(folder, what)
+    mine = [m for m in _resolved_markers() if m.get("what") == name and (m.get("id") in ids or m.get("folder") == key)]
     if any(m["resolution"] in BLOCKS for m in mine):
         return "blocked", []
     if ids:
@@ -825,8 +875,8 @@ def failure_gate(folder, what, at_least=0):
 
 def resolutions(folder, what):
     """The resolutions recorded for one failed job or grading call (its record name) from one run folder."""
-    key = _folder_key(folder)
-    return [m["resolution"] for m in _resolved_markers() if m.get("what") == what and m.get("folder") == key]
+    key, name = _folder_key(folder), failure_name(folder, what)
+    return [m["resolution"] for m in _resolved_markers() if m.get("what") == name and m.get("folder") == key]
 
 
 def needs_resolution(folder, items):
@@ -836,7 +886,7 @@ def needs_resolution(folder, items):
             "sent again:\n  %s\nA person checks each failure (its evidence is in %s); if it wasn't a provider "
             "block or refusal, they record that with one file per failure, %s-<anything>.json in %s, holding "
             "{\"what\": \"<what>\", \"id\": \"<id>\", \"folder\": %s, \"resolution\": \"unrelated\"}."
-            % (len(items), "\n  ".join("%s: ids %s" % (w, ", ".join(i)) for w, i in items),
+            % (len(items), "\n  ".join("%s: ids %s" % (failure_name(folder, w), ", ".join(i)) for w, i in items),
                (Path(folder) / FAILED_CALLS) if folder is not None else LOCAL_FAILURES,
                RESOLVED_MARKER, STATE_DIR, json.dumps(_folder_key(folder))))
 
@@ -845,7 +895,7 @@ def open_failure_named(folder, what):
     """True if an unresolved failure from `folder` already names this record (one failure, one marker)."""
     for path in unresolved_failures(folder, include_state=False):
         m = _read_marker(path)
-        if m is None or m.get("what") == what:
+        if m is None or m.get("what") == failure_name(folder, what):
             return True
     return False
 

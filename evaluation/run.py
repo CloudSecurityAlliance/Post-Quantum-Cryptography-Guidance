@@ -81,7 +81,8 @@ def archived_attempts(path):
     return [p for _, p in sorted(found)]
 
 
-RETRY_BUDGETED = ("error:", "event_inconclusive:")     # failures of a call or of the event checker
+# Failures of a call or of the event checker, and an attempt a crash left mid-job (its outcome is unknown).
+RETRY_BUDGETED = ("error:", "event_inconclusive:", "in_progress")
 
 
 def error_attempts(path, manifest):
@@ -325,7 +326,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
                     STOP.set()
                     _mark(metas, out_dir, harness.record_name(job),
                                              dict(emeta["event_meta"], verdict=verdict, event_error=emeta.get("event_error")),
-                                             case=case_id, step="event check %s" % ev)
+                                             case=case_id, ref=attempt_id, step="event check %s" % ev)
                     ended = "event_inconclusive:%s" % ev
                     break
                 if clients_changed():
@@ -366,7 +367,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
                 blocked = harness.provider_intervention(meta)
                 ended = ("provider_block:%s" % blocked) if blocked else "error:%s" % (meta.get("error") or "call_not_ok")
                 STOP.set()                      # any failed call may be a provider block: every worker stops,
-                _mark(metas, out_dir, harness.record_name(job), meta, case=case_id)   # no resume until resolved
+                _mark(metas, out_dir, harness.record_name(job), meta, case=case_id, ref=attempt_id)   # no resume until resolved
                 break
             answers.append(text)
             # Checkpoint at once, before anything else can fail (version probes): if the process dies,
@@ -384,7 +385,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
         metas.append({"exception": repr(exc)[:300]})
         STOP.set()                              # an unexplained failure stops the run rather than moving on
         if not isinstance(exc, (harness.RetiredCase, SkillsChanged)):   # neither sends anything; anything else might have
-            _mark(metas, out_dir, harness.record_name(job), {"error": repr(exc)[:200]}, case=case_id)
+            _mark(metas, out_dir, harness.record_name(job), {"error": repr(exc)[:200]}, case=case_id, ref=attempt_id)
     finally:
         if profile:
             try:
@@ -396,7 +397,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
                 STOP.set()
                 if not harness.open_failure_named(out_dir, harness.record_name(job)):
                     _mark(metas, out_dir, harness.record_name(job), {"error": "profile cleanup failed"},
-                                             case=case_id, step="profile cleanup")
+                                             case=case_id, ref=attempt_id, step="profile cleanup")
                 # The first error, a provider block or a privacy hold stays the ending; cleanup is in the meta.
                 if not ended.startswith(("error:", "provider_block:")) and ended != "privacy_review":
                     ended = "error:cleanup"
@@ -444,7 +445,15 @@ def retry_gate(out, todo):
             rec = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
         except (OSError, ValueError):
             rec = {"ended": "error:unreadable record"}   # can't tell what happened: a person decides
-        state, open_ = harness.failure_gate(out, path.name, at_least=1 if ended_in_failed_call(rec) else 0)
+        failed = ended_in_failed_call(rec)
+        attempt = rec.get("attempt_id") if isinstance(rec, dict) else None
+        if failed and attempt and attempt not in harness.failure_refs(out, path.name):
+            # A failure with no evidence of its own, such as a crash that left the record in_progress: recorded
+            # now, against this attempt, so it waits for a person, and a later crash needs a new resolution.
+            harness.record_failure(out, path.name, {"error": "ended %s with no failure recorded; a call may have "
+                                                             "been in flight" % rec.get("ended")},
+                                   case=rec.get("case"), step="resume", ref=attempt)
+        state, open_ = harness.failure_gate(out, path.name, at_least=1 if failed else 0)
         if state in ("clean", "allowed"):
             allowed.append(job)
         elif state == "blocked":
