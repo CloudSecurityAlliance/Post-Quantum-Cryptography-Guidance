@@ -336,7 +336,6 @@ def summarize(run_dir, rubric="original"):
         raise SystemExit("unknown rubric %r" % rubric)
     from run import record_matches  # noqa: E402  (imported late: run imports the grader and clients)
     run_dir = Path(run_dir)
-    harness.check_write_marker(run_dir)
     manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
     if not manifest.get("jobs"):
         raise SystemExit("the run's manifest schedules no jobs")
@@ -345,9 +344,17 @@ def summarize(run_dir, rubric="original"):
     if run_lock is None:
         raise SystemExit("a runner or grader is using this run; report after it finishes")
     try:
-        return _summarize(run_dir, manifest, record_matches, rubric)
+        out = _summarize(run_dir, manifest, record_matches, rubric)
     finally:
         run_lock.close()
+    if (run_dir / harness.WRITE_FAILED).exists():
+        # An answer may be lost, so no part of this run can decide anything or be resumed; but the answers that
+        # survived are summarized, so their critical ones still reach keep.py's journal (Part C).
+        out["write_failed"] = True
+        for v in out["validity"].values():
+            v["valid"] = False
+            v["answer_write_failed"] = True
+    return out
 
 
 def _summarize(run_dir, manifest, record_matches, rubric="original"):
@@ -417,9 +424,12 @@ def main(argv=None):
         print("%d jobs would still run on a resume; resume the run before deciding validity" % resumable)
     invalid = sorted(k for k, v in summary["validity"].items() if not v["valid"])
     print("run valid for every set, client and arm: %s%s" % (not invalid, "" if not invalid else " (invalid: %s)" % ", ".join(invalid)))
+    if summary.get("write_failed"):
+        print("an answer record couldn't be written (%s), so an answer may be lost: this run is invalid "
+              "everywhere and can't be resumed; measure its jobs again in a new run" % harness.WRITE_FAILED)
     if invalid:
-        print("an invalid run's critical answers still count: give this summary to keep.py (look0 or decide) "
-              "before measuring again")
+        print("an invalid run's critical answers still count: summarize the look's other sets too, give every "
+              "summary to keep.py (look0 or decide), and only then measure again")
     return 0 if not invalid else 2
 
 

@@ -7,7 +7,7 @@ the decision, and the candidate's validation non-pass counts per failure mode, w
 pooled as "other". Everything else goes to a private file.
 
   keep.py roster --runs DIR [DIR ...] --out ROSTER        named regressions from retained grades
-  keep.py look0 --summary SUMMARY... --families FAMILIES --out LOOK0
+  keep.py look0 --summary SUMMARY... --audited AUDITED... --roster ROSTER --manifest FROZEN --out LOOK0
                                                           unobservable cases; the validation minimum
   keep.py decide --config CONFIG --out DETAILS            the decision, and the fixer's report
 
@@ -15,6 +15,7 @@ All three files are private: they can name validation cases. Standard library on
 """
 
 import argparse
+import contextlib
 import fcntl
 import hashlib
 import json
@@ -284,11 +285,59 @@ def load_side(paths, rubric, what, required=COMPARED):
     out["digests"].sort()
     missing = [x for x in required if x not in out["run_ids"]]
     if missing:
-        raise KeepError("%s: no summary for %s" % (what, ", ".join(missing)))
+        # One set's invalid run is journaled with the whole look: finish the others first, then rerun it.
+        raise KeepError("%s: no summary for %s. Summarize every set of the look, even after one set's run is "
+                        "invalid, and give them all here before measuring any set again" % (what, ", ".join(missing)))
     entry, base = rows(out, ENTRY), rows(out, BASELINE)
     if not entry or set(entry) != set(base):
         raise KeepError("%s: every case needs entry and baseline rows" % what)
     return out
+
+
+def frozen_manifest(path):
+    """The custodian's frozen private manifest (plan Part B3): {"cases": {"validation/ID": {"family": ...,
+    "hash": ...}, ...}}. Each case's family and case hash come from the same entry, so a family assignment
+    can't be paired with another version's case files. Returns ({key: family}, {key: hash}) for validation."""
+    m = _json(path)
+    cases = m.get("cases") if isinstance(m, dict) else None
+    if not isinstance(cases, dict):
+        raise KeepError("the frozen manifest has no cases map")
+    families, hashes = {}, {}
+    for k, v in cases.items():
+        if not k.startswith(VALIDATION + "/"):
+            continue
+        if not (isinstance(v, dict) and isinstance(v.get("family"), str) and v["family"]
+                and isinstance(v.get("hash"), str) and v["hash"]):
+            raise KeepError("the frozen manifest gives a validation case without both its family and its hash")
+        families[k], hashes[k] = v["family"], v["hash"]
+    return families, hashes
+
+
+@contextlib.contextmanager
+def locked_runs(summary_paths):
+    """Hold the lock of every run the summaries name (the one run.py and grade.py hold), taken in a stable
+    order, from the freshness checks through the journal or ledger append: a grading retry can't land between
+    the check that a summary is current and the decision made from it."""
+    import grade  # noqa: E402  (imported late: grade imports the clients)
+    runs = set()
+    for p in summary_paths:
+        try:
+            s = _json(p)
+        except (OSError, ValueError, KeepError):
+            continue                                        # unreadable: load_side refuses it
+        if isinstance(s, dict) and s.get("run_dir") and (Path(s["run_dir"]) / "manifest.json").is_file():
+            runs.add(str(Path(s["run_dir"]).resolve()))     # one lock per run, however many summaries name it
+    held = []
+    try:
+        for r in sorted(runs):
+            f = grade.lock_run(r)
+            if f is None:
+                raise KeepError("a runner or grader is using one of this look's runs; decide after it finishes")
+            held.append(f)
+        yield
+    finally:
+        for f in held:
+            f.close()
 
 
 def unobservable(summary):
@@ -439,6 +488,8 @@ def run_valid(summary):
     """Plan Part C, missing answers rule 0: every set, client and arm of the run is valid, and grading has
     finished (an answer still waiting for its grade may hold a critical one)."""
     bad = sorted(k for k, v in summary["validity"].items() if not v["valid"])
+    if any(v.get("answer_write_failed") for v in summary["validity"].values()):
+        bad.append("an answer record couldn't be written")
     if summary.get("awaiting_grade"):
         bad.append("%d answers not yet graded" % summary["awaiting_grade"])
     return not bad, bad
@@ -704,6 +755,8 @@ def load_diagnostic(paths, skill_hash, rubric, required, what, case_hashes):
             unfinished.append("%s: %d answers not yet graded" % (what, s["awaiting_grade"]))
         if any(v.get("resumable") for v in (s.get("validity") or {}).values()):
             unfinished.append("%s: jobs left to resume" % what)
+        if s.get("write_failed"):
+            unfinished.append("%s: an answer record couldn't be written" % what)
         run_ids[set_name] = s.get("run_id")
         found |= {"/".join(k.split("/")[:2]) for k, row in s.get("cases", {}).items() if row["critical"] > 0}
     if set(run_ids) != set(required):
@@ -869,8 +922,8 @@ def main(argv=None):
                    help="look 0's outcome summaries under the original rubric, one per set")
     z.add_argument("--audited", nargs="+", required=True, help="the same runs' summaries under the audited rubric")
     z.add_argument("--roster", required=True, help="the frozen named regressions (keep.py roster)")
-    z.add_argument("--families", required=True, help="the frozen manifest's {\"validation/ID\": family}")
-    z.add_argument("--hashes", required=True, help="the frozen manifest's {\"validation/ID\": case hash}")
+    z.add_argument("--manifest", required=True,
+                   help="the custodian's frozen private manifest: each validation case's family and hash")
     z.add_argument("--out", required=True)
     x = sub.add_parser("exclusions", help="freeze milestone 02's overlap exclusions before look 3 runs")
     x.add_argument("--look0", required=True)
@@ -896,7 +949,7 @@ def main(argv=None):
                 tag_hash = pincheck.release_hash(LOOK0_TAG)
             except pincheck.PinError as e:
                 raise KeepError(str(e))
-            families = _json(a.families)
+            families, hashes = frozen_manifest(a.manifest)
             empty = not any(k.startswith(VALIDATION + "/") for k in families) and not set_cases(VALIDATION)
             required = PUBLIC_SETS if empty else COMPARED
             roster_keys = set(_json(a.roster))
@@ -904,26 +957,27 @@ def main(argv=None):
                        ["dev/" + c for c in PUBLISHED_ROSTER] if k not in roster_keys]
             if lacking:
                 raise KeepError("the roster lacks named regressions: %s" % ", ".join(lacking))
-            orig = load_side(a.summary, "original", "look 0", required)
-            aud = load_side(a.audited, "audited", "look 0", required)
-            attempts = look0_attempts()
-            seen = criticals(orig) | criticals(aud)
-            try:
-                out = look0(orig, families, aud, roster_keys, tag_hash, empty, _json(a.hashes))
-            except Look0Invalid:
-                # An invalid look 0 is rerun, but a critical it observed still names its case (Part C).
-                with open(attempts, "a", encoding="utf-8") as fh:
-                    fh.write(json.dumps(sorted(seen)) + "\n")
-                    fh.flush()
-                    os.fsync(fh.fileno())
-                raise KeepError(str(sys.exc_info()[1]))
-            earlier = set()
-            if attempts.exists():
-                for line in attempts.read_text(encoding="utf-8").splitlines():
-                    earlier |= set(json.loads(line))
-            out["roster"] = sorted(set(out["roster"]) | earlier)
-            out["failed_attempt_criticals"] = sorted(earlier)
-            harness.atomic_write(harness.private_path(a.out), json.dumps(out, indent=1, sort_keys=True))
+            with locked_runs(list(a.summary) + list(a.audited)):   # no regrade between check and journal
+                orig = load_side(a.summary, "original", "look 0", required)
+                aud = load_side(a.audited, "audited", "look 0", required)
+                attempts = look0_attempts()
+                seen = criticals(orig) | criticals(aud)
+                try:
+                    out = look0(orig, families, aud, roster_keys, tag_hash, empty, hashes)
+                except Look0Invalid:
+                    # An invalid look 0 is rerun, but a critical it observed still names its case (Part C).
+                    with open(attempts, "a", encoding="utf-8") as fh:
+                        fh.write(json.dumps(sorted(seen)) + "\n")
+                        fh.flush()
+                        os.fsync(fh.fileno())
+                    raise KeepError(str(sys.exc_info()[1]))
+                earlier = set()
+                if attempts.exists():
+                    for line in attempts.read_text(encoding="utf-8").splitlines():
+                        earlier |= set(json.loads(line))
+                out["roster"] = sorted(set(out["roster"]) | earlier)
+                out["failed_attempt_criticals"] = sorted(earlier)
+                harness.atomic_write(harness.private_path(a.out), json.dumps(out, indent=1, sort_keys=True))
             public = [k for k in out["unobservable"] if k.split("/")[0] in PUBLIC_SETS]
             print("unobservable development and regression cases: %s" % (", ".join(public) or "none"))
             print("validation minimum met: %s" % ("yes" if out["minimum_met"] else "no; the fallback rule applies"))
@@ -940,19 +994,23 @@ def main(argv=None):
                           for x in cfg[side][r]] +
                          [x for d in (cfg.get("diagnostics") or {}).values() for v in d.values() for x in v] +
                          [cfg[k] for k in ("modes", "mode_list", "excluded_cases") if cfg.get(k)])
-            with open(ledger_path(cfg["look0"]), "a+", encoding="utf-8") as fh:
-                fcntl.flock(fh, fcntl.LOCK_EX)          # one decision at a time, from the chain check to the append
-                decision, details, replay = decide(cfg, read_ledger(fh))
-                text = json.dumps(details, indent=1, sort_keys=True)
-                digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
-                if replay is not None and digest != replay:
-                    raise KeepError("this look was already decided on other inputs")
-                harness.atomic_write(harness.private_path(a.out), text)
-                if replay is None:
-                    append_ledger(fh, {"look": details["look"], "decision": decision,
-                                       "candidate": details["candidate"], "previous": details["previous"],
-                                       "details": digest, "excluded": details["excluded_cases"],
-                                       "criticals": details["observed_criticals"]})
+            summaries = [x for side in ("incumbent", "candidate", "look0_runs") for r in ("original", "audited")
+                         for x in cfg[side][r]] + \
+                [x for d in (cfg.get("diagnostics") or {}).values() for v in d.values() for x in v]
+            with locked_runs(summaries):                # the runs' grades can't change before the append
+                with open(ledger_path(cfg["look0"]), "a+", encoding="utf-8") as fh:
+                    fcntl.flock(fh, fcntl.LOCK_EX)          # one decision at a time, from the chain check to the append
+                    decision, details, replay = decide(cfg, read_ledger(fh))
+                    text = json.dumps(details, indent=1, sort_keys=True)
+                    digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+                    if replay is not None and digest != replay:
+                        raise KeepError("this look was already decided on other inputs")
+                    harness.atomic_write(harness.private_path(a.out), text)
+                    if replay is None:
+                        append_ledger(fh, {"look": details["look"], "decision": decision,
+                                           "candidate": details["candidate"], "previous": details["previous"],
+                                           "details": digest, "excluded": details["excluded_cases"],
+                                           "criticals": details["observed_criticals"]})
             sys.stdout.write(fixer_report(cfg["look"], decision, details.get("mode_counts"), details.get("look2")))
         return 0
     except KeepError as e:

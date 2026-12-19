@@ -207,11 +207,9 @@ class Look0(unittest.TestCase):
                     "validity": {"dev/claude/entry": {"valid": valid}}, "run_ids": {"dev": "r"}, "skill_hash": tag,
                     "digests": [], "grading_prompt": "gp", "awaiting_grade": 0, "ordinary_grades": {"dev": "g"}}
         with tempfile.TemporaryDirectory() as d:
-            (Path(d) / "fam.json").write_text("{}")
+            (Path(d) / "frozen.json").write_text(json.dumps({"cases": {}}))
             (Path(d) / "roster.json").write_text(json.dumps(roster))
-            (Path(d) / "hashes.json").write_text("{}")
-            argv = ["look0", "--summary", "s", "--audited", "a", "--families", str(Path(d) / "fam.json"),
-                    "--hashes", str(Path(d) / "hashes.json"),
+            argv = ["look0", "--summary", "s", "--audited", "a", "--manifest", str(Path(d) / "frozen.json"),
                     "--roster", str(Path(d) / "roster.json"), "--out", str(Path(d) / "look0.json")]
             with mock.patch.object(keep, "set_cases", return_value={}), \
                     mock.patch.object(keep.harness, "private_path", side_effect=lambda p: Path(p)), \
@@ -230,6 +228,47 @@ class Look0(unittest.TestCase):
             self.assertTrue(keep.look0_attempts().exists())
             self.assertIn(keep.harness.PRIVATE_ROOT.resolve(), keep.look0_attempts().parents)
             self.assertTrue(out["validation_empty"])
+
+    def test_a_case_family_and_hash_come_from_one_frozen_entry(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "frozen.json"
+            p.write_text(json.dumps({"cases": {"validation/V1": {"family": "f1", "hash": "h1"},
+                                               "holdout-b/H1": {"side": "holdout-b"}}}))
+            self.assertEqual(keep.frozen_manifest(p), ({"validation/V1": "f1"}, {"validation/V1": "h1"}))
+            for bad in ({"validation/V1": {"family": "f1"}}, {"validation/V1": {"hash": "h1"}},
+                        {"validation/V1": "f1"}):
+                p.write_text(json.dumps({"cases": bad}))
+                with self.assertRaises(keep.KeepError, msg=str(bad)):
+                    keep.frozen_manifest(p)
+            p.write_text(json.dumps({"validation/V1": "f1"}))         # the old separate family map
+            with self.assertRaises(keep.KeepError):
+                keep.frozen_manifest(p)
+
+    def test_a_busy_run_is_never_decided_on(self):
+        import grade
+        with tempfile.TemporaryDirectory() as d:
+            run = Path(d) / "dev-run"
+            run.mkdir()
+            (run / "manifest.json").write_text("{}")
+            paths = []
+            for name in ("orig.json", "aud.json"):                  # two summaries of one run: one lock
+                (Path(d) / name).write_text(json.dumps({"run_dir": str(run)}))
+                paths.append(Path(d) / name)
+            with keep.locked_runs(paths):
+                self.assertIsNone(grade.lock_run(run))              # held through the block
+            busy = grade.lock_run(run)                              # a grader is retrying
+            try:
+                with self.assertRaises(keep.KeepError):
+                    with keep.locked_runs(paths):
+                        self.fail("decided while the run was busy")
+            finally:
+                busy.close()
+
+    def test_a_write_failed_summary_is_never_valid(self):
+        s = {"validity": {"dev/claude/entry": {"valid": False, "answer_write_failed": True}}, "awaiting_grade": 0}
+        ok, bad = keep.run_valid(s)
+        self.assertFalse(ok)
+        self.assertIn("an answer record couldn't be written", bad)
 
     def test_validation_has_one_rubric_so_its_two_columns_must_agree(self):
         s = self.summary({"validation/V1": row(True)}, {"validation/V1": row(False)})
@@ -828,7 +867,10 @@ def setUpModule():
     """Keep every test's private writes (look 0's attempt journal) out of the real private storage."""
     global _private
     _private = tempfile.TemporaryDirectory()
+    scratch = Path(_private.name) / "tmp"           # each test's folders, inside private storage as in real use
+    scratch.mkdir()
     for patcher in (mock.patch.object(keep.harness, "PRIVATE_ROOT", Path(_private.name)),
+                    mock.patch.object(tempfile, "tempdir", str(scratch)),
                     mock.patch.dict("os.environ", {keep.harness.CAPTURE_ENV: "1"})):   # as private.py runs it
         patcher.start()
         unittest.addModuleCleanup(patcher.stop)

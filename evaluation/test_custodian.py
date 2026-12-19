@@ -12,6 +12,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import custodian as c  # noqa: E402
+import harness  # noqa: E402
 
 HN = "docs/hacker-news-threads.md"
 IETF = "docs/ietf-mailing-lists.md"
@@ -193,7 +194,7 @@ class Split(unittest.TestCase):
         summaries = {t: "SECRET-SUMMARY-%s" % t for t in threads}
         gone = story(99, "Excluded thread")
         fake = ([gone] + list(threads.values()), {}, {}, threads, fams, summaries)
-        with tempfile.TemporaryDirectory() as d, mock.patch.object(c, "PRIVATE", Path(d)), \
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(harness, "PRIVATE_ROOT", Path(d)), \
                 mock.patch.object(c, "build", return_value=fake), \
                 mock.patch.object(c, "PUBLIC_EXCLUDED", Path(d) / "public-excluded.json"), \
                 mock.patch.object(c, "LOG", Path(d) / "log.json"):
@@ -229,7 +230,7 @@ class Split(unittest.TestCase):
         fams = c.families(threads, set())
         summaries = {t: "summary %s" % t for t in threads}
         fake = (list(threads.values()), {}, {}, threads, fams, summaries)
-        with tempfile.TemporaryDirectory() as d, mock.patch.object(c, "PRIVATE", Path(d)), \
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(harness, "PRIVATE_ROOT", Path(d)), \
                 mock.patch.object(c, "PUBLIC_EXCLUDED", Path(d) / "public-excluded.json"), \
                 mock.patch.object(c, "LOG", Path(d) / "log.json"), contextlib.redirect_stdout(io.StringIO()), \
                 contextlib.redirect_stderr(io.StringIO()):
@@ -253,7 +254,7 @@ class Split(unittest.TestCase):
         self.assertEqual(c.family_of("ML-DSA signatures in TLS"), "signature-schemes")
 
     def test_split_refuses_a_private_root_inside_the_checkout(self):
-        with mock.patch.object(c, "PRIVATE", c.ROOT / "evaluation" / "zz-private"), \
+        with mock.patch.object(harness, "PRIVATE_ROOT", c.ROOT / "evaluation" / "zz-private"), \
                 mock.patch.object(c, "build", side_effect=AssertionError("must refuse first")):
             with self.assertRaises(SystemExit):
                 c.main(["split"])

@@ -560,10 +560,12 @@ class RunnerTests(CaseDir):
             run.STOP.clear()
         self.assertTrue((out / harness.WRITE_FAILED).exists())
         with self.assertRaises(SystemExit):
-            harness.check_write_marker(out)                    # resume refuses; outcomes refuses too
+            harness.check_write_marker(out)                    # resume refuses
         (out / "manifest.json").write_text(json.dumps(self.manifest()))
-        with self.assertRaises(SystemExit):
-            outcomes.summarize(out)
+        s = outcomes.summarize(out)                            # reported, but invalid everywhere
+        self.assertTrue(s["write_failed"])
+        self.assertTrue(s["validity"])
+        self.assertFalse(any(v["valid"] for v in s["validity"].values()))
 
     def test_two_attempts_failing_alike_are_still_two(self):
         recs = []

@@ -28,7 +28,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LOG = ROOT / "data" / "research-log" / "sources.json"
 PARENTS = Path(__file__).resolve().parent / "custodian-parents.json"
-PRIVATE = Path(os.environ.get("EVAL_PRIVATE_ROOT") or Path.home() / ".local" / "share" / "csa-pqc-eval")
 # Milestone 02 draws only on excluded material, fixed at the split (plan Part B1): the split writes the
 # excluded thread ids here, publicly. They are public data and say nothing about which side a thread is on.
 PUBLIC_EXCLUDED = Path(__file__).resolve().parent / "custodian-excluded.json"
@@ -452,7 +451,7 @@ def cmd_split(_args):
     run only finishes the packets of that saved split, never draws a new one. Prints counts only."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import harness  # noqa: E402
-    out = harness.private_path(PRIVATE) / "custodian" / "split"
+    out = harness.private_path(harness.PRIVATE_ROOT) / "custodian" / "split"
     records, parents, excluded, threads, fams, summaries = build()
     forum = {r["id"] for r in records if r["kind"] in THREAD_KINDS}
     frozen = json.dumps({"description": "Forum threads excluded from the private sets when they were split; "

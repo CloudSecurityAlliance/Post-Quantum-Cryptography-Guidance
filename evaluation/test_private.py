@@ -18,6 +18,13 @@ import private  # noqa: E402
 
 
 class Guard(unittest.TestCase):
+    """The checkout rule, alone: private storage is taken to hold everything, so only a checkout refuses."""
+
+    def setUp(self):
+        patch = mock.patch.object(harness, "PRIVATE_ROOT", Path("/"))
+        patch.start()
+        self.addCleanup(patch.stop)
+
     def test_private_sets_need_the_wrapper(self):
         with mock.patch.dict("os.environ", {}, clear=False) as env:
             env.pop(harness.CAPTURE_ENV, None)
@@ -39,13 +46,13 @@ class Guard(unittest.TestCase):
     def test_under_the_wrapper_private_output_must_leave_the_checkout(self):
         with mock.patch.dict("os.environ", {harness.CAPTURE_ENV: "1"}):
             harness.require_private_capture("validation", tempfile.gettempdir())
-            with self.assertRaises(SystemExit):
+            with self.assertRaisesRegex(SystemExit, "checkout"):
                 harness.require_private_capture("validation", harness.ROOT / "evaluation" / "runs")
 
     def test_a_tilde_path_is_taken_literally_as_the_scripts_open_it(self):
         # The scripts don't expand "~", so neither does the guard: from the checkout, "~/x" is inside it.
         with mock.patch.dict("os.environ", {harness.CAPTURE_ENV: "1"}), contextlib.chdir(harness.ROOT):
-            with self.assertRaises(SystemExit):
+            with self.assertRaisesRegex(SystemExit, "checkout"):
                 harness.require_private_capture("validation", "~/runs/validation")
 
     def test_another_spelling_of_the_checkout_is_the_checkout(self):
@@ -53,20 +60,20 @@ class Guard(unittest.TestCase):
         if not other.exists():
             self.skipTest("this volume is case-sensitive")
         with mock.patch.dict("os.environ", {harness.CAPTURE_ENV: "1"}):
-            with self.assertRaises(SystemExit):
+            with self.assertRaisesRegex(SystemExit, "checkout"):
                 harness.require_private_capture("validation", other / "runs" / "validation")
 
     def test_every_worktree_is_a_checkout(self):
         with tempfile.TemporaryDirectory() as other, mock.patch.dict("os.environ", {harness.CAPTURE_ENV: "1"}), \
                 mock.patch.object(harness, "checkouts", return_value=[harness.ROOT.resolve(), Path(other).resolve()]):
-            with self.assertRaises(SystemExit):
+            with self.assertRaisesRegex(SystemExit, "checkout"):
                 harness.require_private_capture("validation", Path(other) / "runs")
         self.assertIn(harness.ROOT.resolve(), harness.checkouts())
 
     def test_a_separate_clone_is_a_checkout(self):
         with tempfile.TemporaryDirectory() as clone, mock.patch.dict("os.environ", {harness.CAPTURE_ENV: "1"}):
             (Path(clone) / ".git").mkdir()
-            with self.assertRaises(SystemExit):
+            with self.assertRaisesRegex(SystemExit, "checkout"):
                 harness.require_private_capture("validation", Path(clone) / "out" / "runs")
 
     def test_a_symlink_in_the_checkout_is_in_the_checkout(self):
@@ -74,7 +81,7 @@ class Guard(unittest.TestCase):
             link = harness.ROOT / "evaluation" / ("private-link-%d" % os.getpid())
             link.symlink_to(d)
             try:
-                with self.assertRaises(SystemExit):
+                with self.assertRaisesRegex(SystemExit, "checkout"):
                     harness.require_private_capture("validation", link / "summary.json")
             finally:
                 link.unlink()
@@ -89,6 +96,49 @@ class Guard(unittest.TestCase):
                 with self.assertRaises(SystemExit):
                     outcomes.main(["--run", d, "--out", str(Path(d) / "s.json")])
             self.assertEqual(buf.getvalue(), "")
+
+
+
+class Storage(unittest.TestCase):
+    """Private output must be inside private storage, as written and as resolved (round 9 of the review)."""
+
+    def setUp(self):
+        self.root = tempfile.TemporaryDirectory()
+        self.addCleanup(self.root.cleanup)
+        self.other = tempfile.TemporaryDirectory()
+        self.addCleanup(self.other.cleanup)
+        for patcher in (mock.patch.object(harness, "PRIVATE_ROOT", Path(self.root.name)),
+                        mock.patch.dict("os.environ", {harness.CAPTURE_ENV: "1"})):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def test_inside_private_storage_is_accepted(self):
+        harness.require_private_capture("validation", Path(self.root.name) / "runs" / "summary.json")
+
+    def test_a_copied_development_out_path_is_refused(self):
+        dev_summary = Path(self.other.name) / "dev-summary.json"     # outside any checkout, read by the fixer
+        with self.assertRaisesRegex(SystemExit, "inside private storage"):
+            harness.require_private_capture("validation", dev_summary)
+
+    def test_a_symlink_either_way_is_refused(self):
+        out_link = Path(self.root.name) / "out"                      # written inside, resolves outside
+        out_link.symlink_to(self.other.name)
+        in_link = Path(self.other.name) / "in"                       # written outside, resolves inside
+        in_link.symlink_to(self.root.name)
+        for path in (out_link / "s.json", in_link / "s.json"):
+            with self.assertRaisesRegex(SystemExit, "inside private storage", msg=str(path)):
+                harness.private_path(path)
+
+    def test_outcomes_refuses_the_copied_path_before_writing(self):
+        run = Path(self.root.name) / "validation-run"
+        run.mkdir()
+        (run / "manifest.json").write_text(json.dumps({"set": "validation", "jobs": [["validation", "V1"]]}))
+        dev_summary = Path(self.other.name) / "dev-summary.json"
+        dev_summary.write_text("dev")
+        with mock.patch.object(outcomes, "summarize", side_effect=AssertionError("summarized")), \
+                self.assertRaises(SystemExit):
+            outcomes.main(["--run", str(run), "--out", str(dev_summary)])
+        self.assertEqual(dev_summary.read_text(), "dev")
 
 
 class Wrapper(unittest.TestCase):

@@ -1105,10 +1105,17 @@ def require_private_capture(set_name, *paths):
 
 
 def private_path(path):
-    """Resolve a path for private output (validation results, packets, the split). Refuses one inside the
-    checkout, where it could be committed or read as public material."""
+    """Resolve a path for private output (validation results, packets, the split). It must be inside private
+    storage (PRIVATE_ROOT), as written and as resolved, so a copied command can't overwrite a file the fixer
+    reads, such as a development summary; and never inside a checkout, where it could be committed or read as
+    public material."""
     p = Path(path).resolve()        # exactly as the scripts open it: no "~" expansion, relative to the cwd
     written = Path(os.path.abspath(path))   # the path as written: a symlink in the checkout is in the checkout
+    root_written, root_real = Path(os.path.abspath(PRIVATE_ROOT)), Path(PRIVATE_ROOT).resolve()
+    if not ((written == root_written or root_written in written.parents) and
+            (p == root_real or root_real in p.parents)):
+        raise SystemExit("private output must be inside private storage (%s, or $EVAL_PRIVATE_ROOT), as written "
+                         "and as resolved: %s" % (root_written, written))
     for root in checkouts():
         root_stat = os.stat(root)
         for candidate in (p, written):
