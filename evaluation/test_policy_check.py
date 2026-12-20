@@ -22,9 +22,9 @@ def current_cases():
     """{"set/ID": (set, ID)} for every case file outside retired/."""
     out = {}
     for p in sorted((HERE / "cases").glob("*/*.input.json")):
-        if p.parent.name == "retired":
-            continue
         cid = p.name.split(".")[0]
+        if p.parent.name == "retired" or cid in harness.RETIRED_CASES:    # one rule: either way it is never sent
+            continue
         out["%s/%s" % (p.parent.name, cid)] = (p.parent.name, cid)
     return out
 
@@ -38,7 +38,7 @@ class PolicyCheckTests(unittest.TestCase):
         self.assertRegex(self.record["checked"], r"^\d{4}-\d{2}-\d{2}$")
         for name in ("anthropic", "openai", "google"):
             self.assertIn("url", self.record["policies"][name])
-            self.assertIn("effective", self.record["policies"][name])
+            self.assertRegex(self.record["policies"][name]["effective"], r"^\d{4}-\d{2}-\d{2}$")
 
     def test_every_case_is_checked_at_its_current_hash(self):
         cases, entries = current_cases(), self.record["cases"]
@@ -46,6 +46,12 @@ class PolicyCheckTests(unittest.TestCase):
                          "a case was added or removed: check it against the policies and update policy-check.json")
         stale = [k for k, (s, cid) in cases.items() if entries[k]["hash"] != harness.case_hash(s, cid)]
         self.assertEqual(stale, [], "these cases changed since their policy check; recheck them and record the new hash")
+
+    def test_no_check_predates_a_policy_it_must_meet(self):
+        """Updating a policy's effective date here forces a recheck of every case."""
+        latest = max(v["effective"] for v in self.record["policies"].values())
+        stale = [k for k, v in self.record["cases"].items() if v.get("checked", "") < latest]
+        self.assertEqual(stale, [], "these cases were checked before a listed policy took effect; recheck them")
 
     def test_only_passing_cases_are_kept(self):
         self.assertEqual([k for k, v in self.record["cases"].items() if v["result"] != "pass"], [])

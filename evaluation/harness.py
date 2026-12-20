@@ -140,6 +140,28 @@ def case_hash(set_name, case_id, root=None):
     return h.hexdigest()[:16]
 
 
+# The public sets whose cases must each have a passing usage-policy check at their current version before
+# anything from them is sent (cases/policy-check.json, issue 171). The private sets are checked by the custodian.
+POLICY_SETS = ("dev", "regression", "calib")
+
+
+def policy_problem(set_name, case_id):
+    """None if this case may be sent to a provider, else why not. Reads the live case tree."""
+    if set_name not in POLICY_SETS:
+        return None
+    key = "%s/%s" % (set_name, case_id)
+    try:
+        entries = json.loads((CASES / "policy-check.json").read_text(encoding="utf-8"))["cases"]
+        h = case_hash(set_name, case_id)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return "%s: no readable usage-policy check (%s)" % (key, exc)
+    e = entries.get(key) if isinstance(entries, dict) else None
+    if not isinstance(e, dict) or e.get("hash") != h or e.get("result") != "pass":
+        return ("%s hasn't passed the providers' usage-policy check at its current version (cases/policy-check.json, "
+                "issue 171); nothing from it is sent" % key)
+    return None
+
+
 def load_case(set_name, case_id, root=None):
     """Return (input, grader) dicts, validated. The runner may send only fields of `input`."""
     return snapshot_case(set_name, case_id, root)[1:]
