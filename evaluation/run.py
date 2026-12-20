@@ -595,7 +595,7 @@ def _resume(a, out):
             if harness.case_hash(s, c) != h:
                 raise SystemExit("case %s changed since this run started; use a new --out" % key)
         for s, c in harness.manifest_cases(manifest):     # the jobs too, not only the hashes: they drive the sends
-            problem = harness.policy_problem(s, c, manifest["case_hashes"].get("%s/%s" % (s, c)))
+            problem = harness.policy_problem(s, c, (manifest.get("case_hashes") or {}).get("%s/%s" % (s, c)))
             if problem:
                 raise SystemExit(problem)
     else:

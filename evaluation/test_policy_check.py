@@ -54,6 +54,9 @@ class PolicyCheckTests(unittest.TestCase):
                  if v.get("checked", "") < due]
         self.assertEqual(stale, [], "checked before a listed policy took effect (see #183); recheck them")
 
+    def test_google_s_announced_update_counts_from_its_date(self):
+        self.assertEqual(harness.policy_due(self.record, today="2027-01-05"), "2027-01-05")   # see #183
+
     def test_every_calibration_answer_is_checked_at_its_current_content(self):
         files = {p.name: p for p in (HERE / "calibration").glob("*.json")}
         self.assertEqual(sorted(files), sorted(self.record["calibration"]))

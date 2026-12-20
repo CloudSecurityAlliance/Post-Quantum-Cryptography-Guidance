@@ -41,7 +41,7 @@
    ]
   }
  },
- "recheck": "For every new or changed case, and for every case when a listed policy changes: update the policy's effective date here, recheck, and record each case's new check date. test_policy_check.py fails while any case's check predates a policy's effective date or its hash. Google's update takes effect on 2027-01-05.",
+ "recheck": "Recheck every case and calibration answer when it is added or changed, and all of them when a listed policy changes: set the policy's effective date here, recheck, and record each entry's new check date and hash. The scripts refuse to send, and the tests fail, while an entry's check is dated before the latest effective date, counting an announced update (Google's, 2027-01-05, #183) from its date. A recheck against an update must therefore be dated on or after the update's effective date.",
  "not_covered": "Not in this record: the sealed holdout and the private validation and holdout B sets, which the custodian checks without the holdout passing through an AI session; and, still to check (#171), the skill text, the fixed grading prompt in grade.py, the review prompts and the test fixtures.",
  "cases": {
   "calib/CAL01": {
