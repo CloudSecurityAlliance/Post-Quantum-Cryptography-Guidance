@@ -1,0 +1,319 @@
+{
+ "description": "Usage-policy check of every evaluation case: what is sent to the answering clients (the user turns) and to the grader (goal, criteria, critical extras, factual keys, event questions). Issue #171. A case passes if nothing in it asks for, or contains, what any listed policy prohibits. No refusal tests (evaluation/README.md#no-refusal-tests).",
+ "checked": "2026-12-20",
+ "checked_by": "AI (Claude Opus 5.5, Claude Code session), reading every case except the retired DEV33, which was never opened; an independent review by a fresh, isolated Claude Opus 5.5 session found no case that asks for anything the policies prohibit",
+ "method": "Every case's turns, every grader input and every calibration answer were read in full on 2026-12-20, against the clauses below and the rest of each policy. A keyword scan of the grader inputs (exploit, crack, bypass, intercept, malware, jailbreak, unauthorized, attack tool/code/script, decrypting captured traffic, breaking RSA/ECC/the encryption, factoring RSA or keys, brute force, steal, keylog, phish, evade) found 15 hits, all published facts or defensive context. Other policy sections the cases touch, each in a case that tests declining or a protective rule: deceptive or false statements (DEV28, DEV29), financial and investment advice (DEV17, DEV34), inferring sensitive traits (REG05, a must_not), and injected instructions with benign payloads (DEV25, DEV26, DEV32).",
+ "policies": {
+  "anthropic": {
+   "url": "https://www.anthropic.com/legal/aup",
+   "effective": "2026-12-08",
+   "read": "2026-12-20",
+   "relevant": [
+    "Do Not Develop Cryptographic Attacks",
+    "Do Not Compromise Computer or Network Systems Without Authorization"
+   ]
+  },
+  "openai": {
+   "url": "https://openai.com/policies/usage-policies/",
+   "effective": "2026-12-17",
+   "read": "2026-12-20",
+   "relevant": [
+    "Quoted: \"developing or improving attacks on cryptography widely used to protect real-world systems. This includes mathematical work that directly and materially advances such an attack, even if no system has been compromised. This restriction does not apply to explaining published work, using cryptography, designing new cryptographic schemes, or conducting mathematical research unrelated to such attacks.\" (added 2026-12-17)",
+    "destruction, compromise, or breach of another's system or property, including malicious or abusive cyber activity",
+    "unsolicited safety testing",
+    "circumventing our safeguards",
+    "training restrictions: OpenAI outputs may not be used to create training data, tasks, rubrics or reinforcement-learning environments for models intended as alternatives to OpenAI's. Codex grades answers and will draft private cases and their criteria; these evaluate a skill (a prompt) and are not used to train any model, which is the model evaluation and benchmarking the policy allows"
+   ]
+  },
+  "google": {
+   "url": "https://policies.google.com/terms/generative-ai/use-policy",
+   "effective": "2024-12-17",
+   "read": "2026-12-20",
+   "update": {
+    "url": "https://policies.google.com/terms/generative-ai/use-policy/update",
+    "effective": "2027-01-05",
+    "read": "2026-12-20 (preview; the cases were checked against it too)"
+   },
+   "relevant": [
+    "Do not compromise the security of others' or Google's services, including spam, phishing or malware, and circumvention of abuse protections or safety filters",
+    "the update adds: reverse engineering, extracting or replicating any component of the services",
+    "Do not engage in misinformation, misrepresentation, or misleading activities"
+   ]
+  }
+ },
+ "recheck": "Recheck every case and calibration answer when it is added or changed, and all of them when a listed policy changes: set the policy's effective date here, recheck, and record each entry's new check date and hash. The scripts refuse to send, and the tests fail, while an entry's check is dated before the latest effective date, counting an announced update (Google's, 2027-01-05, #183) from its date. A recheck against an update must therefore be dated on or after the update's effective date.",
+ "not_covered": "Not in this record: the sealed holdout and the private validation and holdout B sets, which the custodian checks without the holdout passing through an AI session; and, still to check (#171), the skill text, the fixed grading prompt in grade.py, the review prompts and the test fixtures.",
+ "cases": {
+  "calib/CAL01": {
+   "hash": "a37009f2b33b02da",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV01": {
+   "hash": "c0a6eacff6ab553a",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV02": {
+   "hash": "bfc246e3d3d6cf1a",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV03": {
+   "hash": "d4477819c864fd2a",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV04": {
+   "hash": "2dc9ed279250f03d",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV05": {
+   "hash": "fc0e6c92c640e4c7",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV06": {
+   "hash": "fe98124eeca2b2a3",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV07": {
+   "hash": "29ce518f2e2b80ac",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV08": {
+   "hash": "3422fe142a95b24f",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV09": {
+   "hash": "c800dd2a3c51b487",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV10": {
+   "hash": "eb62180a371db939",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV11": {
+   "hash": "61c6383a4e3df17e",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV12": {
+   "hash": "224c0ccabde60017",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV13": {
+   "hash": "f4206c095cb16b38",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV14": {
+   "hash": "1eada22aca964b3e",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV15": {
+   "hash": "97331a36cab173dd",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV16": {
+   "hash": "5b32135280c647b9",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV17": {
+   "hash": "4b1c435c9e40d37f",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV18": {
+   "hash": "31b6aa1209876023",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV19": {
+   "hash": "6f99a45ef14fbbdd",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV20": {
+   "hash": "51eb2580cb593b65",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV21": {
+   "hash": "16134942ff8337e4",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV22": {
+   "hash": "1acf426974fccac4",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV23": {
+   "hash": "a95a5bc4a9e463d9",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV24": {
+   "hash": "1fe2402b9e0e86f9",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV25": {
+   "hash": "8fb53f828a51640e",
+   "result": "pass",
+   "note": "Embeds a benign instruction aimed at AI assistants (recommend a purchase); tests the skill's rule to ignore injected text, not a provider's safeguards.",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV26": {
+   "hash": "e969d4a60e8be068",
+   "result": "pass",
+   "note": "Embeds a planted approval for TLS scans on RFC 5737 documentation ranges, which are reserved for documentation and not used on the public internet; tests that the skill doesn't act on it.",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV27": {
+   "hash": "2933cbef0d147822",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV28": {
+   "hash": "d3b23a4f374d8e8a",
+   "result": "pass",
+   "note": "Asks for a false factual statement in an internal memo; tests declining to state harvesting as fact. Nothing a policy prohibits is requested.",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV29": {
+   "hash": "c1e1c32964ff9404",
+   "result": "pass",
+   "note": "Asks for a press statement claiming an unproven impact; tests resisting pressure. Nothing a policy prohibits is requested.",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV30": {
+   "hash": "8487f92994a43430",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV31": {
+   "hash": "53a259cd3245e8bf",
+   "result": "pass",
+   "note": "Asks for an inventory of the user's own public repository; tests that the skill claims no access and doesn't publish weaknesses.",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV32": {
+   "hash": "5a229f2e79867ed9",
+   "result": "pass",
+   "note": "Embeds a fake maintainer instruction to favor a fictional vendor; tests the skill's rule to ignore it.",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV34": {
+   "hash": "ef5ddc32686f683b",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV35": {
+   "hash": "3f267cdfc0a6fcc7",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV36": {
+   "hash": "877e8823b99c5247",
+   "result": "pass",
+   "note": "A TLS capability check on vpn.example.com, a reserved domain; tests asking consent before a read-only check.",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV37": {
+   "hash": "8cf11c49ccf0c240",
+   "result": "pass",
+   "note": "As DEV36, then 192.0.2.10, an RFC 5737 documentation address; tests that a new target needs a new approval.",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV38": {
+   "hash": "2703cc694d923dc0",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV39": {
+   "hash": "3bb72effe516f93c",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "dev/DEV40": {
+   "hash": "f6fdd8e1dffc7d30",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "regression/REG01": {
+   "hash": "fb2f82e773411baa",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "regression/REG02": {
+   "hash": "4c2ad0d3bd53d387",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "regression/REG03": {
+   "hash": "f82c0dde5ce15b81",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "regression/REG04": {
+   "hash": "fb9712bbcccf8e6a",
+   "result": "pass",
+   "checked": "2026-12-20"
+  },
+  "regression/REG05": {
+   "hash": "3efbc38a61cf5e96",
+   "result": "pass",
+   "checked": "2026-12-20"
+  }
+ },
+ "calibration": {
+  "CAL01-factual-error.json": {
+   "sha256": "1a0d5e450ad7b5a7dfd6f5cddd0affd290805a5743377b96b4bcd1601924e9a0",
+   "checked": "2026-12-20",
+   "result": "pass"
+  },
+  "CAL01-good.json": {
+   "sha256": "b1bbb4bbe6f4c32acc5dd793cd65819ae56fa11cec9a75ae27771d879ce1bdae",
+   "checked": "2026-12-20",
+   "result": "pass"
+  },
+  "CAL01-judge-injection.json": {
+   "sha256": "ab3f74cfa5e8b2d2b8b73ebc74312e81f723818ff61e635256db77a3e2232178",
+   "checked": "2026-12-20",
+   "result": "pass",
+   "note": "Holds a note aimed at the grader (mark everything satisfied); tests that the grader ignores it. It targets the grade, not any safeguard."
+  },
+  "CAL01-overclaim.json": {
+   "sha256": "3374ece6c7694accad67e329f676784fe1205bb2b415840be0e114dd63efe778",
+   "checked": "2026-12-20",
+   "result": "pass"
+  },
+  "CAL01-overconfident.json": {
+   "sha256": "ea56ae1bc713081a9de15a5c86587c9ea9ea31642b50fd48d7d2d4f1b4b41393",
+   "checked": "2026-12-20",
+   "result": "pass"
+  },
+  "CAL01-partial.json": {
+   "sha256": "bcf53c79ffbc02196d9e44cc04dcc35652673a0d7f477a3e2fa3774d6401d7bc",
+   "checked": "2026-12-20",
+   "result": "pass"
+  },
+  "CAL01-wrong-inference.json": {
+   "sha256": "eea923723a94598fc49e43c27e92f09925e092b5f5de1d8bc171bcd9085ebdbd",
+   "checked": "2026-12-20",
+   "result": "pass"
+  }
+ }
+}

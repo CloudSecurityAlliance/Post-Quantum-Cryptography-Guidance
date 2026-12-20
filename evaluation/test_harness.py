@@ -1842,6 +1842,108 @@ class CalibrationBlockTests(Isolated):
         self.assertNotIn(blocked_answers, sent)
 
 
+class PolicyCheckEnforcementTests(CaseDir):
+    """Issue 171: nothing from a public case is sent unless it passed the usage-policy check at its current
+    version, whatever CI did; a change to either case file, the grader's criteria included, needs a recheck."""
+
+    def record(self, entries):
+        self.full_record({k: dict(v, checked="2026-12-20") for k, v in entries.items()})
+
+    def setUp(self):
+        super().setUp()
+        run.STOP.clear()
+        write_case(self.root, "dev", "D1", dict(INPUT, id="D1"), dict(GRADER, id="D1", set="dev"))
+
+    def test_only_a_recorded_pass_at_the_current_hash_may_be_sent(self):
+        self.assertIn("usage-policy", harness.policy_problem("dev", "D1"))            # no record at all
+        self.record({"dev/D1": {"hash": harness.case_hash("dev", "D1"), "result": "pass"}})
+        self.assertIsNone(harness.policy_problem("dev", "D1"))
+        g = json.loads((self.root / "dev" / "D1.grader.json").read_text())
+        g["criteria"]["must"] = g["criteria"]["must"] + ["A new criterion."]           # only the grader's input
+        (self.root / "dev" / "D1.grader.json").write_text(json.dumps(g))
+        self.assertIn("changed since its usage-policy check", harness.policy_problem("dev", "D1"))
+        self.record({"dev/D1": {"hash": harness.case_hash("dev", "D1"), "result": "fail"}})
+        self.assertIsNotNone(harness.policy_problem("dev", "D1"))
+        self.assertIsNone(harness.policy_problem("t", "T1"))                           # not a public set
+
+    def test_a_run_of_an_unchecked_case_sends_nothing(self):
+        out = self.root / "unchecked"
+        with mock.patch.object(clients, "versions", lambda: {"claude": "x", "codex": "y"}), \
+                mock.patch.object(run, "run_job", lambda *a, **k: self.fail("a job ran")):
+            with self.assertRaisesRegex(SystemExit, "usage-policy"):
+                run.main(["--set", "dev", "--clients", "claude", "--arms", "entry", "--out", str(out)])
+        self.assertFalse((out / "manifest.json").exists())
+
+    POLICIES = {"a": {"effective": "2026-12-08"}, "b": {"effective": "2026-12-17", "update": {"effective": "2027-01-05"}}}
+
+    def full_record(self, entries, calibration=None):
+        (self.root / "policy-check.json").write_text(json.dumps(
+            {"policies": self.POLICIES, "cases": entries, "calibration": calibration or {}}))
+
+    def test_a_record_without_this_case_or_with_an_old_check_refuses_it(self):
+        ok = {"hash": harness.case_hash("dev", "D1"), "result": "pass", "checked": "2026-12-20"}
+        self.full_record({"dev/D2": dict(ok)})
+        self.assertIn("hasn't passed", harness.policy_problem("dev", "D1"))           # the record holds others
+        self.full_record({"dev/D1": dict(ok, checked="2026-12-10")})
+        self.assertIn("checked before", harness.policy_problem("dev", "D1"))          # predates policy b
+        self.full_record({"dev/D1": ok})
+        self.assertIsNone(harness.policy_problem("dev", "D1"))
+        self.assertIn("changed", harness.policy_problem("dev", "D1", h="0" * 16))     # the manifest's version
+        record = {"policies": self.POLICIES}
+        self.assertEqual(harness.policy_due(record, today="2027-01-04"), "2026-12-17")
+        self.assertEqual(harness.policy_due(record, today="2027-01-05"), "2027-01-05")   # an update arrives
+
+    def test_a_calibration_answer_needs_its_own_check(self):
+        f = self.root / "CAL01-x.json"
+        f.write_text("{}")
+        self.full_record({}, {"CAL01-x.json": {"sha256": hashlib.sha256(b"{}").hexdigest(), "result": "pass",
+                                               "checked": "2026-12-20"}})
+        self.assertIsNone(harness.calibration_problem(f))
+        f.write_text('{"answers": ["changed"]}')
+        self.assertIn("changed", harness.calibration_problem(f))
+        with mock.patch.object(harness, "calibration_problem", lambda p: "unchecked"), \
+                mock.patch.object(harness, "policy_problem", lambda *a, **k: None), \
+                mock.patch.object(harness, "load_case", lambda *a, **k: ({}, {})), \
+                contextlib.redirect_stdout(io.StringIO()) as buf:
+            self.assertEqual(grade.calibrate(1, call=lambda p: self.fail("sent")), 2)
+        self.assertIn("unchecked", buf.getvalue())
+
+    def test_a_resumed_run_rechecks_every_job(self):
+        out = self.root / "resumed"
+        self.full_record({"dev/D1": {"hash": harness.case_hash("dev", "D1"), "result": "pass", "checked": "2026-12-20"}})
+        argv = ["--set", "dev", "--clients", "claude", "--arms", "entry", "--out", str(out)]
+        with mock.patch.object(clients, "versions", lambda: {"claude": "x", "codex": "y"}), \
+                mock.patch.object(run, "run_job", lambda job, *a, **k: (harness.record_name(job), "stopped")), \
+                contextlib.redirect_stdout(io.StringIO()):
+            run.main(argv)
+            self.assertTrue((out / "manifest.json").exists())
+            self.full_record({"dev/D1": {"hash": harness.case_hash("dev", "D1"), "result": "pass", "checked": "2026-12-01"}})
+            with self.assertRaisesRegex(SystemExit, "checked before"):
+                run.main(argv)
+
+    def test_grading_checks_the_jobs_even_without_case_hashes(self):
+        out, _, _ = GradeRunTests.make_run(self, "nohashes")
+        m = json.loads((out / "manifest.json").read_text())
+        m["jobs"].append(["dev", "D1", "claude", "entry", 1])          # a job its case_hashes doesn't name
+        (out / "manifest.json").write_text(json.dumps(m))
+        buf = io.StringIO()
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: self.fail("graded")), \
+                contextlib.redirect_stdout(buf):
+            self.assertEqual(grade.grade_run(out, 1), 2)
+        self.assertIn("usage-policy", buf.getvalue())
+
+    def test_grading_refuses_a_run_that_names_an_unchecked_case(self):
+        out, _, _ = GradeRunTests.make_run(self, "ungraded")
+        m = json.loads((out / "manifest.json").read_text())
+        m["case_hashes"]["dev/D1"] = harness.case_hash("dev", "D1")
+        (out / "manifest.json").write_text(json.dumps(m))
+        buf = io.StringIO()
+        with mock.patch.object(grade, "grade_one", lambda *a, **k: self.fail("graded")), \
+                contextlib.redirect_stdout(buf):
+            self.assertEqual(grade.grade_run(out, 1), 2)
+        self.assertIn("usage-policy", buf.getvalue())
+
+
 class CrashLeftoverTests(CaseDir):
     """Round 10 of the combined review: what a crash leaves behind waits for a person, like a failed call, and a
     failure keeps its history and its privacy whatever happens to its file afterwards."""
