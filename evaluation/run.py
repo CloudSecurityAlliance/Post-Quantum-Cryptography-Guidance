@@ -485,7 +485,7 @@ def build_manifest(a, ids):
     hashes = {}
     for cid in ids:
         h, _, grd = harness.snapshot_case(a.set, cid)     # one read: repeats and hash describe the same version
-        problem = harness.policy_problem(a.set, cid)
+        problem = harness.policy_problem(a.set, cid, h)       # the version hashed is the version checked
         if problem:
             raise SystemExit(problem)
         hashes["%s/%s" % (a.set, cid)] = h
@@ -594,7 +594,8 @@ def _resume(a, out):
                 continue
             if harness.case_hash(s, c) != h:
                 raise SystemExit("case %s changed since this run started; use a new --out" % key)
-            problem = harness.policy_problem(s, c)
+        for s, c in harness.manifest_cases(manifest):     # the jobs too, not only the hashes: they drive the sends
+            problem = harness.policy_problem(s, c, manifest["case_hashes"].get("%s/%s" % (s, c)))
             if problem:
                 raise SystemExit(problem)
     else:

@@ -621,11 +621,10 @@ def _grade_run(run_dir, workers, rubric_audit=None):
                 cur = repr(exc)
             if cur != h:
                 refused.append("case %s changed since this run was made" % key)
-    for key in sorted(manifest.get("case_hashes") or {}):      # both modes: the grader is sent each case's criteria
-        if key.split("/", 1)[-1] not in harness.RETIRED_CASES:
-            problem = harness.policy_problem(*key.split("/", 1))
-            if problem:
-                refused.append(problem)
+    for s, c in harness.manifest_cases(manifest):    # both modes, jobs and hashes: the grader gets each case's criteria
+        problem = harness.policy_problem(s, c)
+        if problem:
+            refused.append(problem)
     names = {x[0].name for x in plan} | {p.name for p, _ in skipped + incomplete + blocked} | set(grading_blocked)
     missing = sum(1 for j in manifest["jobs"] if harness.record_name(tuple(j)) not in names
                   and j[1] not in harness.RETIRED_CASES)
@@ -985,7 +984,7 @@ def calibrate(workers, call=None):
         except harness.RetiredCase:
             skipped.append("%s (retired case)" % name)
             continue
-        problem = harness.policy_problem(item["set"], item["case"])
+        problem = harness.policy_problem(item["set"], item["case"]) or harness.calibration_problem(cal / name)
         if problem:
             print("calibration: %s" % problem)
             return 2

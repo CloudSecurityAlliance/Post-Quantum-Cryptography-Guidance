@@ -48,10 +48,16 @@ class PolicyCheckTests(unittest.TestCase):
         self.assertEqual(stale, [], "these cases changed since their policy check; recheck them and record the new hash")
 
     def test_no_check_predates_a_policy_it_must_meet(self):
-        """Updating a policy's effective date here forces a recheck of every case."""
-        latest = max(v["effective"] for v in self.record["policies"].values())
-        stale = [k for k, v in self.record["cases"].items() if v.get("checked", "") < latest]
-        self.assertEqual(stale, [], "these cases were checked before a listed policy took effect; recheck them")
+        """Updating a policy's effective date, or an announced update's date arriving, forces a recheck."""
+        due = harness.policy_due(self.record)
+        stale = [k for k, v in list(self.record["cases"].items()) + list(self.record["calibration"].items())
+                 if v.get("checked", "") < due]
+        self.assertEqual(stale, [], "checked before a listed policy took effect (see #183); recheck them")
+
+    def test_every_calibration_answer_is_checked_at_its_current_content(self):
+        files = {p.name: p for p in (HERE / "calibration").glob("*.json")}
+        self.assertEqual(sorted(files), sorted(self.record["calibration"]))
+        self.assertEqual([n for n, p in files.items() if harness.calibration_problem(p)], [])
 
     def test_only_passing_cases_are_kept(self):
         self.assertEqual([k for k, v in self.record["cases"].items() if v["result"] != "pass"], [])

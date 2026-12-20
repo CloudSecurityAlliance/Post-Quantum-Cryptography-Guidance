@@ -145,21 +145,71 @@ def case_hash(set_name, case_id, root=None):
 POLICY_SETS = ("dev", "regression", "calib")
 
 
-def policy_problem(set_name, case_id):
-    """None if this case may be sent to a provider, else why not. Reads the live case tree."""
+def policy_due(record, today=None):
+    """The latest effective date among the listed policies, counting an announced update once its date arrives:
+    a check older than this predates a policy the case must meet."""
+    today = today or time.strftime("%Y-%m-%d", time.gmtime())
+    dates = []
+    for p in record["policies"].values():
+        dates.append(p["effective"])
+        upd = p.get("update") or {}
+        if upd.get("effective") and upd["effective"] <= today:
+            dates.append(upd["effective"])
+    return max(dates)
+
+
+def _policy_entry_problem(entry, due, what):
+    if not isinstance(entry, dict) or entry.get("result") != "pass":
+        return "%s hasn't passed the providers' usage-policy check (cases/policy-check.json, issue 171)" % what
+    if str(entry.get("checked", "")) < due:
+        return ("%s was checked before a listed usage policy took effect (%s); recheck it (cases/policy-check.json, "
+                "issue 171)" % (what, due))
+    return None
+
+
+def _policy_record():
+    return json.loads((CASES / "policy-check.json").read_text(encoding="utf-8"))
+
+
+def policy_problem(set_name, case_id, h=None):
+    """None if this case may be sent to a provider, else why not. h: the hash of the version about to be used
+    (a manifest's); by default the live case tree's."""
     if set_name not in POLICY_SETS:
         return None
     key = "%s/%s" % (set_name, case_id)
     try:
-        entries = json.loads((CASES / "policy-check.json").read_text(encoding="utf-8"))["cases"]
-        h = case_hash(set_name, case_id)
-    except (OSError, ValueError, KeyError, TypeError) as exc:
-        return "%s: no readable usage-policy check (%s)" % (key, exc)
-    e = entries.get(key) if isinstance(entries, dict) else None
-    if not isinstance(e, dict) or e.get("hash") != h or e.get("result") != "pass":
-        return ("%s hasn't passed the providers' usage-policy check at its current version (cases/policy-check.json, "
-                "issue 171); nothing from it is sent" % key)
-    return None
+        record = _policy_record()
+        due = policy_due(record)
+        h = h or case_hash(set_name, case_id)
+        entry = record["cases"].get(key)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        return "%s: no readable usage-policy check (%s); nothing from it is sent" % (key, exc)
+    if isinstance(entry, dict) and entry.get("hash") != h:
+        return ("%s changed since its usage-policy check (cases/policy-check.json, issue 171); nothing from it is "
+                "sent" % key)
+    return _policy_entry_problem(entry, due, key)
+
+
+def calibration_problem(path):
+    """The same rule for a calibration answer file, which the grader is sent with CAL01's criteria."""
+    path = Path(path)
+    try:
+        record = _policy_record()
+        due = policy_due(record)
+        entry = record["calibration"].get(path.name)
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        return "calibration/%s: no readable usage-policy check (%s)" % (path.name, exc)
+    if isinstance(entry, dict) and entry.get("sha256") != digest:
+        return "calibration/%s changed since its usage-policy check (issue 171)" % path.name
+    return _policy_entry_problem(entry, due, "calibration/%s" % path.name)
+
+
+def manifest_cases(manifest):
+    """Every (set, case) a manifest can lead to sending: its jobs and its case hashes, retired cases left out."""
+    keys = {tuple(k.split("/", 1)) for k in (manifest.get("case_hashes") or {})}
+    keys |= {(j[0], j[1]) for j in manifest.get("jobs") or []}
+    return sorted(k for k in keys if len(k) == 2 and k[1] not in RETIRED_CASES)
 
 
 def load_case(set_name, case_id, root=None):
