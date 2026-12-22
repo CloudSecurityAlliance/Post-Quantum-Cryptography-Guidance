@@ -57,7 +57,12 @@ The technical direction is clear: move quantum-vulnerable public-key cryptograph
 - Also on December 3, [NIST said](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security) it remains confident in its post-quantum standards. It urged organizations to accelerate their migration, and said it will soon release a revised, more aggressive deprecation timeline.
 - On December 4, CSA published a [joint statement from the cybersecurity community](https://cloudsecurityalliance.org/accelerating-pqc). It asks organizations to start with one critical service within 30 days, and technology providers to give customers a migration plan for one product line.
 
-**The first fixed date is March 15, 2027: browsers stop trusting P-256 certificate authorities.** From that day, Chrome, Edge and Apple's platforms will reject public certificate chains in which any certificate authority (CA) certificate has an ECDSA P-256 key, however recently the certificate was issued. Mozilla intends to do the same in Firefox, and Windows removes trust in P-256 root certificates on February 23, 2027. A website's own P-256 key isn't affected. Most affected CA certificates expire before then, and CAs are already reissuing from P-384 or RSA. Those are still quantum-vulnerable, so this is an interim step, not post-quantum authentication. Check which CA your public certificates chain to, don't pin roots or intermediates, and make sure renewal is automated: on the same day, new public TLS certificates are limited to 100 days. [Dates, scope and sources](data/graphics/future-transitions.md).
+**Prepare for March 15, 2027: browsers and platforms plan to stop trusting certificate authorities with P-256 keys.** From 00:00 UTC that day, Chrome and Edge plan to reject public TLS certificates whose chain includes a certificate authority (CA) certificate with an ECDSA P-256 key. Apple's root program policy says it will block such CA certificates on that day for every use, not only TLS. Mozilla has announced its intent to do the same in Firefox. Microsoft plans to remove trust in P-256 root certificates from Windows earlier, on February 23, 2027. Certificates already issued from these CAs stop working then, even if they haven't expired. A website's own P-256 key isn't affected for now. The replacement CA keys, P-384 and RSA, are still quantum-vulnerable: this is an interim step, not post-quantum authentication.
+- Find certificates whose chain includes a P-256 CA and that are valid past those dates, and replace them before then. Don't wait for normal renewal.
+- Make sure renewals come from a chain with no P-256 CA key, check that your servers, clients and tools accept the new chains, and don't pin roots or intermediates. Some CAs may pause ECDSA issuance while they switch.
+- Separately, new public TLS certificates are limited to 100 days from the same day, so automate renewal.
+
+[Dates, scope and sources](data/graphics/future-transitions.md)
 
 **[Explore the timeline, original sources and migration pace framework →](data/README.md)** · [Current situation](docs/intelligence.md)
 
@@ -105,7 +110,8 @@ Even enabling PQC can expose hidden dependencies. Larger TLS handshakes have rev
 ## Modernize with the future in mind
 
 PQC isn't the only foreseeable transition. These may all affect infrastructure bought and deployed today:
-- shorter public TLS certificate lifetimes, and the end of browser trust in P-256 certificate authorities on March 15, 2027;
+- shorter public TLS certificate lifetimes;
+- the planned end of trust in certificate authorities with P-256 keys, from March 15, 2027;
 - changes to UTC timekeeping;
 - legacy telecommunications network retirements;
 - the 2036 Network Time Protocol rollover;
@@ -113,7 +119,7 @@ PQC isn't the only foreseeable transition. These may all affect infrastructure b
 
 Where you're already upgrading or renewing, address them together where practical, without delaying urgent security work. That can reduce premature replacement, disruption, cost and technical debt.
 
-[![Selected technology transitions from 2026 to 2048, including certificate lifetimes, the March 2027 end of browser trust in P-256 certificate authorities, continuous UTC, a carrier-specific 2G retirement, PQC milestones, NTP, Unix time and legacy GPS rollovers, with illustrative 10- and 20-year asset lifetimes](data/graphics/future-transitions.svg)](data/graphics/future-transitions.md)
+[![Selected technology transitions from 2026 to 2048, including certificate lifetimes, the planned March 2027 end of trust in certificate authorities with P-256 keys, continuous UTC, a carrier-specific 2G retirement, PQC milestones, NTP, Unix time and legacy GPS rollovers, with illustrative 10- and 20-year asset lifetimes](data/graphics/future-transitions.svg)](data/graphics/future-transitions.md)
 
 *Draft illustration. Scheduled changes, published targets and fixed technical boundaries are distinct; none implies universal failure. [Full-size SVG](data/graphics/future-transitions.svg) · [Sources, scope and limitations](data/graphics/future-transitions.md).*
 
