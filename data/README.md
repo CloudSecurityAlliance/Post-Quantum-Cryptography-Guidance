@@ -99,8 +99,8 @@ Maintain source records separately from interpretive labels. Link to original do
 ## Fields and maintenance
 
 - Stable milestone `id`; organization; year; exact date if actually stated; date precision (year, day, mid_year, end_of_year).
-- Milestone type distinguishes planning, start, key establishment, signatures, priority completion, full migration/readiness, legacy retirement and new-system capability.
-- Scope and authority_type distinguish corporate targets, government policy, advisory guidance and standards transition.
+- Milestone type distinguishes planning, start, key establishment, signatures, priority completion, full migration/readiness, legacy retirement and new-system capability. For root programs, `trust_removal` is a date from which certificates stop being trusted, and `issuance_restriction` a date from which CAs may no longer issue in a given way.
+- Scope and authority_type distinguish corporate targets, government policy, advisory guidance, standards transition and root program policy (`root_program_policy`: a browser or platform root program's planned trust change). Root program records are not PQC migration targets. They are shown in their own section of the [tracker](migration-timelines.md#root-program-trust-changes-for-p-256-ca-certificates) and on the [future-transitions graphic](graphics/future-transitions.md), not on the migration-pace graphic.
 - Evidence status distinguishes primary-source verification from secondary reporting. Source IDs resolve to URLs, publisher, source type and publication/update date when known. Null means not established; review date is distinct from publication date.
 - Preserve old commitments and add new records linked with previous_milestone_id and revision_status. Never erase history or silently promote a reported update to confirmed.
 - Add reusable source references to SecID when available; no identifiers are invented.
