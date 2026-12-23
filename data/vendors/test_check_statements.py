@@ -1,14 +1,17 @@
 # SPDX-License-Identifier: MIT
-import copy, json, pathlib, re, unittest
+import contextlib, copy, io, json, pathlib, re, tempfile, unittest
+from unittest import mock
 import check_statements as c
 
 HERE = pathlib.Path(__file__).resolve().parent
 DOC = json.loads((HERE / "statements.json").read_text(encoding="utf-8"))
-LINKS = {"timeline": {"t-2027": {"urls": {"https://example.org/a"}, "year": "2027"}}, "readiness": {"r-1"}}
+LINKS = {"timeline": {"t-2027": {"urls": {"https://example.org/a"}, "date": None, "year": "2027"},
+                      "t-day": {"urls": {"https://example.org/a"}, "date": "2027-03-15", "year": "2027"}},
+         "readiness": {"r-1"}, "errors": []}
 
 
-def doc(**records):
-    """A small valid document: one source, one record linking to milestone t-2027."""
+def doc(**fields):
+    """A small valid document: one source, one record linking to milestone t-2027, one gap."""
     d = {"schema_version": "0.1", "as_of": "2026-12-23", "status": "test", "description": "test",
          "sources": {"a": {"publisher": "Example", "label": "A", "url": "https://example.org/a", "published": "2026-12-01", "updated": None}},
          "records": [{"id": "ex-1", "publisher": "Example", "functions": ["cloud"], "source": "a",
@@ -17,21 +20,37 @@ def doc(**records):
                       "advice": [{"text": "Use TLS 1.3", "audience": "customers", "by": None}],
                       "reviewed_on": "2026-12-23", "revision_status": "current", "supersedes": None}],
          "gaps": [{"subject": "Other", "functions": ["identity"], "searched_on": "2026-12-22", "note": None}]}
-    d["records"][0].update(records)
+    d["records"][0].update(fields)
     return d
 
 
-def check(d):
-    return c.problems(d, LINKS)
+def second(d, rid="ex-2", **fields):
+    """Add a second source and a record using it, with no timeline link."""
+    d["sources"]["b"] = dict(d["sources"]["a"], url="https://example.org/b")
+    r = dict(copy.deepcopy(d["records"][0]), id=rid, source="b")
+    r["plans"] = [{"text": "Plan", "by": None, "timeline_id": None}]
+    r.update(fields)
+    d["records"].append(r)
+    return d
 
 
-class StatementsTest(unittest.TestCase):
+def check(d, links=LINKS):
+    return c.problems(d, links)
+
+
+def joined(d, links=LINKS):
+    return " ".join(check(d, links))
+
+
+class RepositoryTest(unittest.TestCase):
     def test_repository_register_is_clean_and_index_current(self):
         self.assertEqual(c.problems(DOC), [])
         page = (HERE / "index.md").read_text(encoding="utf-8")
         block = re.search(re.escape(c.BEGIN) + r".*?" + re.escape(c.END), page, re.S).group(0)
         self.assertEqual(block, c.render(DOC))
 
+
+class ShapeTest(unittest.TestCase):
     def test_minimal_document_is_valid(self):
         self.assertEqual(check(doc()), [])
 
@@ -40,100 +59,275 @@ class StatementsTest(unittest.TestCase):
         self.assertTrue(check({}))
         d = doc()
         d["records"] = "x"
-        self.assertIn("records", " ".join(check(d)))
+        self.assertIn("records", joined(d))
+        d = doc()
+        d["extra"] = 1
+        self.assertIn("keys must be exactly", joined(d))
 
-    def test_unknown_function_and_audience_fail(self):
-        self.assertIn("functions", " ".join(check(doc(functions=["blockchain"]))))
-        self.assertIn("functions", " ".join(check(doc(functions=[]))))
+    def test_malformed_nested_values_are_reported_not_crashed(self):
+        d = doc()
+        d["sources"]["a"] = "x"  # a record still points at it, with a linked plan
+        self.assertIn("source a: needs exactly", joined(d))
+        for bad in ("x", None, 3):
+            d = doc()
+            d["records"].append(bad)
+            self.assertIn("must be a JSON object", joined(d))
+            d = doc()
+            d["records"][0]["plans"].append(bad)
+            self.assertIn("must have exactly", joined(d))
+            d = doc()
+            d["gaps"].append(bad)
+            self.assertIn("must have exactly", joined(d))
+        d = doc()
+        d["records"][0] = {k: d["records"][0][k] for k in reversed(c.FIELDS)}
+        self.assertIn("out of order", joined(d))
+
+    def test_wrong_types_in_dates_and_addresses_are_reported(self):
+        for k, v in (("published", 2026), ("updated", "2026-02-30"), ("url", 1), ("url", "http://example.org/a")):
+            d = doc()
+            d["sources"]["a"][k] = v
+            self.assertTrue(check(d), (k, v))
+        d = doc()
+        d["sources"]["a"]["date_note"] = ""
+        self.assertIn("date_note", joined(d))
+        self.assertIn("reviewed_on", joined(doc(reviewed_on=20261223)))
+        d = doc()
+        d["gaps"][0]["searched_on"] = None
+        self.assertIn("searched_on", joined(d))
+
+    def test_ids_functions_and_audiences(self):
+        d = doc()
+        d["records"].append(copy.deepcopy(d["records"][0]))
+        self.assertIn("used 2 times", joined(d))
+        self.assertIn("lower-case", joined(doc(id="Ex_1")))
+        self.assertIn("functions", joined(doc(functions=["blockchain"])))
+        self.assertIn("functions", joined(doc(functions=[])))
+        self.assertIn("functions", joined(doc(functions=["cloud", "cloud"])))
         d = doc()
         d["records"][0]["advice"][0]["audience"] = "everyone"
-        self.assertIn("audience", " ".join(check(d)))
+        self.assertIn("audience", joined(d))
 
+    def test_empty_record_unused_source_and_shared_source_fail(self):
+        self.assertIn("records nothing", joined(doc(plans=[], capabilities=[], advice=[])))
+        d = doc()
+        d["sources"]["b"] = dict(d["sources"]["a"], url="https://example.org/b")
+        self.assertIn("defined but not used", joined(d))
+        d = doc()
+        d["records"].append(dict(copy.deepcopy(d["records"][0]), id="ex-2"))
+        self.assertIn("one record per publication", joined(d))
+
+    def test_reviewed_after_as_of_fails(self):
+        self.assertIn("after as_of", joined(doc(reviewed_on="2027-01-01")))
+
+
+class DatesAndLinksTest(unittest.TestCase):
     def test_by_accepts_stated_precisions_only(self):
         for ok in ("2027", "2027-Q4", "2027-H1", "2027-03", "2027-03-15"):
             self.assertTrue(c.is_by(ok), ok)
-        for bad in ("2027-Q5", "early 2027", "2027-13", "2027-02-30", "27", 2027):
+        for bad in ("2027-Q5", "early 2027", "2027-13", "2027-02-30", "27", 2027, None):
             self.assertFalse(c.is_by(bad), bad)
+
+    def test_by_range(self):
+        self.assertEqual(c.by_range("2027-Q2"), ("2027-04-01", "2027-06-30"))
+        self.assertEqual(c.by_range("2027-H2"), ("2027-07-01", "2027-12-31"))
+        self.assertEqual(c.by_range("2028-02"), ("2028-02-01", "2028-02-29"))
+        self.assertEqual(c.by_range("2027"), ("2027-01-01", "2027-12-31"))
 
     def test_dangling_or_mismatched_links_fail(self):
         d = doc()
         d["records"][0]["plans"][0]["timeline_id"] = "missing"
-        self.assertIn("not a milestone", " ".join(check(d)))
+        self.assertIn("not a milestone", joined(d))
         d = doc()
         d["records"][0]["capabilities"][0]["readiness_id"] = "missing"
-        self.assertIn("not a record in readiness.json", " ".join(check(d)))
+        self.assertIn("not a record in readiness.json", joined(d))
         d = doc()
         d["sources"]["a"]["url"] = "https://example.org/other"
-        self.assertIn("does not cite this record's source", " ".join(check(d)))
+        self.assertIn("does not cite this record's source", joined(d))
+
+    def test_linked_plan_date_must_contain_the_milestone(self):
         d = doc()
         d["records"][0]["plans"][0]["by"] = "2028"
-        self.assertIn("is not in 2027", " ".join(check(d)))
+        self.assertIn("is not in 2027", joined(d))
+        d = doc()
+        d["records"][0]["plans"][0]["by"] = None
+        self.assertIn("needs 'by'", joined(d))
+        for by, ok in (("2027-03-15", True), ("2027-Q1", True), ("2027", True), ("2027-Q2", False), ("2027-03-14", False)):
+            d = doc()
+            d["records"][0]["plans"][0].update(by=by, timeline_id="t-day")
+            self.assertEqual(check(d) == [], ok, by)
 
     def test_fragment_is_ignored_when_matching_a_milestone_source(self):
         d = doc()
         d["sources"]["a"]["url"] = "https://example.org/a#section"
         self.assertEqual(check(d), [])
 
-    def test_praise_is_rejected(self):
+    def test_link_load_errors_are_reported(self):
+        links = dict(LINKS, errors=["migration-timelines.json cannot be read"])
+        self.assertIn("cannot be read", joined(doc(), links))
+
+    def test_load_links_reads_dates_and_survives_a_bad_milestone(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            t = pathlib.Path(tmp) / "t.json"
+            t.write_text(json.dumps({"sources": {"s": {"url": "https://example.org/s#x"}, "bad": "x"},
+                                     "milestones": ["x", {"no": "id"}, {"id": "d", "target_date": "2027-03-15", "source_ids": ["s"]},
+                                                    {"id": "y", "target_year": 2029, "source_ids": "s"}]}))
+            r = pathlib.Path(tmp) / "r.json"
+            r.write_text("not json")
+            with mock.patch.object(c, "TIMELINES", t), mock.patch.object(c, "READINESS", r):
+                links = c.load_links()
+        self.assertEqual(links["timeline"]["d"], {"urls": {"https://example.org/s"}, "date": "2027-03-15", "year": "2027"})
+        self.assertEqual(links["timeline"]["y"], {"urls": set(), "date": None, "year": "2029"})
+        self.assertEqual(sorted(links["timeline"]), ["d", "y"])
+        self.assertIn("readiness.json cannot be read", " ".join(links["errors"]))
+
+
+class NeutralityTest(unittest.TestCase):
+    def test_praise_is_rejected_but_neutral_words_pass(self):
         d = doc()
         d["records"][0]["plans"][0]["text"] = "Industry-leading key exchange"
-        self.assertIn("praise", " ".join(check(d)))
+        self.assertIn("praise", joined(d))
         d = doc()
         d["gaps"][0]["subject"] = "The world's leading vendor"
-        self.assertIn("praise", " ".join(check(d)))
+        self.assertIn("praise", joined(d))
+        d = doc()
+        d["gaps"][0]["note"] = "A seamless page"
+        self.assertIn("praise", joined(d))
+        d = doc()
+        d["records"][0]["plans"][0]["text"] = "Changes leading to hybrid key exchange"
+        self.assertIn(d["records"][0]["plans"][0]["text"], json.dumps(d))
+        self.assertEqual(check(d), [])
 
-    def test_gap_note_cannot_judge_the_vendor(self):
-        for note in ("Has no plan.", "Lags behind its peers.", "Failed to publish."):
+    def test_gap_wording_cannot_judge_the_vendor(self):
+        for note in ("Has no plan.", "Lags behind its peers.", "Failed to publish.", "Has not published anything.", "No roadmap."):
             d = doc()
             d["gaps"][0]["note"] = note
-            self.assertIn("judges the vendor", " ".join(check(d)), note)
+            self.assertIn("judges the vendor", joined(d), note)
+        d = doc()
+        d["gaps"][0]["subject"] = "Vendor X (silent)"
+        self.assertIn("judges the vendor", joined(d))
         d = doc()
         d["gaps"][0]["note"] = "The page found was an explainer."
         self.assertEqual(check(d), [])
 
-    def test_empty_record_and_unused_source_fail(self):
-        self.assertIn("records nothing", " ".join(check(doc(plans=[], capabilities=[], advice=[]))))
+    def test_gap_rules(self):
         d = doc()
-        d["sources"]["b"] = dict(d["sources"]["a"], url="https://example.org/b")
-        self.assertIn("defined but not used", " ".join(check(d)))
+        d["gaps"][0]["functions"] = ["identity", "identity"]
+        self.assertIn("distinct", joined(d))
+        d = doc()
+        d["gaps"][0]["searched_on"] = "2027-01-01"
+        self.assertIn("after as_of", joined(d))
 
-    def test_one_record_per_publication(self):
-        d = doc()
-        d["records"].append(dict(copy.deepcopy(d["records"][0]), id="ex-2"))
-        self.assertIn("one record per publication", " ".join(check(d)))
 
-    def test_supersession_rules(self):
-        d = doc()
-        d["sources"]["b"] = dict(d["sources"]["a"], url="https://example.org/b")
-        new = dict(copy.deepcopy(d["records"][0]), id="ex-2", source="b", supersedes="ex-1")
-        new["plans"][0]["timeline_id"] = None
-        d["records"].append(new)
-        self.assertIn("revision_status", " ".join(check(d)))  # ex-1 must be marked superseded
+class SupersessionTest(unittest.TestCase):
+    def test_superseded_status_must_match(self):
+        d = second(doc(), supersedes="ex-1")
+        self.assertIn("revision_status", joined(d))  # ex-1 must be marked superseded
         d["records"][0]["revision_status"] = "superseded"
         self.assertEqual(check(d), [])
         d["records"][1]["publisher"] = "Someone else"
-        self.assertIn("different publisher", " ".join(check(d)))
-        d = doc(supersedes="ex-1")
-        self.assertIn("not another record", " ".join(check(d)))
+        self.assertIn("different publisher", joined(d))
 
-    def test_reviewed_after_as_of_fails(self):
-        self.assertIn("after as_of", " ".join(check(doc(reviewed_on="2027-01-01"))))
+    def test_self_missing_double_and_loop(self):
+        self.assertIn("not another record", joined(doc(supersedes="ex-1")))
+        self.assertIn("not another record", joined(doc(supersedes="nope")))
+        d = second(doc(revision_status="superseded"), supersedes="ex-1")
+        d["sources"]["c"] = dict(d["sources"]["a"], url="https://example.org/c")
+        third = dict(copy.deepcopy(d["records"][1]), id="ex-3", source="c", supersedes="ex-1")
+        d["records"].append(third)
+        self.assertIn("superseded by both", joined(d))
+        d = second(doc(revision_status="superseded", supersedes="ex-2"), revision_status="superseded", supersedes="ex-1")
+        d["records"][0]["plans"][0]["timeline_id"] = None
+        self.assertIn("loops", joined(d))
 
-    def test_render_attributes_and_orders_alphabetically(self):
-        d = doc()
-        d["sources"]["b"] = dict(d["sources"]["a"], url="https://example.org/b")
-        d["records"].insert(0, dict(copy.deepcopy(d["records"][0]), id="zz-1", publisher="Zed", source="b",
-                                    plans=[{"text": "Plan", "by": None, "timeline_id": None}]))
+    def test_cannot_supersede_a_newer_publication(self):
+        d = second(doc(revision_status="superseded"), supersedes="ex-1")
+        d["sources"]["b"]["published"] = "2026-11-01"
+        self.assertIn("published later", joined(d))
+
+
+class RenderTest(unittest.TestCase):
+    def setUp(self):
+        d = second(doc(), rid="aa-1", publisher="Aardvark")
+        d = second(d, rid="zz-1", publisher="Zed")
+        d["sources"]["b"]["published"] = d["sources"]["a"]["published"]  # same day as ex-1
+        d["records"][2]["source"] = "c"
+        d["sources"]["c"] = dict(d["sources"]["a"], url="https://example.org/c", published="2026-12-20", date_note="A note.")
+        self.doc = d
+        self.assertEqual(check(d), [])
+
+    def test_attribution_alphabetical_order_and_gap_wording(self):
+        page = c.render(self.doc)
+        self.assertIn("per the publisher", page)
+        self.assertLess(page.index("| Aardvark |"), page.index("| Example |"))
+        self.assertLess(page.index("| Example |"), page.index("| Zed |"))
+        self.assertIn("not about the organization's plans", page)
+        self.assertIn("*A note.*", page)
+        self.assertNotIn("**Other**", page)
+
+    def test_by_date_is_newest_first_and_alphabetical_on_ties(self):
+        dated = c.render(self.doc).split("## All statements by date")[1]
+        self.assertLess(dated.index("Zed"), dated.index("Aardvark"))      # newer first
+        self.assertLess(dated.index("Aardvark"), dated.index("Example"))  # same day: alphabetical
+
+    def test_superseded_records_leave_the_tables_but_stay_by_date(self):
+        d = copy.deepcopy(self.doc)
+        d["records"][1].update(supersedes="ex-1", publisher="Example")
+        d["records"][0]["revision_status"] = "superseded"
+        d["sources"]["b"]["published"] = "2026-12-10"
         self.assertEqual(check(d), [])
         page = c.render(d)
-        self.assertIn("per the publisher", page)
-        self.assertLess(page.index("| Example |"), page.index("| Zed |"))
-        self.assertIn("not about the vendor's plans", page)
+        tables, dated = page.split("## All statements by date")
+        self.assertNotIn("Finish key exchange", tables)  # ex-1's plan
+        self.assertIn("Finish key exchange", c.render(self.doc))
+        self.assertIn("superseded by `aa-1`", dated)
+
+    def test_function_notes_and_empty_functions(self):
+        d = copy.deepcopy(self.doc)
+        d["records"][0]["functions"] = ["root_program"]
+        page = c.render(d)
+        self.assertIn(c.FUNCTION_NOTES["root_program"], page)
+        self.assertNotIn("## Messaging", page)
 
     def test_markdown_in_text_cannot_break_the_table(self):
         d = doc()
         d["records"][0]["plans"][0]["text"] = "Pipe | inside"
         self.assertIn("Pipe \\| inside", c.render(d))
+
+
+class MainTest(unittest.TestCase):
+    def run_main(self, data, page, argv=()):
+        with tempfile.TemporaryDirectory() as tmp:
+            dp, ip = pathlib.Path(tmp) / "s.json", pathlib.Path(tmp) / "i.md"
+            dp.write_text(data if isinstance(data, str) else json.dumps(data))
+            if page is not None:
+                ip.write_text(page)
+            out = io.StringIO()
+            with mock.patch.object(c, "DATA", dp), mock.patch.object(c, "INDEX", ip), \
+                    mock.patch.object(c, "load_links", lambda: LINKS), contextlib.redirect_stdout(out):
+                code = c.main(list(argv))
+            return code, out.getvalue(), ip.read_text() if ip.exists() else None
+
+    def test_exit_codes_markers_and_write(self):
+        stub = f"# x\n\n{c.BEGIN}\n{c.END}\n"
+        code, out, _ = self.run_main("{", stub)
+        self.assertEqual(code, 1)
+        self.assertIn("cannot be read as JSON", out)
+        code, out, _ = self.run_main(doc(), stub)
+        self.assertEqual(code, 1)
+        self.assertIn("out of date", out)
+        code, out, page = self.run_main(doc(), stub, ["--write"])
+        self.assertEqual(code, 0)
+        self.assertIn("rewritten", out)
+        self.assertEqual(self.run_main(doc(), page)[0], 0)
+        code, out, _ = self.run_main(doc(), "# no markers\n")
+        self.assertEqual(code, 1)
+        self.assertIn("needs exactly one", out)
+        code, out, _ = self.run_main(doc(), stub + stub)
+        self.assertEqual(code, 1)
+        self.assertEqual(self.run_main(doc(), None)[0], 1)
+        code, out, _ = self.run_main(doc(reviewed_on="bad"), stub, ["--write"])
+        self.assertEqual(code, 1)
+        self.assertIn("reviewed_on", out)
 
 
 if __name__ == "__main__":

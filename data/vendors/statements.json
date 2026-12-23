@@ -16,7 +16,8 @@
       "label": "Accelerating PQC migration on AWS",
       "url": "https://aws.amazon.com/blogs/security/accelerating-pqc-migration-on-aws/",
       "published": "2026-12-16",
-      "updated": "2026-12-17"
+      "updated": "2026-12-17",
+      "date_note": "published and updated are the page's metadata (published and modified times); whether the text changed on the updated date was not established."
     },
     "cf-quantum-leap": {
       "publisher": "Cloudflare",
@@ -31,6 +32,13 @@
       "url": "https://blog.cloudflare.com/post-quantum-roadmap/",
       "published": "2026-04-07",
       "updated": null
+    },
+    "chrome-blog-p256": {
+      "publisher": "Google (Chrome Security Team)",
+      "label": "Keeping HTTPS Connections Safe in Chrome",
+      "url": "https://blog.google/security/keeping-https-connections-safe-in-chrome/",
+      "published": "2026-12-03",
+      "updated": "2026-12-11"
     },
     "chrome-ccadb-p256": {
       "publisher": "Chrome Root Program",
@@ -87,7 +95,8 @@
       "label": "Okta's path to post-quantum cryptography readiness",
       "url": "https://www.okta.com/blog/identity-security/post-quantum-cryptography-readiness/",
       "published": "2026-12-16",
-      "updated": "2026-12-22"
+      "updated": "2026-12-22",
+      "date_note": "published and updated are the page's metadata (datePublished, dateModified); whether the text changed on the updated date was not established."
     },
     "tencent-roadmap": {
       "publisher": "Tencent Cloud",
@@ -132,7 +141,7 @@
           "timeline_id": null
         },
         {
-          "text": "In the Okta Integration Network, ML-DSA starts as opt-in, per tenant and per app, with RS256 still supported alongside it",
+          "text": "ML-DSA will initially be opt-in, per tenant and per app, in the Okta Integration Network (Okta's example); RS256 stays supported alongside ML-DSA",
           "by": null,
           "timeline_id": null
         }
@@ -145,7 +154,7 @@
       ],
       "advice": [
         {
-          "text": "Upgrade any client, proxy or app that connects to Okta or Auth0 over TLS 1.2 to support TLS 1.3, no later than the end of Q2 2027; post-quantum key exchange only works over TLS 1.3",
+          "text": "Upgrade any client, proxy or app that connects to Okta or Auth0 over TLS 1.2 to support TLS 1.3 as soon as possible, no later than the end of Q2 2027; post-quantum key exchange only works over TLS 1.3",
           "audience": "customers",
           "by": "2027-Q2"
         },
@@ -160,7 +169,7 @@
           "by": null
         },
         {
-          "text": "If you upload your own TLS certificates for custom Okta or Auth0 domains, ask your certificate authority whether the chain uses P-256 keys, and move to a different chain before February 23, 2027 if it does",
+          "text": "If you manage or upload your own TLS certificates for custom Okta or Auth0 domains, ask your certificate authority whether the chain uses P-256 keys, and move to a different chain before February 23, 2027 if it does",
           "audience": "customers",
           "by": "2027-02-23"
         }
@@ -173,7 +182,9 @@
       "id": "aws-2026-12-16",
       "publisher": "AWS",
       "functions": [
-        "cloud"
+        "cloud",
+        "hsm",
+        "certificate_authority"
       ],
       "source": "aws-accelerating-pqc",
       "plans": [
@@ -193,8 +204,8 @@
           "timeline_id": null
         },
         {
-          "text": "Demonstrate, with cross-industry collaboration, the interoperability of post-quantum digital certificates",
-          "by": "2027-H1",
+          "text": "Goal: every AWS service offers post-quantum digital certificates, on both AWS-managed service endpoints and customer-owned endpoints. AWS says the path to it requires cross-industry collaboration to demonstrate the interoperability of post-quantum certificates in the first half of 2027",
+          "by": null,
           "timeline_id": null
         }
       ],
@@ -208,11 +219,30 @@
           "readiness_id": null
         },
         {
-          "text": "AWS Site-to-Site VPN and AWS Client VPN can use ML-KEM to establish tunnels",
+          "text": "AWS Site-to-Site VPN and AWS Client VPN can use ML-KEM to establish tunnels; AWS Transfer Family supports post-quantum confidentiality over SFTP",
+          "readiness_id": null
+        },
+        {
+          "text": "TLS key exchange logging in AWS CloudTrail, and in service data-plane logs such as ELB connection logs, where applicable",
+          "readiness_id": null
+        },
+        {
+          "text": "AWS IAM Roles Anywhere can issue SigV4 credentials to workloads that authenticate with post-quantum certificates from AWS Private CA; AWS says SigV4 itself is already quantum resistant",
           "readiness_id": null
         }
       ],
-      "advice": [],
+      "advice": [
+        {
+          "text": "Complete a cryptographic inventory and centralize on a few core libraries, which AWS describes as best practices for crypto agility",
+          "audience": "customers",
+          "by": null
+        },
+        {
+          "text": "Update software routinely; AWS points to TLS key exchange logging in CloudTrail and data-plane logs to track outdated clients",
+          "audience": "customers",
+          "by": null
+        }
+      ],
       "reviewed_on": "2026-12-23",
       "revision_status": "current",
       "supersedes": null
@@ -231,8 +261,8 @@
           "timeline_id": "cf-2029"
         },
         {
-          "text": "Post-quantum server authentication on visitor connections, using Merkle Tree Certificates",
-          "by": "2027-H1",
+          "text": "Post-quantum server authentication on visitor connections, using Merkle Tree Certificates, by mid-2027",
+          "by": "2027",
           "timeline_id": "cf-2027-mtc"
         }
       ],
@@ -251,7 +281,7 @@
       "source": "cf-quantum-leap",
       "plans": [
         {
-          "text": "All Cloudflare products and internal infrastructure fully post-quantum, by the end of 2027",
+          "text": "All Cloudflare products and internal infrastructure fully post-quantum, by the end of 2027; critical vendors are to be required to protect Cloudflare data with post-quantum cryptography",
           "by": "2027",
           "timeline_id": "cf-2027-confirmed"
         },
@@ -269,11 +299,6 @@
           "text": "Post-quantum JWTs, and post-quantum encrypted and authenticated TLS and SSH, on internal and customer-facing interfaces",
           "by": "2027-Q2",
           "timeline_id": "cf-2027-q2"
-        },
-        {
-          "text": "Require critical vendors to protect Cloudflare data with post-quantum cryptography",
-          "by": null,
-          "timeline_id": null
         }
       ],
       "capabilities": [],
@@ -284,24 +309,24 @@
     },
     {
       "id": "google-cloud-2026-08-11",
-      "publisher": "Google",
+      "publisher": "Google Cloud",
       "functions": [
         "cloud"
       ],
       "source": "google-cloud-roadmap",
       "plans": [
         {
-          "text": "Google Cloud: complete targeted mitigations against retrospective decryption",
+          "text": "Complete targeted mitigations against retrospective decryption, by the end of 2027",
           "by": "2027",
           "timeline_id": "google-2027"
         },
         {
-          "text": "Google Cloud: integrity, non-repudiation, key management and foundational upgrades",
+          "text": "Integrity, non-repudiation, key management and foundational upgrades, by the end of 2028",
           "by": "2028",
           "timeline_id": "google-2028"
         },
         {
-          "text": "Google Cloud: broad post-quantum readiness; some physical components may transition later",
+          "text": "Broad post-quantum readiness of cloud infrastructure and services; some physical components may transition later, and customer responsibilities are separate",
           "by": "2029",
           "timeline_id": "google-2029"
         }
@@ -322,7 +347,27 @@
       "source": "chrome-ccadb-p256",
       "plans": [
         {
-          "text": "Chrome: block certificate chains to a Chrome Root Store root that include a P-256 CA key; a site's own P-256 key is not affected at this time",
+          "text": "Chrome plans, from 00:00 UTC, to block TLS server authentication certificates that chain to a Chrome Root Store root if any CA certificate in the chain has an ECDSA P-256 key; expected from Chrome 164. Subscriber (leaf) keys are not affected at this time",
+          "by": "2027-03-15",
+          "timeline_id": "chrome-p256-ca"
+        }
+      ],
+      "capabilities": [],
+      "advice": [],
+      "reviewed_on": "2026-12-22",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "chrome-blog-2026-12-03",
+      "publisher": "Google",
+      "functions": [
+        "browser"
+      ],
+      "source": "chrome-blog-p256",
+      "plans": [
+        {
+          "text": "Chrome's block on chains with P-256 CA keys: the update of 2026-12-11 says locally trusted private PKI is not affected by this change",
           "by": "2027-03-15",
           "timeline_id": "chrome-p256-ca"
         }
@@ -511,7 +556,7 @@
         "identity"
       ],
       "searched_on": "2026-12-22",
-      "note": "Searched for post-quantum token-signing plans."
+      "note": "Searched for a product-specific statement on post-quantum token signing. Microsoft's company-wide 2029 goal (microsoft-2026-06-30) covers its products and services."
     },
     {
       "subject": "Azure Key Vault and Managed HSM",
@@ -520,7 +565,7 @@
         "cloud"
       ],
       "searched_on": "2026-12-22",
-      "note": "Only a community forum answer was found, not Microsoft documentation."
+      "note": "Searched for a product-specific statement on post-quantum key types; only a community forum answer was found. Microsoft's company-wide 2029 goal (microsoft-2026-06-30) covers its products and services."
     },
     {
       "subject": "Cisco Duo",
@@ -544,16 +589,7 @@
         "hsm"
       ],
       "searched_on": "2026-12-22",
-      "note": "The page found was a general post on discovering and prioritizing cryptography, not a product statement."
-    },
-    {
-      "subject": "Huawei",
-      "functions": [
-        "cloud",
-        "network_security"
-      ],
-      "searched_on": "2026-12-22",
-      "note": "The statements found date from before 2024."
+      "note": "The page found was a general post on discovering and prioritizing cryptography."
     },
     {
       "subject": "Mastercard",
@@ -561,7 +597,7 @@
         "payments"
       ],
       "searched_on": "2026-12-22",
-      "note": "The page found was an explainer."
+      "note": "The page found was a general explainer about post-quantum cryptography."
     },
     {
       "subject": "Swift",
@@ -577,7 +613,7 @@
         "payments"
       ],
       "searched_on": "2026-12-22",
-      "note": "The page found was a research page."
+      "note": "The page found described research."
     }
   ]
 }

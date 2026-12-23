@@ -590,7 +590,7 @@
     "result": "pass"
    },
    "llms.txt": {
-    "sha256": "1e76808b4132236695893a6154cb82bfbcd6bd1d8e8bb395b525a092f3b4286e",
+    "sha256": "a7ac07b6914fcbf6751ba255ff99e4882a85d2e8f3ef9a040c20047cfd4e4705",
     "checked": "2026-12-23",
     "result": "pass",
     "note": "Resource index for AI tools. Read by the author; read again in full on 2026-12-23 after the vendor statement register line was added (#184)."
