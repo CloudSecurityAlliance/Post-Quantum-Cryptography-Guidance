@@ -148,6 +148,11 @@ class ShapeTest(unittest.TestCase):
         d = doc(reviewed_on="2026-12-05")
         d["sources"]["a"]["updated"] = "2026-12-10"
         self.assertIn("before its source's last update", joined(d))
+        d = doc()
+        d["sources"]["a"].update(published="2026-12-05", updated="2026-12")  # mixed precision: the month contains the day
+        self.assertEqual(check(d), [])
+        d["sources"]["a"]["updated"] = "2026-11"
+        self.assertIn("is before published", joined(d))
 
     def test_malformed_values_anywhere_are_reported_not_crashed(self):
         base = doc()
@@ -166,6 +171,8 @@ class ShapeTest(unittest.TestCase):
                 except Exception as e:  # pragma: no cover - the failure message is the point
                     self.fail(f"{path} = {bad!r} raised {type(e).__name__}: {e}")
                 self.assertIsInstance(result, list)
+                if bad in (1.5, True):
+                    self.assertTrue(result, f"{path} = {bad!r} was not reported")
 
     def test_duplicate_gap_subject_fails(self):
         d = doc()
@@ -208,17 +215,24 @@ class DatesAndLinksTest(unittest.TestCase):
                            ("2027-Q2", False), ("2027-03-14", False)),
                  "t-2027": (("2027", True), ("2027-Q1", False), ("2027-H2", False), ("2027-12-31", False)),  # adds precision the source lacks
                  "t-mid": (("2027", True), ("2027-H1", False), ("2027-06", False)),
-                 "t-q2": (("2027", True), ("2027-Q2", True), ("2027-Q1", False), ("2027-H1", False), ("2027-06-30", False))}
+                 "t-q2": (("2027", True), ("2027-Q2", True), ("2027-H1", True), ("2027-Q1", False), ("2027-H2", False), ("2027-06-30", False))}
         for tid, pairs in cases.items():
             for by, ok in pairs:
                 d = doc()
                 d["records"][0]["plans"][0].update(by=by, timeline_id=tid)
                 self.assertEqual(check(d) == [], ok, (tid, by, check(d)))
 
-    def test_fragment_is_ignored_when_matching_a_milestone_source(self):
+    def test_fragments_when_matching_a_milestone_source(self):
         d = doc()
-        d["sources"]["a"]["url"] = "https://example.org/a#section"
+        d["sources"]["a"]["url"] = "https://example.org/a/#section"  # the milestone cites the page without a fragment
         self.assertEqual(check(d), [])
+        links = copy.deepcopy(LINKS)
+        links["timeline"]["t-2027"]["urls"] = {"https://example.org/a#first-announcement"}
+        self.assertEqual(check(doc(), links), [])  # the record cites the page without a fragment
+        d["sources"]["a"]["url"] = "https://example.org/a#second-announcement"
+        self.assertIn("does not cite this record's source", joined(d, links))  # two announcements on one page
+        d["sources"]["a"]["url"] = "https://example.org/a#first-announcement"
+        self.assertEqual(check(d, links), [])
 
     def test_link_load_errors_are_reported(self):
         links = dict(LINKS, errors=["migration-timelines.json cannot be read"])
@@ -234,7 +248,7 @@ class DatesAndLinksTest(unittest.TestCase):
             r.write_text("not json")
             with mock.patch.object(c, "TIMELINES", t), mock.patch.object(c, "READINESS", r):
                 links = c.load_links()
-        self.assertEqual(links["timeline"]["d"], {"urls": {"https://example.org/s"}, "date": "2027-03-15", "year": "2027", "quarter": None, "precision": None})
+        self.assertEqual(links["timeline"]["d"], {"urls": {"https://example.org/s#x"}, "date": "2027-03-15", "year": "2027", "quarter": None, "precision": None})
         self.assertEqual(links["timeline"]["y"], {"urls": set(), "date": None, "year": "2029", "quarter": None, "precision": None})
         self.assertEqual(sorted(links["timeline"]), ["d", "y"])
         self.assertIn("readiness.json cannot be read", " ".join(links["errors"]))
@@ -277,6 +291,8 @@ class NeutralityTest(unittest.TestCase):
         self.assertIn("praise", joined(d))
         d = doc()
         d["gaps"][0]["subject"] = "The world's leading vendor"
+        self.assertIn("praise", joined(d))
+        d["gaps"][0]["subject"] = "The world\u2019s leading vendor"  # curly apostrophe
         self.assertIn("praise", joined(d))
         d = doc()
         d["gaps"][0]["note"] = "A seamless page"
@@ -357,6 +373,15 @@ class RenderTest(unittest.TestCase):
         self.assertIn("*A note.*", page)
         self.assertNotIn("**Other**", page)
 
+    def test_summary_counts(self):
+        d = copy.deepcopy(self.doc)
+        d["records"][0]["revision_status"] = "superseded"
+        d["records"][1]["supersedes"] = "ex-1"
+        d["records"][1]["publisher"] = "Example"
+        d["sources"]["b"]["published"] = "2026-12-10"
+        self.assertEqual(check(d), [])
+        self.assertIn("3 statements (2 current), 1 recorded gaps", c.render(d))
+
     def test_by_date_is_newest_first_and_alphabetical_on_ties(self):
         dated = c.render(self.doc).split("## All statements by date")[1]
         self.assertLess(dated.index("Zed"), dated.index("Aardvark"))      # newer first
@@ -374,12 +399,13 @@ class RenderTest(unittest.TestCase):
         self.assertIn("Finish key exchange", c.render(self.doc))
         self.assertIn("superseded by `aa-1`", dated)
 
-    def test_function_notes_and_empty_functions(self):
+    def test_p256_note_once_in_the_introduction_and_empty_functions(self):
         d = copy.deepcopy(self.doc)
         d["records"][0]["functions"] = ["root_program"]
         page = c.render(d)
-        self.assertIn(c.FUNCTION_NOTES["root_program"], page)
-        self.assertEqual(c.FUNCTION_NOTES["browser"], c.FUNCTION_NOTES["root_program"])  # same caveat wherever P-256 entries appear
+        self.assertEqual(page.count(c.P256_NOTE), 1)
+        self.assertLess(page.index(c.P256_NOTE), page.index("## "))  # before any function heading, so it applies to all alike
+        self.assertIn("root program's requirements apply as the program writes them", page)
         self.assertNotIn("## Messaging", page)
 
     def test_markdown_in_text_cannot_break_the_table(self):
@@ -394,6 +420,14 @@ class RenderTest(unittest.TestCase):
         d["records"][0]["capabilities"][0]["text"] = "Hybrid key exchange on *.example.com and *.example.net, and snake_case_names"
         page = c.render(d)
         self.assertIn("\\*.example.com and \\*.example.net, and snake\\_case\\_names", page)
+        d["sources"]["a"].update(label="A `tick [and] <b>bold</b>", date_note="Note with *stars*")
+        d["records"][0]["publisher"] = "Pub_lisher"
+        page = c.render(d)
+        self.assertIn("[A \\`tick \\[and\\] &lt;b>bold&lt;/b>](<https://example.org/a>)", page)
+        self.assertIn("*Note with \\*stars\\**", page)
+        self.assertIn("| Pub\\_lisher |", page)
+        d["gaps"][0].update(subject="Gap_subject", note="A *note*")
+        self.assertIn("- Gap\\_subject (Identity providers), searched 2026-12-22: A \\*note\\*", c.render(d))
 
     def test_dates_lead_items_and_links_and_audiences_show(self):
         d = doc()

@@ -17,7 +17,7 @@
       "url": "https://aws.amazon.com/blogs/security/accelerating-the-adoption-of-post-quantum-cryptography/",
       "published": "2026-12-02",
       "updated": "2026-12-17",
-      "date_note": "published and updated are the page's metadata; whether the text changed on the updated date was not established."
+      "date_note": "The 2026-12-17 update added a note at the top pointing to AWS's newer post."
     },
     "aws-accelerating-pqc": {
       "publisher": "AWS",
@@ -71,7 +71,7 @@
       "updated": null
     },
     "mozilla-p256-intent": {
-      "publisher": "Mozilla Root CA Program",
+      "publisher": "Mozilla",
       "label": "Mozilla's PQ Transition and Intent to Distrust P-256 CA Certificates for TLS in Firefox on March 15, 2027",
       "url": "https://groups.google.com/a/mozilla.org/g/dev-security-policy/c/Hz2eddjL68c",
       "published": "2026-12-10",
@@ -243,7 +243,7 @@
       "coverage": "full",
       "plans": [
         {
-          "text": "AWS is accelerating its plans to complete the migration of its API endpoints to post-quantum cryptography (no date given)",
+          "text": "AWS is accelerating its plans to complete the migration of its API endpoints to post-quantum cryptography",
           "by": null,
           "timeline_id": null
         }
@@ -287,12 +287,12 @@
           "timeline_id": null
         },
         {
-          "text": "ACM will provide customers with test infrastructure for Merkle Tree Certificates in early 2027",
+          "text": "Certificate Manager (ACM) will provide customers with test infrastructure for Merkle Tree Certificates in early 2027",
           "by": null,
           "timeline_id": null
         },
         {
-          "text": "Goal: issue post-quantum certificates in AWS Certificate Manager (ACM) by December 31, 2027; the goal was moved up, aligned with the browsers' timelines",
+          "text": "Goal: issue post-quantum certificates in ACM by December 31, 2027; the goal was moved up, aligned with the browsers' timelines",
           "by": "2027-12-31",
           "timeline_id": null
         },
@@ -305,6 +305,10 @@
       "capabilities": [
         {
           "text": "Ninety percent of AWS services provide post-quantum key exchange on their public endpoints",
+          "readiness_id": null
+        },
+        {
+          "text": "A CISO guide to post-quantum migration, and post-quantum readiness workshops to help prioritize workloads and assess dependencies",
           "readiness_id": null
         },
         {
@@ -324,7 +328,7 @@
           "readiness_id": null
         },
         {
-          "text": "With ML-DSA in AWS Private CA, IAM Roles Anywhere can issue SigV4 credentials to workloads that authenticate with post-quantum certificates over a post-quantum confidential TLS connection. AWS says SigV4 is already quantum resistant, so credentials obtained from IAM over a post-quantum confidential TLS session are post-quantum credentials",
+          "text": "With ML-DSA in AWS Private CA, IAM Roles Anywhere can issue SigV4 credentials to workloads that authenticate with post-quantum certificates over a post-quantum confidential TLS connection, and customers can begin using an ML-DSA root of trust for code signing. AWS says SigV4 is already quantum resistant and that credentials obtained from IAM over a post-quantum confidential TLS session are post-quantum credentials",
           "readiness_id": null
         }
       ],
@@ -403,19 +407,19 @@
           "timeline_id": "cf-2027-confirmed"
         },
         {
-          "text": "Cloudflare plans to issue its first Merkle Tree Certificates in early 2027, at no additional cost; traffic for hostnames proxied through Cloudflare to be protected with post-quantum certificates",
+          "text": "Post-quantum authentication for Cloudflare Tunnel soon; post-quantum certificates in Cloudflare One, and post-quantum client certificates for Access for Infrastructure SSH, are in progress",
           "by": null,
           "timeline_id": null
         },
         {
-          "text": "Post-quantum authentication for Cloudflare Tunnel soon; post-quantum certificates in Cloudflare One, and post-quantum client certificates for Access for Infrastructure SSH, are in progress",
+          "text": "Cloudflare plans to issue its first Merkle Tree Certificates in early 2027, at no additional cost; traffic for hostnames proxied through Cloudflare to be protected with post-quantum certificates",
           "by": null,
           "timeline_id": null
         }
       ],
       "capabilities": [
         {
-          "text": "Post-quantum encryption on visitor-to-Cloudflare connections by default since 2022; Cloudflare reports 73% of browser-generated connections to it are post-quantum encrypted",
+          "text": "Post-quantum encryption on visitor-to-Cloudflare connections by default since 2022; 73% of browser-generated connections to Cloudflare are post-quantum encrypted",
           "readiness_id": null
         },
         {
@@ -447,6 +451,7 @@
       "publisher": "Google Cloud",
       "functions": [
         "cloud",
+        "network_security",
         "certificate_authority",
         "hsm"
       ],
@@ -454,29 +459,19 @@
       "coverage": "full",
       "plans": [
         {
-          "text": "Google Cloud is targeting store-now-decrypt-later mitigation (customer workloads, admin and developer flows, data pipelines) by the end of 2027",
-          "by": "2027",
-          "timeline_id": "google-2027"
-        },
-        {
-          "text": "Google Cloud is targeting integrity and non-repudiation (software supply chain, quantum-safe certificates from internal and external CAs, identity and access), and foundations and key management (including Cloud HSM and external key management), by the end of 2028; the certificate transition will follow IETF standardization still in development",
-          "by": "2028",
-          "timeline_id": "google-2028"
-        },
-        {
-          "text": "Google Cloud plans to achieve full post-quantum readiness by 2029; it projects most services will meet their domain's target date, though product timelines may be adjusted; some physical components may transition later, and customer responsibilities are separate",
+          "text": "Google Cloud plans to achieve full post-quantum readiness by 2029; it projects most services will meet their domain's target date; some physical components may transition later, and customer responsibilities are separate",
           "by": "2029",
           "timeline_id": "google-2029"
         },
         {
-          "text": "Representative services for certificates: Private CA (Certificate Authority Service) in 2027; Google Trust Services Merkle Tree Certificates in 2028; post-quantum certificates across Google Cloud products and infrastructure in 2027/2028",
-          "by": "2028",
-          "timeline_id": null
+          "text": "Google Cloud is targeting store-now-decrypt-later mitigation (customer workloads; admin and developer flows, including Cloud VPN and Interconnect; data pipelines) by the end of 2027",
+          "by": "2027",
+          "timeline_id": "google-2027"
         },
         {
-          "text": "Representative services for key management: quantum-safe key import (BYOK) for Cloud KMS in 2026; quantum-safe Cloud HSM (FIPS 140-3 Level 3) and External Key Management in 2028",
+          "text": "Google Cloud is targeting integrity and non-repudiation (software supply chain, quantum-safe certificates from internal and external CAs including Private CA and Google Trust Services, identity and access), and foundations and key management (including Cloud KMS, Cloud HSM and external key management), by the end of 2028; the certificate transition will follow IETF standardization still in development",
           "by": "2028",
-          "timeline_id": null
+          "timeline_id": "google-2028"
         }
       ],
       "capabilities": [
@@ -497,7 +492,11 @@
           "readiness_id": null
         },
         {
-          "text": "OpenTitan, an open-source silicon root of trust used in Google's servers, supports quantum-secure boot",
+          "text": "OpenTitan, an open-source silicon root of trust Google names among its hardware foundations, supports quantum-secure boot",
+          "readiness_id": null
+        },
+        {
+          "text": "Cloud Asset Inventory can identify cryptographic resources such as keys and certificates",
           "readiness_id": null
         }
       ],
@@ -585,11 +584,6 @@
           "by": null
         },
         {
-          "text": "Be ready to stand up new issuing CAs and replace subscriber certificates quickly, possibly more than once",
-          "audience": "certificate_authorities",
-          "by": null
-        },
-        {
           "text": "Check whether any certificate in your chain has an ECDSA P-256 CA key; if so, work with your CA or hosting provider to install a replacement before March 15, 2027",
           "audience": "site_operators",
           "by": "2027-03-15"
@@ -597,6 +591,11 @@
         {
           "text": "Move your own server keys away from ECDSA P-256, and adopt hybrid ML-KEM key agreement (X25519MLKEM768)",
           "audience": "site_operators",
+          "by": null
+        },
+        {
+          "text": "Be ready to stand up new issuing CAs and replace subscriber certificates quickly, possibly more than once",
+          "audience": "certificate_authorities",
           "by": null
         },
         {
@@ -719,12 +718,22 @@
           "timeline_id": null
         },
         {
+          "text": "Microsoft will work with Post-Quantum Cryptography Alliance members on a cryptographic agility effort, to set an industry standard for changing algorithms without rewriting applications",
+          "by": null,
+          "timeline_id": null
+        },
+        {
           "text": "Microsoft will introduce secure-cryptography and post-quantum readiness initiatives in Microsoft Security Exposure Management and Microsoft Perception in early 2027",
           "by": null,
           "timeline_id": null
         },
         {
-          "text": "Microsoft will work with Post-Quantum Cryptography Alliance members on a cryptographic agility effort, to set an industry standard for changing algorithms without rewriting applications",
+          "text": "Additional guidance at Secure Now, which any customer with a Microsoft Entra ID will be able to access",
+          "by": null,
+          "timeline_id": null
+        },
+        {
+          "text": "As part of the plan, Microsoft will update its technical guidance and mobilize its field and partner ecosystem to help customers transition",
           "by": null,
           "timeline_id": null
         }
@@ -772,12 +781,12 @@
       "coverage": "full",
       "plans": [
         {
-          "text": "Windows: remove trust in ECDSA P-256 root certificates in the Microsoft Trusted Root Program",
+          "text": "Windows: planned removal of trust in ECDSA P-256 root certificates in the Microsoft Trusted Root Program",
           "by": "2027-02-23",
           "timeline_id": "ms-windows-p256-roots"
         },
         {
-          "text": "Microsoft Edge: remove trust in the same root certificates",
+          "text": "Microsoft Edge: planned removal of trust in the same root certificates",
           "by": "2027-03-15",
           "timeline_id": null
         },
@@ -856,13 +865,18 @@
           "timeline_id": null
         },
         {
-          "text": "Draft CA onboarding plan and post-quantum root store policy to go out for community feedback; common requirements to be sought with other root programs",
+          "text": "Mozilla will soon ask for community feedback on drafts of its CA onboarding plan and post-quantum root store policy; it wants common requirements and a shared onboarding process with other root programs, and intends to bring them to venues such as the CA/Browser Forum",
           "by": null,
           "timeline_id": null
         }
       ],
       "capabilities": [],
       "advice": [
+        {
+          "text": "Start moving issuance to alternative chains as soon as possible (Mozilla's request of December 2 to CAs that issue many certificates from P-256 chains)",
+          "audience": "certificate_authorities",
+          "by": null
+        },
         {
           "text": "Inform subscribers of the pending distrust and help them move to alternative chains well ahead of March 15, 2027",
           "audience": "certificate_authorities",
@@ -898,7 +912,7 @@
       "coverage": "full",
       "plans": [
         {
-          "text": "Policy version 2.1, for every trust purpose: a CA Owner must not sign a subordinate CA certificate that has an ECDSA P-256 key, including a cross-certificate (no separate effective date is given)",
+          "text": "Policy version 2.1, for every trust purpose: a CA Owner must not sign a subordinate CA certificate that has an ECDSA P-256 key, including a cross-certificate",
           "by": null,
           "timeline_id": null
         },
@@ -908,7 +922,7 @@
           "timeline_id": "apple-p256-issuance"
         },
         {
-          "text": "Block all CA certificates currently in the program that have an ECDSA P-256 key, for every trust purpose, not only TLS; the block does not depend on the key in a subscriber certificate",
+          "text": "Block all CA certificates currently in the program that have an ECDSA P-256 key, for every trust purpose; the block does not depend on the key in a subscriber certificate",
           "by": "2027-03-15",
           "timeline_id": "apple-p256-ca"
         }
@@ -937,12 +951,12 @@
       "coverage": "full",
       "plans": [
         {
-          "text": "International track: prioritize ML-KEM, ML-DSA and SLH-DSA, following IETF protocol specifications",
+          "text": "Tencent Cloud will prioritize ML-KEM, ML-DSA and SLH-DSA on the international standards track, following IETF protocol specifications",
           "by": null,
           "timeline_id": null
         },
         {
-          "text": "During the transition, hybrid designs combining existing Chinese commercial cryptographic algorithms with post-quantum algorithms; implementations to be aligned with Chinese post-quantum standards once they are published",
+          "text": "During the transition, Tencent Cloud will use hybrid designs combining existing Chinese commercial cryptographic algorithms with post-quantum algorithms, and will align its implementations with Chinese post-quantum standards once they are published",
           "by": null,
           "timeline_id": null
         },
@@ -965,6 +979,16 @@
           "text": "Tencent Cloud aims to provide post-quantum protection across its products and services, including post-quantum key encapsulation for storage; longer-term migration of root certificates, code and firmware signing, device identities and hardware roots of trust continues",
           "by": "2029",
           "timeline_id": "tencent-2029"
+        },
+        {
+          "text": "Tencent Cloud will deliver post-quantum cryptography through managed, automated mechanisms designed to remain compatible with existing workloads",
+          "by": null,
+          "timeline_id": null
+        },
+        {
+          "text": "After each phase, Tencent Cloud will maintain cryptographic agility, progressively retire quantum-vulnerable algorithms and keep customers informed; it will monitor algorithm use across its services and update configurations and migration plans when standards, regulations or an algorithm's security change",
+          "by": null,
+          "timeline_id": null
         }
       ],
       "capabilities": [],
@@ -1012,7 +1036,7 @@
         "identity"
       ],
       "searched_on": "2026-12-22",
-      "note": "Searched for a product statement on post-quantum token signing; none found. Microsoft's company-wide statement recorded here does not name the product."
+      "note": "Searched for a product statement on post-quantum token signing; none found. Microsoft's company-wide statement recorded here mentions Entra ID only as the account needed to read its guidance, not as a product with post-quantum plans."
     },
     {
       "subject": "Azure Key Vault and Managed HSM",
@@ -1037,7 +1061,7 @@
         "identity"
       ],
       "searched_on": "2026-12-22",
-      "note": "Searched for a product statement on post-quantum plans; the documentation page found was empty."
+      "note": "Searched for a product statement on post-quantum plans; the documentation page found had no content when retrieved."
     },
     {
       "subject": "HashiCorp Vault",

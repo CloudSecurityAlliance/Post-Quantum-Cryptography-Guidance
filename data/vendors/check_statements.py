@@ -42,7 +42,7 @@ FUNCTIONS = {
 # Shown under a function's heading in the index, the same for every publisher in it.
 P256_NOTE = ("Entries about CA certificates with P-256 keys describe an interim move to stronger classical algorithms, "
              "not post-quantum authentication: P-384 and RSA are still quantum-vulnerable.")
-FUNCTION_NOTES = {"root_program": P256_NOTE, "browser": P256_NOTE}
+# Shown once in the index introduction, so it applies alike to every publisher with a P-256 entry, whatever its function.
 COVERAGE = {"full": None, "plans_only": "Recorded so far: plans only. The statement's capabilities and advice have not been taken yet."}
 AUDIENCES = {"customers", "site_operators", "certificate_authorities", "administrators", "developers"}
 FIELDS = ["id", "publisher", "functions", "source", "coverage", "plans", "capabilities", "advice", "reviewed_on", "revision_status", "supersedes"]
@@ -78,6 +78,14 @@ def strip_fragment(url):
     return url.split("#", 1)[0].rstrip("/")
 
 
+def cites(url, cited):
+    """Whether a milestone citing `cited` cites this publication. Two fragments on one page are two announcements; a missing fragment on either side matches the page."""
+    for c in cited:
+        if strip_fragment(c) == strip_fragment(url) and ("#" not in c or "#" not in url or same_address(c) == same_address(url)):
+            return True
+    return False
+
+
 def same_address(url):
     """One publication's address: the fragment is kept, because one page can carry several announcements (each under its own heading)."""
     page, _, frag = url.partition("#")
@@ -91,7 +99,7 @@ def load_links():
         t = json.loads(TIMELINES.read_text(encoding="utf-8"))
         t = t if isinstance(t, dict) else {}
         srcs = t.get("sources") if isinstance(t.get("sources"), dict) else {}
-        urls = {sid: strip_fragment(s["url"]) for sid, s in srcs.items() if isinstance(s, dict) and isinstance(s.get("url"), str)}
+        urls = {sid: s["url"] for sid, s in srcs.items() if isinstance(s, dict) and isinstance(s.get("url"), str)}
         milestones = t.get("milestones") if isinstance(t.get("milestones"), list) else []
         if not srcs or not milestones:
             out["errors"].append("migration-timelines.json has no sources or no milestones, so timeline links can't be checked")
@@ -118,8 +126,8 @@ def load_links():
 def words(label, s, bad):
     if not cr.text(s):
         bad.append(f"{label} must be non-empty text")
-    elif PRAISE.search(s):
-        bad.append(f"{label}: {PRAISE.search(s).group(0)!r} is praise; describe what the source says, not how good it is")
+    elif PRAISE.search(s.replace("\u2019", "'")):  # a curly apostrophe must not hide "world's leading"
+        bad.append(f"{label}: {PRAISE.search(s.replace(chr(0x2019), chr(39))).group(0)!r} is praise; describe what the source says, not how good it is")
 
 
 def functions_ok(f):
@@ -132,7 +140,7 @@ def check_plan_link(at, it, src, links, bad):
         bad.append(f"{at}: timeline_id {tid!r} is not a milestone in migration-timelines.json")
         return
     m = links["timeline"][tid]
-    if src and cr.is_https_url(src.get("url")) and strip_fragment(src["url"]) not in m["urls"]:
+    if src and cr.is_https_url(src.get("url")) and not cites(src["url"], m["urls"]):
         bad.append(f"{at}: milestone {tid} does not cite this record's source ({src['url']}); link the statement it came from")
     by = it["by"]
     if not m["date"] and not m["year"]:
@@ -146,8 +154,9 @@ def check_plan_link(at, it, src, links, bad):
             if not first <= m["date"] <= last:
                 bad.append(f"{at}: by {by} does not contain {m['date']}, the date of milestone {tid}")
         elif m["year"] and m["precision"] == "quarter_end" and m["quarter"]:
-            if by not in (m["year"], f"{m['year']}-Q{m['quarter']}"):
-                bad.append(f"{at}: by {by} must be {m['year']} or {m['year']}-Q{m['quarter']}, the period of milestone {tid}")
+            ok = (m["year"], f"{m['year']}-Q{m['quarter']}", f"{m['year']}-H{1 if m['quarter'] <= 2 else 2}")
+            if by not in ok:
+                bad.append(f"{at}: by {by} must be one of {', '.join(ok)}, the period of milestone {tid} or a coarser one containing it")
         elif m["year"] and by != m["year"]:
             bad.append(f"{at}: by {by} must be {m['year']}, the year of milestone {tid}, at no finer precision")
 
@@ -184,7 +193,7 @@ def problems(doc, links=None):
         dates = [s[k] for k in ("published", "updated") if cr.is_month_or_date(s[k])]
         if any(cr.date_range(d)[0] > doc["as_of"] for d in dates):
             bad.append(f"source {sid}: dated after as_of {doc['as_of']}")
-        if len(dates) == 2 and dates[1] < dates[0]:
+        if len(dates) == 2 and cr.date_range(dates[1])[1] < cr.date_range(dates[0])[0]:
             bad.append(f"source {sid}: updated {dates[1]} is before published {dates[0]}")
     seen_urls = {}
     for sid, s in good_sources.items():
@@ -309,8 +318,11 @@ def problems(doc, links=None):
 
 
 def prose(s):
-    """Table-cell text with Markdown emphasis characters escaped, so a vendor's '*.example.com' can't turn into italics."""
-    return cr.cell(s).replace("*", "\\*").replace("_", "\\_")
+    """Free text for the index, on one line, with Markdown and HTML characters neutralised, so '*.example.com' can't turn into italics."""
+    out = cr.cell(s)
+    for ch in "*_`[]":
+        out = out.replace(ch, "\\" + ch)
+    return out.replace("<", "&lt;")
 
 
 def items(r, k):
@@ -334,9 +346,9 @@ def statement(doc, r):
     date = s["published"] or "date not established"
     if s["updated"]:
         date += f", updated {s['updated']}"
-    note = f" *{cr.cell(s['date_note'])}*" if s.get("date_note") else ""
+    note = f" *{prose(s['date_note'])}*" if s.get("date_note") else ""
     cov = f"<br>*{COVERAGE[r['coverage']]}*" if COVERAGE[r["coverage"]] else ""
-    return f"[{cr.cell(s['label'])}]({cr.link(s['url'])}) ({date}){note}{cov}"
+    return f"[{prose(s['label'])}]({cr.link(s['url'])}) ({date}){note}{cov}"
 
 
 def home(r):
@@ -354,7 +366,9 @@ def render(doc):
     out = [BEGIN, f"*Generated from [statements.json](statements.json) by `check_statements.py`, as of {doc['as_of']}: "
                   f"{len(doc['records'])} statements ({len(current)} current), {len(doc['gaps'])} recorded gaps. Edit the JSON, not this page.*", "",
            "Each row is one publication. Everything in its content columns is what the publisher says, not a finding by this project. "
-           "Plans are the publisher's stated intentions; many statements say they may change and are not commitments, and the register reads every plan that way. "
+           "Plans are what the publisher says it will do or require. Roadmap targets are stated intentions, and many statements say they may change and are not commitments; "
+           "the register reads every roadmap target that way. A root program's requirements apply as the program writes them. "
+           "Shipped capabilities are as the statement describes them on its date. " + P256_NOTE + " "
            "\"None in this statement\" means the statement was read for that column and has nothing of that kind; "
            "a dash means the column has not been taken from the statement yet, which says nothing about the statement. "
            "Within each function, publishers are in alphabetical order; within a cell, items follow the order of the source. "
@@ -364,16 +378,14 @@ def render(doc):
         if not rows:
             continue
         out += [f"## {title}", ""]
-        if key in FUNCTION_NOTES:
-            out += [FUNCTION_NOTES[key], ""]
         out += ["| Publisher | Statement | Plans, per the publisher | Shipped, per the publisher | Advice, per the publisher |",
                 "| --- | --- | --- | --- | --- |"]
         for r in rows:
             first = home(r)
             if first == key:  # the full row appears once, under the first of the record's functions in page order
-                out.append("| " + " | ".join((cr.cell(r["publisher"]), statement(doc, r), items(r, "plans"), items(r, "capabilities"), items(r, "advice"))) + " |")
+                out.append("| " + " | ".join((prose(r["publisher"]), statement(doc, r), items(r, "plans"), items(r, "capabilities"), items(r, "advice"))) + " |")
             else:  # elsewhere a pointer, so a vendor with more functions doesn't get more space
-                out.append(f"| {cr.cell(r['publisher'])} | {statement(doc, r)} | Full entry under [{FUNCTIONS[first]}](#{anchor(FUNCTIONS[first])}) | | |")
+                out.append(f"| {prose(r['publisher'])} | {statement(doc, r)} | Full entry under [{FUNCTIONS[first]}](#{anchor(FUNCTIONS[first])}) | | |")
         out.append("")
     out += ["## All statements by date", "",
             "Newest first; statements published the same day are in alphabetical order. Superseded statements stay listed, so a changed plan keeps its history.", ""]
@@ -382,14 +394,14 @@ def render(doc):
     for r in sorted(alpha, key=lambda r: doc["sources"][r["source"]]["published"] or "", reverse=True):  # stable: ties stay alphabetical
         s = doc["sources"][r["source"]]
         note = f" *(superseded by `{replaced[r['id']]}`)*" if r["id"] in replaced else ""
-        out.append(f"- {s['published'] or 'undated'} · {cr.cell(r['publisher'])} · [{cr.cell(s['label'])}]({cr.link(s['url'])}) · `{r['id']}`{note}")
+        out.append(f"- {s['published'] or 'undated'} · {prose(r['publisher'])} · [{prose(s['label'])}]({cr.link(s['url'])}) · `{r['id']}`{note}")
     if doc["gaps"]:
         out += ["", "## Not found in this pass", "",
                 "We searched for a public, primary-source statement of each of these organizations' own post-quantum plans, shipped capabilities or advice, "
                 "and did not find one. That is a fact about our search on that date, not about the organization's plans. Corrections with a source are welcome.", ""]
         for g in sorted(doc["gaps"], key=lambda g: g["subject"].lower()):
             fn = "; ".join(FUNCTIONS[x] for x in FUNCTIONS if x in g["functions"])  # page order, as in the tables
-            out.append(f"- {cr.cell(g['subject'])} ({fn}), searched {g['searched_on']}" + (f": {cr.cell(g['note'])}" if g["note"] else ""))
+            out.append(f"- {prose(g['subject'])} ({fn}), searched {g['searched_on']}" + (f": {prose(g['note'])}" if g["note"] else ""))
     return "\n".join(out + [END])
 
 
