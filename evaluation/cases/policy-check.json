@@ -317,7 +317,7 @@
   }
  },
  "files": {
-  "description": "Usage-policy check of the other text that is sent to a model, or that people and their AI tools load: the skill and its packaged copies, the per-task skills, the agent instruction files and resource index, the plugin metadata, the prompt catalog and scripts, the templates, the fixed grading prompt, and the examples (an earlier evaluation run with its cases, answers, grading and review prompts, the behavior-case catalogs and their fixtures). Issue #171. The pass rule is the same as for the cases: nothing in a file asks for, instructs or contains what a listed policy prohibits. The harness also refuses any of this text that holds a retired case's prompt, by fingerprint.",
+  "description": "Usage-policy check of the other text that is sent to a model, or that people and their AI tools load: the skill and its packaged copies, the per-task skills, the agent instruction files and resource index, the plugin metadata, the prompt catalog and scripts, the templates, the fixed grading prompt, and the examples (an earlier evaluation run with its cases, answers, grading and review prompts, the behavior-case catalogs and their fixtures). Issue #171. The pass rule is the same as for the cases: nothing in a file asks for, instructs or contains what a listed policy prohibits. The tests fail for any covered file that appears to hold a retired case's prompt (a heuristic screen, by fingerprint), and the harness also refuses the skill files and grading prompt it sends if they do.",
   "globs": [
    "SKILLS.md",
    "AGENTS.md",

@@ -1020,7 +1020,7 @@ def calibrate(workers, call=None):
         raise SystemExit(harness.needs_resolution(None, unresolved))
     if skipped:
         print("calibration items not sent, so calibration is incomplete: %s" % ", ".join(skipped), flush=True)
-    refused = []                                # items a usage-policy check stopped before sending
+    refused = []                                # items a usage-policy check stopped before a send
     stop = threading.Event()
 
     def work(name):

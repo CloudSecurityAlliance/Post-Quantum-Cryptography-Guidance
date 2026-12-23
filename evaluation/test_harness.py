@@ -2084,6 +2084,28 @@ class PolicyCheckEnforcementTests(CaseDir):
             e["checked"] = "2025-01-01"                     # before the fixture's policy date
         Path(harness.FILES_RECORD).write_text(json.dumps(d))
 
+    def test_an_event_check_is_not_sent_once_the_check_goes_stale(self):
+        out = Path(tempfile.mkdtemp(prefix="run-", dir=self.root))
+        (out / "answers").mkdir()
+        h = harness.case_hash("dev", "D1")
+        self.full_record({"dev/D1": {"hash": h, "result": "pass", "checked": "2026-12-20"}})
+        self.assertTrue(INPUT["turns"][1].get("requires_event"))     # turn 2 starts with an event check
+
+        def answer(*a):
+            self.full_record({"dev/D1": {"hash": h, "result": "pass", "checked": "2026-12-01"}})   # now stale
+            return "done", {"ok": True, "cost_usd": 0.0}
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                name, ended = run.run_job(("dev", "D1", "claude", "baseline", 1), out,
+                                          {"run_id": "R1", "skill_hash": "h", "case_hashes": {"dev/D1": h}},
+                                          harness.Budget(), 2.0, answer_fn=answer,
+                                          event_fn=lambda q, m: self.fail("event check sent"))
+        finally:
+            run.STOP.clear()
+        self.assertEqual(ended, "stopped")
+        self.assertEqual(failures(out), [])
+        self.assert_stopped_after_one_turn(out, ("dev", "D1", "claude", "baseline", 1))
+
     def test_a_skill_check_going_stale_mid_job_stops_before_the_next_turn(self):
         out = Path(tempfile.mkdtemp(prefix="run-", dir=self.root))
         (out / "answers").mkdir()
