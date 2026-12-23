@@ -144,6 +144,10 @@ def functions_ok(f):
     return isinstance(f, list) and f and all(isinstance(x, str) and x in FUNCTIONS for x in f) and len(set(f)) == len(f)
 
 
+# Milestone precisions the link check understands; anything else is reported rather than matched by year.
+KNOWN_PRECISIONS = {None, "day", "quarter_end", "year", "end_of_year", "mid_year"}
+
+
 def check_plan_link(at, it, src, links, bad):
     tid = it["timeline_id"]
     if not isinstance(tid, str) or tid not in links["timeline"]:
@@ -167,6 +171,8 @@ def check_plan_link(at, it, src, links, bad):
             ok = (m["year"], f"{m['year']}-Q{m['quarter']}", f"{m['year']}-H{1 if m['quarter'] <= 2 else 2}")
             if by not in ok:
                 bad.append(f"{at}: by {by} must be one of {', '.join(ok)}, the period of milestone {tid} or a coarser one containing it")
+        elif m["precision"] not in KNOWN_PRECISIONS:
+            bad.append(f"{at}: milestone {tid} has date precision {m['precision']!r}, which this check doesn't know; add a rule for it")
         elif m["year"] and by != m["year"]:
             bad.append(f"{at}: by {by} must be {m['year']}, the year of milestone {tid}, at no finer precision")
 
@@ -220,12 +226,12 @@ def problems(doc, links=None):
             bad.append(f"record {n + 1}: must be a JSON object")
             continue
         i = r["id"] if cr.text(r.get("id")) else f"record {n + 1}"
+        if r.get("id") is not None and ids.count(r["id"]) > 1 and ids.index(r["id"]) == n:  # before the shape check, so a malformed copy can't hide it
+            bad.append(f"{i}: this ID is used {ids.count(r['id'])} times")
         if list(r) != FIELDS:
             missing, extra = set(FIELDS) - set(r), set(r) - set(FIELDS)
             bad.append(f"{i}: fields differ from the schema (missing {sorted(missing)}, extra {sorted(extra)}, or out of order)")
             continue
-        if ids.count(r["id"]) > 1 and ids.index(r["id"]) == n:
-            bad.append(f"{i}: this ID is used {ids.count(r['id'])} times")
         if not isinstance(r["id"], str) or not re.fullmatch(r"[a-z0-9]+(?:[.-][a-z0-9]+)*", r["id"]):
             bad.append(f"{i}: IDs are lower-case words joined by '-' or '.'")
         if not cr.text(r["publisher"]):
@@ -332,8 +338,8 @@ def problems(doc, links=None):
 
 
 def name_key(name):
-    """Sort and compare names by their letters, so an accented or non-Latin initial isn't pushed after Z."""
-    return unicodedata.normalize("NFKD", name).casefold()
+    """Sort and compare names by their letters, accents and case aside, so "Exámple" matches "Example" and an accented initial isn't pushed after Z."""
+    return "".join(ch for ch in unicodedata.normalize("NFKD", name) if not unicodedata.combining(ch)).casefold()
 
 
 def plural(n, word):
@@ -397,7 +403,9 @@ def render(doc):
            "a dash means the column has not been taken from the statement yet, which says nothing about the statement. "
            "Within each function, publishers are in alphabetical order; within a cell, items follow the order of the source. "
            "A statement appears only under the functions in which it names a product or service: in full under the first of them on this page and as a pointer under the others. "
-           "Each publisher's other statements are in the list by date. The order of the functions is editorial, roughly where trust starts, not a ranking.", ""]
+           "Each publisher's other statements are in the list by date. The order of the functions is editorial, roughly where trust starts, not a ranking. "
+           "The register is selective and grows over time; no function has been fully searched yet, so a vendor's absence from a table says nothing about whether it has published a statement or has a plan. "
+           "Searches are logged on [issue #184](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/184).", ""]
     for key, title in FUNCTIONS.items():
         rows = sorted((r for r in current if key in r["functions"]), key=lambda r: (name_key(r["publisher"]), r["id"]))
         if not rows:

@@ -12,7 +12,8 @@ def M(date=None, year="2027", quarter=None, precision="year"):
 LINKS = {"timeline": {"t-2027": M(precision="end_of_year"), "t-day": M(date="2027-03-15", precision="day"),
                       "t-q2": M(quarter=2, precision="quarter_end"), "t-mid": M(precision="mid_year"),
                       "t-q-year": M(quarter=2, precision="year"),
-                      "t-q-dated": M(date="2027-06-30", quarter=2, precision="quarter_end")},
+                      "t-q-dated": M(date="2027-06-30", quarter=2, precision="quarter_end"),
+                      "t-month": M(date="2027-03-31", precision="month")},
          "readiness": {"r-1"}, "errors": []}
 
 
@@ -104,6 +105,10 @@ class ShapeTest(unittest.TestCase):
     def test_ids_functions_and_audiences(self):
         d = doc()
         d["records"].append(copy.deepcopy(d["records"][0]))
+        self.assertIn("used 2 times", joined(d))
+        d = doc()
+        d["records"].append(copy.deepcopy(d["records"][0]))
+        d["records"][0]["extra"] = 1  # a malformed first copy must not hide the duplicate
         self.assertIn("used 2 times", joined(d))
         self.assertIn("lower-case", joined(doc(id="Ex_1")))
         self.assertIn("functions", joined(doc(functions=["blockchain"])))
@@ -225,8 +230,9 @@ class DatesAndLinksTest(unittest.TestCase):
                  "t-2027": (("2027", True), ("2027-Q1", False), ("2027-H2", False), ("2027-12-31", False)),  # adds precision the source lacks
                  "t-mid": (("2027", True), ("2027-H1", False), ("2027-06", False)),
                  "t-q2": (("2027", True), ("2027-Q2", True), ("2027-H1", True), ("2027-Q1", False), ("2027-H2", False), ("2027-06-30", False)),
-                 "t-q-year": (("2027", True), ("2027-Q2", False)),
-                 "t-q-dated": (("2027-Q2", True), ("2027-06-30", False), ("2027-06", False))}  # a quarter's last day stored as a date is still the quarter  # a quarter without quarter_end precision falls back to the year
+                 "t-q-year": (("2027", True), ("2027-Q2", False)),  # a quarter without quarter_end precision falls back to the year
+                 "t-month": (("2027", False), ("2027-03", False)),  # an unknown precision is reported, not matched by year
+                 "t-q-dated": (("2027-Q2", True), ("2027-06-30", False), ("2027-06", False))}  # a quarter's last day stored as a date is still the quarter
         for tid, pairs in cases.items():
             for by, ok in pairs:
                 d = doc()
@@ -363,6 +369,9 @@ class NeutralityTest(unittest.TestCase):
         d["gaps"].append(dict(d["gaps"][0], subject="other"))
         self.assertIn("listed 2 times", joined(d))
         self.assertLess(c.name_key("Österreich"), c.name_key("Zed"))
+        d = doc()
+        d["gaps"][0]["subject"] = "Exámple"  # accents aside, the fixture's publisher
+        self.assertIn("has recorded statements", joined(d))
 
     def test_gap_rules(self):
         d = doc()
@@ -460,6 +469,7 @@ class RenderTest(unittest.TestCase):
         self.assertEqual(page.count(c.P256_NOTE), 1)
         self.assertLess(page.index(c.P256_NOTE), page.index("## "))  # before any function heading, so it applies to all alike
         self.assertIn("root program's requirements apply as the program writes them", page)
+        self.assertIn("a vendor's absence from a table says nothing about whether it has published a statement or has a plan", page)
         self.assertNotIn("## Messaging", page)
 
     def test_markdown_in_text_cannot_break_the_table(self):

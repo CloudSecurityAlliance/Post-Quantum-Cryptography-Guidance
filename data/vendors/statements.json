@@ -192,7 +192,7 @@
           "timeline_id": null
         },
         {
-          "text": "ML-DSA will initially be opt-in, per tenant and per app, for example in the Okta Integration Network; RS256 will continue to be supported alongside ML-DSA",
+          "text": "In the Okta Integration Network, for example, ML-DSA will initially be opt-in, per tenant and per app; RS256 will continue to be supported alongside ML-DSA",
           "by": null,
           "timeline_id": null
         }
@@ -288,7 +288,7 @@
         },
         {
           "text": "Amazon Certificate Manager (ACM) will provide customers with test infrastructure for Merkle Tree Certificates in early 2027",
-          "by": null,
+          "by": "2027",
           "timeline_id": null
         },
         {
@@ -330,7 +330,7 @@
       ],
       "advice": [
         {
-          "text": "Move to higher security levels of standardized mechanisms where feasible, while accelerating adoption of post-quantum cryptography; AWS links this to advances in AI-assisted cryptographic research",
+          "text": "Move to higher security levels of standardized mechanisms where feasible, while accelerating adoption of post-quantum cryptography",
           "audience": "customers",
           "by": null
         },
@@ -420,7 +420,7 @@
         },
         {
           "text": "Cloudflare plans to issue its first Merkle Tree Certificates in early 2027, at no additional cost; traffic for hostnames proxied through Cloudflare to be protected with post-quantum certificates",
-          "by": null,
+          "by": "2027",
           "timeline_id": null
         }
       ],
@@ -466,7 +466,7 @@
       "coverage": "full",
       "plans": [
         {
-          "text": "Google Cloud is deploying post-quantum solutions across its Sovereign Cloud initiatives, such as Google Cloud Dedicated and Google Distributed Cloud, with partners, and says its strategy lets it progress on integrating post-quantum protections across its AI services",
+          "text": "Google Cloud is deploying post-quantum solutions across its Sovereign Cloud initiatives, such as Google Cloud Dedicated and Google Distributed Cloud, with partners",
           "by": null,
           "timeline_id": null
         },
@@ -549,7 +549,7 @@
       "supersedes": null
     },
     {
-      "id": "chrome-root-program-2026-12-03",
+      "id": "google-chrome-root-program-2026-12-03",
       "publisher": "Google",
       "functions": [
         "root_program",
@@ -564,12 +564,12 @@
           "timeline_id": "chrome-p256-ca"
         },
         {
-          "text": "Replacement certificates must comply with the Chrome CT Policy; Certificate Transparency requirements are unchanged",
+          "text": "Further action may follow, possibly with less notice than usual: the date could move earlier, or more algorithms or key sizes could be restricted, including for subscriber certificates",
           "by": null,
           "timeline_id": null
         },
         {
-          "text": "Further action may follow, possibly with less notice than usual: the date could move earlier, or more algorithms or key sizes could be restricted, including for subscriber certificates",
+          "text": "Replacement certificates must comply with the Chrome CT Policy; Certificate Transparency requirements are unchanged",
           "by": null,
           "timeline_id": null
         },
@@ -596,7 +596,7 @@
       ],
       "advice": [
         {
-          "text": "Stop issuing from P-256 CAs now and issue from chains with no P-256 CA key; aligned with CNSA 1.0, Chrome recommends P-384 or RSA with a modulus of at least 3072 bits. A 90-day certificate issued from a P-256 CA on or after December 15, 2026 will stop working in Chrome before it expires",
+          "text": "Stop issuing from P-256 CAs now and issue from chains with no P-256 CA key; aligned with CNSA 1.0, Chrome recommends P-384 or RSA with a modulus of at least 3072 bits; a CA without such a CA should create one and disclose it in the CCADB, as existing policy requires. A 90-day certificate issued from a P-256 CA on or after December 15, 2026 will stop working in Chrome before it expires",
           "audience": "certificate_authorities",
           "by": null
         },
@@ -646,7 +646,7 @@
       "supersedes": null
     },
     {
-      "id": "chrome-blog-2026-12-03",
+      "id": "google-chrome-blog-2026-12-03",
       "publisher": "Google",
       "functions": [
         "root_program",
@@ -662,7 +662,7 @@
         },
         {
           "text": "Chrome will support Merkle Tree Certificates and is working with CAs on availability very early in 2027; interoperability testing is under way",
-          "by": null,
+          "by": "2027",
           "timeline_id": null
         }
       ],
@@ -755,8 +755,13 @@
           "timeline_id": null
         },
         {
-          "text": "Microsoft will introduce secure-cryptography and post-quantum readiness initiatives in Microsoft Security Exposure Management and Microsoft Perception in early 2027",
+          "text": "Microsoft is building an integrated approach to cryptographic security, bringing together its security products so organizations can discover cryptographic assets (certificates, algorithms, libraries and dependencies) across applications, infrastructure and source code, then assess, prioritize and remediate the risks",
           "by": null,
+          "timeline_id": null
+        },
+        {
+          "text": "Microsoft will introduce secure-cryptography and post-quantum readiness initiatives in Microsoft Security Exposure Management and Microsoft Perception in early 2027, bringing cryptographic signals into one cryptographic inventory; new Perception playbooks and agents will help customers assess their hybrid cryptography readiness, pinpoint gaps and remediate them",
+          "by": "2027",
           "timeline_id": null
         }
       ],
@@ -841,7 +846,7 @@
         },
         {
           "text": "Edge is working towards supporting Merkle Tree Certificates in early 2027, with the Microsoft Trusted Root Program and CAs; Edge will share updates in early 2027 in release notes and the Microsoft 365 Message center",
-          "by": null,
+          "by": "2027",
           "timeline_id": null
         }
       ],
@@ -878,7 +883,7 @@
           "timeline_id": "firefox-p256-ca"
         },
         {
-          "text": "From January 1, 2027, affected CAs must publish a fortnightly progress report in Bugzilla",
+          "text": "From January 1, 2027, affected CAs must publish a fortnightly progress report in Bugzilla, giving the number of certificates on P-256 chains still valid on March 15, how many have not been replaced, and the actions the CA is taking to replace them",
           "by": "2027-01-01",
           "timeline_id": null
         },
@@ -974,12 +979,27 @@
       "coverage": "full",
       "plans": [
         {
+          "text": "Tencent Cloud will first modernize the shared cryptographic infrastructure and ingress platforms used by multiple services, extending post-quantum protection across them; services with their own ingress layer, protocol stack or root of trust will need service-specific integration and validation",
+          "by": null,
+          "timeline_id": null
+        },
+        {
           "text": "Tencent Cloud will prioritize ML-KEM, ML-DSA and SLH-DSA on the international standards track, following IETF protocol specifications",
           "by": null,
           "timeline_id": null
         },
         {
           "text": "During the transition, Tencent Cloud will use hybrid designs combining existing Chinese commercial cryptographic algorithms with post-quantum algorithms, and will align its implementations with Chinese post-quantum standards once they are published",
+          "by": null,
+          "timeline_id": null
+        },
+        {
+          "text": "For transport security and authentication, Tencent Cloud will combine classical and post-quantum cryptography through hybrid key agreement and hybrid certificates",
+          "by": null,
+          "timeline_id": null
+        },
+        {
+          "text": "Tencent Cloud will provide unified, configurable and observable cryptographic capabilities so cloud services can replace algorithms and rotate keys",
           "by": null,
           "timeline_id": null
         },
@@ -1042,7 +1062,7 @@
           "by": null
         },
         {
-          "text": "Test each migrated service path to confirm post-quantum protection is active before a wider rollout",
+          "text": "Test each migrated service path to confirm post-quantum protection is active and normal operations are unaffected before a wider rollout",
           "audience": "customers",
           "by": null
         }
