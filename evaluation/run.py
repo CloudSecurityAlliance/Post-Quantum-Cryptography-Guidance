@@ -168,7 +168,7 @@ def plan_jobs(out, manifest):
                 exhausted.append(job)       # held: stays as it is until someone reviews it (see the README)
                 continue
             if not restored_copy(path) and str(rec.get("ended", "")).startswith(RETRY_BUDGETED) and \
-                    error_attempts(path, manifest) >= harness.MAX_ERROR_RETRIES:
+                    rec.get("ended") not in NOT_SENT and error_attempts(path, manifest) >= harness.MAX_ERROR_RETRIES:
                 exhausted.append(job)
                 continue
         candidates.append((job, path, rec, kind))
@@ -274,6 +274,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
                                "an answer record couldn't be written")
             raise
     inp, turns, answers, metas, ended = {"entry": None}, [], [], [], "completed"
+    sending = False
     profile = None
     if STOP.is_set() or harness.halted():       # before any setup: a queued job sends nothing, copies no login,
         return harness.record_name(job), "stopped"     # and leaves its earlier record as it was
@@ -306,6 +307,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
         # The attempt is on disk before its first call, so a crash mid-call still leaves its trace; a resume
         # treats that trace as a failed call (its outcome is unknown), which waits for a person (#169).
         save("in_progress")
+        sending = True                          # from here on, an exception may follow a sent turn
         for i, turn in enumerate(turns if ended == "completed" else []):
             if STOP.is_set() or harness.halted():
                 ended = "stopped"
@@ -392,7 +394,10 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
         ended = "error:%s" % type(exc).__name__
         metas.append({"exception": repr(exc)[:300]})
         STOP.set()                              # an unexplained failure stops the run rather than moving on
-        if not isinstance(exc, (harness.RetiredCase, SkillsChanged, harness.PolicyUnchecked)):   # none sends anything
+        before_any_send = not sending and isinstance(exc, (harness.RetiredCase, SkillsChanged, harness.PolicyUnchecked))
+        if not before_any_send:                 # it may have followed a sent turn: a failed call, budgeted
+            if ended in NOT_SENT:
+                ended += ":after_send"
             _mark(metas, out_dir, harness.record_name(job), {"error": repr(exc)[:200]}, case=case_id, ref=attempt_id)
     finally:
         if profile:

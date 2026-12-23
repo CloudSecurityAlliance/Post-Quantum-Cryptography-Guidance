@@ -5,6 +5,7 @@ here, so it can be unit-tested without calling any model. Standard library only.
 """
 
 import datetime
+import functools
 import hashlib
 import json
 import math
@@ -114,30 +115,36 @@ def refuse_retired_turns(turns):
             raise RetiredCase("a retired case's prompt is never sent to any provider")
 
 
-_LINE_PREFIX = re.compile(r'(?m)^\s*(?:>\s?|[-*+]\s+|\d+[.)]\s+)*')
+_LINE_PREFIX = re.compile(r"(?m)^[ \t]*(?:>[ \t]?|[-*+][ \t]+|\d+[.)][ \t]+)*")   # never crosses a line
 
 
 def holds_retired_text(text):
     """True if a retired case's prompt appears in a text (by fingerprint, so the retired copies are never opened).
-    Tried: the whole text; each line; each run of consecutive lines within a paragraph (up to 40 lines); and each
-    run of up to 8 consecutive paragraphs, with and without its first line (a speaker label). Blockquote and list
-    markers and surrounding quotation marks are ignored. A reworded prompt, or one broken up otherwise, is not
-    found."""
-    clean = _LINE_PREFIX.sub("", str(text))
-    paras = [p for p in re.split(r"\n\s*\n", clean) if p.strip()]
-    cands = [clean]
+    Tried: the whole text; every run of up to 40 consecutive lines within a paragraph; and every run of up to 8
+    consecutive paragraphs, with and without its first line (a speaker label). Blockquote and list markers and
+    surrounding quotation marks are ignored. A reworded prompt, or one broken up otherwise, is not found."""
+    return _holds_retired_text(str(text), frozenset(RETIRED_TURNS))
+
+
+@functools.lru_cache(maxsize=64)                # the same skill text is screened before every job
+def _holds_retired_text(text, retired):
+    clean = _LINE_PREFIX.sub("", text)
+    paras = [p for p in re.split(r"\n[ \t]*\n", clean) if p.strip()]
+    cands = {clean}
     for p in paras:
         lines = p.split("\n")
-        if len(lines) <= 40:
-            cands += ["\n".join(lines[i:j]) for i in range(len(lines)) for j in range(i + 1, len(lines) + 1)]
-        else:
-            cands += lines
-    for i in range(len(paras)):
-        for j in range(i + 1, min(i + 8, len(paras)) + 1):
-            run_ = "\n\n".join(paras[i:j])
-            cands += [run_, run_.split("\n", 1)[-1]]
+        for a in range(len(lines)):
+            for b in range(a + 1, min(a + 40, len(lines)) + 1):
+                cands.add("\n".join(lines[a:b]))
+    for a in range(len(paras)):
+        for b in range(a + 1, min(a + 8, len(paras)) + 1):
+            run_ = "\n\n".join(paras[a:b])
+            cands.update((run_, run_.split("\n", 1)[-1]))
     for c in cands:
-        if turn_fingerprint(c) in RETIRED_TURNS or turn_fingerprint(c.strip().strip("\"'")) in RETIRED_TURNS:
+        if turn_fingerprint(c) in retired:
+            return True
+        bare = c.strip().strip("\"'")
+        if bare != c.strip() and turn_fingerprint(bare) in retired:
             return True
     return False
 

@@ -144,6 +144,19 @@ class PolicyCheckTests(unittest.TestCase):
             self.assertIn("retired", harness.text_problem("SKILLS.md", "Intro\n" + fake + "\n"))
         self.assertFalse(harness.holds_retired_text("Intro.\n\n" + fake))
 
+    def test_the_retired_text_screen_works_in_long_files(self):
+        """Real files are long and have paragraphs: the screen must keep blank lines and slide over them."""
+        self.assertEqual(harness._LINE_PREFIX.sub("", "Intro.\n\n- Body.\n"), "Intro.\n\nBody.\n")
+        filler = "\n\n".join("Paragraph %d, line one.\nParagraph %d, line two." % (i, i) for i in range(60))
+        wrapped = "Zz synthetic stand-in prompt,\nhard-wrapped over two lines."
+        two = "Zz first part.\n\nZz second part."
+        for planted in (wrapped, two):
+            text = filler + "\n\nUser (turn 1):\n" + planted + "\n\n" + filler      # 240+ lines
+            self.assertGreater(text.count("\n"), 200)
+            with mock.patch.object(harness, "RETIRED_TURNS", {harness.turn_fingerprint(planted)}):
+                self.assertTrue(harness.holds_retired_text(text), planted)
+                self.assertFalse(harness.holds_retired_text(filler))
+
     def test_the_retired_folder_is_not_covered(self):
         self.assertFalse([f for f in self.record["files"]["entries"] if "/retired/" in f])
         self.assertFalse([g for g in self.record["files"]["globs"] if "evaluation/cases" in g])

@@ -307,6 +307,15 @@ class RunJobTests(CaseDir):
         self.assertTrue(run.STOP.is_set())               # the whole run stops, not just this job
         self.assertFalse(run.ended_in_failed_call({"ended": ended}))     # nothing was sent: not a failed call
         self.assertEqual(failures(self.out), [])         # and no failed-call mark waits for a person
+        self.assertEqual((rec["turns_sent"], rec["answers"]), ([], []))  # the record claims no send
+
+    def test_a_not_sent_exception_after_sending_began_is_a_failed_call(self):
+        def answer(*a):
+            raise harness.PolicyUnchecked("raised where a turn may already have gone out")
+        ended, rec = self.run_with(answer)
+        self.assertEqual(ended, "error:PolicyUnchecked:after_send")
+        self.assertTrue(run.ended_in_failed_call({"ended": ended}))       # budgeted and marked, not "not sent"
+        self.assertTrue(failures(self.out))
 
     def test_baseline_never_reads_skills(self):
         real = harness.read_skills

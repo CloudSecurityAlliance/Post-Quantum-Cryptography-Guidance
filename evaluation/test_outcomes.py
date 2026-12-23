@@ -343,6 +343,15 @@ class RunnerTests(CaseDir):
             self.assertEqual((len(todo), exhausted), (1, []))
         self.assertEqual(run.error_attempts(path, m), 0)
 
+    def test_a_not_sent_ending_after_real_errors_still_gets_its_retry(self):
+        out, m = self.outdir("not-sent-after"), self.manifest()
+        for _ in range(2):                                      # two real errors, archived and retried
+            self.fail(out, m)
+            run.plan_jobs(out, m)
+        self.write(out, m, "error:PolicyUnchecked")             # the last retry, refused before sending
+        todo, exhausted, _ = run.plan_jobs(out, m)
+        self.assertEqual((len(todo), exhausted), (1, []))       # rerun once the record is updated
+
     def test_non_error_holds_are_archived_without_using_the_retry_budget(self):
         out, m = self.outdir("hold"), self.manifest()
         path = out / "answers" / harness.record_name(tuple(m["jobs"][0]))
