@@ -1,6 +1,6 @@
 # PQC migration timeline — source-linked tracker
 
-As of **December 7, 2026**. Selected published milestones; not proof of completion or universal obligations. Historical and superseded statements are preserved.
+As of **December 7, 2026** for the PQC migration milestones; the [root program section](#root-program-trust-changes-for-p-256-ca-certificates) is as announced by December 22, 2026. Selected published milestones; not proof of completion or universal obligations. Historical and superseded statements are preserved.
 
 Dates in the third column are announcement dates where established, otherwise the relevant source's publication or update date; not necessarily the first time a target was announced.
 
@@ -52,6 +52,19 @@ Dates in the third column are announcement dates where established, otherwise th
 | Tencent Cloud | 2027 | 2026-11-18 (announcement) | Hybrid key agreement for key public ingress and management endpoints. | Primary document text checked | [Tencent Cloud](https://pqc.tencent.com/en/articles/tencent-cloud-pqc-migration-roadmap/) |
 | Tencent Cloud | 2028 | 2026-11-18 (announcement) | Begin hybrid certificate adoption as standards and client support mature; expand endpoint coverage. | Primary document text checked | [Tencent Cloud](https://pqc.tencent.com/en/articles/tencent-cloud-pqc-migration-roadmap/) |
 | Tencent Cloud | 2029 | 2026-11-18 (announcement) | Extend PQC protection broadly across products and services; trust infrastructure work continues. | Primary document text checked | [Tencent Cloud](https://pqc.tencent.com/en/articles/tencent-cloud-pqc-migration-roadmap/) |
+
+## Root program trust changes for P-256 CA certificates
+
+Planned changes by browser and platform root programs, as announced by December 22, 2026 (added to this tracker on December 23). They are not PQC migration targets. These plans end trust in CA certificates with ECDSA P-256 keys, or bar CAs from issuing with those keys, within each program's scope. P-384 and RSA are still quantum-vulnerable, so this is an interim measure, not post-quantum authentication. The canonical JSON records them with `authority_type` `root_program_policy`. They are not plotted on the migration-pace graphic. The [future-transitions page](graphics/future-transitions.md#p-256-ca-certificates-scope-effect-and-actions) covers them: its graphic shows the trust-removal dates, and the section below it gives the scope, the effect, the actions to take and Apple's issuance bar.
+
+| Organization | Date | Announcement / source date | Change | Evidence | Source |
+|---|---|---|---|---|---|
+| Apple | 2027-01-15 | 2026-12-10 (policy published) | CAs in Apple's root program may no longer use a P-256 CA key to sign subscriber certificates or precertificates. | Primary document text checked | [Apple Root Program Policy 2.1, §1.7.1](https://github.com/apple/apple-root-program/blob/main/policy.md#171-ecdsa-p-256-keys-in-ca-certificates) |
+| Microsoft Windows | 2027-02-23 | 2026-12-04 (announcement) | Remove trust in ECDSA P-256 root certificates in the Microsoft Trusted Root Program from Windows; not limited to TLS. Other Microsoft products are still being evaluated. | Primary document text checked | [Microsoft Trusted Root Program](https://github.com/TrustedRootProgram/Program-Requirements/blob/main/Announcements.md#microsoft-to-remove-trust-in-ecdsa-p-256-root-certificates) |
+| Google Chrome | 2027-03-15, 00:00 UTC | 2026-12-03 (announcement; blog updated 2026-12-11) | Block public TLS certificate chains to a Chrome Root Store root if any CA certificate in the chain has a P-256 key. Locally trusted private PKI is not affected by this change, and a site's own P-256 key is not affected at this time. | Primary document text checked | [Chrome Root Program](https://groups.google.com/a/ccadb.org/g/public/c/E4M_IG6VT_o) · [Chrome blog](https://blog.google/security/keeping-https-connections-safe-in-chrome/) |
+| Microsoft Edge | By 2027-03-15 | 2026-12-04 (announcement; page modified 2026-12-08) | Stop trusting site certificates that chain to a CA with a P-256 key, including in apps using WebView2. The announcement mentions no private-PKI exception. | Primary document text checked | [Microsoft Edge](https://blogs.windows.com/msedgedev/2026/12/04/post-quantum-certificate-changes-coming-to-microsoft-edge/) |
+| Mozilla Firefox | 2027-03-15 | 2026-12-10 (announcement of intent) | Stop accepting publicly trusted certificate chains that include a P-256 signature (intermediate and root certificates). | Primary document text checked; stated intent | [Mozilla dev-security-policy](https://groups.google.com/a/mozilla.org/g/dev-security-policy/c/Hz2eddjL68c) |
+| Apple | 2027-03-15 | 2026-12-10 (policy published) | Block all CA certificates in Apple's root program that have a P-256 key, for every trust purpose, not only TLS. | Primary document text checked | [Apple Root Program Policy 2.1, §1.7.1](https://github.com/apple/apple-root-program/blob/main/policy.md#171-ecdsa-p-256-keys-in-ca-certificates) |
 
 ## Additional statements without fixed migration dates
 
