@@ -202,7 +202,7 @@ def grade_one(grader, turns_sent, answers, call=None, template=None, stop=None, 
     instead of silently allowing a second judgment."""
     harness.refuse_retired_turns(turns_sent)    # a retired prompt in a stored record never reaches the grader
     if template is None:
-        template = (HERE / "grading-prompt.md").read_text(encoding="utf-8")
+        template = (HERE / "grading-prompt.md").read_bytes().decode("utf-8")
     problem = harness.text_problem("evaluation/grading-prompt.md", template)    # every sender, at every grade
     if problem:
         raise harness.PolicyUnchecked(problem)
@@ -533,7 +533,7 @@ def _grade_run(run_dir, workers, rubric_audit=None):
         return 2
     sys.path.insert(0, str(HERE))
     from run import record_matches  # noqa: E402  (run imports grade; import late to avoid a cycle)
-    template = (HERE / "grading-prompt.md").read_text(encoding="utf-8")
+    template = (HERE / "grading-prompt.md").read_bytes().decode("utf-8")
     problem = harness.text_problem("evaluation/grading-prompt.md", template)    # issue 171
     if problem:
         print(problem)
@@ -953,7 +953,7 @@ def _grade_run(run_dir, workers, rubric_audit=None):
             moved += 1
     moved += sum(1 for p, raw in [(x[0], x[1]) for x in plan_all] + skipped + incomplete + blocked
                  if not p.exists() or p.read_text(encoding="utf-8") != raw)
-    moved += (HERE / "grading-prompt.md").read_text(encoding="utf-8") != template
+    moved += (HERE / "grading-prompt.md").read_bytes().decode("utf-8") != template
     if moved:
         print("%d cases, answers or the grading prompt changed during grading; the grades describe the "
               "versions read at the start" % moved)
@@ -978,7 +978,7 @@ def calibrate(workers, call=None):
     if items != CALIBRATION_INVENTORY:
         print("calibration inventory mismatch: %s" % items)
         return 1
-    template = (HERE / "grading-prompt.md").read_text(encoding="utf-8")     # one read: the text checked is sent
+    template = (HERE / "grading-prompt.md").read_bytes().decode("utf-8")     # one read: the text checked is sent
     problem = harness.text_problem("evaluation/grading-prompt.md", template)    # issue 171
     if problem:
         print("calibration: %s" % problem)

@@ -276,6 +276,7 @@ class RunJobTests(CaseDir):
         self.assertEqual(sent, [])
         self.assertTrue(run.STOP.is_set())               # the whole run stops, not just this job
         self.assertFalse(run.ended_in_failed_call({"ended": ended}))     # nothing was sent: not a failed call
+        self.assertEqual(failures(self.out), [])         # and no failed-call mark waits for a person
 
     def test_baseline_never_reads_skills(self):
         real = harness.read_skills
@@ -888,14 +889,20 @@ class GradeRunTests(CaseDir):
         self.assertFalse((out / "grades").exists())
 
     def test_a_policy_refusal_mid_run_stops_grading(self):
-        out, _, _ = self.make_run("mid-policy")
+        job2 = ["t", "T1", "codex", "entry", 1]
+        out, _, rec = self.make_run("mid-policy", extra_manifest_jobs=[job2])
+        (out / "answers" / harness.record_name(tuple(job2))).write_text(json.dumps(dict(rec, client="codex")))
+        calls = []
 
         def fake(*a, **k):
+            calls.append(1)
             raise harness.PolicyUnchecked("evaluation/grading-prompt.md was checked before a listed usage policy "
                                           "took effect")
         with mock.patch.object(grade, "grade_one", fake), contextlib.redirect_stdout(io.StringIO()) as buf:
             self.assertEqual(grade.grade_run(out, 1), 2)
+        self.assertEqual(len(calls), 1)                 # the second record is not graded
         self.assertIn("checked before", buf.getvalue())
+        self.assertEqual(failures(out), [])             # nothing was sent: no failed-call mark
 
     def test_grading_uses_the_case_read_at_the_start(self):
         out, _, _ = self.make_run("mid")
@@ -1995,6 +2002,36 @@ class PolicyCheckEnforcementTests(CaseDir):
         self.assertEqual(sent, [])
         self.assertTrue(stopped)
         self.assertFalse(run.ended_in_failed_call({"ended": ended}))
+        self.assertEqual(failures(out), [])
+
+    def test_a_resumed_run_rechecks_the_skill_text(self):
+        out = self.root / "resume-skills"
+        argv = ["--set", "t", "--clients", "claude", "--arms", "entry", "--out", str(out)]
+        h, snap = harness.read_skills()
+        with mock.patch.object(clients, "versions", lambda: {"claude": "x", "codex": "y"}), \
+                mock.patch.object(run, "run_job", lambda job, *a, **k: (harness.record_name(job), "stopped")), \
+                contextlib.redirect_stdout(io.StringIO()):
+            run.main(argv)
+            self.assertTrue((out / "manifest.json").exists())
+            with mock.patch.object(harness, "read_skills", lambda: (h, dict(snap, **{"SKILLS.md": "UNCHECKED"}))), \
+                    self.assertRaisesRegex(SystemExit, "SKILLS.md changed since its usage-policy check"):
+                run.main(argv)                          # the same hash, so only the policy check can refuse
+
+    def test_a_policy_refusal_inside_calibration_stops_it_with_an_error(self):
+        calls = []
+
+        def fake_grade_one(*a, **k):
+            calls.append(1)
+            raise harness.PolicyUnchecked("evaluation/grading-prompt.md was checked before a listed usage policy "
+                                          "took effect")
+        with mock.patch.object(harness, "calibration_problem", lambda p: None), \
+                mock.patch.object(harness, "policy_problem", lambda *a, **k: None), \
+                mock.patch.object(harness, "load_case", lambda *a, **k: ({}, {})), \
+                mock.patch.object(grade, "grade_one", fake_grade_one), \
+                contextlib.redirect_stdout(io.StringIO()) as buf:
+            self.assertEqual(grade.calibrate(1, call=lambda p: self.fail("sent")), 3)   # incomplete: not a pass
+        self.assertEqual(len(calls), 1)                 # one worker: nothing more is graded after the refusal
+        self.assertIn("checked before", buf.getvalue())
 
     def test_calibration_sends_the_grading_prompt_it_checked(self):
         checked, sent = [], []

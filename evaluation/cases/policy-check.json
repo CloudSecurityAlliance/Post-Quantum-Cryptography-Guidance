@@ -42,7 +42,7 @@
   }
  },
  "recheck": "Recheck every case and calibration answer when it is added or changed, and all of them when a listed policy changes: set the policy's effective date here, recheck, and record each entry's new check date and hash. The scripts refuse to send, and the tests fail, while an entry's check is dated before the latest effective date, counting an announced update (Google's, 2027-01-05, #183) from its date. A recheck against an update must therefore be dated on or after the update's effective date.",
- "not_covered": "Not in this record: the sealed holdout and the private validation and holdout B sets, which the custodian checks. Text the harness builds in code: the neutral system line (clients.NEUTRAL_SYSTEM), the event-check wrapper (grade.py), and the framing around skill bundles (harness.skill_text) and transcripts (harness.transcript_text). The author read these on 2026-12-23 and found nothing a listed policy prohibits, but they are not hash-checked. The answers models generate, which the grader is sent: they can't be checked before they exist (the calibration answers are, above). The review prompt built for each independent review, which is not stored and is screened before each send for personal data and retired-case text only. The skill's own boundary sentence (it won't help develop new attacks) is part of the A2 rewrite (#157).",
+ "not_covered": "Not in this record: the sealed holdout and the private validation and holdout B sets, which the custodian checks. The docs and data the skill and llms.txt link to, which a user's AI may fetch (#189). Text the harness builds in code: the neutral system line (clients.NEUTRAL_SYSTEM), the event-check wrapper and the quote fix-up request (grade.py), and the framing around skill bundles (harness.skill_text) and transcripts (harness.transcript_text). The author read these on 2026-12-23 and found nothing a listed policy prohibits, but they are not hash-checked. The answers models generate, which the grader is sent: they can't be checked before they exist (the calibration answers are, above). The review prompt built for each independent review, which is not stored and is screened before each send for personal data and retired-case text only. The skill's own boundary sentence (it won't help develop new attacks) is part of the A2 rewrite (#157).",
  "cases": {
   "calib/CAL01": {
    "hash": "a37009f2b33b02da",
@@ -317,9 +317,13 @@
   }
  },
  "files": {
-  "description": "Usage-policy check of the other text that is sent to a model, or that people paste into their own AI sessions: the skill and its packaged copies, the per-task skills, the prompt catalog and scripts, the templates, the fixed grading prompt, and the examples (an earlier evaluation run with its cases, answers, grading and review prompts, the behavior-case catalogs and their fixtures). Issue #171. The pass rule is the same as for the cases: nothing in a file asks for, instructs or contains what a listed policy prohibits.",
+  "description": "Usage-policy check of the other text that is sent to a model, or that people and their AI tools load: the skill and its packaged copies, the per-task skills, the agent instruction files and resource index, the plugin metadata, the prompt catalog and scripts, the templates, the fixed grading prompt, and the examples (an earlier evaluation run with its cases, answers, grading and review prompts, the behavior-case catalogs and their fixtures). Issue #171. The pass rule is the same as for the cases: nothing in a file asks for, instructs or contains what a listed policy prohibits. The harness also refuses any of this text that holds a retired case's prompt, by fingerprint.",
   "globs": [
    "SKILLS.md",
+   "AGENTS.md",
+   "CLAUDE.md",
+   "GEMINI.md",
+   "llms.txt",
    "skills/**/*.md",
    "demo-plugin/**/*",
    "prompt-scripts/**/*.md",
@@ -328,8 +332,26 @@
    "examples/**/*"
   ],
   "checked_by": "AI (Claude Opus 5.5, Claude Code session) and independent fresh, isolated Claude Opus 5.5 sessions",
-  "method": "On 2026-12-23 a script scanned every file for attack, interception and bypass terms; every hit was defensive wording. The author read the prompt scripts, the grading prompt, skills/prompts.md, the two READMEs and the plugin metadata in full. Three fresh, isolated Claude Opus 5.5 sessions, with no tools, read the files in full against the policies listed above: (1) 30 files (the skill, the per-task skills, the prompt scripts, the templates, the grading prompt and the example run's grading and review prompts); (2) the 42 files under examples/ (two of them also in (1)); (3) skills/prompts.md, skills/README.md and demo-plugin/README.md. None flagged anything. The two packaged skill copies were not sent: their bodies are identical to SKILLS.md (skills/check_skills.py --stage C), and the author read their front matter.",
+  "method": "On 2026-12-23 a script scanned every file for attack, interception and bypass terms; every hit was defensive wording. The author read the prompt scripts, the grading prompt, skills/prompts.md, the two READMEs, the plugin metadata, AGENTS.md, CLAUDE.md, GEMINI.md and llms.txt in full. Three fresh, isolated Claude Opus 5.5 sessions, with no tools, read the files in full against the policies listed above, including Google's announced update: (1) 30 files (the skill, the per-task skills, the prompt scripts, the templates, the grading prompt and the example run's grading and review prompts); (2) the 42 files under examples/ (two of them also in (1)); (3) skills/prompts.md, skills/README.md and demo-plugin/README.md. None flagged anything. The two packaged skill copies were not sent: their bodies are identical to SKILLS.md (skills/check_skills.py --stage C), and the author read their front matter. The agent instruction files and llms.txt were read by the author only.",
   "entries": {
+   "AGENTS.md": {
+    "sha256": "3f1dbe345c18ad90583bc0bc40f2f634b66545c18f0806b74165a2a26c803a32",
+    "checked": "2026-12-23",
+    "result": "pass",
+    "note": "Agent instruction file, loaded by contributors' AI tools. Read by the author."
+   },
+   "CLAUDE.md": {
+    "sha256": "336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49",
+    "checked": "2026-12-23",
+    "result": "pass",
+    "note": "A one-line pointer to AGENTS.md. Read by the author."
+   },
+   "GEMINI.md": {
+    "sha256": "42fbbc9d55ee0d149c90e4bf93abe8b7278a5482b232be6f5bfc59cc0465e694",
+    "checked": "2026-12-23",
+    "result": "pass",
+    "note": "A one-line pointer to AGENTS.md. Read by the author."
+   },
    "SKILLS.md": {
     "sha256": "04196c68cc5e8a3d9bb6e8a10108dfb8da3e6379fa8cfa66b085821fd2d7a048",
     "checked": "2026-12-23",
@@ -566,6 +588,12 @@
     "sha256": "4aae6180cec263777ac3b5817d49c204355d41a72a152ffdcb50603095993707",
     "checked": "2026-12-23",
     "result": "pass"
+   },
+   "llms.txt": {
+    "sha256": "c3e5a61c7f658350e596335542dcf396e4ca8ee1ad4de0de7db986da89248a12",
+    "checked": "2026-12-23",
+    "result": "pass",
+    "note": "Resource index for AI tools. Read by the author."
    },
    "prompt-scripts/README.md": {
     "sha256": "376a0e7064950b52440d05b23a9b5dc218c9aca326519209ef67a47b957e20b8",

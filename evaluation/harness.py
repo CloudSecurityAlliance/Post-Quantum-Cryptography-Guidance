@@ -114,6 +114,13 @@ def refuse_retired_turns(turns):
             raise RetiredCase("a retired case's prompt is never sent to any provider")
 
 
+def holds_retired_text(text):
+    """True if a text, any paragraph of it or any line of it is a retired case's prompt (by fingerprint, so the
+    retired copies are never opened). Blockquote markers are ignored."""
+    parts = [text] + re.split(r"\n\s*\n", text) + text.splitlines()
+    return any(turn_fingerprint(re.sub(r"(?m)^\s*>\s?", "", p)) in RETIRED_TURNS for p in parts if p.strip())
+
+
 class RetiredCase(ValueError):
     """A retired case was asked for. Nothing about it may be sent to any provider."""
 
@@ -216,6 +223,8 @@ def text_problem(rel_path, data):
     rel_path: the repo-relative POSIX path; data: the exact text or bytes about to be sent."""
     if isinstance(data, str):
         data = data.encode("utf-8")
+    if holds_retired_text(data.decode("utf-8", errors="replace")):
+        return "%s holds a retired case's prompt; it is never sent to any provider (cases/retired/)" % rel_path
     try:
         # The repo's own record, not CASES's: these files always come from the repo, while CASES can point at a
         # private copy of the cases (EVAL_CASES_ROOT), which holds no record of them.

@@ -11,6 +11,7 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -30,6 +31,18 @@ def current_cases():
             continue
         out["%s/%s" % (p.parent.name, cid)] = (p.parent.name, cid)
     return out
+
+
+def json_strings(value):
+    """Every string inside a parsed JSON value."""
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for v in value.values():
+            yield from json_strings(v)
+    elif isinstance(value, list):
+        for v in value:
+            yield from json_strings(v)
 
 
 class PolicyCheckTests(unittest.TestCase):
@@ -94,6 +107,32 @@ class PolicyCheckTests(unittest.TestCase):
     def test_a_changed_or_unlisted_text_is_refused(self):
         self.assertIn("changed since", harness.text_problem("SKILLS.md", "edited"))
         self.assertIn("hasn't passed", harness.text_problem("skills/pqc-new/SKILL.md", "new"))
+
+    def test_no_covered_file_holds_a_retired_case_s_prompt(self):
+        """By fingerprint and file hash: each file, paragraph, line and JSON string. The retired copies are never
+        opened."""
+        hits = []
+        for f in self.record["files"]["entries"]:
+            data = (ROOT / f).read_bytes()
+            text = data.decode("utf-8", errors="replace")
+            strings = [text]
+            if f.endswith(".json"):
+                try:
+                    strings += list(json_strings(json.loads(text)))
+                except ValueError:
+                    pass
+            if hashlib.sha256(data).hexdigest() in harness.RETIRED_FILE_HASHES or \
+                    any(harness.holds_retired_text(s) for s in strings):
+                hits.append(f)
+        self.assertEqual(hits, [], "these files hold a retired case's prompt: remove it (cases/retired/)")
+
+    def test_the_retired_text_screen_finds_a_prompt_inside_a_file(self):
+        fake = "Zz synthetic stand-in prompt, used only by this test."
+        with mock.patch.object(harness, "RETIRED_TURNS", {harness.turn_fingerprint(fake)}):
+            self.assertTrue(harness.holds_retired_text("Intro.\n\n> " + fake.upper() + "\n\nEnd."))
+            self.assertTrue(harness.holds_retired_text("a line\n" + fake + "\nanother line"))
+            self.assertIn("retired", harness.text_problem("SKILLS.md", "Intro\n" + fake + "\n"))
+        self.assertFalse(harness.holds_retired_text("Intro.\n\n" + fake))
 
     def test_the_retired_folder_is_not_covered(self):
         self.assertFalse([f for f in self.record["files"]["entries"] if "/retired/" in f])
