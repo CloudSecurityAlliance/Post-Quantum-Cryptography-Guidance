@@ -86,8 +86,8 @@ class PolicyCheckTests(unittest.TestCase):
         """The skill, prompt scripts, templates, grading prompt and examples: sent to a model, or pasted into one."""
         files = self.record["files"]
         # Tracked files only: an untracked editor or Finder file isn't shipped (git is in CI and every checkout).
-        tracked = set(subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True,
-                                     check=True).stdout.splitlines())
+        tracked = set(subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, text=True,
+                                     check=True).stdout.split("\0")) - {""}     # -z: paths unquoted
         current = sorted({p.relative_to(ROOT).as_posix() for g in files["globs"] for p in ROOT.glob(g)
                           if p.is_file()} & tracked)
         self.assertEqual(current, sorted(files["entries"]),
@@ -150,11 +150,22 @@ class PolicyCheckTests(unittest.TestCase):
             self.assertTrue(harness.holds_retired_text("Intro.\n\n" + own + "\n\nEnd."))      # as written
             # In raw JSON a multi-line turn's newlines are escaped, so it shows only once parsed: that is why the
             # file test walks every JSON string.
-            self.assertFalse(harness.holds_retired_text(json.dumps({"turns": [own]})))
             self.assertTrue(any(harness.holds_retired_text(s) for s in json_strings({"turns": [own]})))
         plain = "Zz synthetic stand-in prompt."
         with mock.patch.object(harness, "RETIRED_TURNS", {harness.turn_fingerprint(plain)}):
             self.assertTrue(harness.holds_retired_text("Intro.\n\n\u201c%s\u201d\n\nEnd." % plain))   # curly quotes
+
+    def test_the_retired_text_screen_matches_a_prompt_quoted_or_listed_whole(self):
+        own = "Zz answer these:\n1. first stand-in item\n- second stand-in item\n> a quoted stand-in line"
+        wrapped_year = "Zz our deadline is\n2030. Which systems first?"
+        with mock.patch.object(harness, "RETIRED_TURNS", {harness.turn_fingerprint(own)}):
+            quoted = "\n".join("> " + line for line in own.split("\n"))
+            self.assertTrue(harness.holds_retired_text("Intro.\n\n" + quoted + "\n\nEnd."))
+            listed = "- " + own.replace("\n", "\n  ")                                    # indented continuation
+            self.assertTrue(harness.holds_retired_text("Intro.\n\n" + listed + "\n\nEnd."))
+        with mock.patch.object(harness, "RETIRED_TURNS", {harness.turn_fingerprint(wrapped_year)}):
+            self.assertTrue(harness.holds_retired_text("> Zz our deadline is\n> 2030. Which systems first?"))
+            self.assertTrue(harness.holds_retired_text("- Zz our deadline is\n  2030. Which systems first?"))
 
     def test_the_screen_s_cache_is_keyed_on_the_retired_set_too(self):
         t = "Zz a line no retired case holds."

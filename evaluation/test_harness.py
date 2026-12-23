@@ -288,8 +288,9 @@ class RunJobTests(CaseDir):
         self.assertEqual(ended, "completed")
         self.assertEqual(sent[0], "SNAPSHOT-TEXT")
         self.assertEqual(len(reads), 1)                 # one read per job ...
-        self.assertEqual(len(checked), 1)
-        self.assertIs(checked[0], reads[0])             # ... and the read checked is the read sent
+        self.assertEqual(len(checked), 3)              # before turn 1, then again before each later turn ...
+        for c in checked:
+            self.assertIs(c, reads[0])                  # ... always the read that is sent
 
     def test_skill_text_without_a_policy_check_is_never_sent(self):
         sent = []
@@ -1053,10 +1054,12 @@ class GradeTests(Isolated):
         with self.assertRaises(harness.PolicyUnchecked):     # an edited prompt passed in
             grade.grade_one(GRADER, self.turns, self.answers, call=lambda p: sent.append(p), template="EDITED {goal}",
                             **never)
-        with mock.patch.object(harness, "text_problem", lambda path, data: "unchecked: %s" % path), \
+        seen = []
+        with mock.patch.object(harness, "text_problem", lambda path, data: seen.append(data) or "unchecked: %s" % path), \
                 self.assertRaisesRegex(harness.PolicyUnchecked, "grading-prompt.md"):     # or read from disk
             grade.grade_one(GRADER, self.turns, self.answers, call=lambda p: sent.append(p), **never)
         self.assertEqual(sent, [])
+        self.assertEqual(seen, [(grade.HERE / "grading-prompt.md").read_bytes().decode("utf-8")])
 
     def test_grade_one_rejects_failed_grader_call(self):
         good = json.dumps(self.g())
@@ -2044,6 +2047,28 @@ class PolicyCheckEnforcementTests(CaseDir):
         self.assertEqual(sent, [])
         self.assertTrue(stopped)
         self.assertFalse(run.ended_in_failed_call({"ended": ended}))
+        self.assertEqual(failures(out), [])
+
+    def test_a_policy_date_passing_mid_job_stops_before_the_next_turn(self):
+        out = Path(tempfile.mkdtemp(prefix="run-", dir=self.root))
+        (out / "answers").mkdir()
+        h = harness.case_hash("dev", "D1")
+        self.full_record({"dev/D1": {"hash": h, "result": "pass", "checked": "2026-12-20"}})
+        sent = []
+
+        def answer(*a):
+            sent.append(1)
+            self.full_record({"dev/D1": {"hash": h, "result": "pass", "checked": "2026-12-01"}})   # now stale
+            return "done", {"ok": True, "cost_usd": 0.0}
+        try:
+            name, ended = run.run_job(("dev", "D1", "claude", "baseline", 1), out,
+                                      {"run_id": "R1", "skill_hash": "h", "case_hashes": {"dev/D1": h}},
+                                      harness.Budget(), 2.0, answer_fn=answer, event_fn=lambda q, m: ("yes", {}))
+            stopped = run.STOP.is_set()
+        finally:
+            run.STOP.clear()
+        self.assertEqual((ended, len(sent)), ("stopped", 1))     # the first turn went; no later one did
+        self.assertTrue(stopped)
         self.assertEqual(failures(out), [])
 
     def test_a_resumed_run_rechecks_the_skill_text(self):

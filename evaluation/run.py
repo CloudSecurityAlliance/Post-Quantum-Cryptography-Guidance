@@ -312,6 +312,14 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
             if STOP.is_set() or harness.halted():
                 ended = "stopped"
                 break
+            if i:                               # turn 1 was checked above; a policy date can pass mid-job
+                problem = harness.policy_problem(set_name, case_id, h) or \
+                    (harness.skills_problem(snapshot) if skill else None)
+                if problem:
+                    STOP.set()
+                    metas.append({"policy": problem})
+                    ended = "stopped"           # what was sent had a current check; nothing more is sent
+                    break
             ev = turn.get("requires_event")
             if ev:
                 if holds.blocked(answers[-1]):
@@ -492,13 +500,14 @@ def default_answer(client, skill, prompt, profile, max_budget):
     raise ValueError(client)
 
 
-def _require_skills_checked(manifest):
+def _require_skills_checked(manifest, new=False):
     """Refuse a run that would send skill text without a passing usage-policy check of its exact bytes (issue 171).
     Baseline jobs send no skill text."""
     if any(j[3] != "baseline" for j in manifest["jobs"]):
         h, snapshot = harness.read_skills()             # one read: the version checked is the manifest's
         if h != manifest["skill_hash"]:
-            raise SystemExit("skills changed since this run's manifest was built; use a new --out")
+            raise SystemExit("skills changed while the run was being set up; start it again" if new else
+                             "skills changed since this run's manifest was built; use a new --out")
         problem = harness.skills_problem(snapshot)
         if problem:
             raise SystemExit(problem)
@@ -627,7 +636,7 @@ def _resume(a, out):
     else:
         ids = [c for c in a.cases.split(",") if c] or harness.list_cases(a.set)
         manifest = build_manifest(a, ids)
-        _require_skills_checked(manifest)   # before the manifest is written: a refused run leaves nothing
+        _require_skills_checked(manifest, new=True)   # before the manifest is written: a refused run leaves none
         harness.atomic_write(mpath, json.dumps(manifest, indent=1))
     retired = [tuple(j) for j in manifest["jobs"] if j[1] in harness.RETIRED_CASES]
     if retired:

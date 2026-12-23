@@ -116,33 +116,49 @@ def refuse_retired_turns(turns):
 
 
 _LINE_PREFIX = re.compile(r"(?m)^[ \t]*(?:>[ \t]?|[-*+][ \t]+|\d+[.)][ \t]+)*")   # never crosses a line
+_QUOTE_LEVEL = re.compile(r"(?m)^[ \t]*>[ \t]?")                                  # one blockquote level
+_FIRST_MARKER = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+")                      # a list item's marker
 
 
 def holds_retired_text(text):
-    """True if a retired case's prompt appears in a text (by fingerprint, so the retired copies are never opened).
-    Tried: the whole text; every run of up to 40 consecutive lines within a paragraph; and every run of up to 8
-    consecutive paragraphs, with and without its first line (a speaker label). Blockquote and list markers and
-    surrounding quotation marks are ignored. A reworded prompt, or one broken up otherwise, is not found."""
+    """A heuristic second layer behind the recorded policy check: True if a retired case's prompt appears in a text,
+    by fingerprint, so the retired copies are never opened. Sources tried: the text as written; with one, two and
+    three blockquote levels removed; and with every leading list and quote marker removed. In each source: the
+    whole text, every run of up to 40 lines within a paragraph, and every run of up to 8 paragraphs, with and
+    without its first line (a speaker label). Each candidate is also tried without a list marker on its first line,
+    and unwrapped from straight or curly quotes. A reworded prompt, an inline label, or a prompt broken up some
+    other way is not found."""
     return _holds_retired_text(str(text), frozenset(RETIRED_TURNS))
 
 
 # The same skill text is screened before every job. The key is (text, retired set); a test that patches
-# turn_fingerprint or _LINE_PREFIX must call _holds_retired_text.cache_clear().
+# turn_fingerprint or the patterns above must call _holds_retired_text.cache_clear().
 @functools.lru_cache(maxsize=64)
 def _holds_retired_text(text, retired):
+    sources, s = {text, _LINE_PREFIX.sub("", text)}, text
+    for _ in range(3):
+        s = _QUOTE_LEVEL.sub("", s)
+        sources.add(s)
     cands = set()
-    for source in {text, _LINE_PREFIX.sub("", text)}:     # as written, and with list and quote markers removed
+
+    def add(c):
+        cands.add(c)
+        m = _FIRST_MARKER.match(c)
+        if m:
+            cands.add(c[m.end():])
+    for source in sources:
         paras = [p for p in re.split(r"\n[ \t]*\n", source) if p.strip()]
-        cands.add(source)
+        add(source)
         for p in paras:
             lines = p.split("\n")
             for a in range(len(lines)):
                 for b in range(a + 1, min(a + 40, len(lines)) + 1):
-                    cands.add("\n".join(lines[a:b]))
+                    add("\n".join(lines[a:b]))
         for a in range(len(paras)):
             for b in range(a + 1, min(a + 8, len(paras)) + 1):
                 run_ = "\n\n".join(paras[a:b])
-                cands.update((run_, run_.split("\n", 1)[-1]))
+                add(run_)
+                add(run_.split("\n", 1)[-1])
     for c in cands:
         if turn_fingerprint(c) in retired:
             return True
