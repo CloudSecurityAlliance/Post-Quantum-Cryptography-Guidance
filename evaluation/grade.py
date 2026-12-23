@@ -219,9 +219,15 @@ def grade_one(grader, turns_sent, answers, call=None, template=None, stop=None, 
         """A kept response is replayed only if it is a grade: the same checks that raise CallFailed below."""
         return usable_grade(grader, answers, text, meta)
 
-    for _ in range(2):
+    def policy_now():                   # a policy date can pass between two sends of one grade (issue 171)
+        return harness.text_problem("evaluation/grading-prompt.md", template)
+
+    for n in range(2):
         if (stop is not None and stop.is_set()) or harness.halted():   # right before each send, across processes
             raise GradingStopped()
+        problem = policy_now() if n else None      # the first send was checked above
+        if problem:
+            raise harness.PolicyUnchecked(problem)
         if guard is not None and not guard():
             break
         pk = harness.sha(prompt)
@@ -255,9 +261,12 @@ def grade_one(grader, turns_sent, answers, call=None, template=None, stop=None, 
 
             text, meta = harness.send_with_retries(    # a plain timeout or crash is retried; nothing else is
                 send, lambda: not ((stop is not None and stop.is_set()) or harness.halted()
-                                   or (guard is not None and not guard())),
+                                   or (guard is not None and not guard()) or policy_now()),
                 wait=stop.wait if stop is not None else None)
             if meta.get("stopped"):
+                problem = policy_now()
+                if problem:
+                    raise harness.PolicyUnchecked(problem)
                 raise GradingStopped()
         g, problems = None, []
         if meta.get("ok") is not True:
@@ -1020,7 +1029,7 @@ def calibrate(workers, call=None):
         item, grader = ready[name]
         try:
             res = grade_one(grader, item["turns_sent"], item["answers"], call=call, template=template, stop=stop)
-        except harness.PolicyUnchecked as exc:      # nothing was sent, and nothing more will be
+        except harness.PolicyUnchecked as exc:      # not a failed call; nothing more will be sent
             stop.set()
             refused.append(str(exc))
             return None
@@ -1070,7 +1079,7 @@ def calibrate(workers, call=None):
             harness.record_failure(None, "interrupted", {"error": "the operator stopped calibration"}, step="interrupt")
             raise
     if refused and not failed:                  # nothing was sent for these: not a failed call
-        print("calibration stopped before sending: %s" % refused[0])
+        print("calibration stopped: %s" % refused[0])
         return 2
     if failed or len(rows) != len(items):
         print("calibration stopped: %s" % failed[:3])

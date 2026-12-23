@@ -235,14 +235,24 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
             return True
         return CLIENTS_CHANGED.is_set()             # seen by another worker during this probe
 
+    checked = {}        # what this job's own checks passed, once they have: every later call rechecks it
+
     def refused_entry():
         """Why no further call may start now, or None. Checked just before every model or event call, and
         before each automatic retry; clients_changed() is checked again after each call, since an update
-        can land while it runs."""
+        can land while it runs. A policy date passing mid-job stops the run here (issue 171)."""
         if CLIENTS_CHANGED.is_set():
             return "stopped:clients_changed"
         if STOP.is_set() or harness.halted():       # across processes too
             return "stopped"
+        if checked:
+            problem = harness.policy_problem(set_name, case_id, checked["case"]) or (
+                harness.skills_problem(checked["snapshot"]) if checked["snapshot"] is not None else None)
+            if problem:
+                STOP.set()                          # what was sent had a current check; nothing more is sent
+                metas.append({"policy": problem})
+                print("STOPPED: %s" % problem, flush=True)
+                return "stopped"
         return "stopped:clients_changed" if clients_changed() else None
 
     def may_send():
@@ -308,18 +318,11 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
         # treats that trace as a failed call (its outcome is unknown), which waits for a person (#169).
         save("in_progress")
         sending = True                          # from here on, an exception may follow a sent turn
+        checked.update(case=h, snapshot=snapshot if skill else None)
         for i, turn in enumerate(turns if ended == "completed" else []):
             if STOP.is_set() or harness.halted():
                 ended = "stopped"
                 break
-            if i:                               # turn 1 was checked above; a policy date can pass mid-job
-                problem = harness.policy_problem(set_name, case_id, h) or \
-                    (harness.skills_problem(snapshot) if skill else None)
-                if problem:
-                    STOP.set()
-                    metas.append({"policy": problem})
-                    ended = "stopped"           # what was sent had a current check; nothing more is sent
-                    break
             ev = turn.get("requires_event")
             if ev:
                 if holds.blocked(answers[-1]):
