@@ -179,6 +179,9 @@ class ShapeTest(unittest.TestCase):
         d = doc()
         d["gaps"].append(dict(d["gaps"][0]))
         self.assertIn("listed 2 times", joined(d))
+        d = doc()
+        d["gaps"] = ["not a gap", dict(d["gaps"][0]), dict(d["gaps"][0])]  # a malformed gap before the pair must not hide it
+        self.assertIn("listed 2 times", joined(d))
 
 
 class DatesAndLinksTest(unittest.TestCase):
@@ -235,6 +238,17 @@ class DatesAndLinksTest(unittest.TestCase):
         self.assertIn("does not cite this record's source", joined(d, links))  # two announcements on one page
         d["sources"]["a"]["url"] = "https://example.org/a#first-announcement"
         self.assertEqual(check(d, links), [])
+        links["timeline"]["t-2027"]["urls"] = {"https://example.org/other", "https://example.org/a#first-announcement"}
+        self.assertEqual(check(d, links), [])  # a milestone citing several pages
+
+    def test_addresses_are_compared_one_way(self):
+        self.assertEqual(c.strip_fragment("https://EXAMPLE.org/a/?utm_source=x#h"), "https://example.org/a")
+        self.assertEqual(c.strip_fragment("https://example.org/a?id=7&utm_medium=y"), "https://example.org/a?id=7")  # a real parameter stays
+        self.assertNotEqual(c.same_address("https://example.org/a#one"), c.same_address("https://example.org/a#two"))
+        self.assertEqual(c.strip_fragment("https://[bad/a#x"), "https://[bad/a")  # malformed: compared as written, no crash
+        d = second(doc())
+        d["sources"]["b"]["url"] = "https://Example.org/a/?utm_campaign=z"
+        self.assertIn("same address", joined(d))
 
     def test_link_load_errors_are_reported(self):
         links = dict(LINKS, errors=["migration-timelines.json cannot be read"])
@@ -277,6 +291,16 @@ class DatesAndLinksTest(unittest.TestCase):
             self.assertEqual((links["timeline"]["b"]["year"], links["timeline"]["b"]["quarter"]), (None, None))
             self.assertEqual((links["timeline"]["f"]["quarter"], links["timeline"]["t"]["quarter"]), (None, None))
             self.assertEqual(links["readiness"], {"r-1"})
+            t.write_text(json.dumps({"sources": {"s": {"url": "https://example.org/s"}},
+                                     "milestones": [{"id": "n", "target_year": 2027, "date_precision": "quarter_end", "source_ids": ["s"]}]}))
+            with mock.patch.object(c, "TIMELINES", t), mock.patch.object(c, "READINESS", r):
+                links = c.load_links()
+            lk = {"timeline": links["timeline"], "readiness": {"r-1"}, "errors": []}
+            for by, ok in (("2027", True), ("2027-Q2", False)):  # quarter_end with no quarter falls back to the year
+                d = doc()
+                d["sources"]["a"]["url"] = "https://example.org/s"
+                d["records"][0]["plans"][0].update(by=by, timeline_id="n")
+                self.assertEqual(check(d, lk) == [], ok, (by, check(d, lk)))
             for timeline, readiness in (({"sources": [], "milestones": 5}, {"records": 3}), ([], [])):
                 t.write_text(json.dumps(timeline))
                 r.write_text(json.dumps(readiness))
@@ -293,6 +317,9 @@ class NeutralityTest(unittest.TestCase):
         self.assertIn("praise", joined(d))
         d = doc()
         d["gaps"][0]["subject"] = "The world's leading vendor"
+        self.assertIn("praise", joined(d))
+        d = doc()
+        d["records"][0]["capabilities"][0]["text"] = "Shows our leadership in post-quantum work"
         self.assertIn("praise", joined(d))
         d["gaps"][0]["subject"] = "The world\u2019s leading vendor"  # curly apostrophe
         self.assertIn("praise", joined(d))
@@ -521,6 +548,8 @@ class MainTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("rewritten", out)
         self.assertEqual(self.run_main(doc(), page)[0], 0)
+        code, out, _ = self.run_main([doc()], stub)  # a top-level list is reported, not a crash
+        self.assertEqual(code, 1)
         code, out, _ = self.run_main(doc(), f"# x\n\n{c.END}\n{c.BEGIN}\n", ["--write"])  # markers in the wrong order
         self.assertEqual(code, 1)
         code, out, _ = self.run_main(doc(), "# no markers\n")

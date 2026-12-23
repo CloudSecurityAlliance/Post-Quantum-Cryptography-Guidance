@@ -8,7 +8,7 @@ Standard library only, no network. Exit code 1 means something needs fixing.
 It checks shape, consistency, links to the timeline and readiness records, and a few neutrality rules. It cannot
 tell whether a source says what a record claims; a reader has to check that.
 """
-import importlib.util, json, pathlib, re, sys
+import importlib.util, json, pathlib, re, sys, urllib.parse
 
 HERE = pathlib.Path(__file__).resolve().parent
 DATA = HERE / "statements.json"
@@ -50,7 +50,7 @@ ITEM_FIELDS = {"plans": ["text", "by", "timeline_id"], "capabilities": ["text", 
 GAP_FIELDS = ["subject", "functions", "searched_on", "note"]
 TOP = ["schema_version", "as_of", "status", "description", "sources", "records", "gaps"]
 # A vendor's own praise stays out of the register. A short list on purpose: false alarms would teach people to ignore it.
-PRAISE = re.compile(r"\b(?:industry[- ]leading|world'?s leading|market[- ]leading|leaders?|best[- ]in[- ]class|world[- ]class|"
+PRAISE = re.compile(r"\b(?:industry[- ]leading|world'?s leading|market[- ]leading|leader(?:s|ship)?|best[- ]in[- ]class|world[- ]class|"
                     r"cutting[- ]edge|pioneer\w*|unmatched|unrivall?ed|seamless\w*|first to)\b", re.I)
 # A gap is about our search, never about the vendor's plans. This catches some common phrasings, not every one.
 GAP_VERDICT = re.compile(r"\b(?:no plans?|not planning|no roadmap|has(?: not|n't) published|silent|lacks?|lagg\w*|behind|"
@@ -73,9 +73,19 @@ def by_range(s):
     return cr.date_range(s)
 
 
+def page_of(url):
+    """A link's page, written one way: host in lower case, tracking (utm_) parameters and the trailing slash dropped."""
+    try:
+        u = urllib.parse.urlsplit(url.split("#", 1)[0])
+        query = urllib.parse.urlencode([(k, v) for k, v in urllib.parse.parse_qsl(u.query, keep_blank_values=True) if not k.lower().startswith("utm_")])
+        return urllib.parse.urlunsplit((u.scheme.lower(), u.netloc.lower(), u.path.rstrip("/"), query, ""))
+    except ValueError:  # a malformed address is compared as written; the URL check reports it
+        return url.split("#", 1)[0].rstrip("/")
+
+
 def strip_fragment(url):
-    """The page a link points at: no fragment, no trailing slash, so citations match however they were written."""
-    return url.split("#", 1)[0].rstrip("/")
+    """The page a link points at: no fragment, so citations match however they were written."""
+    return page_of(url)
 
 
 def cites(url, cited):
@@ -88,8 +98,8 @@ def cites(url, cited):
 
 def same_address(url):
     """One publication's address: the fragment is kept, because one page can carry several announcements (each under its own heading)."""
-    page, _, frag = url.partition("#")
-    return page.rstrip("/") + ("#" + frag if frag else "")
+    frag = url.partition("#")[2]
+    return page_of(url) + ("#" + frag if frag else "")
 
 
 def load_links():
@@ -268,7 +278,7 @@ def problems(doc, links=None):
             bad.append(f"{i}: revision_status must be 'current' or 'superseded'")
         if r["supersedes"] is not None and (not isinstance(r["supersedes"], str) or r["supersedes"] not in ids or r["supersedes"] == r["id"]):
             bad.append(f"{i}: supersedes {r['supersedes']!r}, which is not another record")
-    subjects = [g.get("subject") for g in doc["gaps"] if isinstance(g, dict)]
+    subjects = [g.get("subject") if isinstance(g, dict) else None for g in doc["gaps"]]  # one slot per gap, so positions line up
     for n, g in enumerate(doc["gaps"], 1):
         at = f"gap {n}"
         if isinstance(g, dict) and isinstance(g.get("subject"), str) and subjects.count(g["subject"]) > 1 and subjects.index(g["subject"]) == n - 1:
