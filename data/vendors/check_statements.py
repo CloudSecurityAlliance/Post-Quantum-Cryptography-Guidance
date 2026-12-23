@@ -41,7 +41,7 @@ FUNCTIONS = {
 }
 # Shown under a function's heading in the index, the same for every publisher in it.
 P256_NOTE = ("Entries about CA certificates with P-256 keys describe an interim move to stronger classical algorithms, "
-             "as the Chrome announcement puts it, not post-quantum authentication: P-384 and RSA are still quantum-vulnerable.")
+             "not post-quantum authentication: P-384 and RSA are still quantum-vulnerable.")
 FUNCTION_NOTES = {"root_program": P256_NOTE, "browser": P256_NOTE}
 COVERAGE = {"full": None, "plans_only": "Recorded so far: plans only. The statement's capabilities and advice have not been taken yet."}
 AUDIENCES = {"customers", "site_operators", "certificate_authorities", "administrators", "developers"}
@@ -74,7 +74,14 @@ def by_range(s):
 
 
 def strip_fragment(url):
-    return url.split("#", 1)[0]
+    """The page a link points at: no fragment, no trailing slash, so citations match however they were written."""
+    return url.split("#", 1)[0].rstrip("/")
+
+
+def same_address(url):
+    """One publication's address: the fragment is kept, because one page can carry several announcements (each under its own heading)."""
+    page, _, frag = url.partition("#")
+    return page.rstrip("/") + ("#" + frag if frag else "")
 
 
 def load_links():
@@ -93,7 +100,7 @@ def load_links():
                 continue  # one malformed milestone must not hide the others
             date = m.get("target_date") if cr.is_date(m.get("target_date")) else None
             year = date[:4] if date else (str(m["target_year"]) if type(m.get("target_year")) is int else None)
-            quarter = m.get("target_quarter") if m.get("target_quarter") in (1, 2, 3, 4) else None
+            quarter = m.get("target_quarter") if type(m.get("target_quarter")) is int and 1 <= m["target_quarter"] <= 4 else None
             ids = m.get("source_ids") if isinstance(m.get("source_ids"), list) else []
             out["timeline"][m["id"]] = {"urls": {urls.get(s, "") for s in ids if isinstance(s, str)}, "date": date, "year": year,
                                         "quarter": quarter, "precision": m.get("date_precision") if isinstance(m.get("date_precision"), str) else None}
@@ -128,7 +135,9 @@ def check_plan_link(at, it, src, links, bad):
     if src and cr.is_https_url(src.get("url")) and strip_fragment(src["url"]) not in m["urls"]:
         bad.append(f"{at}: milestone {tid} does not cite this record's source ({src['url']}); link the statement it came from")
     by = it["by"]
-    if by is None:
+    if not m["date"] and not m["year"]:
+        bad.append(f"{at}: milestone {tid} has no usable target date or year, so the link can't be checked")
+    elif by is None:
         bad.append(f"{at}: a plan linked to a milestone needs 'by'")
     elif is_by(by):
         # 'by' may be as precise as the milestone or coarser, never finer: finer would add precision the source lacks.
@@ -172,10 +181,15 @@ def problems(doc, links=None):
                 if s[k] is not None and not cr.is_month_or_date(s[k])]
         if "date_note" in s and not cr.text(s["date_note"]):
             bad.append(f"source {sid}: date_note must be non-empty text when present")
+        dates = [s[k] for k in ("published", "updated") if cr.is_month_or_date(s[k])]
+        if any(cr.date_range(d)[0] > doc["as_of"] for d in dates):
+            bad.append(f"source {sid}: dated after as_of {doc['as_of']}")
+        if len(dates) == 2 and dates[1] < dates[0]:
+            bad.append(f"source {sid}: updated {dates[1]} is before published {dates[0]}")
     seen_urls = {}
     for sid, s in good_sources.items():
         if isinstance(s["url"], str):
-            u = strip_fragment(s["url"]).rstrip("/")
+            u = same_address(s["url"])
             if u in seen_urls:
                 bad.append(f"source {sid}: same address as source {seen_urls[u]}; one source per publication")
             seen_urls.setdefault(u, sid)
@@ -199,7 +213,7 @@ def problems(doc, links=None):
             bad.append(f"{i}: publisher must be non-empty text")
         if not functions_ok(r["functions"]):
             bad.append(f"{i}: functions must be a non-empty list of distinct values from {list(FUNCTIONS)}")
-        if r["coverage"] not in COVERAGE:
+        if not isinstance(r["coverage"], str) or r["coverage"] not in COVERAGE:
             bad.append(f"{i}: coverage must be one of {sorted(COVERAGE)}")
         elif r["coverage"] == "plans_only" and (r["capabilities"] or r["advice"]):
             bad.append(f"{i}: coverage is plans_only, so capabilities and advice must be empty; use 'full' once they are taken")
@@ -239,6 +253,8 @@ def problems(doc, links=None):
             bad.append(f"{i}: reviewed_on {r['reviewed_on']} is after as_of {doc['as_of']}")
         elif src and cr.is_month_or_date(src.get("published")) and r["reviewed_on"] < cr.date_range(src["published"])[0]:
             bad.append(f"{i}: reviewed_on {r['reviewed_on']} is before its source was published")
+        elif src and cr.is_month_or_date(src.get("updated")) and r["reviewed_on"] < cr.date_range(src["updated"])[0]:
+            bad.append(f"{i}: reviewed_on {r['reviewed_on']} is before its source's last update ({src['updated']}); check the record against the current text")
         if r["revision_status"] not in ("current", "superseded"):
             bad.append(f"{i}: revision_status must be 'current' or 'superseded'")
         if r["supersedes"] is not None and (not isinstance(r["supersedes"], str) or r["supersedes"] not in ids or r["supersedes"] == r["id"]):
@@ -292,19 +308,24 @@ def problems(doc, links=None):
     return bad
 
 
+def prose(s):
+    """Table-cell text with Markdown emphasis characters escaped, so a vendor's '*.example.com' can't turn into italics."""
+    return cr.cell(s).replace("*", "\\*").replace("_", "\\_")
+
+
 def items(r, k):
     """One cell: each item on its own line, its date first so the date can't seem to belong to a trailing clause."""
     out = []
     for it in r[k]:
-        when = f"**{it['by']}:** " if it.get("by") else ""
+        when = f"**{cr.cell(it['by'])}:** " if it.get("by") else ""
         if k == "plans":
-            out.append(when + it["text"] + (f" · `{it['timeline_id']}`" if it["timeline_id"] else ""))
+            out.append(when + prose(it["text"]) + (f" · `{cr.cell(it['timeline_id'])}`" if it["timeline_id"] else ""))
         elif k == "capabilities":
-            out.append(it["text"] + (f" · `{it['readiness_id']}`" if it["readiness_id"] else ""))
+            out.append(prose(it["text"]) + (f" · `{cr.cell(it['readiness_id'])}`" if it["readiness_id"] else ""))
         else:
-            out.append(when + it["text"] + f" *({it['audience'].replace('_', ' ')})*")
+            out.append(when + prose(it["text"]) + f" *({it['audience'].replace('_', ' ')})*")
     if out:
-        return "<br>".join(cr.cell(x) for x in out)
+        return "<br>".join(out)
     return "None in this statement" if r["coverage"] == "full" else "—"
 
 
@@ -367,7 +388,7 @@ def render(doc):
                 "We searched for a public, primary-source statement of each of these organizations' own post-quantum plans, shipped capabilities or advice, "
                 "and did not find one. That is a fact about our search on that date, not about the organization's plans. Corrections with a source are welcome.", ""]
         for g in sorted(doc["gaps"], key=lambda g: g["subject"].lower()):
-            fn = "; ".join(FUNCTIONS[x] for x in g["functions"])
+            fn = "; ".join(FUNCTIONS[x] for x in FUNCTIONS if x in g["functions"])  # page order, as in the tables
             out.append(f"- {cr.cell(g['subject'])} ({fn}), searched {g['searched_on']}" + (f": {cr.cell(g['note'])}" if g["note"] else ""))
     return "\n".join(out + [END])
 

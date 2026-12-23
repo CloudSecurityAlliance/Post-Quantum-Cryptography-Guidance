@@ -130,11 +130,42 @@ class ShapeTest(unittest.TestCase):
         self.assertIn("plans_only", joined(doc(coverage="plans_only")))  # it has capabilities and advice
         self.assertEqual(check(doc(coverage="plans_only", capabilities=[], advice=[])), [])
 
-    def test_two_sources_for_one_address_fail(self):
+    def test_two_sources_for_one_address_fail_but_fragments_distinguish(self):
         d = doc()
-        d["sources"]["b"] = dict(d["sources"]["a"], url="https://example.org/a/#top")
+        d["sources"]["b"] = dict(d["sources"]["a"], url="https://example.org/a/")
         d["records"].append(dict(copy.deepcopy(d["records"][0]), id="ex-2", source="b"))
         self.assertIn("same address as source a", joined(d))
+        d["sources"]["b"]["url"] = "https://example.org/a#second-announcement"  # one page, two announcements
+        self.assertEqual(check(d), [])
+
+    def test_source_dates(self):
+        d = doc()
+        d["sources"]["a"]["published"] = "2027-01-02"
+        self.assertIn("dated after as_of", joined(d))
+        d = doc()
+        d["sources"]["a"]["updated"] = "2026-11-01"
+        self.assertIn("is before published", joined(d))
+        d = doc(reviewed_on="2026-12-05")
+        d["sources"]["a"]["updated"] = "2026-12-10"
+        self.assertIn("before its source's last update", joined(d))
+
+    def test_malformed_values_anywhere_are_reported_not_crashed(self):
+        base = doc()
+        paths = [("records", 0, k) for k in c.FIELDS] + [("sources", "a", k) for k in base["sources"]["a"]] + \
+                [("gaps", 0, k) for k in c.GAP_FIELDS] + [("records", 0, k, 0, f) for k, fs in c.ITEM_FIELDS.items() for f in fs] + \
+                [(k,) for k in c.TOP]
+        for path in paths:
+            for bad in ([], {}, 1, 1.5, True, None, "", "x"):
+                d = copy.deepcopy(base)
+                node = d
+                for key in path[:-1]:
+                    node = node[key]
+                node[path[-1]] = bad
+                try:
+                    result = check(d)
+                except Exception as e:  # pragma: no cover - the failure message is the point
+                    self.fail(f"{path} = {bad!r} raised {type(e).__name__}: {e}")
+                self.assertIsInstance(result, list)
 
     def test_duplicate_gap_subject_fails(self):
         d = doc()
@@ -208,17 +239,27 @@ class DatesAndLinksTest(unittest.TestCase):
         self.assertEqual(sorted(links["timeline"]), ["d", "y"])
         self.assertIn("readiness.json cannot be read", " ".join(links["errors"]))
 
+    def test_a_milestone_without_a_date_or_year_is_reported(self):
+        links = copy.deepcopy(LINKS)
+        links["timeline"]["t-none"] = M(year=None, precision=None)
+        d = doc()
+        d["records"][0]["plans"][0]["timeline_id"] = "t-none"
+        self.assertIn("no usable target date or year", joined(d, links))
+
     def test_load_links_reads_quarters_and_survives_wrong_types(self):
         with tempfile.TemporaryDirectory() as tmp:
             t, r = pathlib.Path(tmp) / "t.json", pathlib.Path(tmp) / "r.json"
             t.write_text(json.dumps({"sources": {"s": {"url": "https://example.org/s"}},
                                      "milestones": [{"id": "q", "target_year": 2027, "target_quarter": 2, "date_precision": "quarter_end", "source_ids": ["s"]},
-                                                    {"id": "b", "target_year": True, "target_quarter": 7, "source_ids": ["s"]}]}))
+                                                    {"id": "b", "target_year": True, "target_quarter": 7, "source_ids": ["s"]},
+                                                    {"id": "f", "target_year": 2027, "target_quarter": 1.0, "source_ids": ["s"]},
+                                                    {"id": "t", "target_year": 2027, "target_quarter": True, "source_ids": ["s"]}]}))
             r.write_text(json.dumps({"records": [{"id": "r-1"}]}))
             with mock.patch.object(c, "TIMELINES", t), mock.patch.object(c, "READINESS", r):
                 links = c.load_links()
             self.assertEqual(links["timeline"]["q"], {"urls": {"https://example.org/s"}, "date": None, "year": "2027", "quarter": 2, "precision": "quarter_end"})
             self.assertEqual((links["timeline"]["b"]["year"], links["timeline"]["b"]["quarter"]), (None, None))
+            self.assertEqual((links["timeline"]["f"]["quarter"], links["timeline"]["t"]["quarter"]), (None, None))
             self.assertEqual(links["readiness"], {"r-1"})
             for timeline, readiness in (({"sources": [], "milestones": 5}, {"records": 3}), ([], [])):
                 t.write_text(json.dumps(timeline))
@@ -240,6 +281,10 @@ class NeutralityTest(unittest.TestCase):
         d = doc()
         d["gaps"][0]["note"] = "A seamless page"
         self.assertIn("praise", joined(d))
+        for k in ("capabilities", "advice"):
+            d = doc()
+            d["records"][0][k][0]["text"] = "A best-in-class service"
+            self.assertIn("praise", joined(d), k)
         d = doc()
         d["records"][0]["plans"][0]["text"] = "Changes leading to hybrid key exchange"
         self.assertIn(d["records"][0]["plans"][0]["text"], json.dumps(d))
@@ -346,6 +391,9 @@ class RenderTest(unittest.TestCase):
         self.assertIn("Line one line two", page)
         row = [l for l in page.splitlines() if l.startswith("| Example |")][0]
         self.assertEqual(row.count(" | "), 4)  # still five cells
+        d["records"][0]["capabilities"][0]["text"] = "Hybrid key exchange on *.example.com and *.example.net, and snake_case_names"
+        page = c.render(d)
+        self.assertIn("\\*.example.com and \\*.example.net, and snake\\_case\\_names", page)
 
     def test_dates_lead_items_and_links_and_audiences_show(self):
         d = doc()
@@ -360,6 +408,8 @@ class RenderTest(unittest.TestCase):
         self.assertIn("None in this statement", page)
         page = c.render(doc(coverage="plans_only", capabilities=[], advice=[]))
         self.assertIn(c.COVERAGE["plans_only"], page)
+        row = [l for l in page.splitlines() if l.startswith("| Example |")][0]
+        self.assertTrue(row.endswith("| — | — |"), row)
         self.assertNotIn("None in this statement", page.split(c.BEGIN)[1].split("## All statements")[0].split("| --- |")[1])
 
     def test_a_record_with_several_functions_appears_in_full_once(self):
@@ -369,6 +419,12 @@ class RenderTest(unittest.TestCase):
         cloud, hsm = page.split("## Cloud platforms")[1].split("## HSMs and key management")
         self.assertIn("Finish key exchange", cloud)
         self.assertIn("Full entry under [Cloud platforms](#cloud-platforms)", hsm)
+        pointer = [l for l in hsm.splitlines() if l.startswith("| Example |")][0]
+        cells = [x.strip() for x in pointer.strip().strip("|").split("|")]
+        self.assertEqual(len(cells), 5)
+        self.assertEqual(cells[3:], ["", ""])
+        self.assertEqual(c.anchor("HSMs and key management"), "hsms-and-key-management")
+        self.assertEqual(c.anchor("Root programs, & trust stores"), "root-programs--trust-stores")
 
     def test_gaps_are_alphabetical_and_undated_sources_listed(self):
         d = copy.deepcopy(self.doc)
@@ -376,6 +432,8 @@ class RenderTest(unittest.TestCase):
         d["sources"]["c"]["published"] = None
         page = c.render(d)
         self.assertLess(page.index("- Alpha"), page.index("- beta"))
+        d["gaps"][0]["functions"] = ["hsm", "cloud"]
+        self.assertIn("(Cloud platforms; HSMs and key management)", c.render(d))  # page order, whatever the record's order
         self.assertIn("- undated · Zed", page)
         self.assertIn("date not established", page)
 
