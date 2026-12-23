@@ -274,7 +274,8 @@
       "url": "https://blogs.windows.com/msedgedev/2026/12/04/post-quantum-certificate-changes-coming-to-microsoft-edge/",
       "published": "2026-12-04",
       "updated": "2026-12-08",
-      "type": "primary"
+      "type": "primary",
+      "notes": "updated is the page's modified time; whether the text changed then was not established."
     },
     "ms-trp-p256": {
       "publisher": "Microsoft Trusted Root Program",
@@ -1276,13 +1277,35 @@
       "target_evidence_source_id": "tencent-roadmap"
     },
     {
+      "id": "apple-p256-issuance",
+      "organization": "Apple",
+      "target_year": 2027,
+      "date_precision": "day",
+      "target_date": "2027-01-15",
+      "milestone_type": "issuance_restriction",
+      "scope": "CAs in the Apple Root Certificate Program",
+      "authority_type": "root_program_policy",
+      "summary": "From this date, CAs may not use a P-256 CA key to sign subscriber certificates or precertificates.",
+      "source_ids": [
+        "apple-rpp-2-1"
+      ],
+      "source_location": "Root Program Policy 2.1, section 1.7.1",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-22",
+      "announced_on": "2026-12-10",
+      "notes": "Interim measure: P-384 and RSA are still quantum-vulnerable; this is not post-quantum authentication.",
+      "target_evidence_date": "2026-12-10",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "apple-rpp-2-1"
+    },
+    {
       "id": "ms-windows-p256-roots",
       "organization": "Microsoft Windows",
       "target_year": 2027,
       "date_precision": "day",
       "target_date": "2027-02-23",
       "milestone_type": "trust_removal",
-      "scope": "P-256 root certificates in the Microsoft Trusted Root Program, removed from Windows; not limited to TLS; other Microsoft products still being evaluated",
+      "scope": "P-256 root certificates in the Microsoft Trusted Root Program, trust to be removed from Windows; not limited to TLS; other Microsoft products still being evaluated",
       "authority_type": "root_program_policy",
       "summary": "Remove trust in ECDSA P-256 root certificates from Windows.",
       "source_ids": [
@@ -1363,28 +1386,6 @@
       "target_evidence_date": "2026-12-10",
       "target_evidence_date_type": "source_publication",
       "target_evidence_source_id": "mozilla-p256-intent"
-    },
-    {
-      "id": "apple-p256-issuance",
-      "organization": "Apple",
-      "target_year": 2027,
-      "date_precision": "day",
-      "target_date": "2027-01-15",
-      "milestone_type": "issuance_restriction",
-      "scope": "CAs in the Apple Root Certificate Program",
-      "authority_type": "root_program_policy",
-      "summary": "CAs may no longer use a P-256 CA key to sign subscriber certificates or precertificates.",
-      "source_ids": [
-        "apple-rpp-2-1"
-      ],
-      "source_location": "Root Program Policy 2.1, section 1.7.1",
-      "evidence_status": "primary_verified",
-      "reviewed_on": "2026-12-22",
-      "announced_on": "2026-12-10",
-      "notes": "Interim measure: P-384 and RSA are still quantum-vulnerable; this is not post-quantum authentication.",
-      "target_evidence_date": "2026-12-10",
-      "target_evidence_date_type": "source_publication",
-      "target_evidence_source_id": "apple-rpp-2-1"
     },
     {
       "id": "apple-p256-ca",
