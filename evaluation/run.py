@@ -94,9 +94,9 @@ def error_attempts(path, manifest):
             rec = json.loads(p.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        if isinstance(rec, dict) and record_matches(rec, path.name, manifest) and \
-                str(rec.get("ended", "")).startswith(RETRY_BUDGETED):
-            count += 1
+        ended = str(rec.get("ended", "")) if isinstance(rec, dict) else ""
+        if ended.startswith(RETRY_BUDGETED) and ended not in NOT_SENT and record_matches(rec, path.name, manifest):
+            count += 1                          # an ending reached before anything was sent costs no retry
     return count
 
 
@@ -168,7 +168,7 @@ def plan_jobs(out, manifest):
                 exhausted.append(job)       # held: stays as it is until someone reviews it (see the README)
                 continue
             if not restored_copy(path) and str(rec.get("ended", "")).startswith(RETRY_BUDGETED) and \
-                    error_attempts(path, manifest) >= harness.MAX_ERROR_RETRIES:
+                    rec.get("ended") not in NOT_SENT and error_attempts(path, manifest) >= harness.MAX_ERROR_RETRIES:
                 exhausted.append(job)
                 continue
         candidates.append((job, path, rec, kind))
@@ -235,14 +235,24 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
             return True
         return CLIENTS_CHANGED.is_set()             # seen by another worker during this probe
 
+    checked = {}        # what this job's own checks passed, once they have: every later call rechecks it
+
     def refused_entry():
         """Why no further call may start now, or None. Checked just before every model or event call, and
         before each automatic retry; clients_changed() is checked again after each call, since an update
-        can land while it runs."""
+        can land while it runs. A policy date passing mid-job stops the run here (issue 171)."""
         if CLIENTS_CHANGED.is_set():
             return "stopped:clients_changed"
         if STOP.is_set() or harness.halted():       # across processes too
             return "stopped"
+        if checked:
+            problem = harness.policy_problem(set_name, case_id, checked["case"]) or (
+                harness.skills_problem(checked["snapshot"]) if checked["snapshot"] is not None else None)
+            if problem:
+                STOP.set()                          # what was sent had a current check; nothing more is sent
+                metas.append({"policy": problem})
+                print("STOPPED: %s" % problem, flush=True)
+                return "stopped"
         return "stopped:clients_changed" if clients_changed() else None
 
     def may_send():
@@ -274,6 +284,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
                                "an answer record couldn't be written")
             raise
     inp, turns, answers, metas, ended = {"entry": None}, [], [], [], "completed"
+    sending = False
     profile = None
     if STOP.is_set() or harness.halted():       # before any setup: a queued job sends nothing, copies no login,
         return harness.record_name(job), "stopped"     # and leaves its earlier record as it was
@@ -282,6 +293,10 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
         if h != manifest["case_hashes"].get("%s/%s" % (set_name, case_id)):
             STOP.set()                                  # a mid-run case edit would mix versions under one hash
             raise SkillsChanged("case %s/%s changed since this run started" % (set_name, case_id))
+        problem = harness.policy_problem(set_name, case_id, h)     # a policy date can pass mid-run (issue 171)
+        if problem:
+            STOP.set()
+            raise harness.PolicyUnchecked(problem)
         turns = inp["turns"]
         skill = None
         if arm != "baseline":
@@ -289,6 +304,10 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
             if got != manifest["skill_hash"]:
                 STOP.set()                                  # a mid-run edit would mix candidates under one hash
                 raise SkillsChanged("skills changed since this run started")
+            problem = harness.skills_problem(snapshot)      # a policy date can pass mid-run (issue 171)
+            if problem:
+                STOP.set()
+                raise harness.PolicyUnchecked(problem)
             skill = harness.skill_text(arm, inp["entry"], snapshot)
         # Each skill file is screened on its own too, so a skill held in one arm stays held inside the bundle.
         if skill and holds.blocked(skill, *[t for t in snapshot.values() if t in skill]):
@@ -298,6 +317,8 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
         # The attempt is on disk before its first call, so a crash mid-call still leaves its trace; a resume
         # treats that trace as a failed call (its outcome is unknown), which waits for a person (#169).
         save("in_progress")
+        sending = True                          # from here on, an exception may follow a sent turn
+        checked.update(case=h, snapshot=snapshot if skill else None)
         for i, turn in enumerate(turns if ended == "completed" else []):
             if STOP.is_set() or harness.halted():
                 ended = "stopped"
@@ -384,7 +405,10 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
         ended = "error:%s" % type(exc).__name__
         metas.append({"exception": repr(exc)[:300]})
         STOP.set()                              # an unexplained failure stops the run rather than moving on
-        if not isinstance(exc, (harness.RetiredCase, SkillsChanged)):   # neither sends anything; anything else might have
+        before_any_send = not sending and isinstance(exc, (harness.RetiredCase, SkillsChanged, harness.PolicyUnchecked))
+        if not before_any_send:                 # it may have followed a sent turn: a failed call, budgeted
+            if ended in NOT_SENT:
+                ended += ":after_send"
             _mark(metas, out_dir, harness.record_name(job), {"error": repr(exc)[:200]}, case=case_id, ref=attempt_id)
     finally:
         if profile:
@@ -415,7 +439,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
     return name, ended
 
 
-NOT_SENT = ("error:SkillsChanged", "error:RetiredCase")     # endings reached before anything was sent
+NOT_SENT = ("error:SkillsChanged", "error:RetiredCase", "error:PolicyUnchecked")   # reached before anything was sent
 
 
 def ended_in_failed_call(rec):
@@ -477,6 +501,19 @@ def default_answer(client, skill, prompt, profile, max_budget):
     if client == "codex":
         return profile.call(prompt)
     raise ValueError(client)
+
+
+def _require_skills_checked(manifest, new=False):
+    """Refuse a run that would send skill text without a passing usage-policy check of its exact bytes (issue 171).
+    Baseline jobs send no skill text."""
+    if any(j[3] != "baseline" for j in manifest["jobs"]):
+        h, snapshot = harness.read_skills()             # one read: the version checked is the manifest's
+        if h != manifest["skill_hash"]:
+            raise SystemExit("skills changed while the run was being set up; start it again" if new else
+                             "skills changed since this run's manifest was built; use a new --out")
+        problem = harness.skills_problem(snapshot)
+        if problem:
+            raise SystemExit(problem)
 
 
 def build_manifest(a, ids):
@@ -598,9 +635,11 @@ def _resume(a, out):
             problem = harness.policy_problem(s, c, (manifest.get("case_hashes") or {}).get("%s/%s" % (s, c)))
             if problem:
                 raise SystemExit(problem)
+        _require_skills_checked(manifest)
     else:
         ids = [c for c in a.cases.split(",") if c] or harness.list_cases(a.set)
         manifest = build_manifest(a, ids)
+        _require_skills_checked(manifest, new=True)   # before the manifest is written: a refused run leaves none
         harness.atomic_write(mpath, json.dumps(manifest, indent=1))
     retired = [tuple(j) for j in manifest["jobs"] if j[1] in harness.RETIRED_CASES]
     if retired:

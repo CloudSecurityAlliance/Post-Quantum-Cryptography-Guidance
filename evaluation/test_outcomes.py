@@ -306,7 +306,7 @@ class RunnerTests(CaseDir):
         harness.atomic_write(out / "answers" / harness.record_name(job), raw if raw is not None else json.dumps(rec))
         return rec
 
-    def fail(self, out, manifest, ended="error:timeout"):
+    def fail_attempt(self, out, manifest, ended="error:timeout"):
         """A failed call as the runner leaves it (record and evidence), then a person's "unrelated" resolution of
         each open failure: without one, nothing is sent again (issue 169)."""
         rec = self.write(out, manifest, ended)
@@ -324,15 +324,33 @@ class RunnerTests(CaseDir):
         out, m = self.outdir("att"), self.manifest()
         path = out / "answers" / harness.record_name(tuple(m["jobs"][0]))
         for n in range(1, 3):                                   # two errors: each archived, then retried
-            self.fail(out, m)
+            self.fail_attempt(out, m)
             todo, exhausted, _ = run.plan_jobs(out, m)
             self.assertEqual((len(todo), exhausted), (1, []))
             self.assertFalse(path.exists())
             self.assertEqual(len(run.archived_attempts(path)), n)
-        self.fail(out, m)                                       # the third error: left unresolved
+        self.fail_attempt(out, m)                                       # the third error: left unresolved
         todo, exhausted, _ = run.plan_jobs(out, m)
         self.assertEqual((todo, len(exhausted)), ([], 1))
         self.assertTrue(path.exists())
+
+    def test_endings_reached_before_anything_was_sent_use_no_retries(self):
+        out, m = self.outdir("not-sent"), self.manifest()
+        path = out / "answers" / harness.record_name(tuple(m["jobs"][0]))
+        for _ in range(4):                                      # e.g. a stale usage-policy check, then rechecked
+            self.write(out, m, "error:PolicyUnchecked")
+            todo, exhausted, _ = run.plan_jobs(out, m)
+            self.assertEqual((len(todo), exhausted), (1, []))
+        self.assertEqual(run.error_attempts(path, m), 0)
+
+    def test_a_not_sent_ending_after_real_errors_still_gets_its_retry(self):
+        out, m = self.outdir("not-sent-after"), self.manifest()
+        for _ in range(2):                                      # two real errors, archived and retried
+            self.fail_attempt(out, m)
+            run.plan_jobs(out, m)
+        self.write(out, m, "error:PolicyUnchecked")             # the last retry, refused before sending
+        todo, exhausted, _ = run.plan_jobs(out, m)
+        self.assertEqual((len(todo), exhausted), (1, []))       # rerun once the record is updated
 
     def test_non_error_holds_are_archived_without_using_the_retry_budget(self):
         out, m = self.outdir("hold"), self.manifest()
@@ -361,7 +379,7 @@ class RunnerTests(CaseDir):
         for n in (1, 2):
             foreign = {"run_id": "OTHER", "ended": "error:timeout"}
             (out / "answers" / "attempts" / ("%s.a%d.json" % (path.stem, n))).write_text(json.dumps(foreign))
-        self.fail(out, m)
+        self.fail_attempt(out, m)
         todo, exhausted, _ = run.plan_jobs(out, m)
         self.assertEqual((len(todo), exhausted), (1, []))
 
@@ -386,7 +404,7 @@ class RunnerTests(CaseDir):
     def test_a_restored_copy_of_an_archive_uses_no_retry(self):
         out, m = self.outdir("dup"), self.manifest()
         path = out / "answers" / harness.record_name(tuple(m["jobs"][0]))
-        self.fail(out, m)
+        self.fail_attempt(out, m)
         raw = path.read_text()
         run.plan_jobs(out, m)
         path.write_text(raw)                                    # the operator restores the same file
@@ -407,7 +425,7 @@ class RunnerTests(CaseDir):
         out, m = self.outdir("dup2"), self.manifest()
         path = out / "answers" / harness.record_name(tuple(m["jobs"][0]))
         for _ in range(2):
-            self.fail(out, m)
+            self.fail_attempt(out, m)
             run.plan_jobs(out, m)
         path.write_bytes(run.archived_attempts(path)[-1].read_bytes())   # .a2 restored at the current path
         todo, exhausted, _ = run.plan_jobs(out, m)

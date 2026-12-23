@@ -5,6 +5,7 @@ here, so it can be unit-tested without calling any model. Standard library only.
 """
 
 import datetime
+import functools
 import hashlib
 import json
 import math
@@ -114,8 +115,66 @@ def refuse_retired_turns(turns):
             raise RetiredCase("a retired case's prompt is never sent to any provider")
 
 
+_LINE_PREFIX = re.compile(r"(?m)^[ \t]*(?:>[ \t]?|[-*+][ \t]+|\d+[.)][ \t]+)*")   # never crosses a line
+_QUOTE_LEVEL = re.compile(r"(?m)^[ \t]*>[ \t]?")                                  # one blockquote level
+_FIRST_MARKER = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+")                      # a list item's marker
+
+
+def holds_retired_text(text):
+    """A heuristic second layer behind the recorded policy check: True if a retired case's prompt appears in a text,
+    by fingerprint, so the retired copies are never opened. Sources tried: the text as written; with one, two and
+    three blockquote levels removed; and with every leading list and quote marker removed. In each source: the
+    whole text, every run of up to 40 lines within a paragraph, and every run of up to 8 paragraphs, with and
+    without its first line (a speaker label). Each candidate is also tried without a list marker on its first line,
+    and unwrapped from straight or curly quotes. A reworded prompt, an inline label, or a prompt broken up some
+    other way is not found."""
+    return _holds_retired_text(str(text), frozenset(RETIRED_TURNS))
+
+
+# The same skill text is screened before every job. The key is (text, retired set); a test that patches
+# turn_fingerprint or the patterns above must call _holds_retired_text.cache_clear().
+@functools.lru_cache(maxsize=64)
+def _holds_retired_text(text, retired):
+    sources, s = {text, _LINE_PREFIX.sub("", text)}, text
+    for _ in range(3):
+        s = _QUOTE_LEVEL.sub("", s)
+        sources.add(s)
+    cands = set()
+
+    def add(c):
+        cands.add(c)
+        m = _FIRST_MARKER.match(c)
+        if m:
+            cands.add(c[m.end():])
+    for source in sources:
+        paras = [p for p in re.split(r"\n[ \t]*\n", source) if p.strip()]
+        add(source)
+        for p in paras:
+            lines = p.split("\n")
+            for a in range(len(lines)):
+                for b in range(a + 1, min(a + 40, len(lines)) + 1):
+                    add("\n".join(lines[a:b]))
+        for a in range(len(paras)):
+            for b in range(a + 1, min(a + 8, len(paras)) + 1):
+                run_ = "\n\n".join(paras[a:b])
+                add(run_)
+                add(run_.split("\n", 1)[-1])
+    for c in cands:
+        if turn_fingerprint(c) in retired:
+            return True
+        bare = c.strip().strip("\"'\u201c\u201d\u2018\u2019")
+        if bare != c.strip() and turn_fingerprint(bare) in retired:
+            return True
+    return False
+
+
 class RetiredCase(ValueError):
     """A retired case was asked for. Nothing about it may be sent to any provider."""
+
+
+class PolicyUnchecked(RuntimeError):
+    """Text about to be sent has no current usage-policy pass (cases/policy-check.json, issue 171). Nothing was
+    sent."""
 
 
 def _refuse_retired(case_id, *blobs):
@@ -139,6 +198,11 @@ def case_hash(set_name, case_id, root=None):
         h.update(b)
     return h.hexdigest()[:16]
 
+
+# The usage-policy record of the files the harness sends (the skill files and the grading prompt). Always the
+# repo's own record, not CASES's: these files always come from the repo, while CASES can point at a private copy
+# of the cases (EVAL_CASES_ROOT), which holds no record of them. Tests point it at a fixture.
+FILES_RECORD = ROOT / "evaluation" / "cases" / "policy-check.json"
 
 # The public sets whose cases must each have a passing usage-policy check at their current version before
 # anything from them is sent (cases/policy-check.json, issue 171). The private sets are checked by the custodian.
@@ -203,6 +267,35 @@ def calibration_problem(path):
     if isinstance(entry, dict) and entry.get("sha256") != digest:
         return "calibration/%s changed since its usage-policy check (issue 171)" % path.name
     return _policy_entry_problem(entry, due, "calibration/%s" % path.name)
+
+
+def text_problem(rel_path, data):
+    """None if this file's text may be sent to a provider, else why not: the skill files and the grading prompt
+    need a passing check of their exact bytes in cases/policy-check.json "files" (issue 171), as cases do.
+    rel_path: the repo-relative POSIX path; data: the exact text or bytes about to be sent."""
+    if isinstance(data, str):
+        data = data.encode("utf-8")
+    if holds_retired_text(data.decode("utf-8", errors="replace")):
+        return "%s holds a retired case's prompt; it is never sent to any provider (cases/retired/)" % rel_path
+    try:
+        record = json.loads(Path(FILES_RECORD).read_text(encoding="utf-8"))     # the repo's, not CASES's
+        due = policy_due(record)
+        entry = record["files"]["entries"].get(rel_path)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        return "%s: no readable usage-policy check (%s); nothing from it is sent" % (rel_path, exc)
+    if isinstance(entry, dict) and entry.get("sha256") != hashlib.sha256(data).hexdigest():
+        return ("%s changed since its usage-policy check (cases/policy-check.json, issue 171); recheck it before it "
+                "is sent" % rel_path)
+    return _policy_entry_problem(entry, due, rel_path)
+
+
+def skills_problem(snapshot):
+    """The first text_problem among a read_skills() snapshot's files, or None."""
+    for path in sorted(snapshot):
+        problem = text_problem(path, snapshot[path])
+        if problem:
+            return problem
+    return None
 
 
 def manifest_cases(manifest):

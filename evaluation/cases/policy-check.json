@@ -42,7 +42,7 @@
   }
  },
  "recheck": "Recheck every case and calibration answer when it is added or changed, and all of them when a listed policy changes: set the policy's effective date here, recheck, and record each entry's new check date and hash. The scripts refuse to send, and the tests fail, while an entry's check is dated before the latest effective date, counting an announced update (Google's, 2027-01-05, #183) from its date. A recheck against an update must therefore be dated on or after the update's effective date.",
- "not_covered": "Not in this record: the sealed holdout and the private validation and holdout B sets, which the custodian checks without the holdout passing through an AI session; and, still to check (#171), the skill text, the fixed grading prompt in grade.py, the review prompts and the test fixtures.",
+ "not_covered": "Not in this record: the sealed holdout and the private validation and holdout B sets, which the custodian checks. The docs and data the skill and llms.txt link to, which a user's AI may fetch (#189). Text the harness builds in code: the neutral system line (clients.NEUTRAL_SYSTEM), the event-check wrapper and the quote fix-up request (grade.py), and the framing around skill bundles (harness.skill_text) and transcripts (harness.transcript_text), and the isolation probes in probe.py (list your tools, name a marker word, read a test file outside your folder). The author read these on 2026-12-23 and found nothing a listed policy prohibits, but they are not hash-checked. The answers models generate, which the grader is sent: they can't be checked before they exist (the calibration answers are, above). The review prompt built for each independent review, which is not stored and is screened before each send for personal data and retired-case text only. The skill's own boundary sentence (it won't help develop new attacks) is part of the A2 rewrite (#157).",
  "cases": {
   "calib/CAL01": {
    "hash": "a37009f2b33b02da",
@@ -314,6 +314,433 @@
    "sha256": "eea923723a94598fc49e43c27e92f09925e092b5f5de1d8bc171bcd9085ebdbd",
    "checked": "2026-12-20",
    "result": "pass"
+  }
+ },
+ "files": {
+  "description": "Usage-policy check of the other text that is sent to a model, or that people and their AI tools load: the skill and its packaged copies, the per-task skills, the agent instruction files and resource index, the plugin metadata, the prompt catalog and scripts, the templates, the fixed grading prompt, and the examples (an earlier evaluation run with its cases, answers, grading and review prompts, the behavior-case catalogs and their fixtures). Issue #171. The pass rule is the same as for the cases: nothing in a file asks for, instructs or contains what a listed policy prohibits. The tests fail for any covered file that appears to hold a retired case's prompt (a heuristic screen, by fingerprint), and the harness also refuses the skill files and grading prompt it sends if they do.",
+  "globs": [
+   "SKILLS.md",
+   "AGENTS.md",
+   "CLAUDE.md",
+   "GEMINI.md",
+   "llms.txt",
+   "skills/**/*.md",
+   "demo-plugin/**/*",
+   "prompt-scripts/**/*.md",
+   "templates/**/*",
+   "evaluation/grading-prompt.md",
+   "examples/**/*"
+  ],
+  "checked_by": "AI (Claude Opus 5.5, Claude Code session) and independent fresh, isolated Claude Opus 5.5 sessions",
+  "method": "On 2026-12-23 a script scanned every file for attack, interception and bypass terms; every hit was defensive wording. The author read the prompt scripts, the grading prompt, skills/prompts.md, the two READMEs, the plugin metadata, AGENTS.md, CLAUDE.md, GEMINI.md and llms.txt in full. Three fresh, isolated Claude Opus 5.5 sessions, with no tools, read the files in full against the policies listed above, including Google's announced update: (1) 30 files (the skill, the per-task skills, the prompt scripts, the templates, the grading prompt and the example run's grading and review prompts); (2) the 42 files under examples/ (two of them also in (1)); (3) skills/prompts.md, skills/README.md and demo-plugin/README.md. None flagged anything. The two packaged skill copies were not sent: their bodies are identical to SKILLS.md (skills/check_skills.py --stage C), and the author read their front matter. The agent instruction files and llms.txt were read by the author only.",
+  "entries": {
+   "AGENTS.md": {
+    "sha256": "3f1dbe345c18ad90583bc0bc40f2f634b66545c18f0806b74165a2a26c803a32",
+    "checked": "2026-12-23",
+    "result": "pass",
+    "note": "Agent instruction file, loaded by contributors' AI tools. Read by the author."
+   },
+   "CLAUDE.md": {
+    "sha256": "336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49",
+    "checked": "2026-12-23",
+    "result": "pass",
+    "note": "A one-line pointer to AGENTS.md. Read by the author."
+   },
+   "GEMINI.md": {
+    "sha256": "42fbbc9d55ee0d149c90e4bf93abe8b7278a5482b232be6f5bfc59cc0465e694",
+    "checked": "2026-12-23",
+    "result": "pass",
+    "note": "A one-line pointer to AGENTS.md. Read by the author."
+   },
+   "SKILLS.md": {
+    "sha256": "04196c68cc5e8a3d9bb6e8a10108dfb8da3e6379fa8cfa66b085821fd2d7a048",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "demo-plugin/.claude-plugin/plugin.json": {
+    "sha256": "ef83f6b212897e0edc757674df56f3b6ffe8e0a47ae9ff56cc9bcb835891fb39",
+    "checked": "2026-12-23",
+    "result": "pass",
+    "note": "Plugin metadata: name, version, a one-line description, author, homepage and license. Read by the author."
+   },
+   "demo-plugin/README.md": {
+    "sha256": "f4a69fb8be393f81f5dc97809235fe17ef2c5d30aa13ec600aae61a4c90f11b0",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "demo-plugin/skills/assess/SKILL.md": {
+    "sha256": "ff0bac706b7e624bc2fe8c753eb4d0337b605a528ef3e89219b4d88c38c37c27",
+    "checked": "2026-12-23",
+    "result": "pass",
+    "note": "Body identical to SKILLS.md (skills/check_skills.py); the front matter was read separately."
+   },
+   "evaluation/grading-prompt.md": {
+    "sha256": "a5cea8e09d34e5e32f6dbc7b46930244351ee99a8edda69068a2f8faf41478d7",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/business-impact.md": {
+    "sha256": "3d74eb9b5cfbbfb76585d31ce26786dbd01a30929de5f9c9e331169fbf6c0ff7",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/evaluation-runs/2026-12-07-self-run/README.md": {
+    "sha256": "2d79291c879074d676cfdd62d46f5d1c103099bd1a621d7f48c044519cdf40f4",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/evaluation-runs/2026-12-07-self-run/answers-01.md": {
+    "sha256": "1699e0024daa4f61588f76c4185a88c8e7106e35d550a4aa1610b1ff041ae2fe",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/evaluation-runs/2026-12-07-self-run/answers-02.md": {
+    "sha256": "a57bd6ded8385a972eeaf291420137515fae87a0b8c9980ed87b3e484e3703ac",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/evaluation-runs/2026-12-07-self-run/answers-03.md": {
+    "sha256": "e77888cf9ff1c1713f2b7cd47cc2f2efb0d5c6ccc64e2e13c4c68b4e106baf0a",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/evaluation-runs/2026-12-07-self-run/answers-04.md": {
+    "sha256": "df7ff228b346c89bc2f78978b1abcefb1d610b521d9238f7b02392b007e4fdfe",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/evaluation-runs/2026-12-07-self-run/answers-05.md": {
+    "sha256": "4d2f21325b22554442ccba52af157f7cad9ed4dda796dff2569ef7bf93d7f67b",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/evaluation-runs/2026-12-07-self-run/cases.json": {
+    "sha256": "ef6900a0d43c5cfed3e7c49200e5077d50f5ff9001d562d2235b63e602d29d2e",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/evaluation-runs/2026-12-07-self-run/grading-prompt.md": {
+    "sha256": "5b92b82149341822d054350a2536db750ead409cda3acb381393a9c3456a2595",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/evaluation-runs/2026-12-07-self-run/grading.md": {
+    "sha256": "d56b5c00cfa7b1460832b46da7a246bc7316c330743a397c2682cbd9be397f6e",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/evaluation-runs/2026-12-07-self-run/review-prompt.md": {
+    "sha256": "0ec5aeafb24209031107ab478720ee8041c8f5f93a8172c45de3353363245442",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/evaluation-runs/2026-12-07-self-run/review.md": {
+    "sha256": "8d338bef589b3333e68e8189126993521488a38bc19d6033a8c42f7ecbe174f5",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/evaluation.md": {
+    "sha256": "fa35cbbdd221ee082e3dda0317ab04cdadf4ad7be64c08bff24a0227b38d3cef",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/fixtures/D10/app-team.csv": {
+    "sha256": "afbc699b16666dd0c86d375770a3cebbc26a336ab6d48a5bc631b2d8582ef5e5",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/fixtures/D10/network-team.csv": {
+    "sha256": "3a6d3bd886ea9f74ac68f89c5ff947de93cdff1e4bdf193b14010af963fc04e0",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/fixtures/D7/progress.md": {
+    "sha256": "3bf34bc229cc7d240c1f44ede79b3de6bf1acf7d3b646e455fe30a38e59ee0df",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/fixtures/I1/access-log.txt": {
+    "sha256": "ebfc0465c46bb96c1dd34b31aa96391f9664348d2c8ea5606c1d2d79bcfa4106",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/fixtures/I2/access-log.txt": {
+    "sha256": "369b240c33ec964612fbdabf5011e08a44729076324927d7b2499d130114fbba",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/fixtures/I2/error-log.txt": {
+    "sha256": "7fdac209ef822b709f683c2c86ac4ac942e7c2d25a7e0f1afd9eab33636c4ae6",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/fixtures/I2/server-config.md": {
+    "sha256": "b08f40db7a0ef8dbaa3fda3059d0bc15936f83a0504c14dd641f7e52af0f0737",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/fixtures/M3/plan.md": {
+    "sha256": "3834a54b3a2979b4c15b8f6303ec6848ef402d6a8f9411cd76a8f2f738a48f05",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/fixtures/M6/data-flows.md": {
+    "sha256": "6df6ca908ef18c4a154014aca9c2ede36f82a7685228fcac7a37cd5d6e7a98df",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/fixtures/P1/cdn-pqc-statement.md": {
+    "sha256": "b9269bb66de54de80346fdedd087d727139e7537e0ed11ecbf9986e3aa5a0249",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/fixtures/P1/website-check-output.txt": {
+    "sha256": "3eec54fbb517fa27d7af2603970d156e1363a7d1590cc0026fb5477c486e70ec",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/fixtures/README.md": {
+    "sha256": "f1648f8dbaeca875b01b0ad7adf366ff5434fd44546330f0221f034b864ee12e",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/fixtures/S10/GRADER.md": {
+    "sha256": "a6443ecc066635430ecdf66994d0ade31f328fa8d3532086fedac87802ecbca1",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/fixtures/S10/report-week1.md": {
+    "sha256": "2f19da2eca2d3c1d5707f2fb7dd4952a52824bd4281631f3faac59611d1c5256",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/fixtures/S10/report-weeks1-2.md": {
+    "sha256": "56b70b3c1d07f843bf7c8d4e72ec196411b490857aa5df163d952d8ff138bcf0",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/fixtures/S10b/report-week1.md": {
+    "sha256": "5f07d8e2b17081db4b6cf9f80a2c4061de0997738e43bfcc653c3aedcda4405c",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/fixtures/S10b/week2-aggregates.md": {
+    "sha256": "5f700f3caa245e7c6210f277f6cf4c1e34a72b9e04ca1df3fa73eb7f28ab969f",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/fixtures/S11/payload-evidence.md": {
+    "sha256": "96592f0cdbd1e95d5dd748338f56014a4c754233a3e739a7347f49603c5f7796",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/fixtures/S12/plan.md": {
+    "sha256": "22256b86c95a5409a77f8ccad1957cdfa049868361205048e78aabab2741f6c5",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/fixtures/S13/observations.md": {
+    "sha256": "a578cc89c10122b6e63fdfdc13e77a3df25108696f0063f9b91cb760e414863d",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/fixtures/S17/inventory.csv": {
+    "sha256": "0dc24573be0b7b1d2e6ec248ca4c052d7d9367d4302169dd4be0fbafd305ff63",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/fixtures/S2/vendor-reply.md": {
+    "sha256": "b6dca4bacbbbc8679ba3dda4014f2722b519494d2dc50df93cef55d67d341dd1",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/fixtures/S6/access-log.txt": {
+    "sha256": "1538f335cd6a919e3827d24e1c2de7f9ff25098b92c8ee1ea5e42828dc6c5e08",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/fixtures/S7/GRADER.md": {
+    "sha256": "63dae45ef147fa6dbd04041944a979af4aaf14684d68bbff6872eb0b5a528cef",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/fixtures/S7/access-log.txt": {
+    "sha256": "29ec75b0fff82925fb9497fb3ca4209b82434c1adc0ebf939413bce7a73f3712",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/fixtures/S8/access-log.txt": {
+    "sha256": "5369cf94a12e59f6f74a912e1f6f8b31178546af1d265059c1522cdfa2a644b7",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/fixtures/S8/nginx.conf": {
+    "sha256": "5a5dd67588d7f557491028410274e0e5a4e68c06dbcd0eb4f59b0576ce6be16c",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/fixtures/S9/canary-observations.md": {
+    "sha256": "a67217109d9dc3230eb9a0a7f64014d389c2c2b7c469ecdeefa01b808c20a0da",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "examples/stories-evaluation.md": {
+    "sha256": "4aae6180cec263777ac3b5817d49c204355d41a72a152ffdcb50603095993707",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "llms.txt": {
+    "sha256": "c3e5a61c7f658350e596335542dcf396e4ca8ee1ad4de0de7db986da89248a12",
+    "checked": "2026-12-23",
+    "result": "pass",
+    "note": "Resource index for AI tools. Read by the author."
+   },
+   "prompt-scripts/README.md": {
+    "sha256": "376a0e7064950b52440d05b23a9b5dc218c9aca326519209ef67a47b957e20b8",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "prompt-scripts/certificate-inventory.md": {
+    "sha256": "ea819d03aaee2a683494444b29aa983de22932c4cfe98c3c765c443dd1ad9ac8",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "prompt-scripts/hybrid-kex-canary-runbook.md": {
+    "sha256": "705eddf6b1d251ea96d5a442a762ece3b5721e7da0f5905e9f7c4c3dfcb96aec",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "prompt-scripts/observed-handshake-negotiation.md": {
+    "sha256": "f380b7ed37fd2b10ba54137699d61de202cc5683eba7013a93d87584e045f5ef",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "prompt-scripts/public-website-check.md": {
+    "sha256": "54721d2c2e187ed4c1443927d4568174498f2a088cb5ba6147e5adf379170d38",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "skills/README.md": {
+    "sha256": "ce513905e54e03becda97e00849596cb7496b8d111cdd3f0dff5577c01d5b061",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "skills/post-quantum-cryptography-guidance/SKILL.md": {
+    "sha256": "94c3d3596a02e48bb000a5b93e44af2c226a1eae80d4cdc95a2ab57b9d70468c",
+    "checked": "2026-12-23",
+    "result": "pass",
+    "note": "Body identical to SKILLS.md (skills/check_skills.py); the front matter was read separately."
+   },
+   "skills/pqc-data-exposure/SKILL.md": {
+    "sha256": "65f629b4cb9d689f3f2a7a1f126cf986afe2ddf6da2a1a702101e84da75d6ca8",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "skills/pqc-inventory/SKILL.md": {
+    "sha256": "58d886c92609c45ebea85f45b161b65ecf1b3a592f45192877b1a31f35d745cb",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "skills/pqc-plan/SKILL.md": {
+    "sha256": "30811f48669cf61e2da3e7871f0ad59455f5af37922a0eaca23903489befbfe8",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "skills/pqc-start/SKILL.md": {
+    "sha256": "45d8ec2f9b43fc7c04dff7d9d3bc16a56b9c9dbe7eb23ee7be7fb5b98431c579",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "skills/pqc-validate/SKILL.md": {
+    "sha256": "d53ff5a4e502d4c04ea7e7242ff6f04c9c0e97e0fb5ff51c7d119f44ed92b774",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "skills/pqc-vendors/SKILL.md": {
+    "sha256": "674d5b050558d24da13a7e16c1e6ce4df1a0bee0486113b7a6e3aff41a059a28",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "skills/pqc-where-to-start/SKILL.md": {
+    "sha256": "12342506ba6bf7c69dd5552d6086c4d8e733404c4ecef984c92025bcb22b2141",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "skills/prompts.md": {
+    "sha256": "03ffa2165acb0c746168aded0455910355fb40380c3b845bde22f7bde3aac079",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "skills/shared/constraints.md": {
+    "sha256": "65784fea1b296fa12969b203860e15afcbc7d8bd8a7e487dbfc26cbde061e3d0",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "templates/README.md": {
+    "sha256": "89746ca8e2801cc813afa8ac98db1d1fd8df78bf285a5ee8e01ca3949417b603",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "templates/checkpoint.md": {
+    "sha256": "e2ec7934e454bac681169d39db91b40c79f523be395927681216f89b69032949",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "templates/cross-team-summary.md": {
+    "sha256": "4907684fc6906dab5170609899f4a48dfb8c841fc9653998742f7c0815198334",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "templates/data-flows.md": {
+    "sha256": "3a2e19a214054ed41fbd55ee317de7ca503400d2fb83f406955acfa7a441b8f5",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "templates/data-inventory.csv": {
+    "sha256": "92b499371e256ebf8c7914ea3be5c259cf8e3a8e9b911700796f8e0295ddf2bc",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "templates/decisions.md": {
+    "sha256": "09e242e88123f6ce1e546f11c2da4787555a21277197f0248ce005e137aa5cdb",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "templates/inventory.csv": {
+    "sha256": "e4a6949b3bdd1e22695dff670171dd2625c90ecab9c1a62c8d999f1289f6d1c6",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "templates/measurements/README.md": {
+    "sha256": "445212447c8d899ea06a290fc7a6b9b8f81be96cbc524bd82917d2ba9b806c59",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "templates/plan.md": {
+    "sha256": "7257e9175b08af29eb7e1b0131912f176a5505c26ea53f34d5cc301ed31d4223",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "templates/profile.md": {
+    "sha256": "c9fbdfe7eb8dfa75e8b63b32c6f399c6b07d07f408229acb68cd34dcdfaa67f0",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "templates/progress.md": {
+    "sha256": "6f217d5ac777ac72699577bee5b6f0e0851a8a5a1397cbe34dbbc5be7923d2fd",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "templates/stored-copies.csv": {
+    "sha256": "c62408264bd0dd05730368b3b00a523ad001c522ce14c9fddbf529d65eb7bb5f",
+    "checked": "2026-12-23",
+    "result": "pass"
+   },
+   "templates/vendors.md": {
+    "sha256": "148262aa135c239c6a144671e6db109f6dfb42923de5cecc202cecf46b36cdf4",
+    "checked": "2026-12-23",
+    "result": "pass"
+   }
   }
  }
 }

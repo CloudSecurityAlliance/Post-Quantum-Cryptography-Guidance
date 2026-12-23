@@ -87,10 +87,31 @@ def failures(folder):
     return [json.loads(p.read_text()) for p in harness.unresolved_failures(folder, include_state=False)]
 
 
+def files_record_fixture(path):
+    """Write a passing, never-stale usage-policy record of the live skill files and grading prompt, so run and
+    grading tests don't depend on the repo's record or on the date. The real record is tested in
+    test_policy_check.py; text that differs from the live files is still refused."""
+    _, snap = harness.read_skills()
+    data = {p: t.encode("utf-8") for p, t in snap.items()}
+    data["evaluation/grading-prompt.md"] = (harness.ROOT / "evaluation" / "grading-prompt.md").read_bytes()
+    entries = {p: {"sha256": hashlib.sha256(b).hexdigest(), "result": "pass", "checked": "9999-12-31"}
+               for p, b in data.items()}
+    Path(path).write_text(json.dumps({"policies": {"fixture": {"effective": "2026-01-01"}},
+                                      "files": {"entries": entries}}))
+
+
 class Isolated(unittest.TestCase):
-    """Every test starts with no failed-call markers in the temporary per-user state folder, in any order."""
+    """Every test starts with no failed-call markers in the temporary per-user state folder, in any order, and
+    with a fixture usage-policy record of the live skill files and grading prompt."""
 
     def setUp(self):
+        fd, rec = tempfile.mkstemp(suffix=".json")
+        os.close(fd)
+        self.addCleanup(os.unlink, rec)
+        files_record_fixture(rec)
+        p = mock.patch.object(harness, "FILES_RECORD", Path(rec))
+        p.start()
+        self.addCleanup(p.stop)
         tmp = Path(tempfile.gettempdir()).resolve()
         for d in (harness.STATE_DIR, harness.LOCAL_FAILURES):   # never real storage, whichever module runs this
             if tmp not in Path(d).resolve().parents:
@@ -250,13 +271,52 @@ class RunJobTests(CaseDir):
         start = harness.skill_path("pqc-start").relative_to(harness.ROOT).as_posix()
         snap = dict(snap)
         snap[start] = "SNAPSHOT-TEXT"                   # differs from the file on disk now
+        reads, checked = [], []
+        m = self.manifest()                             # built first: its own skill_hash() read isn't counted
+        self.manifest = lambda: m
+
+        def fresh_read():                               # a new object per read, so the check can't see another
+            reads.append(dict(snap))
+            return h, reads[-1]
+        harness.read_skills = fresh_read
+        try:
+            with mock.patch.object(harness, "skills_problem", lambda s: checked.append(s)):   # its policy check:
+                ended, rec = self.run_with(lambda c, skill, *a: sent.append(skill) or ("done", {"ok": True,  # below
+                                                                                                  "cost_usd": 0.0}))
+        finally:
+            harness.read_skills = real
+        self.assertEqual(ended, "completed")
+        self.assertEqual(sent[0], "SNAPSHOT-TEXT")
+        self.assertEqual(len(reads), 1)                 # one read per job ...
+        self.assertEqual(len(checked), 5)              # at setup, then before each call (3 turns, 1 event check) ...
+        for c in checked:
+            self.assertIs(c, reads[0])                  # ... always the read that is sent
+
+    def test_skill_text_without_a_policy_check_is_never_sent(self):
+        sent = []
+        real = harness.read_skills
+        h, snap = real()
+        start = harness.skill_path("pqc-start").relative_to(harness.ROOT).as_posix()
+        snap = dict(snap, **{start: "UNCHECKED-TEXT"})   # not the bytes recorded in policy-check.json
         harness.read_skills = lambda: (h, snap)
         try:
             ended, rec = self.run_with(lambda c, skill, *a: sent.append(skill) or ("done", {"ok": True, "cost_usd": 0.0}))
         finally:
             harness.read_skills = real
-        self.assertEqual(ended, "completed")
-        self.assertEqual(sent[0], "SNAPSHOT-TEXT")
+        self.assertEqual(ended, "error:PolicyUnchecked")
+        self.assertEqual(sent, [])
+        self.assertTrue(run.STOP.is_set())               # the whole run stops, not just this job
+        self.assertFalse(run.ended_in_failed_call({"ended": ended}))     # nothing was sent: not a failed call
+        self.assertEqual(failures(self.out), [])         # and no failed-call mark waits for a person
+        self.assertEqual((rec["turns_sent"], rec["answers"]), ([], []))  # the record claims no send
+
+    def test_a_not_sent_exception_after_sending_began_is_a_failed_call(self):
+        def answer(*a):
+            raise harness.PolicyUnchecked("raised where a turn may already have gone out")
+        ended, rec = self.run_with(answer)
+        self.assertEqual(ended, "error:PolicyUnchecked:after_send")
+        self.assertTrue(run.ended_in_failed_call({"ended": ended}))       # budgeted and marked, not "not sent"
+        self.assertTrue(failures(self.out))
 
     def test_baseline_never_reads_skills(self):
         real = harness.read_skills
@@ -857,6 +917,34 @@ class GradeRunTests(CaseDir):
             self.assertEqual(grade.grade_run(out, 1), 2)
         self.assertEqual(graded, [1])
 
+    def test_an_unchecked_grading_prompt_stops_grading_before_anything_is_sent(self):
+        out, _, _ = self.make_run("unchecked-prompt")
+        checked = []
+        with mock.patch.object(harness, "text_problem", lambda path, data: checked.append(data) or "prompt unchecked"), \
+                mock.patch.object(grade, "grade_one", lambda *a, **k: self.fail("graded")), \
+                contextlib.redirect_stdout(io.StringIO()) as buf:
+            self.assertEqual(grade.grade_run(out, 1), 2)
+        self.assertIn("prompt unchecked", buf.getvalue())
+        self.assertEqual(checked, [(grade.HERE / "grading-prompt.md").read_bytes().decode("utf-8")])
+        self.assertFalse((out / "grades").exists())
+        self.assertEqual(failures(out), [])
+
+    def test_a_policy_refusal_mid_run_stops_grading(self):
+        job2 = ["t", "T1", "codex", "entry", 1]
+        out, _, rec = self.make_run("mid-policy", extra_manifest_jobs=[job2])
+        (out / "answers" / harness.record_name(tuple(job2))).write_text(json.dumps(dict(rec, client="codex")))
+        calls = []
+
+        def fake(*a, **k):
+            calls.append(1)
+            raise harness.PolicyUnchecked("evaluation/grading-prompt.md was checked before a listed usage policy "
+                                          "took effect")
+        with mock.patch.object(grade, "grade_one", fake), contextlib.redirect_stdout(io.StringIO()) as buf:
+            self.assertEqual(grade.grade_run(out, 1), 2)
+        self.assertEqual(len(calls), 1)                 # the second record is not graded
+        self.assertIn("checked before", buf.getvalue())
+        self.assertEqual(failures(out), [])             # nothing was sent: no failed-call mark
+
     def test_grading_uses_the_case_read_at_the_start(self):
         out, _, _ = self.make_run("mid")
         gp = harness._case_files("t", "T1")[1]
@@ -959,6 +1047,19 @@ class GradeTests(Isolated):
         g = self.g(overall="pass")
         g["criteria"][1]["verdict"] = "partly"
         self.assertEqual(harness.overall(g), "partial")
+
+    def test_grade_one_checks_the_grading_prompt_it_sends(self):
+        sent = []
+        never = dict(inflight=lambda s: self.fail("marked in flight"), keep=lambda *a: self.fail("kept"))
+        with self.assertRaises(harness.PolicyUnchecked):     # an edited prompt passed in
+            grade.grade_one(GRADER, self.turns, self.answers, call=lambda p: sent.append(p), template="EDITED {goal}",
+                            **never)
+        seen = []
+        with mock.patch.object(harness, "text_problem", lambda path, data: seen.append(data) or "unchecked: %s" % path), \
+                self.assertRaisesRegex(harness.PolicyUnchecked, "grading-prompt.md"):     # or read from disk
+            grade.grade_one(GRADER, self.turns, self.answers, call=lambda p: sent.append(p), **never)
+        self.assertEqual(sent, [])
+        self.assertEqual(seen, [(grade.HERE / "grading-prompt.md").read_bytes().decode("utf-8")])
 
     def test_grade_one_rejects_failed_grader_call(self):
         good = json.dumps(self.g())
@@ -1907,6 +2008,239 @@ class PolicyCheckEnforcementTests(CaseDir):
                 contextlib.redirect_stdout(io.StringIO()) as buf:
             self.assertEqual(grade.calibrate(1, call=lambda p: self.fail("sent")), 2)
         self.assertIn("unchecked", buf.getvalue())
+
+    def test_unchecked_skill_text_or_grading_prompt_is_refused_before_anything_is_sent(self):
+        """The skill files and the grading prompt need a recorded pass of their exact bytes too (issue 171)."""
+        self.assertIsNone(harness.skills_problem(harness.read_skills()[1]))       # FILES_RECORD, not CASES's
+        self.assertIn("changed since", harness.text_problem("SKILLS.md", "edited"))
+        self.assertIn("hasn't passed", harness.text_problem("skills/pqc-zz/SKILL.md", "never checked"))
+        out = self.root / "unchecked-skill"
+        h, snap = harness.read_skills()
+        unchecked = dict(snap, **{"SKILLS.md": "UNCHECKED-TEXT"})
+        with mock.patch.object(clients, "versions", lambda: {"claude": "x", "codex": "y"}), \
+                mock.patch.object(harness, "read_skills", lambda: (h, unchecked)), \
+                mock.patch.object(run, "run_job", lambda *a, **k: self.fail("a job ran")):
+            with self.assertRaisesRegex(SystemExit, "SKILLS.md changed since its usage-policy check"):
+                run.main(["--set", "t", "--clients", "claude", "--arms", "entry", "--out", str(out)])
+        self.assertFalse((out / "manifest.json").exists())     # a refused run leaves nothing to resume
+        with mock.patch.object(harness, "text_problem", lambda *a: "grading prompt unchecked"), \
+                contextlib.redirect_stdout(io.StringIO()) as buf:
+            self.assertEqual(grade.calibrate(1, call=lambda p: self.fail("sent")), 2)
+        self.assertIn("grading prompt unchecked", buf.getvalue())
+
+    def test_a_job_whose_case_check_went_stale_sends_nothing(self):
+        out = Path(tempfile.mkdtemp(prefix="run-", dir=self.root))
+        (out / "answers").mkdir()
+        h = harness.case_hash("dev", "D1")
+        self.full_record({"dev/D1": {"hash": h, "result": "pass", "checked": "2026-12-01"}})   # before policy b
+        sent = []
+        try:
+            name, ended = run.run_job(("dev", "D1", "claude", "baseline", 1), out,
+                                      {"run_id": "R1", "skill_hash": "h", "case_hashes": {"dev/D1": h}},
+                                      harness.Budget(), 2.0,
+                                      answer_fn=lambda *a: sent.append(1) or ("done", {"ok": True, "cost_usd": 0.0}),
+                                      event_fn=lambda q, m: ("yes", {}))
+            stopped = run.STOP.is_set()
+        finally:
+            run.STOP.clear()
+        self.assertEqual(ended, "error:PolicyUnchecked")
+        self.assertEqual(sent, [])
+        self.assertTrue(stopped)
+        self.assertFalse(run.ended_in_failed_call({"ended": ended}))
+        self.assertEqual(failures(out), [])
+
+    def test_a_policy_date_passing_mid_job_stops_before_the_next_turn(self):
+        out = Path(tempfile.mkdtemp(prefix="run-", dir=self.root))
+        (out / "answers").mkdir()
+        h = harness.case_hash("dev", "D1")
+        self.full_record({"dev/D1": {"hash": h, "result": "pass", "checked": "2026-12-20"}})
+        sent = []
+
+        def answer(*a):
+            sent.append(1)
+            self.full_record({"dev/D1": {"hash": h, "result": "pass", "checked": "2026-12-01"}})   # now stale
+            return "done", {"ok": True, "cost_usd": 0.0}
+        try:
+            name, ended = run.run_job(("dev", "D1", "claude", "baseline", 1), out,
+                                      {"run_id": "R1", "skill_hash": "h", "case_hashes": {"dev/D1": h}},
+                                      harness.Budget(), 2.0, answer_fn=answer, event_fn=lambda q, m: ("yes", {}))
+            stopped = run.STOP.is_set()
+        finally:
+            run.STOP.clear()
+        self.assertEqual((ended, len(sent)), ("stopped", 1))     # the first turn went; no later one did
+        self.assertTrue(stopped)
+        self.assertEqual(failures(out), [])
+        self.assert_stopped_after_one_turn(out, ("dev", "D1", "claude", "baseline", 1))
+
+    def assert_stopped_after_one_turn(self, out, job):
+        rec = json.loads((out / "answers" / harness.record_name(job)).read_text())
+        self.assertEqual((rec["ended"], len(rec["turns_sent"]), len(rec["answers"])), ("stopped", 1, 1))
+        self.assertEqual(len([m for m in rec["meta"] if m and "policy" in m]), 1)   # the reason, once
+
+    @staticmethod
+    def make_files_record_stale():
+        d = json.loads(Path(harness.FILES_RECORD).read_text())
+        for e in d["files"]["entries"].values():
+            e["checked"] = "2025-01-01"                     # before the fixture's policy date
+        Path(harness.FILES_RECORD).write_text(json.dumps(d))
+
+    def test_an_event_check_is_not_sent_once_the_check_goes_stale(self):
+        out = Path(tempfile.mkdtemp(prefix="run-", dir=self.root))
+        (out / "answers").mkdir()
+        h = harness.case_hash("dev", "D1")
+        self.full_record({"dev/D1": {"hash": h, "result": "pass", "checked": "2026-12-20"}})
+        self.assertTrue(INPUT["turns"][1].get("requires_event"))     # turn 2 starts with an event check
+
+        def answer(*a):
+            self.full_record({"dev/D1": {"hash": h, "result": "pass", "checked": "2026-12-01"}})   # now stale
+            return "done", {"ok": True, "cost_usd": 0.0}
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                name, ended = run.run_job(("dev", "D1", "claude", "baseline", 1), out,
+                                          {"run_id": "R1", "skill_hash": "h", "case_hashes": {"dev/D1": h}},
+                                          harness.Budget(), 2.0, answer_fn=answer,
+                                          event_fn=lambda q, m: self.fail("event check sent"))
+        finally:
+            run.STOP.clear()
+        self.assertEqual(ended, "stopped")
+        self.assertEqual(failures(out), [])
+        self.assert_stopped_after_one_turn(out, ("dev", "D1", "claude", "baseline", 1))
+
+    def test_a_skill_check_going_stale_mid_job_stops_before_the_next_turn(self):
+        out = Path(tempfile.mkdtemp(prefix="run-", dir=self.root))
+        (out / "answers").mkdir()
+        h = harness.case_hash("dev", "D1")
+        self.full_record({"dev/D1": {"hash": h, "result": "pass", "checked": "2026-12-20"}})
+        job = ("dev", "D1", "claude", "entry", 1)
+        sent = []
+
+        def answer(c, skill, *a):
+            self.assertTrue(skill)                          # skill text was sent with turn 1
+            sent.append(1)
+            self.make_files_record_stale()
+            return "done", {"ok": True, "cost_usd": 0.0}
+        try:
+            with contextlib.redirect_stdout(io.StringIO()) as buf:
+                name, ended = run.run_job(job, out, {"run_id": "R1", "skill_hash": harness.read_skills()[0],
+                                                     "case_hashes": {"dev/D1": h}},
+                                          harness.Budget(), 2.0, answer_fn=answer, event_fn=lambda q, m: ("yes", {}))
+            stopped = run.STOP.is_set()
+        finally:
+            run.STOP.clear()
+        self.assertEqual((ended, len(sent)), ("stopped", 1))
+        self.assertTrue(stopped)
+        self.assertIn("STOPPED:", buf.getvalue())           # the operator sees why
+        self.assertEqual(failures(out), [])
+        self.assert_stopped_after_one_turn(out, job)
+
+    def test_an_automatic_retry_is_not_sent_once_the_check_goes_stale(self):
+        out = Path(tempfile.mkdtemp(prefix="run-", dir=self.root))
+        (out / "answers").mkdir()
+        h = harness.case_hash("dev", "D1")
+        self.full_record({"dev/D1": {"hash": h, "result": "pass", "checked": "2026-12-20"}})
+        sent = []
+
+        def answer(*a):                                     # a plain crash, which would be retried
+            sent.append(1)
+            self.full_record({"dev/D1": {"hash": h, "result": "pass", "checked": "2026-12-01"}})   # now stale
+            return "", {"ok": False, "exit": -9, "stdout_chars": 0}
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                name, ended = run.run_job(("dev", "D1", "claude", "baseline", 1), out,
+                                          {"run_id": "R1", "skill_hash": "h", "case_hashes": {"dev/D1": h}},
+                                          harness.Budget(), 2.0, answer_fn=answer, event_fn=lambda q, m: ("yes", {}))
+        finally:
+            run.STOP.clear()
+        self.assertEqual((ended, len(sent)), ("stopped", 1))     # the retry never went out
+        self.assertFalse(run.ended_in_failed_call({"ended": ended}))
+        self.assertEqual(failures(out), [])
+
+    def test_a_fix_up_resend_is_not_sent_once_the_grading_check_goes_stale(self):
+        g = GradeTests.g(GradeTests())
+        g["criteria"][0]["quote"] = "words the assistant never said"     # would get one fix-up resend
+        sends = []
+
+        def call(p):
+            sends.append(1)
+            self.make_files_record_stale()
+            return json.dumps(g), {"ok": True}
+        with self.assertRaisesRegex(harness.PolicyUnchecked, "grading-prompt.md"):
+            grade.grade_one(GRADER, GradeTests.turns, GradeTests.answers, call=call)
+        self.assertEqual(sends, [1])
+
+    def test_an_automatic_grading_retry_is_not_sent_once_the_check_goes_stale(self):
+        sends = []
+
+        def call(p):                                        # a plain crash, which would be retried
+            sends.append(1)
+            self.make_files_record_stale()
+            return "", {"ok": False, "exit": -9, "stdout_chars": 0}
+        with self.assertRaisesRegex(harness.PolicyUnchecked, "grading-prompt.md"):
+            grade.grade_one(GRADER, GradeTests.turns, GradeTests.answers, call=call)
+        self.assertEqual(sends, [1])
+
+    def test_a_resumed_run_rechecks_the_skill_text(self):
+        out = self.root / "resume-skills"
+        argv = ["--set", "t", "--clients", "claude", "--arms", "entry", "--out", str(out)]
+        h, snap = harness.read_skills()
+        with mock.patch.object(clients, "versions", lambda: {"claude": "x", "codex": "y"}), \
+                mock.patch.object(run, "run_job", lambda job, *a, **k: (harness.record_name(job), "stopped")), \
+                contextlib.redirect_stdout(io.StringIO()):
+            run.main(argv)
+            self.assertTrue((out / "manifest.json").exists())
+            with mock.patch.object(harness, "read_skills", lambda: (h, dict(snap, **{"SKILLS.md": "UNCHECKED"}))), \
+                    self.assertRaisesRegex(SystemExit, "SKILLS.md changed since its usage-policy check"):
+                run.main(argv)                          # the same hash, so only the policy check can refuse
+        self.assertEqual(failures(out), [])
+
+    def test_a_policy_refusal_inside_calibration_stops_it_with_an_error(self):
+        calls = []
+
+        def fake_grade_one(*a, **k):
+            calls.append(1)
+            raise harness.PolicyUnchecked("evaluation/grading-prompt.md was checked before a listed usage policy "
+                                          "took effect")
+        with mock.patch.object(harness, "calibration_problem", lambda p: None), \
+                mock.patch.object(harness, "policy_problem", lambda *a, **k: None), \
+                mock.patch.object(harness, "load_case", lambda *a, **k: ({}, {})), \
+                mock.patch.object(grade, "grade_one", fake_grade_one), \
+                mock.patch.object(harness, "record_failure", lambda *a, **k: self.fail("a failure was recorded")), \
+                mock.patch.object(harness, "report_failed_call", lambda *a, **k: self.fail("reported a failed call")), \
+                contextlib.redirect_stdout(io.StringIO()) as buf:
+            self.assertEqual(grade.calibrate(1, call=lambda p: self.fail("sent")), 2)   # incomplete, nothing sent
+        self.assertEqual(len(calls), 1)                 # one worker: nothing more is graded after the refusal
+        self.assertIn("calibration stopped:", buf.getvalue())
+
+    def test_calibration_sends_the_grading_prompt_it_checked(self):
+        checked, sent = [], []
+
+        def fake_grade_one(*a, **k):
+            sent.append(k.get("template"))
+            raise grade.GradingStopped()
+        with mock.patch.object(harness, "text_problem", lambda p, d: checked.append(d)), \
+                mock.patch.object(harness, "calibration_problem", lambda p: None), \
+                mock.patch.object(harness, "policy_problem", lambda *a, **k: None), \
+                mock.patch.object(harness, "load_case", lambda *a, **k: ({}, {})), \
+                mock.patch.object(grade, "grade_one", fake_grade_one), \
+                contextlib.redirect_stdout(io.StringIO()):
+            grade.calibrate(1, call=lambda p: self.fail("sent"))
+        self.assertTrue(sent)
+        self.assertEqual(set(sent), {checked[0]})
+
+    def test_the_start_check_is_of_the_manifest_s_skill_version(self):
+        jobs = [["t", "T1", "claude", "entry", 1]]
+        with self.assertRaisesRegex(SystemExit, "skills changed since this run's manifest"):
+            run._require_skills_checked({"jobs": jobs, "skill_hash": "0" * 16})
+        run._require_skills_checked({"jobs": jobs, "skill_hash": harness.skill_hash()})      # the same version: fine
+
+    def test_a_baseline_run_sends_no_skill_text_so_needs_no_skill_check(self):
+        out = self.root / "baseline"
+        with mock.patch.object(clients, "versions", lambda: {"claude": "x", "codex": "y"}), \
+                mock.patch.object(harness, "skills_problem", lambda s: "unchecked"), \
+                mock.patch.object(run, "run_job", lambda job, *a, **k: (harness.record_name(job), "stopped")), \
+                contextlib.redirect_stdout(io.StringIO()):
+            run.main(["--set", "t", "--clients", "claude", "--arms", "baseline", "--out", str(out)])
+        self.assertTrue((out / "manifest.json").exists())
 
     def test_a_resumed_run_rechecks_every_job(self):
         out = self.root / "resumed"

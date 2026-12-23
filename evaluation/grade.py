@@ -201,6 +201,11 @@ def grade_one(grader, turns_sent, answers, call=None, template=None, stop=None, 
     called before each grader call: it marks the call on disk, so a crash before keep() is seen on restart
     instead of silently allowing a second judgment."""
     harness.refuse_retired_turns(turns_sent)    # a retired prompt in a stored record never reaches the grader
+    if template is None:
+        template = (HERE / "grading-prompt.md").read_bytes().decode("utf-8")
+    problem = harness.text_problem("evaluation/grading-prompt.md", template)    # every sender, at every grade
+    if problem:
+        raise harness.PolicyUnchecked(problem)
     transcript = harness.transcript_text(turns_sent, answers)
     prompt = render_prompt(grader, transcript, template)
     rubric = render_prompt(grader, "", template)     # screened as its own part: a private rubric holds only itself
@@ -214,9 +219,15 @@ def grade_one(grader, turns_sent, answers, call=None, template=None, stop=None, 
         """A kept response is replayed only if it is a grade: the same checks that raise CallFailed below."""
         return usable_grade(grader, answers, text, meta)
 
-    for _ in range(2):
+    def policy_now():                   # a policy date can pass between two sends of one grade (issue 171)
+        return harness.text_problem("evaluation/grading-prompt.md", template)
+
+    for n in range(2):
         if (stop is not None and stop.is_set()) or harness.halted():   # right before each send, across processes
             raise GradingStopped()
+        problem = policy_now() if n else None      # the first send was checked above
+        if problem:
+            raise harness.PolicyUnchecked(problem)
         if guard is not None and not guard():
             break
         pk = harness.sha(prompt)
@@ -250,9 +261,12 @@ def grade_one(grader, turns_sent, answers, call=None, template=None, stop=None, 
 
             text, meta = harness.send_with_retries(    # a plain timeout or crash is retried; nothing else is
                 send, lambda: not ((stop is not None and stop.is_set()) or harness.halted()
-                                   or (guard is not None and not guard())),
+                                   or (guard is not None and not guard()) or policy_now()),
                 wait=stop.wait if stop is not None else None)
             if meta.get("stopped"):
+                problem = policy_now()
+                if problem:
+                    raise harness.PolicyUnchecked(problem)
                 raise GradingStopped()
         g, problems = None, []
         if meta.get("ok") is not True:
@@ -528,7 +542,11 @@ def _grade_run(run_dir, workers, rubric_audit=None):
         return 2
     sys.path.insert(0, str(HERE))
     from run import record_matches  # noqa: E402  (run imports grade; import late to avoid a cycle)
-    template = (HERE / "grading-prompt.md").read_text(encoding="utf-8")
+    template = (HERE / "grading-prompt.md").read_bytes().decode("utf-8")
+    problem = harness.text_problem("evaluation/grading-prompt.md", template)    # issue 171
+    if problem:
+        print(problem)
+        return 2
     ph = harness.sha(template)                  # the hash recorded is of the exact text every grade uses
     GRADER_CHANGED.clear()
     codex_version = clients.versions().get("codex")
@@ -828,6 +846,10 @@ def _grade_run(run_dir, workers, rubric_audit=None):
                                 holds=holds, replay=replay, keep=keep, inflight=inflight)
             except GradingStopped:
                 return None, "stopped"
+            except harness.PolicyUnchecked as exc:  # e.g. a policy date passed mid-run: nothing more is sent
+                stop.set()
+                print(exc, flush=True)
+                return None, "stopped"
             except harness.RetiredCase:
                 return None, "retired: not sent"
             except harness.CallFailed as exc:
@@ -940,7 +962,7 @@ def _grade_run(run_dir, workers, rubric_audit=None):
             moved += 1
     moved += sum(1 for p, raw in [(x[0], x[1]) for x in plan_all] + skipped + incomplete + blocked
                  if not p.exists() or p.read_text(encoding="utf-8") != raw)
-    moved += (HERE / "grading-prompt.md").read_text(encoding="utf-8") != template
+    moved += (HERE / "grading-prompt.md").read_bytes().decode("utf-8") != template
     if moved:
         print("%d cases, answers or the grading prompt changed during grading; the grades describe the "
               "versions read at the start" % moved)
@@ -965,6 +987,11 @@ def calibrate(workers, call=None):
     if items != CALIBRATION_INVENTORY:
         print("calibration inventory mismatch: %s" % items)
         return 1
+    template = (HERE / "grading-prompt.md").read_bytes().decode("utf-8")     # one read: the text checked is sent
+    problem = harness.text_problem("evaluation/grading-prompt.md", template)    # issue 171
+    if problem:
+        print("calibration: %s" % problem)
+        return 2
 
     harness.check_failed_call_marker()
     # Checked here, before anything is submitted: the evidence of earlier failures (kept in LOCAL_FAILURES, so
@@ -993,6 +1020,7 @@ def calibrate(workers, call=None):
         raise SystemExit(harness.needs_resolution(None, unresolved))
     if skipped:
         print("calibration items not sent, so calibration is incomplete: %s" % ", ".join(skipped), flush=True)
+    refused = []                                # items a usage-policy check stopped before a send
     stop = threading.Event()
 
     def work(name):
@@ -1000,7 +1028,11 @@ def calibrate(workers, call=None):
             return None
         item, grader = ready[name]
         try:
-            res = grade_one(grader, item["turns_sent"], item["answers"], call=call, stop=stop)
+            res = grade_one(grader, item["turns_sent"], item["answers"], call=call, template=template, stop=stop)
+        except harness.PolicyUnchecked as exc:      # not a failed call; nothing more will be sent
+            stop.set()
+            refused.append(str(exc))
+            return None
         except (GradingStopped, harness.RetiredCase):   # nothing was sent
             return None
         except harness.CallFailed as exc:
@@ -1046,6 +1078,9 @@ def calibrate(workers, call=None):
             ex.shutdown(wait=False, cancel_futures=True)
             harness.record_failure(None, "interrupted", {"error": "the operator stopped calibration"}, step="interrupt")
             raise
+    if refused and not failed:                  # nothing was sent for these: not a failed call
+        print("calibration stopped: %s" % refused[0])
+        return 2
     if failed or len(rows) != len(items):
         print("calibration stopped: %s" % failed[:3])
         harness.report_failed_call()
