@@ -289,6 +289,10 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
             if got != manifest["skill_hash"]:
                 STOP.set()                                  # a mid-run edit would mix candidates under one hash
                 raise SkillsChanged("skills changed since this run started")
+            problem = harness.skills_problem(snapshot)      # a policy date can pass mid-run (issue 171)
+            if problem:
+                STOP.set()
+                raise SkillsChanged(problem)
             skill = harness.skill_text(arm, inp["entry"], snapshot)
         # Each skill file is screened on its own too, so a skill held in one arm stays held inside the bundle.
         if skill and holds.blocked(skill, *[t for t in snapshot.values() if t in skill]):
@@ -479,6 +483,15 @@ def default_answer(client, skill, prompt, profile, max_budget):
     raise ValueError(client)
 
 
+def _require_skills_checked(manifest):
+    """Refuse a run that would send skill text without a passing usage-policy check of its exact bytes (issue 171).
+    Baseline jobs send no skill text."""
+    if any(j[3] != "baseline" for j in manifest["jobs"]):
+        problem = harness.skills_problem(harness.read_skills()[1])
+        if problem:
+            raise SystemExit(problem)
+
+
 def build_manifest(a, ids):
     seed = a.seed if a.seed is not None else random.SystemRandom().randrange(1 << 30)
     jobs = []
@@ -598,9 +611,11 @@ def _resume(a, out):
             problem = harness.policy_problem(s, c, (manifest.get("case_hashes") or {}).get("%s/%s" % (s, c)))
             if problem:
                 raise SystemExit(problem)
+        _require_skills_checked(manifest)
     else:
         ids = [c for c in a.cases.split(",") if c] or harness.list_cases(a.set)
         manifest = build_manifest(a, ids)
+        _require_skills_checked(manifest)   # before the manifest is written: a refused run leaves nothing
         harness.atomic_write(mpath, json.dumps(manifest, indent=1))
     retired = [tuple(j) for j in manifest["jobs"] if j[1] in harness.RETIRED_CASES]
     if retired:

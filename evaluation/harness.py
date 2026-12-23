@@ -205,6 +205,35 @@ def calibration_problem(path):
     return _policy_entry_problem(entry, due, "calibration/%s" % path.name)
 
 
+def text_problem(rel_path, data):
+    """None if this file's text may be sent to a provider, else why not: the skill files and the grading prompt
+    need a passing check of their exact bytes in cases/policy-check.json "files" (issue 171), as cases do.
+    rel_path: the repo-relative POSIX path; data: the exact text or bytes about to be sent."""
+    if isinstance(data, str):
+        data = data.encode("utf-8")
+    try:
+        # The repo's own record, not CASES's: these files always come from the repo, while CASES can point at a
+        # private copy of the cases (EVAL_CASES_ROOT), which holds no record of them.
+        record = json.loads((ROOT / "evaluation" / "cases" / "policy-check.json").read_text(encoding="utf-8"))
+        due = policy_due(record)
+        entry = record["files"]["entries"].get(rel_path)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        return "%s: no readable usage-policy check (%s); nothing from it is sent" % (rel_path, exc)
+    if isinstance(entry, dict) and entry.get("sha256") != hashlib.sha256(data).hexdigest():
+        return ("%s changed since its usage-policy check (cases/policy-check.json, issue 171); recheck it before it "
+                "is sent" % rel_path)
+    return _policy_entry_problem(entry, due, rel_path)
+
+
+def skills_problem(snapshot):
+    """The first text_problem among a read_skills() snapshot's files, or None."""
+    for path in sorted(snapshot):
+        problem = text_problem(path, snapshot[path])
+        if problem:
+            return problem
+    return None
+
+
 def manifest_cases(manifest):
     """Every (set, case) a manifest can lead to sending: its jobs and its case hashes, retired cases left out."""
     keys = {tuple(k.split("/", 1)) for k in (manifest.get("case_hashes") or {})}

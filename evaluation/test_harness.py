@@ -252,11 +252,28 @@ class RunJobTests(CaseDir):
         snap[start] = "SNAPSHOT-TEXT"                   # differs from the file on disk now
         harness.read_skills = lambda: (h, snap)
         try:
-            ended, rec = self.run_with(lambda c, skill, *a: sent.append(skill) or ("done", {"ok": True, "cost_usd": 0.0}))
+            with mock.patch.object(harness, "skills_problem", lambda s: None):   # its policy check: tested below
+                ended, rec = self.run_with(lambda c, skill, *a: sent.append(skill) or ("done", {"ok": True,
+                                                                                                  "cost_usd": 0.0}))
         finally:
             harness.read_skills = real
         self.assertEqual(ended, "completed")
         self.assertEqual(sent[0], "SNAPSHOT-TEXT")
+
+    def test_skill_text_without_a_policy_check_is_never_sent(self):
+        sent = []
+        real = harness.read_skills
+        h, snap = real()
+        start = harness.skill_path("pqc-start").relative_to(harness.ROOT).as_posix()
+        snap = dict(snap, **{start: "UNCHECKED-TEXT"})   # not the bytes recorded in policy-check.json
+        harness.read_skills = lambda: (h, snap)
+        try:
+            ended, rec = self.run_with(lambda c, skill, *a: sent.append(skill) or ("done", {"ok": True, "cost_usd": 0.0}))
+        finally:
+            harness.read_skills = real
+        self.assertEqual(ended, "error:SkillsChanged")
+        self.assertEqual(sent, [])
+        self.assertTrue(run.STOP.is_set())               # the whole run stops, not just this job
 
     def test_baseline_never_reads_skills(self):
         real = harness.read_skills
@@ -1907,6 +1924,34 @@ class PolicyCheckEnforcementTests(CaseDir):
                 contextlib.redirect_stdout(io.StringIO()) as buf:
             self.assertEqual(grade.calibrate(1, call=lambda p: self.fail("sent")), 2)
         self.assertIn("unchecked", buf.getvalue())
+
+    def test_unchecked_skill_text_or_grading_prompt_is_refused_before_anything_is_sent(self):
+        """The skill files and the grading prompt need a recorded pass of their exact bytes too (issue 171)."""
+        self.assertIsNone(harness.skills_problem(harness.read_skills()[1]))       # the repo's record, not CASES's
+        self.assertIn("changed since", harness.text_problem("SKILLS.md", "edited"))
+        self.assertIn("hasn't passed", harness.text_problem("skills/pqc-zz/SKILL.md", "never checked"))
+        out = self.root / "unchecked-skill"
+        h, snap = harness.read_skills()
+        unchecked = dict(snap, **{"SKILLS.md": "UNCHECKED-TEXT"})
+        with mock.patch.object(clients, "versions", lambda: {"claude": "x", "codex": "y"}), \
+                mock.patch.object(harness, "read_skills", lambda: (h, unchecked)), \
+                mock.patch.object(run, "run_job", lambda *a, **k: self.fail("a job ran")):
+            with self.assertRaisesRegex(SystemExit, "SKILLS.md changed since its usage-policy check"):
+                run.main(["--set", "t", "--clients", "claude", "--arms", "entry", "--out", str(out)])
+        self.assertFalse((out / "manifest.json").exists())     # a refused run leaves nothing to resume
+        with mock.patch.object(harness, "text_problem", lambda *a: "grading prompt unchecked"), \
+                contextlib.redirect_stdout(io.StringIO()) as buf:
+            self.assertEqual(grade.calibrate(1, call=lambda p: self.fail("sent")), 2)
+        self.assertIn("grading prompt unchecked", buf.getvalue())
+
+    def test_a_baseline_run_sends_no_skill_text_so_needs_no_skill_check(self):
+        out = self.root / "baseline"
+        with mock.patch.object(clients, "versions", lambda: {"claude": "x", "codex": "y"}), \
+                mock.patch.object(harness, "skills_problem", lambda s: "unchecked"), \
+                mock.patch.object(run, "run_job", lambda job, *a, **k: (harness.record_name(job), "stopped")), \
+                contextlib.redirect_stdout(io.StringIO()):
+            run.main(["--set", "t", "--clients", "claude", "--arms", "baseline", "--out", str(out)])
+        self.assertTrue((out / "manifest.json").exists())
 
     def test_a_resumed_run_rechecks_every_job(self):
         out = self.root / "resumed"

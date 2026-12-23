@@ -529,6 +529,10 @@ def _grade_run(run_dir, workers, rubric_audit=None):
     sys.path.insert(0, str(HERE))
     from run import record_matches  # noqa: E402  (run imports grade; import late to avoid a cycle)
     template = (HERE / "grading-prompt.md").read_text(encoding="utf-8")
+    problem = harness.text_problem("evaluation/grading-prompt.md", template)    # issue 171
+    if problem:
+        print(problem)
+        return 2
     ph = harness.sha(template)                  # the hash recorded is of the exact text every grade uses
     GRADER_CHANGED.clear()
     codex_version = clients.versions().get("codex")
@@ -965,6 +969,11 @@ def calibrate(workers, call=None):
     if items != CALIBRATION_INVENTORY:
         print("calibration inventory mismatch: %s" % items)
         return 1
+    template = (HERE / "grading-prompt.md").read_text(encoding="utf-8")     # one read: the text checked is sent
+    problem = harness.text_problem("evaluation/grading-prompt.md", template)    # issue 171
+    if problem:
+        print("calibration: %s" % problem)
+        return 2
 
     harness.check_failed_call_marker()
     # Checked here, before anything is submitted: the evidence of earlier failures (kept in LOCAL_FAILURES, so
@@ -1000,7 +1009,7 @@ def calibrate(workers, call=None):
             return None
         item, grader = ready[name]
         try:
-            res = grade_one(grader, item["turns_sent"], item["answers"], call=call, stop=stop)
+            res = grade_one(grader, item["turns_sent"], item["answers"], call=call, template=template, stop=stop)
         except (GradingStopped, harness.RetiredCase):   # nothing was sent
             return None
         except harness.CallFailed as exc:

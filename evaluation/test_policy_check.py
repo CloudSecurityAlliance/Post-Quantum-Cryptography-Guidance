@@ -5,12 +5,14 @@ policies listed in cases/policy-check.json and records the new hash there. A cas
 runs: retire or rewrite it instead (evaluation/README.md#no-refusal-tests).
 """
 
+import hashlib
 import json
 import sys
 import unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
 import harness  # noqa: E402
@@ -64,6 +66,34 @@ class PolicyCheckTests(unittest.TestCase):
 
     def test_only_passing_cases_are_kept(self):
         self.assertEqual([k for k, v in self.record["cases"].items() if v["result"] != "pass"], [])
+
+    def test_every_prompt_file_is_checked_at_its_current_content(self):
+        """The skill, prompt scripts, templates, grading prompt and examples: sent to a model, or pasted into one."""
+        files = self.record["files"]
+        current = sorted({p.relative_to(ROOT).as_posix() for g in files["globs"] for p in ROOT.glob(g)
+                          if p.is_file() and "__pycache__" not in p.parts})
+        self.assertEqual(current, sorted(files["entries"]),
+                         "a prompt file was added or removed: check it against the policies and update policy-check.json")
+        stale = [f for f in current
+                 if files["entries"][f]["sha256"] != hashlib.sha256((ROOT / f).read_bytes()).hexdigest()]
+        self.assertEqual(stale, [], "these files changed since their policy check; recheck them and record the new hash")
+        self.assertEqual([f for f, v in files["entries"].items() if v["result"] != "pass"], [])
+        due = harness.policy_due(self.record)
+        self.assertEqual([f for f, v in files["entries"].items() if v.get("checked", "") < due], [])
+
+    def test_everything_the_harness_sends_is_covered(self):
+        _, snapshot = harness.read_skills()
+        self.assertEqual(harness.skills_problem(snapshot), None)
+        grading = (HERE / "grading-prompt.md").read_text(encoding="utf-8")
+        self.assertEqual(harness.text_problem("evaluation/grading-prompt.md", grading), None)
+
+    def test_a_changed_or_unlisted_text_is_refused(self):
+        self.assertIn("changed since", harness.text_problem("SKILLS.md", "edited"))
+        self.assertIn("hasn't passed", harness.text_problem("skills/pqc-new/SKILL.md", "new"))
+
+    def test_the_retired_folder_is_not_covered(self):
+        self.assertFalse([f for f in self.record["files"]["entries"] if "/retired/" in f])
+        self.assertFalse([g for g in self.record["files"]["globs"] if "evaluation/cases" in g])
 
     def test_retired_cases_are_not_listed(self):
         self.assertFalse([k for k in self.record["cases"] if k.split("/")[1] in harness.RETIRED_CASES])

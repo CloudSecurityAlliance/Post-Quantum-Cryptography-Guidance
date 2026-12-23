@@ -1,0 +1,4 @@
+# Retired evaluation cases: the kept rot13 copies (rot13 hides nothing from a model) and the warning note.
+# Repo-wide searches (rg, ripgrep-based tools and editors that read .ignore) skip the folder. git grep and
+# grep -r do not read this file; see evaluation/README.md#no-refusal-tests. Issue 187.
+evaluation/cases/retired/
