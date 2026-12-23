@@ -25,7 +25,7 @@ Use current standards and appropriate profiles, not blanket declarations. Review
 
 ## Cloud and managed services
 
-Use the [current commercial roadmap evidence](../data/README.md#commercial-roadmap-revisions-separate-dates-separate-reasons) as a starting point, then verify the exact service, region, version, protocol, client, default and opt-in requirements. A provider's target does not establish an individual workload's actual protection. Map responsibilities across vendor-managed infrastructure, customer-managed configuration, clients, identity/signing and upstream trust. For AWS, consult its [service-level confidentiality readiness](https://aws.amazon.com/security/post-quantum-cryptography/aws-pq-readiness-confidentiality/); distinguish endpoint support from customer negotiation and authentication. Record what can be enabled and tested now and what depends on vendor delivery.
+Use the [current commercial roadmap evidence](../data/README.md#commercial-roadmap-revisions-separate-dates-separate-reasons) and the [vendor statement register](../data/vendors/index.md) as a starting point, then verify the exact service, region, version, protocol, client, default and opt-in requirements. A provider's target does not establish an individual workload's actual protection. Map responsibilities across vendor-managed infrastructure, customer-managed configuration, clients, identity/signing and upstream trust. For AWS, consult its [service-level confidentiality readiness](https://aws.amazon.com/security/post-quantum-cryptography/aws-pq-readiness-confidentiality/); distinguish endpoint support from customer negotiation and authentication. Record what can be enabled and tested now and what depends on vendor delivery.
 
 ## Use procurement and planned renewal
 

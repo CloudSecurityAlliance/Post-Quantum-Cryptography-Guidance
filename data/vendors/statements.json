@@ -1,0 +1,583 @@
+{
+  "schema_version": "0.1",
+  "as_of": "2026-12-23",
+  "status": "first_batch_not_exhaustive",
+  "description": "Register of vendors' own public statements about post-quantum cryptography: one record per publication, with the dated plans, shipped capabilities and customer advice it states, each attributed to the publisher. Plans and capabilities are the publishers' claims, not findings by this project. Dated plans link to milestones in ../migration-timelines.json where one exists. Selection is by function (who holds or brokers keys and trust that many people depend on); nothing is ranked or endorsed. See README.md.",
+  "sources": {
+    "apple-rpp-2-1": {
+      "publisher": "Apple Root Certificate Program",
+      "label": "Apple Root Program Policy, version 2.1, section 1.7.1 (ECDSA P-256 keys in CA certificates)",
+      "url": "https://github.com/apple/apple-root-program/blob/main/policy.md#171-ecdsa-p-256-keys-in-ca-certificates",
+      "published": "2026-12-10",
+      "updated": null
+    },
+    "aws-accelerating-pqc": {
+      "publisher": "AWS",
+      "label": "Accelerating PQC migration on AWS",
+      "url": "https://aws.amazon.com/blogs/security/accelerating-pqc-migration-on-aws/",
+      "published": "2026-12-16",
+      "updated": "2026-12-17"
+    },
+    "cf-quantum-leap": {
+      "publisher": "Cloudflare",
+      "label": "Project Quantum Leap: Cloudflare will be fully post-quantum in 2027",
+      "url": "https://blog.cloudflare.com/project-quantum-leap/",
+      "published": "2026-12-03",
+      "updated": null
+    },
+    "cf-roadmap": {
+      "publisher": "Cloudflare",
+      "label": "Cloudflare targets 2029 for full post-quantum security",
+      "url": "https://blog.cloudflare.com/post-quantum-roadmap/",
+      "published": "2026-04-07",
+      "updated": null
+    },
+    "chrome-ccadb-p256": {
+      "publisher": "Chrome Root Program",
+      "label": "Chrome will soon block certificate chains that include P-256 CA keys",
+      "url": "https://groups.google.com/a/ccadb.org/g/public/c/E4M_IG6VT_o",
+      "published": "2026-12-03",
+      "updated": null
+    },
+    "edge-p256": {
+      "publisher": "Microsoft Edge",
+      "label": "Post-quantum certificate changes coming to Microsoft Edge",
+      "url": "https://blogs.windows.com/msedgedev/2026/12/04/post-quantum-certificate-changes-coming-to-microsoft-edge/",
+      "published": "2026-12-04",
+      "updated": "2026-12-08",
+      "date_note": "updated is the page's modified time; whether the text changed then was not established."
+    },
+    "google-cloud-roadmap": {
+      "publisher": "Google Cloud",
+      "label": "PQC in Plaintext: Google Cloud's post-quantum cryptography roadmap",
+      "url": "https://cloud.google.com/blog/products/identity-security/pqc-in-plaintext-google-clouds-post-quantum-cryptography-roadmap",
+      "published": "2026-08-11",
+      "updated": null
+    },
+    "mozilla-p256-intent": {
+      "publisher": "Mozilla (dev-security-policy)",
+      "label": "Intent to Distrust P-256 CA Certificates for TLS in Firefox on March 15, 2027",
+      "url": "https://groups.google.com/a/mozilla.org/g/dev-security-policy/c/Hz2eddjL68c",
+      "published": "2026-12-10",
+      "updated": null
+    },
+    "ms-2025": {
+      "publisher": "Microsoft",
+      "label": "Quantum-safe security: Progress towards next-generation cryptography",
+      "url": "https://www.microsoft.com/en-us/security/blog/2025/08/20/quantum-safe-security-progress-towards-next-generation-cryptography/",
+      "published": "2025-08-20",
+      "updated": null
+    },
+    "ms-2026": {
+      "publisher": "Microsoft",
+      "label": "Accelerating the quantum-safe timeline",
+      "url": "https://www.microsoft.com/en-us/security/blog/2026/06/30/microsoft-advances-quantum-safe-security-as-the-risk-timeline-shifts/",
+      "published": "2026-06-30",
+      "updated": null
+    },
+    "ms-trp-p256": {
+      "publisher": "Microsoft Trusted Root Program",
+      "label": "Microsoft to Remove Trust in ECDSA P-256 Root Certificates",
+      "url": "https://github.com/TrustedRootProgram/Program-Requirements/blob/main/Announcements.md#microsoft-to-remove-trust-in-ecdsa-p-256-root-certificates",
+      "published": "2026-12-04",
+      "updated": null
+    },
+    "okta-pqc-readiness": {
+      "publisher": "Okta",
+      "label": "Okta's path to post-quantum cryptography readiness",
+      "url": "https://www.okta.com/blog/identity-security/post-quantum-cryptography-readiness/",
+      "published": "2026-12-16",
+      "updated": "2026-12-22"
+    },
+    "tencent-roadmap": {
+      "publisher": "Tencent Cloud",
+      "label": "Tencent Cloud Post-Quantum Cryptography Migration Roadmap",
+      "url": "https://pqc.tencent.com/en/articles/tencent-cloud-pqc-migration-roadmap/",
+      "published": "2026-11-18",
+      "updated": null
+    }
+  },
+  "records": [
+    {
+      "id": "okta-2026-12-16",
+      "publisher": "Okta",
+      "functions": [
+        "identity"
+      ],
+      "source": "okta-pqc-readiness",
+      "plans": [
+        {
+          "text": "Post-quantum methods in use across key exchange, certificates, token signing and other public-key cryptography in Okta and Auth0 products",
+          "by": "2027-Q4",
+          "timeline_id": null
+        },
+        {
+          "text": "Hybrid key exchange (X25519MLKEM768) on all TLS and mTLS connections for Auth0 and Okta-managed domains",
+          "by": "2027-Q2",
+          "timeline_id": null
+        },
+        {
+          "text": "Rotate any remaining P-256 certificate chains",
+          "by": "2027-Q1",
+          "timeline_id": null
+        },
+        {
+          "text": "Post-quantum passkeys (ML-DSA)",
+          "by": "2027-Q2",
+          "timeline_id": null
+        },
+        {
+          "text": "General availability of ML-DSA for signing authentication tokens: Auth0 in Q2 2027, Okta in H2 2027",
+          "by": "2027-H2",
+          "timeline_id": null
+        },
+        {
+          "text": "In the Okta Integration Network, ML-DSA starts as opt-in, per tenant and per app, with RS256 still supported alongside it",
+          "by": null,
+          "timeline_id": null
+        }
+      ],
+      "capabilities": [
+        {
+          "text": "Auth0 uses hybrid post-quantum key exchange (TLS 1.3 with ML-KEM) for supported client connections to Auth0 cloud environments",
+          "readiness_id": null
+        }
+      ],
+      "advice": [
+        {
+          "text": "Upgrade any client, proxy or app that connects to Okta or Auth0 over TLS 1.2 to support TLS 1.3, no later than the end of Q2 2027; post-quantum key exchange only works over TLS 1.3",
+          "audience": "customers",
+          "by": "2027-Q2"
+        },
+        {
+          "text": "Use OpenID Connect for new app sign-in integrations and plan the migration of existing SAML apps; there is currently no post-quantum standard for signing SAML assertions",
+          "audience": "customers",
+          "by": null
+        },
+        {
+          "text": "Read signing keys from the published JWKS or metadata endpoint; don't hard-code or pin Okta or Auth0 keys or certificates",
+          "audience": "customers",
+          "by": null
+        },
+        {
+          "text": "If you upload your own TLS certificates for custom Okta or Auth0 domains, ask your certificate authority whether the chain uses P-256 keys, and move to a different chain before February 23, 2027 if it does",
+          "audience": "customers",
+          "by": "2027-02-23"
+        }
+      ],
+      "reviewed_on": "2026-12-23",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "aws-2026-12-16",
+      "publisher": "AWS",
+      "functions": [
+        "cloud"
+      ],
+      "source": "aws-accelerating-pqc",
+      "plans": [
+        {
+          "text": "AWS expects to complete post-quantum key exchange across all public service TLS endpoints and across all protocols",
+          "by": "2027-03",
+          "timeline_id": null
+        },
+        {
+          "text": "Issue post-quantum certificates in AWS Certificate Manager (ACM); the goal was moved up, aligned with the browsers' timelines",
+          "by": "2027-12-31",
+          "timeline_id": null
+        },
+        {
+          "text": "Test infrastructure for Merkle Tree Certificates in ACM, in early 2027",
+          "by": null,
+          "timeline_id": null
+        },
+        {
+          "text": "Demonstrate, with cross-industry collaboration, the interoperability of post-quantum digital certificates",
+          "by": "2027-H1",
+          "timeline_id": null
+        }
+      ],
+      "capabilities": [
+        {
+          "text": "Ninety percent of AWS services provide post-quantum key exchange on their public endpoints",
+          "readiness_id": null
+        },
+        {
+          "text": "AWS KMS supports ML-KEM and ML-DSA; AWS Private CA can issue ML-DSA certificates; AWS CloudHSM supports ML-DSA signatures",
+          "readiness_id": null
+        },
+        {
+          "text": "AWS Site-to-Site VPN and AWS Client VPN can use ML-KEM to establish tunnels",
+          "readiness_id": null
+        }
+      ],
+      "advice": [],
+      "reviewed_on": "2026-12-23",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "cloudflare-2026-04-07",
+      "publisher": "Cloudflare",
+      "functions": [
+        "cdn"
+      ],
+      "source": "cf-roadmap",
+      "plans": [
+        {
+          "text": "Full post-quantum security across the entire Cloudflare product suite, including authentication",
+          "by": "2029",
+          "timeline_id": "cf-2029"
+        },
+        {
+          "text": "Post-quantum server authentication on visitor connections, using Merkle Tree Certificates",
+          "by": "2027-H1",
+          "timeline_id": "cf-2027-mtc"
+        }
+      ],
+      "capabilities": [],
+      "advice": [],
+      "reviewed_on": "2026-12-03",
+      "revision_status": "superseded",
+      "supersedes": null
+    },
+    {
+      "id": "cloudflare-2026-12-03",
+      "publisher": "Cloudflare",
+      "functions": [
+        "cdn"
+      ],
+      "source": "cf-quantum-leap",
+      "plans": [
+        {
+          "text": "All Cloudflare products and internal infrastructure fully post-quantum, by the end of 2027",
+          "by": "2027",
+          "timeline_id": "cf-2027-confirmed"
+        },
+        {
+          "text": "Key system components, including the internal CA, support post-quantum cryptography, by the end of 2026",
+          "by": "2026",
+          "timeline_id": "cf-2026-components"
+        },
+        {
+          "text": "Ready to issue post-quantum Merkle Tree Certificates",
+          "by": "2027-Q1",
+          "timeline_id": "cf-2027-q1"
+        },
+        {
+          "text": "Post-quantum JWTs, and post-quantum encrypted and authenticated TLS and SSH, on internal and customer-facing interfaces",
+          "by": "2027-Q2",
+          "timeline_id": "cf-2027-q2"
+        },
+        {
+          "text": "Require critical vendors to protect Cloudflare data with post-quantum cryptography",
+          "by": null,
+          "timeline_id": null
+        }
+      ],
+      "capabilities": [],
+      "advice": [],
+      "reviewed_on": "2026-12-03",
+      "revision_status": "current",
+      "supersedes": "cloudflare-2026-04-07"
+    },
+    {
+      "id": "google-cloud-2026-08-11",
+      "publisher": "Google",
+      "functions": [
+        "cloud"
+      ],
+      "source": "google-cloud-roadmap",
+      "plans": [
+        {
+          "text": "Google Cloud: complete targeted mitigations against retrospective decryption",
+          "by": "2027",
+          "timeline_id": "google-2027"
+        },
+        {
+          "text": "Google Cloud: integrity, non-repudiation, key management and foundational upgrades",
+          "by": "2028",
+          "timeline_id": "google-2028"
+        },
+        {
+          "text": "Google Cloud: broad post-quantum readiness; some physical components may transition later",
+          "by": "2029",
+          "timeline_id": "google-2029"
+        }
+      ],
+      "capabilities": [],
+      "advice": [],
+      "reviewed_on": "2026-12-03",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "chrome-root-program-2026-12-03",
+      "publisher": "Google",
+      "functions": [
+        "root_program",
+        "browser"
+      ],
+      "source": "chrome-ccadb-p256",
+      "plans": [
+        {
+          "text": "Chrome: block certificate chains to a Chrome Root Store root that include a P-256 CA key; a site's own P-256 key is not affected at this time",
+          "by": "2027-03-15",
+          "timeline_id": "chrome-p256-ca"
+        }
+      ],
+      "capabilities": [],
+      "advice": [],
+      "reviewed_on": "2026-12-22",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "microsoft-2025-08-20",
+      "publisher": "Microsoft",
+      "functions": [
+        "cloud",
+        "operating_system"
+      ],
+      "source": "ms-2025",
+      "plans": [
+        {
+          "text": "Transition of Microsoft services and products",
+          "by": "2033",
+          "timeline_id": "ms-2033"
+        },
+        {
+          "text": "Early adoption milestone (not the completion date)",
+          "by": "2029",
+          "timeline_id": "ms-2029-early"
+        }
+      ],
+      "capabilities": [],
+      "advice": [],
+      "reviewed_on": "2026-12-03",
+      "revision_status": "superseded",
+      "supersedes": null
+    },
+    {
+      "id": "microsoft-2026-06-30",
+      "publisher": "Microsoft",
+      "functions": [
+        "cloud",
+        "operating_system"
+      ],
+      "source": "ms-2026",
+      "plans": [
+        {
+          "text": "Broad transition goal for Microsoft products and services, including Azure (revised from 2033)",
+          "by": "2029",
+          "timeline_id": "ms-2029"
+        }
+      ],
+      "capabilities": [],
+      "advice": [],
+      "reviewed_on": "2026-12-03",
+      "revision_status": "current",
+      "supersedes": "microsoft-2025-08-20"
+    },
+    {
+      "id": "microsoft-trp-2026-12-04",
+      "publisher": "Microsoft",
+      "functions": [
+        "root_program",
+        "operating_system"
+      ],
+      "source": "ms-trp-p256",
+      "plans": [
+        {
+          "text": "Windows: remove trust in ECDSA P-256 root certificates in the Microsoft Trusted Root Program; not limited to TLS, and other Microsoft products are still being evaluated",
+          "by": "2027-02-23",
+          "timeline_id": "ms-windows-p256-roots"
+        }
+      ],
+      "capabilities": [],
+      "advice": [],
+      "reviewed_on": "2026-12-22",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "microsoft-edge-2026-12-04",
+      "publisher": "Microsoft",
+      "functions": [
+        "browser"
+      ],
+      "source": "edge-p256",
+      "plans": [
+        {
+          "text": "Edge and apps using WebView2: stop trusting site certificates that chain to a CA with a P-256 key",
+          "by": "2027-03-15",
+          "timeline_id": "edge-p256-ca"
+        }
+      ],
+      "capabilities": [],
+      "advice": [],
+      "reviewed_on": "2026-12-22",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "mozilla-2026-12-10",
+      "publisher": "Mozilla",
+      "functions": [
+        "root_program",
+        "browser"
+      ],
+      "source": "mozilla-p256-intent",
+      "plans": [
+        {
+          "text": "Firefox: announced intent to stop accepting publicly trusted TLS chains that include a P-256 signature (intermediate and root certificates)",
+          "by": "2027-03-15",
+          "timeline_id": "firefox-p256-ca"
+        }
+      ],
+      "capabilities": [],
+      "advice": [],
+      "reviewed_on": "2026-12-22",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "apple-root-program-2026-12-10",
+      "publisher": "Apple",
+      "functions": [
+        "root_program",
+        "operating_system"
+      ],
+      "source": "apple-rpp-2-1",
+      "plans": [
+        {
+          "text": "From this date, CAs in the Apple Root Certificate Program may not use a P-256 CA key to sign subscriber certificates or precertificates",
+          "by": "2027-01-15",
+          "timeline_id": "apple-p256-issuance"
+        },
+        {
+          "text": "Block all CA certificates in the program that have an ECDSA P-256 key, for every trust purpose, not only TLS",
+          "by": "2027-03-15",
+          "timeline_id": "apple-p256-ca"
+        }
+      ],
+      "capabilities": [],
+      "advice": [],
+      "reviewed_on": "2026-12-22",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "tencent-cloud-2026-11-18",
+      "publisher": "Tencent Cloud",
+      "functions": [
+        "cloud"
+      ],
+      "source": "tencent-roadmap",
+      "plans": [
+        {
+          "text": "Inventory, cryptographic agility and initial modernization of long-lived assets",
+          "by": "2026",
+          "timeline_id": "tencent-2026"
+        },
+        {
+          "text": "Hybrid key agreement on key public ingress and management endpoints",
+          "by": "2027",
+          "timeline_id": "tencent-2027"
+        },
+        {
+          "text": "Begin hybrid certificate adoption as standards and client support mature; expand endpoint coverage",
+          "by": "2028",
+          "timeline_id": "tencent-2028"
+        },
+        {
+          "text": "Extend post-quantum protection broadly across products and services; work on long-lived trust assets continues",
+          "by": "2029",
+          "timeline_id": "tencent-2029"
+        }
+      ],
+      "capabilities": [],
+      "advice": [],
+      "reviewed_on": "2026-12-03",
+      "revision_status": "current",
+      "supersedes": null
+    }
+  ],
+  "gaps": [
+    {
+      "subject": "Microsoft Entra ID",
+      "functions": [
+        "identity"
+      ],
+      "searched_on": "2026-12-22",
+      "note": "Searched for post-quantum token-signing plans."
+    },
+    {
+      "subject": "Azure Key Vault and Managed HSM",
+      "functions": [
+        "hsm",
+        "cloud"
+      ],
+      "searched_on": "2026-12-22",
+      "note": "Only a community forum answer was found, not Microsoft documentation."
+    },
+    {
+      "subject": "Cisco Duo",
+      "functions": [
+        "identity"
+      ],
+      "searched_on": "2026-12-22",
+      "note": null
+    },
+    {
+      "subject": "CyberArk",
+      "functions": [
+        "identity"
+      ],
+      "searched_on": "2026-12-22",
+      "note": null
+    },
+    {
+      "subject": "HashiCorp Vault",
+      "functions": [
+        "hsm"
+      ],
+      "searched_on": "2026-12-22",
+      "note": "The page found was a general post on discovering and prioritizing cryptography, not a product statement."
+    },
+    {
+      "subject": "Huawei",
+      "functions": [
+        "cloud",
+        "network_security"
+      ],
+      "searched_on": "2026-12-22",
+      "note": "The statements found date from before 2024."
+    },
+    {
+      "subject": "Mastercard",
+      "functions": [
+        "payments"
+      ],
+      "searched_on": "2026-12-22",
+      "note": "The page found was an explainer."
+    },
+    {
+      "subject": "Swift",
+      "functions": [
+        "payments"
+      ],
+      "searched_on": "2026-12-22",
+      "note": "The page found was a training course."
+    },
+    {
+      "subject": "Visa",
+      "functions": [
+        "payments"
+      ],
+      "searched_on": "2026-12-22",
+      "note": "The page found was a research page."
+    }
+  ]
+}

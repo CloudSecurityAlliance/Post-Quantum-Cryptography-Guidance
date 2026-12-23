@@ -1,0 +1,68 @@
+# Vendor post-quantum statements
+
+**What vendors say about their own post-quantum plans, what they say they have shipped, and what they advise customers to do, each recorded the same way and attributed to the vendor.** [statements.json](statements.json) holds one record per publication. [check_statements.py](check_statements.py) checks the records and generates the [index](index.md), grouped by function and by date.
+
+This is a register of public statements, not an assessment. A plan here is the vendor's stated intention, not a delivered result. A shipped capability is the vendor's claim, not a test. Nothing here ranks, rates, certifies or endorses a vendor. Use it to find what a supplier has said, then confirm what applies to your service, region, version and configuration. It is a selective register that grows one vendor group at a time, not an exhaustive one ([scope](../../docs/SCOPE.md)).
+
+## How it fits with the other data
+
+The register links rather than copies, so a fact is recorded once and corrected once.
+
+| Kind of fact | Where it lives | What the register does |
+| --- | --- | --- |
+| A dated completion target or root program change | [migration-timelines.json](../migration-timelines.json) | Links to it with `timeline_id`. The checker confirms the milestone cites the same publication and falls in the same year. |
+| A shipped capability for a product release | [readiness/readiness.json](../readiness/readiness.json) | Links to it with `readiness_id` where a record exists |
+| Advice to customers, and plans or capabilities not yet in those datasets | Here | Records it, attributed to the publisher |
+
+A plan without a `timeline_id`, or a capability without a `readiness_id`, is recorded only here so far. Adding it to the timeline or readiness data is separate work, done by those datasets' own rules.
+
+## Neutrality rules
+
+These rules come from the decision recorded on [#184](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/184).
+
+- **Inclusion is by function**: who holds or brokers keys and trust that many people depend on (root programs, browsers, operating systems, cloud platforms, CDNs, identity providers, certificate authorities, HSMs, network security, messaging, payments). Any other vendor with a public, primary-source statement can be added on the same terms.
+- **No ranking.** The index lists publishers alphabetically within each function. It has no scores, badges or "leaders". The order of the functions is editorial, roughly where trust starts, not a ranking.
+- **Claims are attributed.** Every column of the index says "per the publisher". Records describe what a statement says; the vendor's own praise stays out, and the checker rejects a short list of promotional words.
+- **A gap is about our search.** "Not found in this pass" records that we searched on a date and found no public primary-source statement. It never means the vendor has no plan, and the checker rejects notes that say so.
+- **A vendor's relationship with CSA** (signing a joint statement, answering a CSA call, membership) is never a reason to include it, leave it out or describe it differently.
+- **Vendors from every country are recorded on the same terms**, with no geopolitical commentary.
+- **Vendors can correct their own record** by opening an issue that cites a primary source. So can anyone else.
+
+## What a record holds
+
+Every record has every field, in this order. `null` means not recorded or not established, never "no".
+
+| Field | Content |
+| --- | --- |
+| `id` | Stable identifier: lower-case words joined by `-` or `.`, usually publisher and publication date. Never reuse one. |
+| `publisher` | The organization making the statement, by its common name |
+| `functions` | One or more of `root_program`, `browser`, `operating_system`, `cloud`, `cdn`, `identity`, `certificate_authority`, `hsm`, `network_security`, `messaging`, `payments` |
+| `source` | The publication, defined once in the top-level `sources` table with `publisher`, `label`, `url`, `published`, `updated` and optionally `date_note` (as in the readiness data). One record per publication |
+| `plans` | Dated or undated plans the statement gives: `{text, by, timeline_id}`. `by` is `YYYY`, `YYYY-Qn`, `YYYY-Hn`, `YYYY-MM` or `YYYY-MM-DD`, at the precision the statement uses, or `null` |
+| `capabilities` | What the statement says has shipped: `{text, readiness_id}` |
+| `advice` | What the statement tells others to do: `{text, audience, by}`. `audience` is `customers`, `site_operators`, `certificate_authorities`, `administrators` or `developers` |
+| `reviewed_on` | When the record's content was last taken from or checked against its source. For a record built from timeline milestones, the date those milestones were checked |
+| `revision_status`, `supersedes` | `current` or `superseded`. When a publisher replaces a plan, add a new record that names the old one in `supersedes`; the old one stays, marked `superseded`, so the history shows |
+
+The lists hold what the register has taken from the statement so far. An empty list means nothing of that kind has been recorded yet, not that the statement has none.
+
+The top-level `gaps` list holds searches that found nothing: `{subject, functions, searched_on, note}`.
+
+## Rules for adding a statement
+
+- **Read the publication in full at the vendor's own site.** A search excerpt or press coverage is a lead, not a source.
+- **Keep the vendor's words close and its adjectives out.** State what is planned, by when, and for what scope.
+- **Record a third party's claim against the third party.** If a vendor's post says what a browser will do, record that from the browser's own announcement.
+- **Use the date precision the statement gives.** "Early 2027" stays in the text with `by` set to `null`; it is not rounded to a quarter.
+- **Preserve history.** A changed plan gets a new record that supersedes the old one.
+- **Who reviewed it** is recorded in the pull request that adds or changes a record, not in the record.
+
+## Checking
+
+```
+python3 data/vendors/check_statements.py          # validate; exit 1 if anything needs fixing
+python3 data/vendors/check_statements.py --write  # also regenerate index.md
+python3 -I -m unittest discover -s data/vendors -p 'test_*.py'
+```
+
+The checker uses only the Python standard library and no network. It checks types and allowed values, unique IDs, calendar dates, defined and used sources, one record per publication, supersession links (same publisher, no loops, status consistent), links to existing timeline and readiness records, that a linked milestone cites the record's own publication and falls in the same year, the promotional-word and gap-wording rules, and that the index matches the JSON. It cannot tell whether a source says what a record claims; a reader has to check that.

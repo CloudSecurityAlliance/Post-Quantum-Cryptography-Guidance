@@ -29,5 +29,7 @@ jobs:
         run: python3 -I -m unittest discover -s evaluation -p 'test_*.py' -v
       - name: Research log tests
         run: python3 -I -m unittest discover -s data/research-log -p 'test_*.py' -v
+      - name: Vendor statement register tests
+        run: python3 -I -m unittest discover -s data/vendors -p 'test_*.py' -v
       - name: Checker
         run: python3 -I skills/check_skills.py --stage "$CHECK_STAGE"

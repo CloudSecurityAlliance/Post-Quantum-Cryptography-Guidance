@@ -1,0 +1,316 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""Check statements.json, the register of vendor post-quantum statements, and keep index.md in step with it.
+
+Usage: python3 data/vendors/check_statements.py [--write]
+Without --write it reports problems and whether index.md is out of date. With --write it also rewrites index.md.
+Standard library only, no network. Exit code 1 means something needs fixing.
+It checks shape, consistency, links to the timeline and readiness records, and a few neutrality rules. It cannot
+tell whether a source says what a record claims; a reader has to check that.
+"""
+import importlib.util, json, pathlib, re, sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+DATA = HERE / "statements.json"
+INDEX = HERE / "index.md"
+TIMELINES = HERE.parent / "migration-timelines.json"
+READINESS = HERE.parent / "readiness" / "readiness.json"
+BEGIN, END = "<!-- BEGIN GENERATED: check_statements.py -->", "<!-- END GENERATED -->"
+
+# Shared helpers (dates, https addresses, Markdown cells and links) come from the readiness checker, so the two agree.
+_spec = importlib.util.spec_from_file_location("check_readiness", HERE.parent / "readiness" / "check_readiness.py")
+cr = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(cr)
+
+# Functions, in the order the index shows them. The order is editorial (roughly, where trust starts), not a ranking.
+FUNCTIONS = {
+    "root_program": "Root programs and trust stores",
+    "browser": "Browsers",
+    "operating_system": "Operating systems",
+    "cloud": "Cloud platforms",
+    "cdn": "CDN and edge networks",
+    "identity": "Identity providers",
+    "certificate_authority": "Certificate authorities",
+    "hsm": "HSMs and key management",
+    "network_security": "Network security and VPN",
+    "messaging": "Messaging",
+    "payments": "Payments",
+}
+AUDIENCES = {"customers", "site_operators", "certificate_authorities", "administrators", "developers"}
+FIELDS = ["id", "publisher", "functions", "source", "plans", "capabilities", "advice", "reviewed_on", "revision_status", "supersedes"]
+ITEM_FIELDS = {"plans": ["text", "by", "timeline_id"], "capabilities": ["text", "readiness_id"], "advice": ["text", "audience", "by"]}
+GAP_FIELDS = ["subject", "functions", "searched_on", "note"]
+TOP = ["schema_version", "as_of", "status", "description", "sources", "records", "gaps"]
+# A vendor's own praise stays out of the register. A short list on purpose: false alarms would teach people to ignore it.
+PRAISE = re.compile(r"\b(?:industry[- ]leading|world'?s leading|market[- ]leading|leading|leaders?|best[- ]in[- ]class|world[- ]class|"
+                    r"cutting[- ]edge|pioneer\w*|unmatched|unrivall?ed|seamless\w*|first to)\b", re.I)
+# A gap is about our search, never about the vendor's plans.
+GAP_VERDICT = re.compile(r"\b(?:no plans?|not planning|lacks?|lagg\w*|behind|fail\w*|ignor\w*|refus\w*)\b", re.I)
+PERIOD = re.compile(r"[0-9]{4}(?:-(?:Q[1-4]|H[12]))?")
+
+
+def is_by(s):
+    """When a plan is due: YYYY, YYYY-Qn, YYYY-Hn, YYYY-MM or YYYY-MM-DD."""
+    return isinstance(s, str) and (PERIOD.fullmatch(s) is not None or cr.is_month_or_date(s))
+
+
+def strip_fragment(url):
+    return url.split("#", 1)[0]
+
+
+def load_links():
+    """IDs and source addresses of the records this register may link to. Missing files give empty sets, reported as dangling links."""
+    out = {"timeline": {}, "readiness": set()}
+    try:
+        t = json.loads(TIMELINES.read_text(encoding="utf-8"))
+        urls = {sid: strip_fragment(s.get("url", "")) for sid, s in t.get("sources", {}).items() if isinstance(s, dict)}
+        for m in t.get("milestones", []):
+            if isinstance(m, dict) and "id" in m:
+                year = (m.get("target_date") or "")[:4] or (str(m["target_year"]) if m.get("target_year") else None)
+                out["timeline"][m["id"]] = {"urls": {urls.get(s, "") for s in m.get("source_ids", [])}, "year": year}
+    except (OSError, ValueError, AttributeError, TypeError):
+        pass
+    try:
+        r = json.loads(READINESS.read_text(encoding="utf-8"))
+        out["readiness"] = {x["id"] for x in r.get("records", []) if isinstance(x, dict) and "id" in x}
+    except (OSError, ValueError, AttributeError, TypeError):
+        pass
+    return out
+
+
+def words(label, s, bad):
+    if not cr.text(s):
+        bad.append(f"{label} must be non-empty text")
+    elif PRAISE.search(s):
+        bad.append(f"{label}: {PRAISE.search(s).group(0)!r} is praise; describe what the source says, not how good it is")
+
+
+def problems(doc, links=None):
+    """Everything wrong with the document. Types are checked before values, so malformed input is reported, not crashed on."""
+    links = load_links() if links is None else links
+    if not isinstance(doc, dict):
+        return ["top level: must be a JSON object"]
+    bad = [f"top level: '{k}' must be {kind}" for k, ok, kind in (
+        ("schema_version", cr.text, "non-empty text"), ("as_of", cr.is_date, "a YYYY-MM-DD date"),
+        ("status", cr.text, "non-empty text"), ("description", cr.text, "non-empty text"),
+        ("sources", lambda x: isinstance(x, dict), "an object"), ("records", lambda x: isinstance(x, list), "a list"),
+        ("gaps", lambda x: isinstance(x, list), "a list")) if not ok(doc.get(k))]
+    if bad:
+        return bad
+    if list(doc) != TOP:
+        bad.append(f"top level: keys must be exactly {TOP}, in that order")
+    sources = doc["sources"]
+    for sid, s in sources.items():
+        if not isinstance(s, dict) or not set(cr.SOURCE_REQUIRED) <= set(s) or not set(s) <= set(cr.SOURCE_REQUIRED + cr.SOURCE_OPTIONAL):
+            bad.append(f"source {sid}: needs exactly {cr.SOURCE_REQUIRED}, optionally {cr.SOURCE_OPTIONAL}")
+            continue
+        bad += [f"source {sid}: {k} must be non-empty text" for k in ("publisher", "label") if not cr.text(s[k])]
+        if not cr.is_https_url(s["url"]):
+            bad.append(f"source {sid}: url must be a full https address")
+        bad += [f"source {sid}: {k} must be YYYY-MM or YYYY-MM-DD, or null" for k in ("published", "updated")
+                if s[k] is not None and not cr.is_month_or_date(s[k])]
+        if "date_note" in s and not cr.text(s["date_note"]):
+            bad.append(f"source {sid}: date_note must be non-empty text when present")
+    recs = doc["records"]
+    ids = [r.get("id") if isinstance(r, dict) else None for r in recs]
+    used = {}
+    for n, r in enumerate(recs):
+        if not isinstance(r, dict):
+            bad.append(f"record {n + 1}: must be a JSON object")
+            continue
+        i = r["id"] if cr.text(r.get("id")) else f"record {n + 1}"
+        if list(r) != FIELDS:
+            missing, extra = set(FIELDS) - set(r), set(r) - set(FIELDS)
+            bad.append(f"{i}: fields differ from the schema (missing {sorted(missing)}, extra {sorted(extra)}, or out of order)")
+            continue
+        if ids.count(r["id"]) > 1 and ids.index(r["id"]) == n:
+            bad.append(f"{i}: this ID is used {ids.count(r['id'])} times")
+        if not isinstance(r["id"], str) or not re.fullmatch(r"[a-z0-9]+(?:[.-][a-z0-9]+)*", r["id"]):
+            bad.append(f"{i}: IDs are lower-case words joined by '-' or '.'")
+        if not cr.text(r["publisher"]):
+            bad.append(f"{i}: publisher must be non-empty text")
+        f = r["functions"]
+        if not isinstance(f, list) or not f or not all(isinstance(x, str) and x in FUNCTIONS for x in f) or len(set(f)) != len(f):
+            bad.append(f"{i}: functions must be a non-empty list of distinct values from {list(FUNCTIONS)}")
+        src = None
+        if not isinstance(r["source"], str) or r["source"] not in sources:
+            bad.append(f"{i}: source {r['source']!r} is not defined")
+        else:
+            src = sources[r["source"]]
+            if r["source"] in used:
+                bad.append(f"{i}: source {r['source']} is already used by {used[r['source']]}; one record per publication")
+            used.setdefault(r["source"], r["id"])
+        for k, keys in ITEM_FIELDS.items():
+            items = r[k]
+            if not isinstance(items, list):
+                bad.append(f"{i}: {k} must be a list")
+                continue
+            for m, it in enumerate(items, 1):
+                at = f"{i}: {k} {m}"
+                if not isinstance(it, dict) or list(it) != keys:
+                    bad.append(f"{at}: must have exactly {keys}, in that order")
+                    continue
+                words(f"{at} text", it["text"], bad)
+                if "by" in it and it["by"] is not None and not is_by(it["by"]):
+                    bad.append(f"{at}: by must be YYYY, YYYY-Qn, YYYY-Hn, YYYY-MM or YYYY-MM-DD, or null")
+                if k == "advice" and (not isinstance(it["audience"], str) or it["audience"] not in AUDIENCES):
+                    bad.append(f"{at}: audience {it['audience']!r} is not one of {sorted(AUDIENCES)}")
+                if k == "plans" and it["timeline_id"] is not None:
+                    tid = it["timeline_id"]
+                    if not isinstance(tid, str) or tid not in links["timeline"]:
+                        bad.append(f"{at}: timeline_id {tid!r} is not a milestone in migration-timelines.json")
+                    else:
+                        m_ = links["timeline"][tid]
+                        if src and cr.is_https_url(src.get("url")) and strip_fragment(src["url"]) not in m_["urls"]:
+                            bad.append(f"{at}: milestone {tid} does not cite this record's source ({src['url']}); link the statement it came from")
+                        if is_by(it["by"]) and m_["year"] and it["by"][:4] != m_["year"]:
+                            bad.append(f"{at}: by {it['by']} is not in {m_['year']}, the year of milestone {tid}")
+                if k == "capabilities" and it["readiness_id"] is not None and (
+                        not isinstance(it["readiness_id"], str) or it["readiness_id"] not in links["readiness"]):
+                    bad.append(f"{at}: readiness_id {it['readiness_id']!r} is not a record in readiness.json")
+        if all(isinstance(r[k], list) and not r[k] for k in ITEM_FIELDS):
+            bad.append(f"{i}: records nothing; give at least one plan, capability or piece of advice")
+        if not cr.is_date(r["reviewed_on"]):
+            bad.append(f"{i}: reviewed_on must be YYYY-MM-DD")
+        elif cr.is_date(doc["as_of"]) and r["reviewed_on"] > doc["as_of"]:
+            bad.append(f"{i}: reviewed_on {r['reviewed_on']} is after as_of {doc['as_of']}")
+        if r["revision_status"] not in ("current", "superseded"):
+            bad.append(f"{i}: revision_status must be 'current' or 'superseded'")
+        if r["supersedes"] is not None and (not isinstance(r["supersedes"], str) or r["supersedes"] not in ids or r["supersedes"] == r["id"]):
+            bad.append(f"{i}: supersedes {r['supersedes']!r}, which is not another record")
+    for n, g in enumerate(doc["gaps"], 1):
+        at = f"gap {n}"
+        if not isinstance(g, dict) or list(g) != GAP_FIELDS:
+            bad.append(f"{at}: must have exactly {GAP_FIELDS}, in that order")
+            continue
+        words(f"{at} subject", g["subject"], bad)
+        if not isinstance(g["functions"], list) or not g["functions"] or not all(isinstance(x, str) and x in FUNCTIONS for x in g["functions"]):
+            bad.append(f"{at}: functions must be a non-empty list of values from {list(FUNCTIONS)}")
+        if not cr.is_date(g["searched_on"]):
+            bad.append(f"{at}: searched_on must be YYYY-MM-DD")
+        if g["note"] is not None:
+            words(f"{at} note", g["note"], bad)
+            if cr.text(g["note"]) and GAP_VERDICT.search(g["note"]):
+                bad.append(f"{at} note: {GAP_VERDICT.search(g['note']).group(0)!r} judges the vendor; a gap only says what our search found")
+    if bad:
+        return bad
+    by_id = {r["id"]: r for r in recs}
+    replaced = {}
+    for r in recs:
+        if r["supersedes"]:
+            old = by_id[r["supersedes"]]
+            if old["publisher"] != r["publisher"]:
+                bad.append(f"{r['id']}: supersedes {old['id']}, which has a different publisher")
+            if old["id"] in replaced:
+                bad.append(f"{old['id']}: superseded by both {replaced[old['id']]} and {r['id']}")
+            replaced[old["id"]] = r["id"]
+    for r in recs:
+        if (r["id"] in replaced) != (r["revision_status"] == "superseded"):
+            bad.append(f"{r['id']}: revision_status is 'superseded' exactly when a later record supersedes it")
+        seen, cur = set(), r
+        while cur["supersedes"]:
+            if cur["id"] in seen:
+                bad.append(f"{r['id']}: its supersedes chain loops")
+                break
+            seen.add(cur["id"])
+            cur = by_id[cur["supersedes"]]
+    bad += [f"source {s}: defined but not used" for s in sorted(set(sources) - set(used))]
+    return bad
+
+
+def by_label(s):
+    return f" ({s})" if s else ""
+
+
+def items(r, k):
+    out = []
+    for it in r[k]:
+        if k == "plans":
+            ref = f" · `{it['timeline_id']}`" if it["timeline_id"] else ""
+            out.append(f"{it['text']}{by_label(it['by'])}{ref}")
+        elif k == "capabilities":
+            ref = f" · `{it['readiness_id']}`" if it["readiness_id"] else ""
+            out.append(f"{it['text']}{ref}")
+        else:
+            out.append(f"{it['text']}{by_label(it['by'])} *({it['audience'].replace('_', ' ')})*")
+    return "<br>".join(cr.cell(x) for x in out) if out else "—"
+
+
+def statement(doc, r):
+    s = doc["sources"][r["source"]]
+    date = s["published"] or "date not established"
+    if s["updated"]:
+        date += f", updated {s['updated']}"
+    return f"[{cr.cell(s['label'])}]({cr.link(s['url'])}) ({date})"
+
+
+def render(doc):
+    current = [r for r in doc["records"] if r["revision_status"] == "current"]
+    out = [BEGIN, f"*Generated from [statements.json](statements.json) by `check_statements.py`, as of {doc['as_of']}: "
+                  f"{len(doc['records'])} statements ({len(current)} current), {len(doc['gaps'])} recorded gaps. Edit the JSON, not this page.*", "",
+           "Each row is one publication. Everything in it is what the publisher says, not a finding by this project. "
+           "A dash means nothing of that kind has been recorded from the statement yet, not that it has none. "
+           "Within each function, publishers are in alphabetical order.", ""]
+    for key, title in FUNCTIONS.items():
+        rows = sorted((r for r in current if key in r["functions"]), key=lambda r: (r["publisher"].lower(), r["id"]))
+        if not rows:
+            continue
+        out += [f"## {title}", "", "| Publisher | Statement | Dated plans, per the publisher | Shipped, per the publisher | Advice, per the publisher |",
+                "| --- | --- | --- | --- | --- |"]
+        out += ["| " + " | ".join((cr.cell(r["publisher"]), statement(doc, r), items(r, "plans"), items(r, "capabilities"), items(r, "advice"))) + " |"
+                for r in rows]
+        out.append("")
+    out += ["## All statements by date", "", "Newest first. Superseded statements stay listed, so a changed plan keeps its history.", ""]
+    replaced = {r["supersedes"]: r["id"] for r in doc["records"] if r["supersedes"]}
+    def pub(r):
+        return doc["sources"][r["source"]]["published"] or "0000"
+    for r in sorted(doc["records"], key=lambda r: (pub(r), r["id"]), reverse=True):
+        s = doc["sources"][r["source"]]
+        note = f" *(superseded by `{replaced[r['id']]}`)*" if r["id"] in replaced else ""
+        out.append(f"- {s['published'] or 'undated'} · {cr.cell(r['publisher'])} · [{cr.cell(s['label'])}]({cr.link(s['url'])}) · `{r['id']}`{note}")
+    if doc["gaps"]:
+        out += ["", "## Not found in this pass", "",
+                "We searched for a public, primary-source statement from these and did not find one. "
+                "That is a fact about our search on that date, not about the vendor's plans. Corrections with a source are welcome.", ""]
+        for g in sorted(doc["gaps"], key=lambda g: g["subject"].lower()):
+            fn = "; ".join(FUNCTIONS[x] for x in g["functions"])
+            out.append(f"- **{cr.cell(g['subject'])}** ({fn}), searched {g['searched_on']}" + (f": {cr.cell(g['note'])}" if g["note"] else ""))
+    return "\n".join(out + [END])
+
+
+def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="backslashreplace")
+    try:
+        doc = json.loads(DATA.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError, RecursionError) as e:
+        print(f"statements.json cannot be read as JSON: {e}")
+        sys.exit(1)
+    bad = problems(doc)
+    if not bad:  # an index built from broken records would mislead
+        try:
+            page = INDEX.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as e:
+            page = None
+            bad.append(f"index.md: cannot be read: {e}")
+        if page is not None:
+            if page.count(BEGIN) != 1 or page.count(END) != 1 or page.index(BEGIN) > page.index(END):
+                bad.append(f"index.md: needs exactly one {BEGIN} ... {END} block, in that order")
+            else:
+                new = re.sub(re.escape(BEGIN) + r".*?" + re.escape(END), lambda m: render(doc), page, flags=re.S)
+                if new != page:
+                    if "--write" in sys.argv:
+                        INDEX.write_text(new, encoding="utf-8")
+                        print("index.md: rewritten")
+                    else:
+                        bad.append("index.md: out of date; run with --write")
+    recs = doc.get("records") if isinstance(doc, dict) and isinstance(doc.get("records"), list) else []
+    gaps = doc.get("gaps") if isinstance(doc, dict) and isinstance(doc.get("gaps"), list) else []
+    print(f"{len(recs)} statements, {len(gaps)} gaps, {len(bad)} problems")
+    for b in bad:
+        print("  " + b)
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == "__main__":
+    main()
