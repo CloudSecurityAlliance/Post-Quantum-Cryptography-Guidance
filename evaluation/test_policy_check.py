@@ -144,6 +144,25 @@ class PolicyCheckTests(unittest.TestCase):
             self.assertIn("retired", harness.text_problem("SKILLS.md", "Intro\n" + fake + "\n"))
         self.assertFalse(harness.holds_retired_text("Intro.\n\n" + fake))
 
+    def test_the_retired_text_screen_matches_a_prompt_with_its_own_markers(self):
+        own = "Zz answer these:\n1. first stand-in item\n- second stand-in item\n> a quoted stand-in line"
+        with mock.patch.object(harness, "RETIRED_TURNS", {harness.turn_fingerprint(own)}):
+            self.assertTrue(harness.holds_retired_text("Intro.\n\n" + own + "\n\nEnd."))      # as written
+            # In raw JSON a multi-line turn's newlines are escaped, so it shows only once parsed: that is why the
+            # file test walks every JSON string.
+            self.assertFalse(harness.holds_retired_text(json.dumps({"turns": [own]})))
+            self.assertTrue(any(harness.holds_retired_text(s) for s in json_strings({"turns": [own]})))
+        plain = "Zz synthetic stand-in prompt."
+        with mock.patch.object(harness, "RETIRED_TURNS", {harness.turn_fingerprint(plain)}):
+            self.assertTrue(harness.holds_retired_text("Intro.\n\n\u201c%s\u201d\n\nEnd." % plain))   # curly quotes
+
+    def test_the_screen_s_cache_is_keyed_on_the_retired_set_too(self):
+        t = "Zz a line no retired case holds."
+        self.assertFalse(harness.holds_retired_text(t))
+        with mock.patch.object(harness, "RETIRED_TURNS", {harness.turn_fingerprint(t)}):
+            self.assertTrue(harness.holds_retired_text(t))
+        self.assertFalse(harness.holds_retired_text(t))
+
     def test_the_retired_text_screen_works_in_long_files(self):
         """Real files are long and have paragraphs: the screen must keep blank lines and slide over them."""
         self.assertEqual(harness._LINE_PREFIX.sub("", "Intro.\n\n- Body.\n"), "Intro.\n\nBody.\n")
@@ -156,6 +175,9 @@ class PolicyCheckTests(unittest.TestCase):
             with mock.patch.object(harness, "RETIRED_TURNS", {harness.turn_fingerprint(planted)}):
                 self.assertTrue(harness.holds_retired_text(text), planted)
                 self.assertFalse(harness.holds_retired_text(filler))
+        with mock.patch.object(harness, "RETIRED_TURNS", {harness.turn_fingerprint(wrapped)}):
+            middle = filler + "\n\nA line before.\n" + wrapped + "\nA line after.\n\n" + filler   # mid-paragraph
+            self.assertTrue(harness.holds_retired_text(middle))
 
     def test_the_retired_folder_is_not_covered(self):
         self.assertFalse([f for f in self.record["files"]["entries"] if "/retired/" in f])

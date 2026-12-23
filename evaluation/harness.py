@@ -126,24 +126,27 @@ def holds_retired_text(text):
     return _holds_retired_text(str(text), frozenset(RETIRED_TURNS))
 
 
-@functools.lru_cache(maxsize=64)                # the same skill text is screened before every job
+# The same skill text is screened before every job. The key is (text, retired set); a test that patches
+# turn_fingerprint or _LINE_PREFIX must call _holds_retired_text.cache_clear().
+@functools.lru_cache(maxsize=64)
 def _holds_retired_text(text, retired):
-    clean = _LINE_PREFIX.sub("", text)
-    paras = [p for p in re.split(r"\n[ \t]*\n", clean) if p.strip()]
-    cands = {clean}
-    for p in paras:
-        lines = p.split("\n")
-        for a in range(len(lines)):
-            for b in range(a + 1, min(a + 40, len(lines)) + 1):
-                cands.add("\n".join(lines[a:b]))
-    for a in range(len(paras)):
-        for b in range(a + 1, min(a + 8, len(paras)) + 1):
-            run_ = "\n\n".join(paras[a:b])
-            cands.update((run_, run_.split("\n", 1)[-1]))
+    cands = set()
+    for source in {text, _LINE_PREFIX.sub("", text)}:     # as written, and with list and quote markers removed
+        paras = [p for p in re.split(r"\n[ \t]*\n", source) if p.strip()]
+        cands.add(source)
+        for p in paras:
+            lines = p.split("\n")
+            for a in range(len(lines)):
+                for b in range(a + 1, min(a + 40, len(lines)) + 1):
+                    cands.add("\n".join(lines[a:b]))
+        for a in range(len(paras)):
+            for b in range(a + 1, min(a + 8, len(paras)) + 1):
+                run_ = "\n\n".join(paras[a:b])
+                cands.update((run_, run_.split("\n", 1)[-1]))
     for c in cands:
         if turn_fingerprint(c) in retired:
             return True
-        bare = c.strip().strip("\"'")
+        bare = c.strip().strip("\"'\u201c\u201d\u2018\u2019")
         if bare != c.strip() and turn_fingerprint(bare) in retired:
             return True
     return False
