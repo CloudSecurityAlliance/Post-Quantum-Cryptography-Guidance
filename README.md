@@ -132,7 +132,7 @@ Where you're already upgrading or renewing, address them together where practica
 | [Migration evidence](data/README.md) · [Research watchlist](docs/research-watchlist.md) | Timeline, open questions and research opportunities |
 | [Current situation](docs/intelligence.md) | A dated briefing on the December 2026 developments, separating facts, statements and research leads |
 | [OS readiness directory](data/readiness/operating-systems.md) | Vendor evidence on PQC capabilities and defaults, by OS version |
-| [Vendor statements](data/vendors/index.md) | What vendors have published about their own post-quantum plans, shipped capabilities and advice to customers, by function and date; attributed, not ranked |
+| [Vendor statements](data/vendors/index.md) | What vendors have published about their own post-quantum plans, shipped capabilities and advice, by function and date; attributed, not ranked |
 | [Questions the news is prompting](docs/questions-from-the-news.md) | Questions the December 2026 news may prompt from leaders, boards, customers, insurers and vendors |
 | [Misconceptions](docs/misconceptions.md) | Common misconceptions, what is true in each, and the correction, with sources |
 | [Questions from the community](docs/questions-from-the-community.md) | What people asked on Hacker News and Reddit around the December 2026 statements, and confusions to correct |

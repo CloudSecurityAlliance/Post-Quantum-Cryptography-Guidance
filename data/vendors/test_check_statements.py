@@ -11,7 +11,8 @@ def M(date=None, year="2027", quarter=None, precision="year"):
 
 LINKS = {"timeline": {"t-2027": M(precision="end_of_year"), "t-day": M(date="2027-03-15", precision="day"),
                       "t-q2": M(quarter=2, precision="quarter_end"), "t-mid": M(precision="mid_year"),
-                      "t-q-year": M(quarter=2, precision="year")},
+                      "t-q-year": M(quarter=2, precision="year"),
+                      "t-q-dated": M(date="2027-06-30", quarter=2, precision="quarter_end")},
          "readiness": {"r-1"}, "errors": []}
 
 
@@ -24,7 +25,7 @@ def doc(**fields):
                       "capabilities": [{"text": "Hybrid TLS", "readiness_id": "r-1"}],
                       "advice": [{"text": "Use TLS 1.3", "audience": "customers", "by": None}],
                       "reviewed_on": "2026-12-23", "revision_status": "current", "supersedes": None}],
-         "gaps": [{"subject": "Other", "functions": ["identity"], "searched_on": "2026-12-22", "note": None}]}
+         "gaps": [{"subject": "Other", "functions": ["identity"], "searched_on": "2026-12-22", "note": "Searched for a statement; none found."}]}
     d["records"][0].update(fields)
     return d
 
@@ -188,7 +189,11 @@ class DatesAndLinksTest(unittest.TestCase):
     def test_by_accepts_stated_precisions_only(self):
         for ok in ("2027", "2027-Q4", "2027-H1", "2027-03", "2027-03-15"):
             self.assertTrue(c.is_by(ok), ok)
-        for bad in ("2027-Q5", "early 2027", "2027-13", "2027-02-30", "27", 2027, None, "0000", "1899-Q1", "2100", "0001-01-01"):
+        d = doc()
+        d["records"][0]["advice"][0]["by"] = "early 2027"
+        self.assertIn("by", joined(d))
+        self.assertTrue(check(d))
+        for bad in ("2027-Q5", "early 2027", "2027-13", "2027-02-30", "27", 2027, None, "0000", "1899-Q1", "2100", "0001-01-01", "2100-01", "1899-12-31"):
             self.assertFalse(c.is_by(bad), bad)
 
     def test_by_range(self):
@@ -220,7 +225,8 @@ class DatesAndLinksTest(unittest.TestCase):
                  "t-2027": (("2027", True), ("2027-Q1", False), ("2027-H2", False), ("2027-12-31", False)),  # adds precision the source lacks
                  "t-mid": (("2027", True), ("2027-H1", False), ("2027-06", False)),
                  "t-q2": (("2027", True), ("2027-Q2", True), ("2027-H1", True), ("2027-Q1", False), ("2027-H2", False), ("2027-06-30", False)),
-                 "t-q-year": (("2027", True), ("2027-Q2", False))}  # a quarter without quarter_end precision falls back to the year
+                 "t-q-year": (("2027", True), ("2027-Q2", False)),
+                 "t-q-dated": (("2027-Q2", True), ("2027-06-30", False), ("2027-06", False))}  # a quarter's last day stored as a date is still the quarter  # a quarter without quarter_end precision falls back to the year
         for tid, pairs in cases.items():
             for by, ok in pairs:
                 d = doc()
@@ -316,12 +322,12 @@ class NeutralityTest(unittest.TestCase):
         d["records"][0]["plans"][0]["text"] = "Industry-leading key exchange"
         self.assertIn("praise", joined(d))
         d = doc()
-        d["gaps"][0]["subject"] = "The world's leading vendor"
+        d["gaps"][0]["note"] = "The world's leading vendor"
         self.assertIn("praise", joined(d))
         d = doc()
         d["records"][0]["capabilities"][0]["text"] = "Shows our leadership in post-quantum work"
         self.assertIn("praise", joined(d))
-        d["gaps"][0]["subject"] = "The world\u2019s leading vendor"  # curly apostrophe
+        d["gaps"][0]["note"] = "The world\u2019s leading vendor"  # curly apostrophe
         self.assertIn("praise", joined(d))
         d = doc()
         d["gaps"][0]["note"] = "A seamless page"
@@ -340,11 +346,23 @@ class NeutralityTest(unittest.TestCase):
             d["gaps"][0]["note"] = note
             self.assertIn("judges the vendor", joined(d), note)
         d = doc()
-        d["gaps"][0]["subject"] = "Vendor X (silent)"
-        self.assertIn("judges the vendor", joined(d))
+        d["gaps"][0]["subject"] = "Silent Circle"  # a name is taken as written; the word lists check our note
+        self.assertEqual(check(d), [])
         d = doc()
         d["gaps"][0]["note"] = "The page found was an explainer."
         self.assertEqual(check(d), [])
+        for note in (None, " "):
+            d["gaps"][0]["note"] = note
+            self.assertIn("note must be non-empty text", joined(d))
+
+    def test_a_gap_is_not_a_recorded_publisher_and_names_compare_by_letters(self):
+        d = doc()
+        d["gaps"][0]["subject"] = "EXAMPLE"  # the fixture's publisher, in another case
+        self.assertIn("has recorded statements", joined(d))
+        d = doc()
+        d["gaps"].append(dict(d["gaps"][0], subject="other"))
+        self.assertIn("listed 2 times", joined(d))
+        self.assertLess(c.name_key("Österreich"), c.name_key("Zed"))
 
     def test_gap_rules(self):
         d = doc()
@@ -409,7 +427,9 @@ class RenderTest(unittest.TestCase):
         d["records"][1]["publisher"] = "Example"
         d["sources"]["b"]["published"] = "2026-12-10"
         self.assertEqual(check(d), [])
-        self.assertIn("3 statements (2 current), 1 recorded gaps", c.render(d))
+        self.assertIn("3 statements (2 current), 1 recorded gap.", c.render(d))
+        d["gaps"] = []
+        self.assertIn("3 statements (2 current), 0 recorded gaps.", c.render(d))
 
     def test_by_date_is_newest_first_and_alphabetical_on_ties(self):
         dated = c.render(self.doc).split("## All statements by date")[1]
@@ -448,6 +468,8 @@ class RenderTest(unittest.TestCase):
         d["records"][0]["advice"][0]["text"] = "Line one\nline two"
         page = c.render(d)
         self.assertIn("Pipe \\| inside", page)
+        d["records"][0]["capabilities"][0]["text"] = "~25% of ~330 CAs"
+        self.assertIn("\\~25% of \\~330 CAs", c.render(d))
         self.assertIn("Line one line two", page)
         row = [l for l in page.splitlines() if l.startswith("| Example |")][0]
         self.assertEqual(row.count(" | "), 4)  # still five cells

@@ -8,7 +8,7 @@ Standard library only, no network. Exit code 1 means something needs fixing.
 It checks shape, consistency, links to the timeline and readiness records, and a few neutrality rules. It cannot
 tell whether a source says what a record claims; a reader has to check that.
 """
-import importlib.util, json, pathlib, re, sys, urllib.parse
+import importlib.util, json, pathlib, re, sys, unicodedata, urllib.parse
 
 HERE = pathlib.Path(__file__).resolve().parent
 DATA = HERE / "statements.json"
@@ -159,7 +159,7 @@ def check_plan_link(at, it, src, links, bad):
         bad.append(f"{at}: a plan linked to a milestone needs 'by'")
     elif is_by(by):
         # 'by' may be as precise as the milestone or coarser, never finer: finer would add precision the source lacks.
-        if m["date"]:
+        if m["date"] and m["precision"] in ("day", None):  # a period's last day stored as a date is still the period
             first, last = by_range(by)
             if not first <= m["date"] <= last:
                 bad.append(f"{at}: by {by} does not contain {m['date']}, the date of milestone {tid}")
@@ -278,11 +278,16 @@ def problems(doc, links=None):
             bad.append(f"{i}: revision_status must be 'current' or 'superseded'")
         if r["supersedes"] is not None and (not isinstance(r["supersedes"], str) or r["supersedes"] not in ids or r["supersedes"] == r["id"]):
             bad.append(f"{i}: supersedes {r['supersedes']!r}, which is not another record")
-    subjects = [g.get("subject") if isinstance(g, dict) else None for g in doc["gaps"]]  # one slot per gap, so positions line up
+    fold = lambda x: name_key(x) if isinstance(x, str) else None
+    subjects = [fold(g.get("subject")) if isinstance(g, dict) else None for g in doc["gaps"]]  # one slot per gap, so positions line up
+    publishers = {fold(r.get("publisher")) for r in recs if isinstance(r, dict)}
     for n, g in enumerate(doc["gaps"], 1):
         at = f"gap {n}"
-        if isinstance(g, dict) and isinstance(g.get("subject"), str) and subjects.count(g["subject"]) > 1 and subjects.index(g["subject"]) == n - 1:
-            bad.append(f"{at}: subject {g['subject']!r} is listed {subjects.count(g['subject'])} times")
+        key = subjects[n - 1]
+        if key is not None and subjects.count(key) > 1 and subjects.index(key) == n - 1:
+            bad.append(f"{at}: subject {g['subject']!r} is listed {subjects.count(key)} times")
+        if key is not None and key in publishers:
+            bad.append(f"{at}: {g['subject']!r} has recorded statements, so it is not a gap")
         if not isinstance(g, dict) or list(g) != GAP_FIELDS:
             bad.append(f"{at}: must have exactly {GAP_FIELDS}, in that order")
             continue
@@ -292,12 +297,11 @@ def problems(doc, links=None):
             bad.append(f"{at}: searched_on must be YYYY-MM-DD")
         elif g["searched_on"] > doc["as_of"]:
             bad.append(f"{at}: searched_on {g['searched_on']} is after as_of {doc['as_of']}")
-        for k in ("subject", "note"):
-            if k == "note" and g[k] is None:
-                continue
-            words(f"{at} {k}", g[k], bad)
-            if cr.text(g[k]) and GAP_VERDICT.search(g[k]):
-                bad.append(f"{at} {k}: {GAP_VERDICT.search(g[k]).group(0)!r} judges the vendor; a gap only says what our search found")
+        if not cr.text(g["subject"]):  # a name is taken as written: the word lists apply to our note, not to it
+            bad.append(f"{at} subject must be non-empty text")
+        words(f"{at} note", g["note"], bad)  # the note says what was searched for and what was found
+        if cr.text(g["note"]) and GAP_VERDICT.search(g["note"]):
+            bad.append(f"{at} note: {GAP_VERDICT.search(g['note']).group(0)!r} judges the vendor; a gap only says what our search found")
     if bad:
         return bad
     by_id = {r["id"]: r for r in recs}
@@ -327,10 +331,19 @@ def problems(doc, links=None):
     return bad
 
 
+def name_key(name):
+    """Sort and compare names by their letters, so an accented or non-Latin initial isn't pushed after Z."""
+    return unicodedata.normalize("NFKD", name).casefold()
+
+
+def plural(n, word):
+    return f"{n} {word}" + ("" if n == 1 else "s")
+
+
 def prose(s):
     """Free text for the index, on one line, with Markdown and HTML characters neutralised, so '*.example.com' can't turn into italics."""
     out = cr.cell(s)  # cell() escapes backslashes before pipes, so text can't escape the escaping
-    for ch in "*_`[]":
+    for ch in "*_`[]~":
         out = out.replace(ch, "\\" + ch)
     return out.replace("<", "&lt;")
 
@@ -375,7 +388,7 @@ def anchor(title):
 def render(doc):
     current = [r for r in doc["records"] if r["revision_status"] == "current"]
     out = [BEGIN, f"*Generated from [statements.json](statements.json) by `check_statements.py`, as of {doc['as_of']}: "
-                  f"{len(doc['records'])} statements ({len(current)} current), {len(doc['gaps'])} recorded gaps. Edit the JSON, not this page.*", "",
+                  f"{plural(len(doc['records']), 'statement')} ({len(current)} current), {plural(len(doc['gaps']), 'recorded gap')}. Edit the JSON, not this page.*", "",
            "Each row is one publication. Everything in its content columns is what the publisher says, not a finding by this project. "
            "Plans are what the publisher says it will do or require. Roadmap targets are stated intentions, and many statements say they may change and are not commitments; "
            "the register reads every roadmap target that way. A root program's requirements apply as the program writes them. "
@@ -386,7 +399,7 @@ def render(doc):
            "A statement appears only under the functions in which it names a product or service: in full under the first of them on this page and as a pointer under the others. "
            "Each publisher's other statements are in the list by date. The order of the functions is editorial, roughly where trust starts, not a ranking.", ""]
     for key, title in FUNCTIONS.items():
-        rows = sorted((r for r in current if key in r["functions"]), key=lambda r: (r["publisher"].lower(), r["id"]))
+        rows = sorted((r for r in current if key in r["functions"]), key=lambda r: (name_key(r["publisher"]), r["id"]))
         if not rows:
             continue
         out += [f"## {title}", ""]
@@ -402,7 +415,7 @@ def render(doc):
     out += ["## All statements by date", "",
             "Newest first; statements published the same day are in alphabetical order. Superseded statements stay listed, so a changed plan keeps its history.", ""]
     replaced = {r["supersedes"]: r["id"] for r in doc["records"] if r["supersedes"]}
-    alpha = sorted(doc["records"], key=lambda r: (r["publisher"].lower(), r["id"]))
+    alpha = sorted(doc["records"], key=lambda r: (name_key(r["publisher"]), r["id"]))
     def newest(r):  # a month-only date sorts by its last day, so it isn't pushed below every day in that month
         p = doc["sources"][r["source"]]["published"]
         return cr.date_range(p)[1] if p else ""
@@ -414,9 +427,9 @@ def render(doc):
         out += ["", "## Not found in this pass", "",
                 "We searched for a public, primary-source statement of the post-quantum plans, shipped capabilities or advice of each of these organizations or products, "
                 "and did not find one. That is a fact about our search on that date, not about the organization's plans. Corrections with a source are welcome.", ""]
-        for g in sorted(doc["gaps"], key=lambda g: g["subject"].lower()):
+        for g in sorted(doc["gaps"], key=lambda g: name_key(g["subject"])):
             fn = "; ".join(FUNCTIONS[x] for x in FUNCTIONS if x in g["functions"])  # page order, as in the tables
-            out.append(f"- {prose(g['subject'])} ({fn}), searched {g['searched_on']}" + (f": {prose(g['note'])}" if g["note"] else ""))
+            out.append(f"- {prose(g['subject'])} ({fn}), searched {g['searched_on']}" + f": {prose(g['note'])}")
     return "\n".join(out + [END])
 
 

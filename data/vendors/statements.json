@@ -476,7 +476,7 @@
           "timeline_id": "google-2029"
         },
         {
-          "text": "Google Cloud is targeting store-now-decrypt-later mitigation (customer workloads; admin and developer flows, including Cloud VPN and Interconnect; data pipelines) by the end of 2027; it projects most services will meet their domain's target date (this and the next item)",
+          "text": "Google Cloud is targeting store-now-decrypt-later mitigation (customer workloads; admin and developer flows, including Cloud VPN and Interconnect; data pipelines) by the end of 2027; it projects most services will meet the domain's target date",
           "by": "2027",
           "timeline_id": "google-2027"
         },
@@ -486,7 +486,7 @@
           "timeline_id": null
         },
         {
-          "text": "Google Cloud is targeting integrity and non-repudiation (software supply chain, quantum-safe certificates from internal and external CAs including Private CA, identity and access), and foundations and key management (including Cloud KMS, Cloud HSM and external key management), by the end of 2028; the certificate transition will follow IETF standardization still in development",
+          "text": "Google Cloud is targeting integrity and non-repudiation (software supply chain, quantum-safe certificates from internal and external CAs including Private CA, identity and access), and foundations and key management (including Cloud KMS, Cloud HSM and external key management), by the end of 2028; it projects most services will meet the domain's target date; the certificate transition will follow IETF standardization still in development",
           "by": "2028",
           "timeline_id": "google-2028"
         },
@@ -510,7 +510,7 @@
           "readiness_id": null
         },
         {
-          "text": "Google Cloud says ALTS, its internal traffic protocol, is quantum-confidential (2025)",
+          "text": "Google Cloud says ALTS, its internal traffic protocol, is quantum-confidential",
           "readiness_id": null
         },
         {
@@ -564,6 +564,11 @@
           "timeline_id": "chrome-p256-ca"
         },
         {
+          "text": "Replacement certificates must comply with the Chrome CT Policy; Certificate Transparency requirements are unchanged",
+          "by": null,
+          "timeline_id": null
+        },
+        {
           "text": "Further action may follow, possibly with less notice than usual: the date could move earlier, or more algorithms or key sizes could be restricted, including for subscriber certificates",
           "by": null,
           "timeline_id": null
@@ -606,7 +611,7 @@
           "by": null
         },
         {
-          "text": "Tell subscribers early and publicly what is changing; tell the Chrome Root Program early about problems, and send weekly status updates until the transition is complete",
+          "text": "Tell subscribers early and publicly what is changing; tell the Chrome Root Program early about problems, share an early estimate of when affected subscribers will have moved, and send weekly status updates until the transition is complete",
           "audience": "certificate_authorities",
           "by": null
         },
@@ -651,7 +656,7 @@
       "coverage": "full",
       "plans": [
         {
-          "text": "Chrome intends, from this date, to stop trusting CA keys using ECDSA P-256 in chains that lead to a Chrome Root Store root; the update of 2026-12-11 says P-256 CAs in locally trusted private PKIs will not be blocked as part of this change",
+          "text": "Chrome intends, from this date, to stop trusting CA keys using ECDSA P-256 in chains that lead to a Chrome Root Store root; after that date Chrome will show users a full-page interstitial; the update of 2026-12-11 says P-256 CAs in locally trusted private PKIs will not be blocked as part of this change",
           "by": "2027-03-15",
           "timeline_id": "chrome-p256-ca"
         },
@@ -664,7 +669,7 @@
       "capabilities": [],
       "advice": [
         {
-          "text": "Check whether any certificate in your chain has an ECDSA P-256 CA key; if so, install a replacement before March 15, 2027 from a CA that does not use a P-256 key, ideally one that complies with CNSA 1.0",
+          "text": "Check whether any certificate in your chain has an ECDSA P-256 CA key; if so, work with your CA or hosting provider to install a replacement before March 15, 2027 from a CA that does not use a P-256 key, ideally one that complies with CNSA 1.0",
           "audience": "site_operators",
           "by": "2027-03-15"
         },
@@ -830,7 +835,7 @@
       "coverage": "full",
       "plans": [
         {
-          "text": "Edge plans to stop trusting site certificates that chain to a CA with an ECDSA P-256 key, by this date; this also applies to apps using WebView2",
+          "text": "Edge plans to stop trusting site certificates that chain to a CA with an ECDSA P-256 key, by this date, and visitors to such a site will see a full-page warning; this also applies to apps using WebView2",
           "by": "2027-03-15",
           "timeline_id": "edge-p256-ca"
         },
