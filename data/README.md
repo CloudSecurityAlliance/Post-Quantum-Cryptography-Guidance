@@ -81,7 +81,7 @@ Use already-budgeted hardware refreshes, software upgrades and service renewals 
 
 ## Files and provenance
 
-Current snapshot (December 7, 2026): **46 selected milestones, 32 source references, 45 primary-document-checked milestones.** These counts describe records, not independent votes. The earlier secondary report is retained for provenance; the revised Cloudflare target now has primary confirmation. All records are subject to review. German roadmap text was checked through a document mirror; direct PDF and page rendering were unavailable.
+Current snapshot (December 23, 2026): **46 selected PQC migration milestones, 45 of them primary-document-checked, plus 6 root-program trust and issuance changes (`root_program_policy`, not PQC targets, all primary-document-checked); 38 source references.** These counts describe records, not independent votes. The earlier secondary report is retained for provenance; the revised Cloudflare target now has primary confirmation. All records are subject to review. German roadmap text was checked through a document mirror; direct PDF and page rendering were unavailable.
 
 | File | Purpose |
 |---|---|

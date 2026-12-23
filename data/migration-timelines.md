@@ -1,6 +1,6 @@
 # PQC migration timeline — source-linked tracker
 
-As of **December 7, 2026**. Selected published milestones; not proof of completion or universal obligations. Historical and superseded statements are preserved.
+As of **December 7, 2026** for the PQC migration milestones; the [root program section](#root-program-trust-changes-for-p-256-ca-certificates) is as announced by December 22, 2026. Selected published milestones; not proof of completion or universal obligations. Historical and superseded statements are preserved.
 
 Dates in the third column are announcement dates where established, otherwise the relevant source's publication or update date; not necessarily the first time a target was announced.
 
@@ -55,7 +55,7 @@ Dates in the third column are announcement dates where established, otherwise th
 
 ## Root program trust changes for P-256 CA certificates
 
-Planned changes by browser and platform root programs, as announced by December 22, 2026 (added to this tracker on December 23). They are not PQC migration targets. If carried out, these plans would move CAs trusted by these programs off ECDSA P-256 keys. P-384 and RSA are still quantum-vulnerable, so this is an interim measure, not post-quantum authentication. The canonical JSON records them with `authority_type` `root_program_policy`. They are not plotted on the migration-pace graphic. The [future-transitions page](graphics/future-transitions.md#p-256-ca-certificates-scope-effect-and-actions) covers them: its graphic shows the trust-removal dates, and the section below it gives the scope, the effect, the actions to take and Apple's issuance bar.
+Planned changes by browser and platform root programs, as announced by December 22, 2026 (added to this tracker on December 23). They are not PQC migration targets. These plans end trust in CA certificates with ECDSA P-256 keys, or bar CAs from issuing with those keys, within each program's scope. P-384 and RSA are still quantum-vulnerable, so this is an interim measure, not post-quantum authentication. The canonical JSON records them with `authority_type` `root_program_policy`. They are not plotted on the migration-pace graphic. The [future-transitions page](graphics/future-transitions.md#p-256-ca-certificates-scope-effect-and-actions) covers them: its graphic shows the trust-removal dates, and the section below it gives the scope, the effect, the actions to take and Apple's issuance bar.
 
 | Organization | Date | Announcement / source date | Change | Evidence | Source |
 |---|---|---|---|---|---|

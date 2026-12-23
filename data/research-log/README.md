@@ -21,7 +21,7 @@ Other research already has its own records, with sources and dates:
 
 | Topic | Where | Size |
 |---|---|---|
-| Published migration deadlines | [migration-timelines.json](../migration-timelines.json) | 46 milestones from 32 sources |
+| Published migration deadlines | [migration-timelines.json](../migration-timelines.json) | 46 PQC migration milestones and 6 root-program records, from 38 sources |
 | Product readiness (operating systems, libraries, hardware) | [readiness/readiness.json](../readiness/readiness.json) | 64 records from 52 sources |
 | Published questionnaires | [questionnaires/](../questionnaires/README.md) | vendor questions and readiness self-assessments |
 | Quotations that support the guidance | [evidence/quotes.md](../evidence/quotes.md) | each checked against its source by `check_quotes.py` |
