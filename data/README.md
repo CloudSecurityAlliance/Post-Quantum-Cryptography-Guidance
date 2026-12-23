@@ -90,7 +90,7 @@ Current snapshot (December 7, 2026): **46 selected milestones, 32 source referen
 | [migration-timelines.md](migration-timelines.md) | Human-readable view with links to original publications. |
 | [guidance/README.md](guidance/README.md) | Synthesis, interpretation, system profiles and decision methodology. |
 | [guidance/pace-bands.json](guidance/pace-bands.json) | Separate, machine-readable project interpretation of timing bands. |
-| [graphics/migration-pace.svg](graphics/migration-pace.svg) | Selected milestone visualization reused by the main README. |
+| [graphics/migration-pace.svg](graphics/migration-pace.svg) | Selected milestone visualization reused by the main README. It leaves out `root_program_policy` records (see [Fields and maintenance](#fields-and-maintenance)). |
 | [questionnaires/README.md](questionnaires/README.md) | Published post-quantum questionnaires: vendor questions and readiness self-assessments, transcribed where the license allows. |
 | [research-log/README.md](research-log/README.md) | What the project has already read for its community and news research, source by source, and where other research is recorded. Check it before researching. |
 
@@ -98,9 +98,9 @@ Maintain source records separately from interpretive labels. Link to original do
 
 ## Fields and maintenance
 
-- The file's `as_of` is the date it was last updated; each record's `reviewed_on` says when that record was checked. Records not touched by an update are not rechecked by it.
+- `migration-timelines.json`'s `as_of` is the date the file was last updated; each record's `reviewed_on` says when that record was checked. Records not touched by an update are not rechecked by it.
 - Stable milestone `id`; organization; year; exact date if actually stated; date precision (year, day, mid_year, end_of_year).
-- Milestone type distinguishes planning, start, key establishment, signatures, priority completion, full migration/readiness, legacy retirement and new-system capability. For root programs, `trust_removal` is a planned end of trust, whose `target_date` is the date on or by which the program plans it; `issuance_restriction` is a bar on a way of issuing, whose `target_date` is the date from which it applies.
+- Milestone type distinguishes planning, start, key establishment, signatures, priority completion, full migration/readiness, legacy retirement and new-system capability. For root programs, `trust_removal` is a planned end of trust, whose `target_date` is the date on or by which the program plans it; `issuance_restriction` is a bar on issuing certificates in a specified way (for example, signing with a P-256 CA key), whose `target_date` is the date from which it applies.
 - Scope and authority_type distinguish corporate targets, government policy, advisory guidance, standards transition and root program policy (`root_program_policy`: a browser or platform root program's planned trust or issuance change). Root program records are not PQC migration targets. They are shown in their own section of the [tracker](migration-timelines.md#root-program-trust-changes-for-p-256-ca-certificates) and on the [future-transitions page](graphics/future-transitions.md), not on the migration-pace graphic. The migration-pace graphic is a checked-in snapshot with no generator yet; when it is regenerated, or a generator is written, records with `authority_type` `root_program_policy` must be left out.
 - Evidence status distinguishes primary-source verification from secondary reporting. Source IDs resolve to URLs, publisher, source type and publication/update date when known. Null means not established; review date is distinct from publication date.
 - Preserve old commitments and add new records linked with previous_milestone_id and revision_status. Never erase history or silently promote a reported update to confirmed.

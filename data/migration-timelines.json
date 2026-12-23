@@ -2,7 +2,7 @@
   "schema_version": "0.1.0",
   "as_of": "2026-12-23",
   "status": "draft_source_checked_not_approved_CSA_policy",
-  "description": "Selected publicly announced PQC migration milestones. Source-linked synthesis, not a prediction of security, completion or universal legal obligation. Also selected root-program trust changes (authority_type root_program_policy), which are not PQC migration targets.",
+  "description": "Selected publicly announced PQC migration milestones. Source-linked synthesis, not a prediction of security, completion or universal legal obligation. Also selected root-program trust and issuance changes (authority_type root_program_policy), which are not PQC migration targets.",
   "sources": {
     "cf-roadmap": {
       "publisher": "Cloudflare",
@@ -1304,7 +1304,7 @@
       "date_precision": "day",
       "target_date": "2027-03-15",
       "milestone_type": "trust_removal",
-      "scope": "Public TLS server certificates chaining to a Chrome Root Store root where any CA certificate, root or cross-certificate included, has a P-256 key; from 00:00 UTC, expected from Chrome 164; locally trusted private PKI not affected",
+      "scope": "Public TLS server certificates chaining to a Chrome Root Store root where any CA certificate, root or cross-certificate included, has a P-256 key; from 00:00 UTC, expected from Chrome 164; locally trusted private PKI not affected by this change",
       "authority_type": "root_program_policy",
       "summary": "Block certificate chains that include a P-256 CA key; a site's own P-256 key is not affected at this time.",
       "source_ids": [
