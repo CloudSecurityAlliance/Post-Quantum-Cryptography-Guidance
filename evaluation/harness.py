@@ -118,6 +118,11 @@ class RetiredCase(ValueError):
     """A retired case was asked for. Nothing about it may be sent to any provider."""
 
 
+class PolicyUnchecked(RuntimeError):
+    """Text about to be sent has no current usage-policy pass (cases/policy-check.json, issue 171). Nothing was
+    sent."""
+
+
 def _refuse_retired(case_id, *blobs):
     if case_id in RETIRED_CASES:
         raise RetiredCase("%s is retired and is never sent to any provider (cases/retired/)" % case_id)

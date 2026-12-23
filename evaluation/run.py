@@ -282,6 +282,10 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
         if h != manifest["case_hashes"].get("%s/%s" % (set_name, case_id)):
             STOP.set()                                  # a mid-run case edit would mix versions under one hash
             raise SkillsChanged("case %s/%s changed since this run started" % (set_name, case_id))
+        problem = harness.policy_problem(set_name, case_id, h)     # a policy date can pass mid-run (issue 171)
+        if problem:
+            STOP.set()
+            raise harness.PolicyUnchecked(problem)
         turns = inp["turns"]
         skill = None
         if arm != "baseline":
@@ -292,7 +296,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
             problem = harness.skills_problem(snapshot)      # a policy date can pass mid-run (issue 171)
             if problem:
                 STOP.set()
-                raise SkillsChanged(problem)
+                raise harness.PolicyUnchecked(problem)
             skill = harness.skill_text(arm, inp["entry"], snapshot)
         # Each skill file is screened on its own too, so a skill held in one arm stays held inside the bundle.
         if skill and holds.blocked(skill, *[t for t in snapshot.values() if t in skill]):
@@ -388,7 +392,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
         ended = "error:%s" % type(exc).__name__
         metas.append({"exception": repr(exc)[:300]})
         STOP.set()                              # an unexplained failure stops the run rather than moving on
-        if not isinstance(exc, (harness.RetiredCase, SkillsChanged)):   # neither sends anything; anything else might have
+        if not isinstance(exc, (harness.RetiredCase, SkillsChanged, harness.PolicyUnchecked)):   # none sends anything
             _mark(metas, out_dir, harness.record_name(job), {"error": repr(exc)[:200]}, case=case_id, ref=attempt_id)
     finally:
         if profile:
@@ -419,7 +423,7 @@ def run_job(job, out_dir, manifest, budget, max_budget, answer_fn=None, event_fn
     return name, ended
 
 
-NOT_SENT = ("error:SkillsChanged", "error:RetiredCase")     # endings reached before anything was sent
+NOT_SENT = ("error:SkillsChanged", "error:RetiredCase", "error:PolicyUnchecked")   # reached before anything was sent
 
 
 def ended_in_failed_call(rec):

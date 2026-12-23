@@ -201,6 +201,11 @@ def grade_one(grader, turns_sent, answers, call=None, template=None, stop=None, 
     called before each grader call: it marks the call on disk, so a crash before keep() is seen on restart
     instead of silently allowing a second judgment."""
     harness.refuse_retired_turns(turns_sent)    # a retired prompt in a stored record never reaches the grader
+    if template is None:
+        template = (HERE / "grading-prompt.md").read_text(encoding="utf-8")
+    problem = harness.text_problem("evaluation/grading-prompt.md", template)    # every sender, at every grade
+    if problem:
+        raise harness.PolicyUnchecked(problem)
     transcript = harness.transcript_text(turns_sent, answers)
     prompt = render_prompt(grader, transcript, template)
     rubric = render_prompt(grader, "", template)     # screened as its own part: a private rubric holds only itself
@@ -832,6 +837,10 @@ def _grade_run(run_dir, workers, rubric_audit=None):
                                 holds=holds, replay=replay, keep=keep, inflight=inflight)
             except GradingStopped:
                 return None, "stopped"
+            except harness.PolicyUnchecked as exc:  # e.g. a policy date passed mid-run: nothing more is sent
+                stop.set()
+                print(exc, flush=True)
+                return None, "stopped"
             except harness.RetiredCase:
                 return None, "retired: not sent"
             except harness.CallFailed as exc:
@@ -1010,6 +1019,10 @@ def calibrate(workers, call=None):
         item, grader = ready[name]
         try:
             res = grade_one(grader, item["turns_sent"], item["answers"], call=call, template=template, stop=stop)
+        except harness.PolicyUnchecked as exc:      # nothing was sent, and nothing more will be
+            stop.set()
+            print("calibration: %s" % exc, flush=True)
+            return None
         except (GradingStopped, harness.RetiredCase):   # nothing was sent
             return None
         except harness.CallFailed as exc:

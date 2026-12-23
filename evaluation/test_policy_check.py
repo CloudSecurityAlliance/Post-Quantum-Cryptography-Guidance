@@ -7,6 +7,7 @@ runs: retire or rewrite it instead (evaluation/README.md#no-refusal-tests).
 
 import hashlib
 import json
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -70,8 +71,11 @@ class PolicyCheckTests(unittest.TestCase):
     def test_every_prompt_file_is_checked_at_its_current_content(self):
         """The skill, prompt scripts, templates, grading prompt and examples: sent to a model, or pasted into one."""
         files = self.record["files"]
+        # Tracked files only: an untracked editor or Finder file isn't shipped (git is in CI and every checkout).
+        tracked = set(subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True,
+                                     check=True).stdout.splitlines())
         current = sorted({p.relative_to(ROOT).as_posix() for g in files["globs"] for p in ROOT.glob(g)
-                          if p.is_file() and "__pycache__" not in p.parts})
+                          if p.is_file()} & tracked)
         self.assertEqual(current, sorted(files["entries"]),
                          "a prompt file was added or removed: check it against the policies and update policy-check.json")
         stale = [f for f in current

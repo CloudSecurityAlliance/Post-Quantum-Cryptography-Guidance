@@ -252,7 +252,8 @@ class RunJobTests(CaseDir):
         snap[start] = "SNAPSHOT-TEXT"                   # differs from the file on disk now
         harness.read_skills = lambda: (h, snap)
         try:
-            with mock.patch.object(harness, "skills_problem", lambda s: None):   # its policy check: tested below
+            with mock.patch.object(harness, "skills_problem",               # its policy check: tested below
+                                   lambda s: None if s is snap else "checked a different read"):
                 ended, rec = self.run_with(lambda c, skill, *a: sent.append(skill) or ("done", {"ok": True,
                                                                                                   "cost_usd": 0.0}))
         finally:
@@ -271,9 +272,10 @@ class RunJobTests(CaseDir):
             ended, rec = self.run_with(lambda c, skill, *a: sent.append(skill) or ("done", {"ok": True, "cost_usd": 0.0}))
         finally:
             harness.read_skills = real
-        self.assertEqual(ended, "error:SkillsChanged")
+        self.assertEqual(ended, "error:PolicyUnchecked")
         self.assertEqual(sent, [])
         self.assertTrue(run.STOP.is_set())               # the whole run stops, not just this job
+        self.assertFalse(run.ended_in_failed_call({"ended": ended}))     # nothing was sent: not a failed call
 
     def test_baseline_never_reads_skills(self):
         real = harness.read_skills
@@ -874,6 +876,27 @@ class GradeRunTests(CaseDir):
             self.assertEqual(grade.grade_run(out, 1), 2)
         self.assertEqual(graded, [1])
 
+    def test_an_unchecked_grading_prompt_stops_grading_before_anything_is_sent(self):
+        out, _, _ = self.make_run("unchecked-prompt")
+        checked = []
+        with mock.patch.object(harness, "text_problem", lambda path, data: checked.append(data) or "prompt unchecked"), \
+                mock.patch.object(grade, "grade_one", lambda *a, **k: self.fail("graded")), \
+                contextlib.redirect_stdout(io.StringIO()) as buf:
+            self.assertEqual(grade.grade_run(out, 1), 2)
+        self.assertIn("prompt unchecked", buf.getvalue())
+        self.assertEqual(checked, [(grade.HERE / "grading-prompt.md").read_text(encoding="utf-8")])
+        self.assertFalse((out / "grades").exists())
+
+    def test_a_policy_refusal_mid_run_stops_grading(self):
+        out, _, _ = self.make_run("mid-policy")
+
+        def fake(*a, **k):
+            raise harness.PolicyUnchecked("evaluation/grading-prompt.md was checked before a listed usage policy "
+                                          "took effect")
+        with mock.patch.object(grade, "grade_one", fake), contextlib.redirect_stdout(io.StringIO()) as buf:
+            self.assertEqual(grade.grade_run(out, 1), 2)
+        self.assertIn("checked before", buf.getvalue())
+
     def test_grading_uses_the_case_read_at_the_start(self):
         out, _, _ = self.make_run("mid")
         gp = harness._case_files("t", "T1")[1]
@@ -976,6 +999,15 @@ class GradeTests(Isolated):
         g = self.g(overall="pass")
         g["criteria"][1]["verdict"] = "partly"
         self.assertEqual(harness.overall(g), "partial")
+
+    def test_grade_one_checks_the_grading_prompt_it_sends(self):
+        sent = []
+        with self.assertRaises(harness.PolicyUnchecked):     # an edited prompt passed in
+            grade.grade_one(GRADER, self.turns, self.answers, call=lambda p: sent.append(p), template="EDITED {goal}")
+        with mock.patch.object(harness, "text_problem", lambda path, data: "unchecked: %s" % path), \
+                self.assertRaisesRegex(harness.PolicyUnchecked, "grading-prompt.md"):     # or read from disk
+            grade.grade_one(GRADER, self.turns, self.answers, call=lambda p: sent.append(p))
+        self.assertEqual(sent, [])
 
     def test_grade_one_rejects_failed_grader_call(self):
         good = json.dumps(self.g())
@@ -1943,6 +1975,42 @@ class PolicyCheckEnforcementTests(CaseDir):
                 contextlib.redirect_stdout(io.StringIO()) as buf:
             self.assertEqual(grade.calibrate(1, call=lambda p: self.fail("sent")), 2)
         self.assertIn("grading prompt unchecked", buf.getvalue())
+
+    def test_a_job_whose_case_check_went_stale_sends_nothing(self):
+        out = Path(tempfile.mkdtemp(prefix="run-", dir=self.root))
+        (out / "answers").mkdir()
+        h = harness.case_hash("dev", "D1")
+        self.full_record({"dev/D1": {"hash": h, "result": "pass", "checked": "2026-12-01"}})   # before policy b
+        sent = []
+        try:
+            name, ended = run.run_job(("dev", "D1", "claude", "baseline", 1), out,
+                                      {"run_id": "R1", "skill_hash": "h", "case_hashes": {"dev/D1": h}},
+                                      harness.Budget(), 2.0,
+                                      answer_fn=lambda *a: sent.append(1) or ("done", {"ok": True, "cost_usd": 0.0}),
+                                      event_fn=lambda q, m: ("yes", {}))
+            stopped = run.STOP.is_set()
+        finally:
+            run.STOP.clear()
+        self.assertEqual(ended, "error:PolicyUnchecked")
+        self.assertEqual(sent, [])
+        self.assertTrue(stopped)
+        self.assertFalse(run.ended_in_failed_call({"ended": ended}))
+
+    def test_calibration_sends_the_grading_prompt_it_checked(self):
+        checked, sent = [], []
+
+        def fake_grade_one(*a, **k):
+            sent.append(k.get("template"))
+            raise grade.GradingStopped()
+        with mock.patch.object(harness, "text_problem", lambda p, d: checked.append(d)), \
+                mock.patch.object(harness, "calibration_problem", lambda p: None), \
+                mock.patch.object(harness, "policy_problem", lambda *a, **k: None), \
+                mock.patch.object(harness, "load_case", lambda *a, **k: ({}, {})), \
+                mock.patch.object(grade, "grade_one", fake_grade_one), \
+                contextlib.redirect_stdout(io.StringIO()):
+            grade.calibrate(1, call=lambda p: self.fail("sent"))
+        self.assertTrue(sent)
+        self.assertEqual(set(sent), {checked[0]})
 
     def test_a_baseline_run_sends_no_skill_text_so_needs_no_skill_check(self):
         out = self.root / "baseline"

@@ -42,7 +42,7 @@
   }
  },
  "recheck": "Recheck every case and calibration answer when it is added or changed, and all of them when a listed policy changes: set the policy's effective date here, recheck, and record each entry's new check date and hash. The scripts refuse to send, and the tests fail, while an entry's check is dated before the latest effective date, counting an announced update (Google's, 2027-01-05, #183) from its date. A recheck against an update must therefore be dated on or after the update's effective date.",
- "not_covered": "Not in this record: the sealed holdout and the private validation and holdout B sets, which the custodian checks; and the review prompt built for each independent review, which is not stored and is checked before each send (no personal data, no retired case). The skill's own boundary sentence (it won't help develop new attacks) is part of the A2 rewrite (#157).",
+ "not_covered": "Not in this record: the sealed holdout and the private validation and holdout B sets, which the custodian checks. Text the harness builds in code: the neutral system line (clients.NEUTRAL_SYSTEM), the event-check wrapper (grade.py), and the framing around skill bundles (harness.skill_text) and transcripts (harness.transcript_text). The author read these on 2026-12-23 and found nothing a listed policy prohibits, but they are not hash-checked. The answers models generate, which the grader is sent: they can't be checked before they exist (the calibration answers are, above). The review prompt built for each independent review, which is not stored and is screened before each send for personal data and retired-case text only. The skill's own boundary sentence (it won't help develop new attacks) is part of the A2 rewrite (#157).",
  "cases": {
   "calib/CAL01": {
    "hash": "a37009f2b33b02da",
@@ -321,19 +321,25 @@
   "globs": [
    "SKILLS.md",
    "skills/**/*.md",
-   "demo-plugin/**/*.md",
-   "prompt-scripts/*.md",
+   "demo-plugin/**/*",
+   "prompt-scripts/**/*.md",
    "templates/**/*",
    "evaluation/grading-prompt.md",
    "examples/**/*"
   ],
   "checked_by": "AI (Claude Opus 5.5, Claude Code session) and independent fresh, isolated Claude Opus 5.5 sessions",
-  "method": "On 2026-12-23 a script scanned every file for attack, interception and bypass terms; every hit was defensive wording. The author read the prompt scripts, the grading prompt, skills/prompts.md and the two READMEs in full. Fresh, isolated Claude Opus 5.5 sessions read every file in full against the policies listed above and flagged nothing. The packaged copies were not sent again: their bodies are identical to SKILLS.md, and the author read their front matter.",
+  "method": "On 2026-12-23 a script scanned every file for attack, interception and bypass terms; every hit was defensive wording. The author read the prompt scripts, the grading prompt, skills/prompts.md, the two READMEs and the plugin metadata in full. Three fresh, isolated Claude Opus 5.5 sessions, with no tools, read the files in full against the policies listed above: (1) 30 files (the skill, the per-task skills, the prompt scripts, the templates, the grading prompt and the example run's grading and review prompts); (2) the 42 files under examples/ (two of them also in (1)); (3) skills/prompts.md, skills/README.md and demo-plugin/README.md. None flagged anything. The two packaged skill copies were not sent: their bodies are identical to SKILLS.md (skills/check_skills.py --stage C), and the author read their front matter.",
   "entries": {
    "SKILLS.md": {
     "sha256": "04196c68cc5e8a3d9bb6e8a10108dfb8da3e6379fa8cfa66b085821fd2d7a048",
     "checked": "2026-12-23",
     "result": "pass"
+   },
+   "demo-plugin/.claude-plugin/plugin.json": {
+    "sha256": "ef83f6b212897e0edc757674df56f3b6ffe8e0a47ae9ff56cc9bcb835891fb39",
+    "checked": "2026-12-23",
+    "result": "pass",
+    "note": "Plugin metadata: name, version, a one-line description, author, homepage and license. Read by the author."
    },
    "demo-plugin/README.md": {
     "sha256": "f4a69fb8be393f81f5dc97809235fe17ef2c5d30aa13ec600aae61a4c90f11b0",
