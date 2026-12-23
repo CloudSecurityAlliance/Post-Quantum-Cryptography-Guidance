@@ -39,10 +39,10 @@ FUNCTIONS = {
     "messaging": "Messaging",
     "payments": "Payments",
 }
-# Shown under a function's heading in the index, the same for every publisher in it.
+# Shown once in the index introduction, so it applies alike to every publisher with a P-256 entry, whatever its function.
 P256_NOTE = ("Entries about CA certificates with P-256 keys describe an interim move to stronger classical algorithms, "
              "not post-quantum authentication: P-384 and RSA are still quantum-vulnerable.")
-# Shown once in the index introduction, so it applies alike to every publisher with a P-256 entry, whatever its function.
+# How far a record has been taken from its statement; the note is shown in the record's row when it is not "full".
 COVERAGE = {"full": None, "plans_only": "Recorded so far: plans only. The statement's capabilities and advice have not been taken yet."}
 AUDIENCES = {"customers", "site_operators", "certificate_authorities", "administrators", "developers"}
 FIELDS = ["id", "publisher", "functions", "source", "coverage", "plans", "capabilities", "advice", "reviewed_on", "revision_status", "supersedes"]
@@ -319,7 +319,7 @@ def problems(doc, links=None):
 
 def prose(s):
     """Free text for the index, on one line, with Markdown and HTML characters neutralised, so '*.example.com' can't turn into italics."""
-    out = cr.cell(s)
+    out = cr.cell(s)  # cell() escapes backslashes before pipes, so text can't escape the escaping
     for ch in "*_`[]":
         out = out.replace(ch, "\\" + ch)
     return out.replace("<", "&lt;")
@@ -341,13 +341,14 @@ def items(r, k):
     return "None in this statement" if r["coverage"] == "full" else "—"
 
 
-def statement(doc, r):
+def statement(doc, r, full=True):
+    """The statement cell. A pointer row (full=False) carries only the link and dates, so a vendor with more functions doesn't get more notes."""
     s = doc["sources"][r["source"]]
     date = s["published"] or "date not established"
     if s["updated"]:
         date += f", updated {s['updated']}"
-    note = f" *{prose(s['date_note'])}*" if s.get("date_note") else ""
-    cov = f"<br>*{COVERAGE[r['coverage']]}*" if COVERAGE[r["coverage"]] else ""
+    note = f" *{prose(s['date_note'])}*" if full and s.get("date_note") else ""
+    cov = f"<br>*{COVERAGE[r['coverage']]}*" if full and COVERAGE[r["coverage"]] else ""
     return f"[{prose(s['label'])}]({cr.link(s['url'])}) ({date}){note}{cov}"
 
 
@@ -372,7 +373,8 @@ def render(doc):
            "\"None in this statement\" means the statement was read for that column and has nothing of that kind; "
            "a dash means the column has not been taken from the statement yet, which says nothing about the statement. "
            "Within each function, publishers are in alphabetical order; within a cell, items follow the order of the source. "
-           "A statement covering several functions appears in full under the first of them on this page and as a pointer under the others.", ""]
+           "A statement appears only under the functions in which it names a product or service: in full under the first of them on this page and as a pointer under the others. "
+           "Each publisher's other statements are in the list by date. The order of the functions is editorial, roughly where trust starts, not a ranking.", ""]
     for key, title in FUNCTIONS.items():
         rows = sorted((r for r in current if key in r["functions"]), key=lambda r: (r["publisher"].lower(), r["id"]))
         if not rows:
@@ -385,19 +387,22 @@ def render(doc):
             if first == key:  # the full row appears once, under the first of the record's functions in page order
                 out.append("| " + " | ".join((prose(r["publisher"]), statement(doc, r), items(r, "plans"), items(r, "capabilities"), items(r, "advice"))) + " |")
             else:  # elsewhere a pointer, so a vendor with more functions doesn't get more space
-                out.append(f"| {prose(r['publisher'])} | {statement(doc, r)} | Full entry under [{FUNCTIONS[first]}](#{anchor(FUNCTIONS[first])}) | | |")
+                out.append(f"| {prose(r['publisher'])} | {statement(doc, r, full=False)} | Full entry under [{FUNCTIONS[first]}](#{anchor(FUNCTIONS[first])}) | | |")
         out.append("")
     out += ["## All statements by date", "",
             "Newest first; statements published the same day are in alphabetical order. Superseded statements stay listed, so a changed plan keeps its history.", ""]
     replaced = {r["supersedes"]: r["id"] for r in doc["records"] if r["supersedes"]}
     alpha = sorted(doc["records"], key=lambda r: (r["publisher"].lower(), r["id"]))
-    for r in sorted(alpha, key=lambda r: doc["sources"][r["source"]]["published"] or "", reverse=True):  # stable: ties stay alphabetical
+    def newest(r):  # a month-only date sorts by its last day, so it isn't pushed below every day in that month
+        p = doc["sources"][r["source"]]["published"]
+        return cr.date_range(p)[1] if p else ""
+    for r in sorted(alpha, key=newest, reverse=True):  # stable: ties stay alphabetical
         s = doc["sources"][r["source"]]
         note = f" *(superseded by `{replaced[r['id']]}`)*" if r["id"] in replaced else ""
         out.append(f"- {s['published'] or 'undated'} · {prose(r['publisher'])} · [{prose(s['label'])}]({cr.link(s['url'])}) · `{r['id']}`{note}")
     if doc["gaps"]:
         out += ["", "## Not found in this pass", "",
-                "We searched for a public, primary-source statement of each of these organizations' own post-quantum plans, shipped capabilities or advice, "
+                "We searched for a public, primary-source statement of the post-quantum plans, shipped capabilities or advice of each of these organizations or products, "
                 "and did not find one. That is a fact about our search on that date, not about the organization's plans. Corrections with a source are welcome.", ""]
         for g in sorted(doc["gaps"], key=lambda g: g["subject"].lower()):
             fn = "; ".join(FUNCTIONS[x] for x in FUNCTIONS if x in g["functions"])  # page order, as in the tables

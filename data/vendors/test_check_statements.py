@@ -10,7 +10,8 @@ def M(date=None, year="2027", quarter=None, precision="year"):
 
 
 LINKS = {"timeline": {"t-2027": M(precision="end_of_year"), "t-day": M(date="2027-03-15", precision="day"),
-                      "t-q2": M(quarter=2, precision="quarter_end"), "t-mid": M(precision="mid_year")},
+                      "t-q2": M(quarter=2, precision="quarter_end"), "t-mid": M(precision="mid_year"),
+                      "t-q-year": M(quarter=2, precision="year")},
          "readiness": {"r-1"}, "errors": []}
 
 
@@ -215,7 +216,8 @@ class DatesAndLinksTest(unittest.TestCase):
                            ("2027-Q2", False), ("2027-03-14", False)),
                  "t-2027": (("2027", True), ("2027-Q1", False), ("2027-H2", False), ("2027-12-31", False)),  # adds precision the source lacks
                  "t-mid": (("2027", True), ("2027-H1", False), ("2027-06", False)),
-                 "t-q2": (("2027", True), ("2027-Q2", True), ("2027-H1", True), ("2027-Q1", False), ("2027-H2", False), ("2027-06-30", False))}
+                 "t-q2": (("2027", True), ("2027-Q2", True), ("2027-H1", True), ("2027-Q1", False), ("2027-H2", False), ("2027-06-30", False)),
+                 "t-q-year": (("2027", True), ("2027-Q2", False))}  # a quarter without quarter_end precision falls back to the year
         for tid, pairs in cases.items():
             for by, ok in pairs:
                 d = doc()
@@ -303,8 +305,7 @@ class NeutralityTest(unittest.TestCase):
             self.assertIn("praise", joined(d), k)
         d = doc()
         d["records"][0]["plans"][0]["text"] = "Changes leading to hybrid key exchange"
-        self.assertIn(d["records"][0]["plans"][0]["text"], json.dumps(d))
-        self.assertEqual(check(d), [])
+        self.assertEqual(check(d), [])  # "leading to" is not praise
 
     def test_gap_wording_cannot_judge_the_vendor(self):
         for note in ("Has no plan.", "Lags behind its peers.", "Failed to publish.", "Has not published anything.", "No roadmap."):
@@ -371,7 +372,8 @@ class RenderTest(unittest.TestCase):
         self.assertLess(page.index("| Example |"), page.index("| Zed |"))
         self.assertIn("not about the organization's plans", page)
         self.assertIn("*A note.*", page)
-        self.assertNotIn("**Other**", page)
+        headings = [l[3:] for l in page.split(c.BEGIN)[1].splitlines() if l.startswith("## ")]
+        self.assertTrue(set(headings) <= set(c.FUNCTIONS.values()) | {"All statements by date", "Not found in this pass"}, headings)
 
     def test_summary_counts(self):
         d = copy.deepcopy(self.doc)
@@ -386,6 +388,11 @@ class RenderTest(unittest.TestCase):
         dated = c.render(self.doc).split("## All statements by date")[1]
         self.assertLess(dated.index("Zed"), dated.index("Aardvark"))      # newer first
         self.assertLess(dated.index("Aardvark"), dated.index("Example"))  # same day: alphabetical
+        d = copy.deepcopy(self.doc)
+        d["sources"]["c"]["published"] = "2026-12"  # month only: sorts by its last day, above days earlier in the month
+        self.assertEqual(check(d), [])
+        dated = c.render(d).split("## All statements by date")[1]
+        self.assertLess(dated.index("Zed"), dated.index("Aardvark"))
 
     def test_superseded_records_leave_the_tables_but_stay_by_date(self):
         d = copy.deepcopy(self.doc)
@@ -426,6 +433,10 @@ class RenderTest(unittest.TestCase):
         self.assertIn("[A \\`tick \\[and\\] &lt;b>bold&lt;/b>](<https://example.org/a>)", page)
         self.assertIn("*Note with \\*stars\\**", page)
         self.assertIn("| Pub\\_lisher |", page)
+        d["records"][0]["plans"][0]["text"] = "Back\\| slash and back\\*star"
+        row = [l for l in c.render(d).splitlines() if l.startswith("| Pub\\_lisher |")][0]
+        self.assertEqual(row.count(" | "), 4)  # a backslash before a pipe can't merge cells
+        self.assertIn("Back\\\\\\| slash and back\\\\\\*star", row)
         d["gaps"][0].update(subject="Gap_subject", note="A *note*")
         self.assertIn("- Gap\\_subject (Identity providers), searched 2026-12-22: A \\*note\\*", c.render(d))
 
@@ -444,7 +455,20 @@ class RenderTest(unittest.TestCase):
         self.assertIn(c.COVERAGE["plans_only"], page)
         row = [l for l in page.splitlines() if l.startswith("| Example |")][0]
         self.assertTrue(row.endswith("| — | — |"), row)
-        self.assertNotIn("None in this statement", page.split(c.BEGIN)[1].split("## All statements")[0].split("| --- |")[1])
+        self.assertNotIn("None in this statement", row)
+
+    def test_pointer_rows_carry_no_notes_and_full_rows_keep_dates_first(self):
+        d = doc(functions=["hsm", "cloud"], coverage="plans_only", capabilities=[], advice=[])
+        d["sources"]["a"]["date_note"] = "A note."
+        page = c.render(d)
+        hsm = page.split("## HSMs and key management")[1].split("## ")[0]
+        self.assertEqual(page.count("*A note.*"), 1)
+        self.assertNotIn("A note.", hsm)
+        self.assertNotIn(c.COVERAGE["plans_only"], hsm)
+        d = doc(functions=["hsm", "cloud"])
+        d["records"][0]["advice"][0]["by"] = "2027-03-15"
+        cloud = c.render(d).split("## Cloud platforms")[1].split("## ")[0]
+        self.assertIn("**2027-03-15:** Use TLS 1.3", cloud)
 
     def test_a_record_with_several_functions_appears_in_full_once(self):
         d = doc(functions=["hsm", "cloud"])  # page order puts Cloud platforms first, whatever the record's order
@@ -497,6 +521,8 @@ class MainTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("rewritten", out)
         self.assertEqual(self.run_main(doc(), page)[0], 0)
+        code, out, _ = self.run_main(doc(), f"# x\n\n{c.END}\n{c.BEGIN}\n", ["--write"])  # markers in the wrong order
+        self.assertEqual(code, 1)
         code, out, _ = self.run_main(doc(), "# no markers\n")
         self.assertEqual(code, 1)
         self.assertIn("needs exactly one", out)
