@@ -114,11 +114,32 @@ def refuse_retired_turns(turns):
             raise RetiredCase("a retired case's prompt is never sent to any provider")
 
 
+_LINE_PREFIX = re.compile(r'(?m)^\s*(?:>\s?|[-*+]\s+|\d+[.)]\s+)*')
+
+
 def holds_retired_text(text):
-    """True if a text, any paragraph of it or any line of it is a retired case's prompt (by fingerprint, so the
-    retired copies are never opened). Blockquote markers are ignored."""
-    parts = [text] + re.split(r"\n\s*\n", text) + text.splitlines()
-    return any(turn_fingerprint(re.sub(r"(?m)^\s*>\s?", "", p)) in RETIRED_TURNS for p in parts if p.strip())
+    """True if a retired case's prompt appears in a text (by fingerprint, so the retired copies are never opened).
+    Tried: the whole text; each line; each run of consecutive lines within a paragraph (up to 40 lines); and each
+    run of up to 8 consecutive paragraphs, with and without its first line (a speaker label). Blockquote and list
+    markers and surrounding quotation marks are ignored. A reworded prompt, or one broken up otherwise, is not
+    found."""
+    clean = _LINE_PREFIX.sub("", str(text))
+    paras = [p for p in re.split(r"\n\s*\n", clean) if p.strip()]
+    cands = [clean]
+    for p in paras:
+        lines = p.split("\n")
+        if len(lines) <= 40:
+            cands += ["\n".join(lines[i:j]) for i in range(len(lines)) for j in range(i + 1, len(lines) + 1)]
+        else:
+            cands += lines
+    for i in range(len(paras)):
+        for j in range(i + 1, min(i + 8, len(paras)) + 1):
+            run_ = "\n\n".join(paras[i:j])
+            cands += [run_, run_.split("\n", 1)[-1]]
+    for c in cands:
+        if turn_fingerprint(c) in RETIRED_TURNS or turn_fingerprint(c.strip().strip("\"'")) in RETIRED_TURNS:
+            return True
+    return False
 
 
 class RetiredCase(ValueError):
@@ -151,6 +172,11 @@ def case_hash(set_name, case_id, root=None):
         h.update(b)
     return h.hexdigest()[:16]
 
+
+# The usage-policy record of the files the harness sends (the skill files and the grading prompt). Always the
+# repo's own record, not CASES's: these files always come from the repo, while CASES can point at a private copy
+# of the cases (EVAL_CASES_ROOT), which holds no record of them. Tests point it at a fixture.
+FILES_RECORD = ROOT / "evaluation" / "cases" / "policy-check.json"
 
 # The public sets whose cases must each have a passing usage-policy check at their current version before
 # anything from them is sent (cases/policy-check.json, issue 171). The private sets are checked by the custodian.
@@ -226,9 +252,7 @@ def text_problem(rel_path, data):
     if holds_retired_text(data.decode("utf-8", errors="replace")):
         return "%s holds a retired case's prompt; it is never sent to any provider (cases/retired/)" % rel_path
     try:
-        # The repo's own record, not CASES's: these files always come from the repo, while CASES can point at a
-        # private copy of the cases (EVAL_CASES_ROOT), which holds no record of them.
-        record = json.loads((ROOT / "evaluation" / "cases" / "policy-check.json").read_text(encoding="utf-8"))
+        record = json.loads(Path(FILES_RECORD).read_text(encoding="utf-8"))     # the repo's, not CASES's
         due = policy_due(record)
         entry = record["files"]["entries"].get(rel_path)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:

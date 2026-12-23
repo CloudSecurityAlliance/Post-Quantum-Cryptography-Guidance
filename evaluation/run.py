@@ -94,9 +94,9 @@ def error_attempts(path, manifest):
             rec = json.loads(p.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        if isinstance(rec, dict) and record_matches(rec, path.name, manifest) and \
-                str(rec.get("ended", "")).startswith(RETRY_BUDGETED):
-            count += 1
+        ended = str(rec.get("ended", "")) if isinstance(rec, dict) else ""
+        if ended.startswith(RETRY_BUDGETED) and ended not in NOT_SENT and record_matches(rec, path.name, manifest):
+            count += 1                          # an ending reached before anything was sent costs no retry
     return count
 
 
@@ -491,7 +491,10 @@ def _require_skills_checked(manifest):
     """Refuse a run that would send skill text without a passing usage-policy check of its exact bytes (issue 171).
     Baseline jobs send no skill text."""
     if any(j[3] != "baseline" for j in manifest["jobs"]):
-        problem = harness.skills_problem(harness.read_skills()[1])
+        h, snapshot = harness.read_skills()             # one read: the version checked is the manifest's
+        if h != manifest["skill_hash"]:
+            raise SystemExit("skills changed since this run's manifest was built; use a new --out")
+        problem = harness.skills_problem(snapshot)
         if problem:
             raise SystemExit(problem)
 

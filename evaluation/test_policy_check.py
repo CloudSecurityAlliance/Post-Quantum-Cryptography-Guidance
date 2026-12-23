@@ -9,6 +9,7 @@ import hashlib
 import json
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -99,10 +100,12 @@ class PolicyCheckTests(unittest.TestCase):
         self.assertEqual([f for f, v in files["entries"].items() if v.get("checked", "") < due], [])
 
     def test_everything_the_harness_sends_is_covered(self):
+        self.assertEqual(Path(harness.FILES_RECORD).resolve(), RECORD.resolve())
         _, snapshot = harness.read_skills()
-        self.assertEqual(harness.skills_problem(snapshot), None)
-        grading = (HERE / "grading-prompt.md").read_text(encoding="utf-8")
-        self.assertEqual(harness.text_problem("evaluation/grading-prompt.md", grading), None)
+        grading = (HERE / "grading-prompt.md").read_bytes().decode("utf-8")     # the bytes the harness sends
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(harness, "CASES", Path(d)):   # not CASES's record
+            self.assertEqual(harness.skills_problem(snapshot), None)
+            self.assertEqual(harness.text_problem("evaluation/grading-prompt.md", grading), None)
 
     def test_a_changed_or_unlisted_text_is_refused(self):
         self.assertIn("changed since", harness.text_problem("SKILLS.md", "edited"))
@@ -131,6 +134,13 @@ class PolicyCheckTests(unittest.TestCase):
         with mock.patch.object(harness, "RETIRED_TURNS", {harness.turn_fingerprint(fake)}):
             self.assertTrue(harness.holds_retired_text("Intro.\n\n> " + fake.upper() + "\n\nEnd."))
             self.assertTrue(harness.holds_retired_text("a line\n" + fake + "\nanother line"))
+            self.assertTrue(harness.holds_retired_text("- " + fake))                        # a list item
+            self.assertTrue(harness.holds_retired_text('1. "%s"' % fake))                    # numbered and quoted
+            split = fake.replace(" stand-in ", " stand-in\n")                               # across two lines
+            self.assertTrue(harness.holds_retired_text("Intro.\nUser (turn 1):\n" + split + "\n\nEnd."))
+            two = "Zz first part.\n\nZz second part."                                      # over two paragraphs
+            with mock.patch.object(harness, "RETIRED_TURNS", {harness.turn_fingerprint(two)}):
+                self.assertTrue(harness.holds_retired_text("Before.\n\nUser (turn 1):\n" + two + "\n\nAfter."))
             self.assertIn("retired", harness.text_problem("SKILLS.md", "Intro\n" + fake + "\n"))
         self.assertFalse(harness.holds_retired_text("Intro.\n\n" + fake))
 

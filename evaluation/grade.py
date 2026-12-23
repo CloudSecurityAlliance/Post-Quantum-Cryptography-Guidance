@@ -1011,6 +1011,7 @@ def calibrate(workers, call=None):
         raise SystemExit(harness.needs_resolution(None, unresolved))
     if skipped:
         print("calibration items not sent, so calibration is incomplete: %s" % ", ".join(skipped), flush=True)
+    refused = []                                # items a usage-policy check stopped before sending
     stop = threading.Event()
 
     def work(name):
@@ -1021,7 +1022,7 @@ def calibrate(workers, call=None):
             res = grade_one(grader, item["turns_sent"], item["answers"], call=call, template=template, stop=stop)
         except harness.PolicyUnchecked as exc:      # nothing was sent, and nothing more will be
             stop.set()
-            print("calibration: %s" % exc, flush=True)
+            refused.append(str(exc))
             return None
         except (GradingStopped, harness.RetiredCase):   # nothing was sent
             return None
@@ -1068,6 +1069,9 @@ def calibrate(workers, call=None):
             ex.shutdown(wait=False, cancel_futures=True)
             harness.record_failure(None, "interrupted", {"error": "the operator stopped calibration"}, step="interrupt")
             raise
+    if refused and not failed:                  # nothing was sent for these: not a failed call
+        print("calibration stopped before sending: %s" % refused[0])
+        return 2
     if failed or len(rows) != len(items):
         print("calibration stopped: %s" % failed[:3])
         harness.report_failed_call()

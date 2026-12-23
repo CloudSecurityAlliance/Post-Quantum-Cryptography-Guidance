@@ -87,10 +87,31 @@ def failures(folder):
     return [json.loads(p.read_text()) for p in harness.unresolved_failures(folder, include_state=False)]
 
 
+def files_record_fixture(path):
+    """Write a passing, never-stale usage-policy record of the live skill files and grading prompt, so run and
+    grading tests don't depend on the repo's record or on the date. The real record is tested in
+    test_policy_check.py; text that differs from the live files is still refused."""
+    _, snap = harness.read_skills()
+    data = {p: t.encode("utf-8") for p, t in snap.items()}
+    data["evaluation/grading-prompt.md"] = (harness.ROOT / "evaluation" / "grading-prompt.md").read_bytes()
+    entries = {p: {"sha256": hashlib.sha256(b).hexdigest(), "result": "pass", "checked": "9999-12-31"}
+               for p, b in data.items()}
+    Path(path).write_text(json.dumps({"policies": {"fixture": {"effective": "2026-01-01"}},
+                                      "files": {"entries": entries}}))
+
+
 class Isolated(unittest.TestCase):
-    """Every test starts with no failed-call markers in the temporary per-user state folder, in any order."""
+    """Every test starts with no failed-call markers in the temporary per-user state folder, in any order, and
+    with a fixture usage-policy record of the live skill files and grading prompt."""
 
     def setUp(self):
+        fd, rec = tempfile.mkstemp(suffix=".json")
+        os.close(fd)
+        self.addCleanup(os.unlink, rec)
+        files_record_fixture(rec)
+        p = mock.patch.object(harness, "FILES_RECORD", Path(rec))
+        p.start()
+        self.addCleanup(p.stop)
         tmp = Path(tempfile.gettempdir()).resolve()
         for d in (harness.STATE_DIR, harness.LOCAL_FAILURES):   # never real storage, whichever module runs this
             if tmp not in Path(d).resolve().parents:
@@ -250,16 +271,25 @@ class RunJobTests(CaseDir):
         start = harness.skill_path("pqc-start").relative_to(harness.ROOT).as_posix()
         snap = dict(snap)
         snap[start] = "SNAPSHOT-TEXT"                   # differs from the file on disk now
-        harness.read_skills = lambda: (h, snap)
+        reads, checked = [], []
+        m = self.manifest()                             # built first: its own skill_hash() read isn't counted
+        self.manifest = lambda: m
+
+        def fresh_read():                               # a new object per read, so the check can't see another
+            reads.append(dict(snap))
+            return h, reads[-1]
+        harness.read_skills = fresh_read
         try:
-            with mock.patch.object(harness, "skills_problem",               # its policy check: tested below
-                                   lambda s: None if s is snap else "checked a different read"):
-                ended, rec = self.run_with(lambda c, skill, *a: sent.append(skill) or ("done", {"ok": True,
+            with mock.patch.object(harness, "skills_problem", lambda s: checked.append(s)):   # its policy check:
+                ended, rec = self.run_with(lambda c, skill, *a: sent.append(skill) or ("done", {"ok": True,  # below
                                                                                                   "cost_usd": 0.0}))
         finally:
             harness.read_skills = real
         self.assertEqual(ended, "completed")
         self.assertEqual(sent[0], "SNAPSHOT-TEXT")
+        self.assertEqual(len(reads), 1)                 # one read per job ...
+        self.assertEqual(len(checked), 1)
+        self.assertIs(checked[0], reads[0])             # ... and the read checked is the read sent
 
     def test_skill_text_without_a_policy_check_is_never_sent(self):
         sent = []
@@ -885,8 +915,9 @@ class GradeRunTests(CaseDir):
                 contextlib.redirect_stdout(io.StringIO()) as buf:
             self.assertEqual(grade.grade_run(out, 1), 2)
         self.assertIn("prompt unchecked", buf.getvalue())
-        self.assertEqual(checked, [(grade.HERE / "grading-prompt.md").read_text(encoding="utf-8")])
+        self.assertEqual(checked, [(grade.HERE / "grading-prompt.md").read_bytes().decode("utf-8")])
         self.assertFalse((out / "grades").exists())
+        self.assertEqual(failures(out), [])
 
     def test_a_policy_refusal_mid_run_stops_grading(self):
         job2 = ["t", "T1", "codex", "entry", 1]
@@ -1009,11 +1040,13 @@ class GradeTests(Isolated):
 
     def test_grade_one_checks_the_grading_prompt_it_sends(self):
         sent = []
+        never = dict(inflight=lambda s: self.fail("marked in flight"), keep=lambda *a: self.fail("kept"))
         with self.assertRaises(harness.PolicyUnchecked):     # an edited prompt passed in
-            grade.grade_one(GRADER, self.turns, self.answers, call=lambda p: sent.append(p), template="EDITED {goal}")
+            grade.grade_one(GRADER, self.turns, self.answers, call=lambda p: sent.append(p), template="EDITED {goal}",
+                            **never)
         with mock.patch.object(harness, "text_problem", lambda path, data: "unchecked: %s" % path), \
                 self.assertRaisesRegex(harness.PolicyUnchecked, "grading-prompt.md"):     # or read from disk
-            grade.grade_one(GRADER, self.turns, self.answers, call=lambda p: sent.append(p))
+            grade.grade_one(GRADER, self.turns, self.answers, call=lambda p: sent.append(p), **never)
         self.assertEqual(sent, [])
 
     def test_grade_one_rejects_failed_grader_call(self):
@@ -1966,7 +1999,7 @@ class PolicyCheckEnforcementTests(CaseDir):
 
     def test_unchecked_skill_text_or_grading_prompt_is_refused_before_anything_is_sent(self):
         """The skill files and the grading prompt need a recorded pass of their exact bytes too (issue 171)."""
-        self.assertIsNone(harness.skills_problem(harness.read_skills()[1]))       # the repo's record, not CASES's
+        self.assertIsNone(harness.skills_problem(harness.read_skills()[1]))       # FILES_RECORD, not CASES's
         self.assertIn("changed since", harness.text_problem("SKILLS.md", "edited"))
         self.assertIn("hasn't passed", harness.text_problem("skills/pqc-zz/SKILL.md", "never checked"))
         out = self.root / "unchecked-skill"
@@ -2016,6 +2049,7 @@ class PolicyCheckEnforcementTests(CaseDir):
             with mock.patch.object(harness, "read_skills", lambda: (h, dict(snap, **{"SKILLS.md": "UNCHECKED"}))), \
                     self.assertRaisesRegex(SystemExit, "SKILLS.md changed since its usage-policy check"):
                 run.main(argv)                          # the same hash, so only the policy check can refuse
+        self.assertEqual(failures(out), [])
 
     def test_a_policy_refusal_inside_calibration_stops_it_with_an_error(self):
         calls = []
@@ -2028,10 +2062,12 @@ class PolicyCheckEnforcementTests(CaseDir):
                 mock.patch.object(harness, "policy_problem", lambda *a, **k: None), \
                 mock.patch.object(harness, "load_case", lambda *a, **k: ({}, {})), \
                 mock.patch.object(grade, "grade_one", fake_grade_one), \
+                mock.patch.object(harness, "record_failure", lambda *a, **k: self.fail("a failure was recorded")), \
+                mock.patch.object(harness, "report_failed_call", lambda *a, **k: self.fail("reported a failed call")), \
                 contextlib.redirect_stdout(io.StringIO()) as buf:
-            self.assertEqual(grade.calibrate(1, call=lambda p: self.fail("sent")), 3)   # incomplete: not a pass
+            self.assertEqual(grade.calibrate(1, call=lambda p: self.fail("sent")), 2)   # incomplete, nothing sent
         self.assertEqual(len(calls), 1)                 # one worker: nothing more is graded after the refusal
-        self.assertIn("checked before", buf.getvalue())
+        self.assertIn("stopped before sending", buf.getvalue())
 
     def test_calibration_sends_the_grading_prompt_it_checked(self):
         checked, sent = [], []
@@ -2048,6 +2084,12 @@ class PolicyCheckEnforcementTests(CaseDir):
             grade.calibrate(1, call=lambda p: self.fail("sent"))
         self.assertTrue(sent)
         self.assertEqual(set(sent), {checked[0]})
+
+    def test_the_start_check_is_of_the_manifest_s_skill_version(self):
+        jobs = [["t", "T1", "claude", "entry", 1]]
+        with self.assertRaisesRegex(SystemExit, "skills changed since this run's manifest"):
+            run._require_skills_checked({"jobs": jobs, "skill_hash": "0" * 16})
+        run._require_skills_checked({"jobs": jobs, "skill_hash": harness.skill_hash()})      # the same version: fine
 
     def test_a_baseline_run_sends_no_skill_text_so_needs_no_skill_check(self):
         out = self.root / "baseline"

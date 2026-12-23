@@ -334,6 +334,15 @@ class RunnerTests(CaseDir):
         self.assertEqual((todo, len(exhausted)), ([], 1))
         self.assertTrue(path.exists())
 
+    def test_endings_reached_before_anything_was_sent_use_no_retries(self):
+        out, m = self.outdir("not-sent"), self.manifest()
+        path = out / "answers" / harness.record_name(tuple(m["jobs"][0]))
+        for _ in range(4):                                      # e.g. a stale usage-policy check, then rechecked
+            self.write(out, m, "error:PolicyUnchecked")
+            todo, exhausted, _ = run.plan_jobs(out, m)
+            self.assertEqual((len(todo), exhausted), (1, []))
+        self.assertEqual(run.error_attempts(path, m), 0)
+
     def test_non_error_holds_are_archived_without_using_the_retry_budget(self):
         out, m = self.outdir("hold"), self.manifest()
         path = out / "answers" / harness.record_name(tuple(m["jobs"][0]))
