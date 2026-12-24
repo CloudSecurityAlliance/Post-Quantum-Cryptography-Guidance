@@ -30,17 +30,17 @@ Decisions grounded in technical and security evidence, weighed against business 
 
 *NIST algorithm selection in July 2022. First final standards in August 2024. The direction is known; deployment takes time.*
 
-- **2027–2029:** Commercial roadmaps — Cloudflare end-2027; Microsoft, Google Cloud and Tencent Cloud 2029.
+- **2027–2029:** Commercial roadmaps — Cloudflare (products and infrastructure), Microsoft (critical products and services, hybrid) and Okta (Okta and Auth0) end-2027; AWS 2027 component dates; Google Cloud and Tencent Cloud partial 2027, broad 2029.
 - **2030–2031:** Priority milestones in US, European, Canadian and UK guidance; Australia targets broader migration by 2030.
 - **2035:** Broader migration targets in several government roadmaps.
 
-**In June 2026 Microsoft moved its target from 2033 to 2029; in December Cloudflare moved its target from 2029 to the end of 2027. Different dates and stated drivers; not proof of a universal break.**
+**In June 2026 Microsoft moved its target from 2033 to 2029; in December Cloudflare, and then Microsoft for critical products and services, moved theirs from 2029 to the end of 2027. Different dates and stated drivers; not proof of a universal break.**
 
 Use existing budgets, renewal cycles and validated capabilities where risk permits. Prioritize by data lifetime, business value, exposure and foundational trust; not every system needs the same timetable.
 
 Sources / next steps: [NIST selection and standards chronology](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/main/docs/csa-pqc-publications.md#from-research-to-operational-adoption) · [Current migration timeline and evidence](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/main/data/README.md) · [US EO 14412](https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/)
 
-> **Speaker notes:** Microsoft announced its revision June 30; Google Cloud published its roadmap August 11 and Tencent Cloud November 18; ONCD/NSA/CISA and AWS December 2; Cloudflare December 3. AWS gives no completion date. Distinguish vendor roadmaps, standards transitions and jurisdiction-specific obligations. No implication of foreknowledge of particular discoveries, identical scope, achieved deployment or safety until the deadline. See the full chart with announcement dates and original sources. NIST encouraged preparation in 2022, not production adoption of unfinished specifications. Final standards do not establish vendor availability or customer deployment. Different implementation timelines are not evidence of negligence. The message is action without panic, not a promise of low costs or permission to delay urgent work.
+> **Speaker notes:** Microsoft announced its revision June 30; Google Cloud published its roadmap August 11 and Tencent Cloud November 18; ONCD/NSA/CISA and AWS December 2; Cloudflare December 3; AWS (dated component targets) and Okta December 16; Microsoft December 18 (critical products and services, to hybrid cryptography; plan details promised for late January 2027). AWS gives no overall completion date. Distinguish vendor roadmaps, standards transitions and jurisdiction-specific obligations. No implication of foreknowledge of particular discoveries, identical scope, achieved deployment or safety until the deadline. See the full chart with announcement dates and original sources. NIST encouraged preparation in 2022, not production adoption of unfinished specifications. Final standards do not establish vendor availability or customer deployment. Different implementation timelines are not evidence of negligence. The message is action without panic, not a promise of low costs or permission to delay urgent work.
 
 ---
 

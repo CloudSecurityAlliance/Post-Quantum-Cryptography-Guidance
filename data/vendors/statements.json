@@ -142,9 +142,9 @@
           "timeline_id": null
         },
         {
-          "text": "Hybrid key exchange (X25519MLKEM768) on all TLS and mTLS connections for Auth0 and Okta-managed domains",
+          "text": "Support hybrid key exchange (X25519MLKEM768) on all TLS and mTLS connections for Auth0 and Okta-managed domains",
           "by": "2027-Q2",
-          "timeline_id": null
+          "timeline_id": "okta-2027-kex"
         },
         {
           "text": "Rotate any remaining P-256 certificate chains",
@@ -152,22 +152,22 @@
           "timeline_id": null
         },
         {
-          "text": "Stronger classical passkeys (P-384): Auth0 in Q1 2027; Okta lists this as complete",
+          "text": "Support stronger classical passkeys (P-384): Auth0 in Q1 2027; Okta lists this as complete",
           "by": "2027-Q1",
           "timeline_id": null
         },
         {
-          "text": "Post-quantum passkeys (ML-DSA)",
+          "text": "Support post-quantum passkeys (ML-DSA)",
           "by": "2027-Q2",
           "timeline_id": null
         },
         {
-          "text": "P-384 and RSA-4096 in Okta Verify",
+          "text": "Support P-384 and RSA-4096 in Okta Verify",
           "by": "2027-Q1",
           "timeline_id": null
         },
         {
-          "text": "Post-quantum implementation of Okta Verify (ML-DSA-65)",
+          "text": "Support post-quantum implementation of Okta Verify (ML-DSA-65)",
           "by": "2027-Q2",
           "timeline_id": null
         },
@@ -189,7 +189,7 @@
         {
           "text": "Project completion: post-quantum methods in use across key exchange, certificates, token signing and other public-key cryptography in Okta and Auth0 products",
           "by": "2027-Q4",
-          "timeline_id": null
+          "timeline_id": "okta-2027-complete"
         },
         {
           "text": "In the Okta Integration Network, for example, ML-DSA will initially be opt-in, per tenant and per app; RS256 will continue to be supported alongside ML-DSA",
@@ -284,7 +284,7 @@
         {
           "text": "AWS expects to complete post-quantum key exchange across all public service TLS endpoints and across all protocols, by March 2027",
           "by": "2027-03",
-          "timeline_id": null
+          "timeline_id": "aws-2027-kex"
         },
         {
           "text": "Amazon Certificate Manager (ACM) will provide customers with test infrastructure for Merkle Tree Certificates in early 2027",
@@ -292,12 +292,12 @@
           "timeline_id": null
         },
         {
-          "text": "Goal: issue post-quantum certificates in ACM by December 31, 2027; the goal was moved up, aligned with the browsers' timelines",
+          "text": "Goal: issue post-quantum certificates in ACM by December 31, 2027; AWS says it is moving this goal up, aligned with the browsers' timelines",
           "by": "2027-12-31",
-          "timeline_id": null
+          "timeline_id": "aws-2027-acm"
         },
         {
-          "text": "Goal: every AWS service offers post-quantum digital certificates, on both AWS-managed service endpoints and customer-owned endpoints. AWS says the path to it requires cross-industry collaboration to demonstrate the interoperability of post-quantum certificates in the first half of 2027",
+          "text": "AWS says it measures success across its Workstreams 3 and 4 by whether all AWS services offer post-quantum digital certificates, on both AWS-managed service endpoints and customer-owned endpoints, and that the path ahead on this goal requires cross-industry collaboration to demonstrate the interoperability of post-quantum certificates in the first half of 2027; which goal that refers to is not stated",
           "by": null,
           "timeline_id": null
         }
@@ -747,7 +747,7 @@
         {
           "text": "Microsoft's target: transition critical products and services to hybrid cryptography by the end of 2027 (accelerated from 2029)",
           "by": "2027",
-          "timeline_id": null
+          "timeline_id": "ms-2027"
         },
         {
           "text": "Microsoft continues to invest in studying, developing and standardizing new cryptographic algorithms, including FrodoKEM",

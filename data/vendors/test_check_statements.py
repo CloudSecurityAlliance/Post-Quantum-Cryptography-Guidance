@@ -5,15 +5,22 @@ import check_statements as c
 
 HERE = pathlib.Path(__file__).resolve().parent
 DOC = json.loads((HERE / "statements.json").read_text(encoding="utf-8"))
-def M(date=None, year="2027", quarter=None, precision="year"):
-    return {"urls": {"https://example.org/a"}, "date": date, "year": year, "quarter": quarter, "precision": precision}
+def M(date=None, year="2027", quarter=None, precision="year", month=None):
+    return {"urls": {"https://example.org/a"}, "date": date, "year": year, "quarter": quarter, "month": month, "precision": precision}
 
 
 LINKS = {"timeline": {"t-2027": M(precision="end_of_year"), "t-day": M(date="2027-03-15", precision="day"),
                       "t-q2": M(quarter=2, precision="quarter_end"), "t-mid": M(precision="mid_year"),
                       "t-q-year": M(quarter=2, precision="year"),
                       "t-q-dated": M(date="2027-06-30", quarter=2, precision="quarter_end"),
-                      "t-month": M(date="2027-03-31", precision="month"),
+                      "t-month": M(month=3, precision="month"),
+                      "t-month-dated": M(date="2027-03-31", month=3, precision="month"),
+                      "t-m1": M(month=1, precision="month"), "t-m6": M(month=6, precision="month"),
+                      "t-m7": M(month=7, precision="month"), "t-m12": M(month=12, precision="month"),
+                      "t-m4": M(month=4, precision="month"), "t-m10": M(month=10, precision="month"),
+                      "t-m-year": M(month=3, precision="year"), "t-m-noyear": M(month=3, year=None, precision="month"),
+                      "t-month-none": M(precision="month"),
+                      "t-week": M(precision="week"),
                       "t-day-undated": M(precision="day")},
          "readiness": {"r-1"}, "errors": []}
 
@@ -233,14 +240,33 @@ class DatesAndLinksTest(unittest.TestCase):
                  "t-mid": (("2027", True), ("2027-H1", False), ("2027-06", False)),
                  "t-q2": (("2027", True), ("2027-Q2", True), ("2027-H1", True), ("2027-Q1", False), ("2027-H2", False), ("2027-06-30", False)),
                  "t-q-year": (("2027", True), ("2027-Q2", False)),  # a quarter without quarter_end precision falls back to the year
-                 "t-month": (("2027", False), ("2027-03", False)),
-                 "t-day-undated": (("2027", True), ("2027-03", False)),  # a day milestone with no date falls back to its year  # an unknown precision is reported, not matched by year
+                 "t-month": (("2027", True), ("2027-Q1", True), ("2027-H1", True), ("2027-03", True),
+                             ("2027-03-31", False), ("2027-04", False), ("2027-Q2", False), ("2027-H2", False), ("2028", False)),
+                 "t-month-dated": (("2027", False), ("2027-03", False)),  # a month milestone with a target_date is reported
+                 "t-m1": (("2027-01", True), ("2027-Q1", True), ("2027-H1", True), ("2027-Q2", False), ("2027-H2", False), ("2027-1", False)),
+                 "t-m6": (("2027-06", True), ("2027-Q2", True), ("2027-H1", True), ("2027-Q3", False), ("2027-H2", False)),
+                 "t-m7": (("2027-07", True), ("2027-Q3", True), ("2027-H2", True), ("2027-Q2", False), ("2027-H1", False)),
+                 "t-m4": (("2027-04", True), ("2027-Q2", True), ("2027-H1", True), ("2027-Q1", False)),
+                 "t-m10": (("2027-10", True), ("2027-Q4", True), ("2027-H2", True), ("2027-Q3", False)),
+                 "t-m-year": (("2027", True), ("2027-03", False)),  # a month on a year-precision milestone falls back to the year
+                 "t-m-noyear": (("2027", False), ("2027-03", False)),  # no year: reported by the earlier no-date, no-year check
+                 "t-m12": (("2027-12", True), ("2027-Q4", True), ("2027-H2", True), ("2027", True), ("2027-12-31", False), ("2027-Q3", False)),
+                 "t-month-none": (("2027", False), ("2027-03", False)),  # month precision with no month is reported
+                 "t-week": (("2027", False),),  # an unknown precision is reported, not matched by year
+                 "t-day-undated": (("2027", True), ("2027-03", False)),  # a day milestone with no date falls back to its year
                  "t-q-dated": (("2027-Q2", True), ("2027-06-30", False), ("2027-06", False))}  # a quarter's last day stored as a date is still the quarter
         for tid, pairs in cases.items():
             for by, ok in pairs:
                 d = doc()
                 d["records"][0]["plans"][0].update(by=by, timeline_id=tid)
                 self.assertEqual(check(d) == [], ok, (tid, by, check(d)))
+
+    def test_month_milestone_problems_are_named(self):
+        for tid, words in (("t-month-none", "no valid target_month"), ("t-month-dated", "also a target_date"), ("t-m-noyear", "no usable target date or year")):
+            d = doc()
+            d["records"][0]["plans"][0].update(by="2027", timeline_id=tid)
+            self.assertIn(words, joined(d), tid)
+            self.assertEqual(len(check(d)), 1, (tid, check(d)))  # one clear message, no follow-on noise such as "None-Q1"
 
     def test_fragments_when_matching_a_milestone_source(self):
         d = doc()
@@ -279,8 +305,8 @@ class DatesAndLinksTest(unittest.TestCase):
             r.write_text("not json")
             with mock.patch.object(c, "TIMELINES", t), mock.patch.object(c, "READINESS", r):
                 links = c.load_links()
-        self.assertEqual(links["timeline"]["d"], {"urls": {"https://example.org/s#x"}, "date": "2027-03-15", "year": "2027", "quarter": None, "precision": None})
-        self.assertEqual(links["timeline"]["y"], {"urls": set(), "date": None, "year": "2029", "quarter": None, "precision": None})
+        self.assertEqual(links["timeline"]["d"], {"urls": {"https://example.org/s#x"}, "date": "2027-03-15", "year": "2027", "quarter": None, "month": None, "precision": None})
+        self.assertEqual(links["timeline"]["y"], {"urls": set(), "date": None, "year": "2029", "quarter": None, "month": None, "precision": None})
         self.assertEqual(sorted(links["timeline"]), ["d", "y"])
         self.assertIn("readiness.json cannot be read", " ".join(links["errors"]))
 
@@ -296,13 +322,20 @@ class DatesAndLinksTest(unittest.TestCase):
             t, r = pathlib.Path(tmp) / "t.json", pathlib.Path(tmp) / "r.json"
             t.write_text(json.dumps({"sources": {"s": {"url": "https://example.org/s"}},
                                      "milestones": [{"id": "q", "target_year": 2027, "target_quarter": 2, "date_precision": "quarter_end", "source_ids": ["s"]},
+                                                    {"id": "mo", "target_year": 2027, "target_month": 3, "date_precision": "month", "source_ids": ["s"]},
+                                                    {"id": "mo-bad", "target_year": 2027, "target_month": 13, "date_precision": "month", "source_ids": ["s"]},
+                                                    {"id": "mo-bool", "target_year": 2027, "target_month": True, "date_precision": "month", "source_ids": ["s"]},
+                                                    {"id": "mo-zero", "target_year": 2027, "target_month": 0, "date_precision": "month", "source_ids": ["s"]},
+                                                    {"id": "mo-float", "target_year": 2027, "target_month": 3.0, "date_precision": "month", "source_ids": ["s"]},
                                                     {"id": "b", "target_year": True, "target_quarter": 7, "source_ids": ["s"]},
                                                     {"id": "f", "target_year": 2027, "target_quarter": 1.0, "source_ids": ["s"]},
                                                     {"id": "t", "target_year": 2027, "target_quarter": True, "source_ids": ["s"]}]}))
             r.write_text(json.dumps({"records": [{"id": "r-1"}]}))
             with mock.patch.object(c, "TIMELINES", t), mock.patch.object(c, "READINESS", r):
                 links = c.load_links()
-            self.assertEqual(links["timeline"]["q"], {"urls": {"https://example.org/s"}, "date": None, "year": "2027", "quarter": 2, "precision": "quarter_end"})
+            self.assertEqual(links["timeline"]["q"], {"urls": {"https://example.org/s"}, "date": None, "year": "2027", "quarter": 2, "month": None, "precision": "quarter_end"})
+            self.assertEqual(links["timeline"]["mo"]["month"], 3)
+            self.assertEqual({links["timeline"][k]["month"] for k in ("mo-bad", "mo-bool", "mo-zero", "mo-float")}, {None})
             self.assertEqual((links["timeline"]["b"]["year"], links["timeline"]["b"]["quarter"]), (None, None))
             self.assertEqual((links["timeline"]["f"]["quarter"], links["timeline"]["t"]["quarter"]), (None, None))
             self.assertEqual(links["readiness"], {"r-1"})

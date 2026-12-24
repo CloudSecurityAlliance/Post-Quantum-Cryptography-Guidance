@@ -290,6 +290,29 @@
       "url": "https://github.com/apple/apple-root-program/blob/main/policy.md#171-ecdsa-p-256-keys-in-ca-certificates",
       "published": "2026-12-10",
       "type": "primary"
+    },
+    "ms-2026-12": {
+      "publisher": "Microsoft",
+      "title": "Accelerating the transition to stronger cryptography",
+      "url": "https://www.microsoft.com/en-us/security/blog/2026/12/18/accelerating-the-transition-to-stronger-cryptography/",
+      "published": "2026-12-18",
+      "type": "primary"
+    },
+    "aws-accelerating-pqc": {
+      "publisher": "AWS",
+      "title": "Accelerating PQC migration on AWS",
+      "url": "https://aws.amazon.com/blogs/security/accelerating-pqc-migration-on-aws/",
+      "published": "2026-12-16",
+      "updated": "2026-12-17",
+      "type": "primary"
+    },
+    "okta-pqc-readiness": {
+      "publisher": "Okta",
+      "title": "Okta's path to post-quantum cryptography readiness",
+      "url": "https://www.okta.com/blog/identity-security/post-quantum-cryptography-readiness/",
+      "published": "2026-12-16",
+      "updated": "2026-12-22",
+      "type": "primary"
     }
   },
   "milestones": [
@@ -1167,7 +1190,7 @@
       "date_precision": "year",
       "target_date": null,
       "milestone_type": "full_readiness",
-      "scope": "Microsoft products and services (including Azure)",
+      "scope": "Microsoft products and services",
       "authority_type": "vendor_target",
       "summary": "Revised broad transition goal.",
       "source_ids": [
@@ -1175,10 +1198,10 @@
       ],
       "source_location": "Published roadmap",
       "evidence_status": "primary_verified",
-      "reviewed_on": "2026-12-03",
+      "reviewed_on": "2026-12-23",
       "announced_on": "2026-06-30",
       "previous_milestone_id": "ms-2033",
-      "revision_status": "revised_target",
+      "revision_status": "superseded",
       "stated_drivers": [
         "Advances in quantum research and development",
         "Emerging government guidance"
@@ -1186,7 +1209,36 @@
       "context": "Predates December 2026 disclosures; no causal link to them.",
       "target_evidence_date": "2026-06-30",
       "target_evidence_date_type": "source_publication",
-      "target_evidence_source_id": "ms-2026"
+      "target_evidence_source_id": "ms-2026",
+      "notes": "The June 30 post states the goal as 'to transition products and services to PQC by 2029'. Microsoft's December 18 post describes this June target as its 'target to transition critical products and services'. Superseded on December 18, 2026 by an end-2027 target for critical products and services, to hybrid cryptography; Microsoft does not say whether a 2029 date remains for other products, and promises plan and roadmap details in late January 2027."
+    },
+    {
+      "id": "ms-2027",
+      "organization": "Microsoft",
+      "target_year": 2027,
+      "date_precision": "end_of_year",
+      "target_date": null,
+      "milestone_type": "priority_completion",
+      "scope": "Critical products and services, to hybrid cryptography",
+      "authority_type": "vendor_target",
+      "summary": "Revised target: transition critical products and services to hybrid cryptography by end-2027.",
+      "source_ids": [
+        "ms-2026-12"
+      ],
+      "source_location": "Blog post of December 18, 2026",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-23",
+      "announced_on": "2026-12-18",
+      "previous_milestone_id": "ms-2029",
+      "revision_status": "revised_target",
+      "stated_drivers": [
+        "AI accelerating the discovery of cryptographic weaknesses, per Microsoft, which calls quantum computing advances the initial driver"
+      ],
+      "context": "Attributed vendor rationale, not proof of a practical cryptographic break.",
+      "notes": "Target, not evidence of achieved deployment. The target is hybrid cryptography. Microsoft says it will publish an update on its plan and roadmap in late January 2027. It also says 'the process to accelerate our timeline is underway'. The record combines three sentences of the December post: 'In June, I wrote that the quantum-safe timeline had changed and our target to transition critical products and services was 2029'; 'To mitigate this new risk we are taking several actions, starting with the acceleration of our target to end of 2027'; and 'We will build on this foundation to accelerate our target to transition critical products and services to hybrid cryptography'.",
+      "target_evidence_date": "2026-12-18",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "ms-2026-12"
     },
     {
       "id": "tencent-2026",
@@ -1275,6 +1327,97 @@
       "target_evidence_date": "2026-11-18",
       "target_evidence_date_type": "source_publication",
       "target_evidence_source_id": "tencent-roadmap"
+    },
+    {
+      "id": "aws-2027-kex",
+      "organization": "AWS",
+      "target_year": 2027,
+      "date_precision": "month",
+      "target_date": null,
+      "target_month": 3,
+      "milestone_type": "key_establishment",
+      "scope": "All public AWS service TLS endpoints, and across all protocols",
+      "authority_type": "vendor_target",
+      "summary": "AWS expects to complete the post-quantum key exchange migration across all public service TLS endpoints, and across all protocols, by March 2027.",
+      "source_ids": [
+        "aws-accelerating-pqc"
+      ],
+      "source_location": "Blog post of December 16, 2026",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-23",
+      "announced_on": "2026-12-16",
+      "notes": "An expectation, not evidence of achieved deployment. AWS says ninety percent of its services provide post-quantum key exchange on their public endpoints. Checked against the page as retrieved on 2026-12-23, after its update of 2026-12-17; whether the text changed on that date was not established.",
+      "target_evidence_date": "2026-12-16",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "aws-accelerating-pqc"
+    },
+    {
+      "id": "aws-2027-acm",
+      "organization": "AWS",
+      "target_year": 2027,
+      "date_precision": "day",
+      "target_date": "2027-12-31",
+      "milestone_type": "authentication",
+      "scope": "Post-quantum certificates issued in Amazon Certificate Manager (ACM)",
+      "authority_type": "vendor_target",
+      "summary": "Goal: issue post-quantum certificates in ACM by December 31, 2027; AWS says it is moving this goal up, aligned with the browsers' timelines.",
+      "source_ids": [
+        "aws-accelerating-pqc"
+      ],
+      "source_location": "Blog post of December 16, 2026",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-23",
+      "announced_on": "2026-12-16",
+      "notes": "A goal. The previous date of this goal is not stated in the post. AWS says it measures success across its Workstreams 3 and 4 by whether all AWS services offer PQC digital certificates on AWS-managed and customer-owned endpoints, and that 'the path ahead on this goal requires cross-industry collaboration to demonstrate the interoperability of PQC in digital certificates in the first half of 2027'; which goal 'this goal' refers to is not stated. Checked against the page as retrieved on 2026-12-23, after its update of 2026-12-17; whether the text changed on that date was not established.",
+      "target_evidence_date": "2026-12-16",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "aws-accelerating-pqc"
+    },
+    {
+      "id": "okta-2027-kex",
+      "organization": "Okta",
+      "target_year": 2027,
+      "date_precision": "quarter_end",
+      "target_date": null,
+      "target_quarter": 2,
+      "milestone_type": "key_establishment",
+      "scope": "All TLS and mTLS connections for Auth0 and Okta-managed domains",
+      "authority_type": "vendor_target",
+      "summary": "Support hybrid key exchange (X25519MLKEM768) on all TLS and mTLS connections for Auth0 and Okta-managed domains, by Q2 2027.",
+      "source_ids": [
+        "okta-pqc-readiness"
+      ],
+      "source_location": "Detailed roadmap milestones table",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-23",
+      "announced_on": "2026-12-16",
+      "notes": "Roadmap milestone, not evidence of achieved deployment. Q2 2027 for both Auth0 and Okta. Checked against the page as retrieved on 2026-12-23, after its update of 2026-12-22; whether the text changed on that date was not established.",
+      "target_evidence_date": "2026-12-16",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "okta-pqc-readiness"
+    },
+    {
+      "id": "okta-2027-complete",
+      "organization": "Okta",
+      "target_year": 2027,
+      "date_precision": "quarter_end",
+      "target_date": null,
+      "target_quarter": 4,
+      "milestone_type": "full_readiness",
+      "scope": "Okta and Auth0 products: key exchange, certificates, token signing and other public-key cryptography",
+      "authority_type": "vendor_target",
+      "summary": "Project completion: post-quantum methods in use across key exchange, certificates, token signing and other public-key cryptography in Okta and Auth0 products, by Q4 2027.",
+      "source_ids": [
+        "okta-pqc-readiness"
+      ],
+      "source_location": "Detailed roadmap milestones table",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-23",
+      "announced_on": "2026-12-16",
+      "notes": "Roadmap milestone, not evidence of achieved deployment. Q4 2027 for both Auth0 and Okta. The same post says that in the Okta Integration Network, for example, ML-DSA will initially be opt-in, per tenant and per app, with RS256 still supported, and that there is currently no post-quantum standard for signing SAML assertions. Checked against the page as retrieved on 2026-12-23, after its update of 2026-12-22; whether the text changed on that date was not established.",
+      "target_evidence_date": "2026-12-16",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "okta-pqc-readiness"
     },
     {
       "id": "apple-p256-issuance",
