@@ -1235,7 +1235,7 @@
         "AI accelerating the discovery of cryptographic weaknesses, per Microsoft, which calls quantum computing advances the initial driver"
       ],
       "context": "Attributed vendor rationale, not proof of a practical cryptographic break.",
-      "notes": "Target, not evidence of achieved deployment. The target is hybrid cryptography. Microsoft says it will publish an update on its plan and roadmap in late January 2027. It also says 'the process to accelerate our timeline is underway'.",
+      "notes": "Target, not evidence of achieved deployment. The target is hybrid cryptography. Microsoft says it will publish an update on its plan and roadmap in late January 2027. It also says 'the process to accelerate our timeline is underway'. The record combines three sentences of the December post: 'In June, I wrote that the quantum-safe timeline had changed and our target to transition critical products and services was 2029'; 'To mitigate this new risk we are taking several actions, starting with the acceleration of our target to end of 2027'; and 'We will build on this foundation to accelerate our target to transition critical products and services to hybrid cryptography'.",
       "target_evidence_date": "2026-12-18",
       "target_evidence_date_type": "source_publication",
       "target_evidence_source_id": "ms-2026-12"
@@ -1368,7 +1368,7 @@
       "evidence_status": "primary_verified",
       "reviewed_on": "2026-12-23",
       "announced_on": "2026-12-16",
-      "notes": "A goal. The earlier date of this goal is not stated in the post. AWS says it measures success across its Workstreams 3 and 4 by whether all AWS services offer PQC digital certificates on AWS-managed and customer-owned endpoints, and that 'the path ahead on this goal requires cross-industry collaboration to demonstrate the interoperability of PQC in digital certificates in the first half of 2027'; which goal 'this goal' refers to is not stated. Checked against the page as retrieved on 2026-12-23, after its update of 2026-12-17; whether the text changed on that date was not established.",
+      "notes": "A goal. The previous date of this goal is not stated in the post. AWS says it measures success across its Workstreams 3 and 4 by whether all AWS services offer PQC digital certificates on AWS-managed and customer-owned endpoints, and that 'the path ahead on this goal requires cross-industry collaboration to demonstrate the interoperability of PQC in digital certificates in the first half of 2027'; which goal 'this goal' refers to is not stated. Checked against the page as retrieved on 2026-12-23, after its update of 2026-12-17; whether the text changed on that date was not established.",
       "target_evidence_date": "2026-12-16",
       "target_evidence_date_type": "source_publication",
       "target_evidence_source_id": "aws-accelerating-pqc"

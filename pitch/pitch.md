@@ -30,7 +30,7 @@ Decisions grounded in technical and security evidence, weighed against business 
 
 *NIST algorithm selection in July 2022. First final standards in August 2024. The direction is known; deployment takes time.*
 
-- **2027–2029:** Commercial roadmaps — Cloudflare (products and infrastructure), Microsoft (critical products, hybrid cryptography) and Okta (Okta and Auth0) end-2027; AWS 2027 component dates; Google Cloud and Tencent Cloud partial 2027, broad 2029.
+- **2027–2029:** Commercial roadmaps — Cloudflare (products and infrastructure), Microsoft (critical products and services, hybrid) and Okta (Okta and Auth0) end-2027; AWS 2027 component dates; Google Cloud and Tencent Cloud partial 2027, broad 2029.
 - **2030–2031:** Priority milestones in US, European, Canadian and UK guidance; Australia targets broader migration by 2030.
 - **2035:** Broader migration targets in several government roadmaps.
 
