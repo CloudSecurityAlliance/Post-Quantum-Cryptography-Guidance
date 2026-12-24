@@ -17,6 +17,8 @@ LINKS = {"timeline": {"t-2027": M(precision="end_of_year"), "t-day": M(date="202
                       "t-month-dated": M(date="2027-03-31", month=3, precision="month"),
                       "t-m1": M(month=1, precision="month"), "t-m6": M(month=6, precision="month"),
                       "t-m7": M(month=7, precision="month"), "t-m12": M(month=12, precision="month"),
+                      "t-m4": M(month=4, precision="month"), "t-m10": M(month=10, precision="month"),
+                      "t-m-year": M(month=3, precision="year"), "t-m-noyear": M(month=3, year=None, precision="month"),
                       "t-month-none": M(precision="month"),
                       "t-week": M(precision="week"),
                       "t-day-undated": M(precision="day")},
@@ -244,6 +246,9 @@ class DatesAndLinksTest(unittest.TestCase):
                  "t-m1": (("2027-01", True), ("2027-Q1", True), ("2027-H1", True), ("2027-Q2", False), ("2027-H2", False), ("2027-1", False)),
                  "t-m6": (("2027-06", True), ("2027-Q2", True), ("2027-H1", True), ("2027-Q3", False), ("2027-H2", False)),
                  "t-m7": (("2027-07", True), ("2027-Q3", True), ("2027-H2", True), ("2027-Q2", False), ("2027-H1", False)),
+                 "t-m4": (("2027-04", True), ("2027-Q2", True), ("2027-H1", True), ("2027-Q1", False)),
+                 "t-m10": (("2027-10", True), ("2027-Q4", True), ("2027-H2", True), ("2027-Q3", False)),
+                 "t-m-year": (("2027", True), ("2027-03", False)),  # a month on a year-precision milestone falls back to the year
                  "t-m12": (("2027-12", True), ("2027-Q4", True), ("2027-H2", True), ("2027", True), ("2027-12-31", False), ("2027-Q3", False)),
                  "t-month-none": (("2027", False), ("2027-03", False)),  # month precision with no month is reported
                  "t-week": (("2027", False),),  # an unknown precision is reported, not matched by year
@@ -256,7 +261,7 @@ class DatesAndLinksTest(unittest.TestCase):
                 self.assertEqual(check(d) == [], ok, (tid, by, check(d)))
 
     def test_month_milestone_problems_are_named(self):
-        for tid, words in (("t-month-none", "no valid target_month"), ("t-month-dated", "also a target_date")):
+        for tid, words in (("t-month-none", "no valid target_month"), ("t-month-dated", "also a target_date"), ("t-m-noyear", "no usable target date or year")):
             d = doc()
             d["records"][0]["plans"][0].update(by="2027", timeline_id=tid)
             self.assertIn(words, joined(d), tid)

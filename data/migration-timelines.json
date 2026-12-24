@@ -1360,7 +1360,7 @@
       "milestone_type": "authentication",
       "scope": "Post-quantum certificates issued in Amazon Certificate Manager (ACM)",
       "authority_type": "vendor_target",
-      "summary": "Goal: issue post-quantum certificates in ACM by December 31, 2027, moved up to align with the browsers' timelines.",
+      "summary": "Goal: issue post-quantum certificates in ACM by December 31, 2027, moved up, aligned with the browsers' timelines.",
       "source_ids": [
         "aws-accelerating-pqc"
       ],

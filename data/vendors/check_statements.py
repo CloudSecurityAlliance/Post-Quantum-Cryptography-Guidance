@@ -147,7 +147,7 @@ def functions_ok(f):
 
 
 # Milestone precisions the link check understands; anything else is reported rather than matched by year.
-KNOWN_PRECISIONS = {None, "day", "quarter_end", "year", "end_of_year", "mid_year"}
+KNOWN_PRECISIONS = {None, "day", "quarter_end", "month", "year", "end_of_year", "mid_year"}
 
 
 def check_plan_link(at, it, src, links, bad):
@@ -174,7 +174,7 @@ def check_plan_link(at, it, src, links, bad):
             if by not in ok:
                 bad.append(f"{at}: by {by} must be one of {', '.join(ok)}, the period of milestone {tid} or a coarser one containing it")
         elif m["precision"] == "month":
-            if not (m["year"] and m.get("month")):
+            if not m.get("month"):
                 bad.append(f"{at}: milestone {tid} has month precision but no valid target_month (1-12), so the link can't be checked")
             elif m["date"]:
                 bad.append(f"{at}: milestone {tid} has month precision but also a target_date; a month milestone leaves target_date null")
