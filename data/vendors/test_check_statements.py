@@ -26,6 +26,7 @@ def doc(**fields):
                       "capabilities": [{"text": "Hybrid TLS", "readiness_id": "r-1"}],
                       "advice": [{"text": "Use TLS 1.3", "audience": "customers", "by": None}],
                       "reviewed_on": "2026-12-23", "revision_status": "current", "supersedes": None}],
+         "sweeps": [{"function": "identity", "completed_on": "2026-12-22", "note": "Identity providers in the register's scope; searches logged on the issue."}],
          "gaps": [{"subject": "Other", "functions": ["identity"], "searched_on": "2026-12-22", "note": "Searched for a statement; none found."}]}
     d["records"][0].update(fields)
     return d
@@ -164,7 +165,7 @@ class ShapeTest(unittest.TestCase):
     def test_malformed_values_anywhere_are_reported_not_crashed(self):
         base = doc()
         paths = [("records", 0, k) for k in c.FIELDS] + [("sources", "a", k) for k in base["sources"]["a"]] + \
-                [("gaps", 0, k) for k in c.GAP_FIELDS] + [("records", 0, k, 0, f) for k, fs in c.ITEM_FIELDS.items() for f in fs] + \
+                [("gaps", 0, k) for k in c.GAP_FIELDS] + [("sweeps", 0, k) for k in c.SWEEP_FIELDS] + [("records", 0, k, 0, f) for k, fs in c.ITEM_FIELDS.items() for f in fs] + \
                 [(k,) for k in c.TOP]
         for path in paths:
             for bad in ([], {}, 1, 1.5, True, None, "", "x"):
@@ -347,7 +348,8 @@ class NeutralityTest(unittest.TestCase):
         self.assertEqual(check(d), [])  # "leading to" is not praise
 
     def test_gap_wording_cannot_judge_the_vendor(self):
-        for note in ("Has no plan.", "Lags behind its peers.", "Failed to publish.", "Has not published anything.", "No roadmap."):
+        for note in ("Has no plan.", "Lags behind its peers.", "Lags its peers.", "Failed to publish.", "Has not published anything.",
+                     "Hasn\u2019t published anything.", "No roadmap."):
             d = doc()
             d["gaps"][0]["note"] = note
             self.assertIn("judges the vendor", joined(d), note)
@@ -361,6 +363,24 @@ class NeutralityTest(unittest.TestCase):
             d["gaps"][0]["note"] = note
             self.assertIn("note must be non-empty text", joined(d))
 
+    def test_gaps_need_a_recorded_sweep_and_the_page_says_what_was_swept(self):
+        d = doc()
+        d["sweeps"] = []
+        self.assertIn("identity has not been swept", joined(d))
+        self.assertIn("No function has been fully searched yet, so a vendor's absence", c.render(d))
+        d = doc()
+        self.assertIn("Fully searched so far: Identity providers (searches that found nothing are listed at the end). Elsewhere, a vendor's absence", c.render(d))
+        d["sweeps"].append(dict(d["sweeps"][0]))
+        self.assertIn("listed as swept twice", joined(d))
+        for field, bad, msg in (("function", "telepathy", "function must be one of"), ("completed_on", "2027-01-01", "is after as_of"),
+                                ("completed_on", "soon", "completed_on must be"), ("note", "", "note must be non-empty")):
+            d = doc()
+            d["sweeps"][0][field] = bad
+            self.assertIn(msg, joined(d), field)
+        d = doc()
+        d["sweeps"][0]["extra"] = 1
+        self.assertIn("must have exactly", joined(d))
+
     def test_a_gap_is_not_a_recorded_publisher_and_names_compare_by_letters(self):
         d = doc()
         d["gaps"][0]["subject"] = "EXAMPLE"  # the fixture's publisher, in another case
@@ -372,6 +392,11 @@ class NeutralityTest(unittest.TestCase):
         d = doc()
         d["gaps"][0]["subject"] = "Exámple"  # accents aside, the fixture's publisher
         self.assertIn("has recorded statements", joined(d))
+        for byline, subject in (("Parent (Product Team)", "Product Team"), ("Parent (Product Team)", "parent"), ("Root Program", "root program")):
+            d = doc()
+            d["sources"]["a"]["publisher"] = byline
+            d["gaps"][0]["subject"] = subject
+            self.assertIn("has recorded statements", joined(d), (byline, subject))
 
     def test_gap_rules(self):
         d = doc()
@@ -541,6 +566,14 @@ class RenderTest(unittest.TestCase):
         self.assertEqual(len(cells), 5)
         self.assertEqual(cells[3:], ["", ""])
         self.assertEqual(c.anchor("HSMs and key management"), "hsms-and-key-management")
+        for key, title in c.FUNCTIONS.items():  # every pointer link lands on a heading the page renders
+            d = doc(functions=["root_program", key] if key != "root_program" else ["root_program", "cloud"])
+            page = c.render(d)
+            first = c.FUNCTIONS["root_program"]
+            self.assertIn(f"## {first}", page)
+            self.assertIn(f"Full entry under [{first}](#{c.anchor(first)})", page)
+            self.assertIn(f"## {title}", page)
+            self.assertRegex(c.anchor(title), r"^[a-z0-9-]+$")
         self.assertEqual(c.anchor("Root programs, & trust stores"), "root-programs--trust-stores")
 
     def test_gaps_are_alphabetical_and_undated_sources_listed(self):

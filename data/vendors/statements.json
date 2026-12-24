@@ -152,7 +152,7 @@
           "timeline_id": null
         },
         {
-          "text": "Stronger classical passkeys (P-384) in Auth0; Okta lists this as complete (see shipped)",
+          "text": "Stronger classical passkeys (P-384): Auth0 in Q1 2027; Okta lists this as complete",
           "by": "2027-Q1",
           "timeline_id": null
         },
@@ -524,7 +524,7 @@
       ],
       "advice": [
         {
-          "text": "Customers manage their own applications, including updating client software to negotiate post-quantum handshakes and managing the lifecycle of their asymmetric keys, and should update Google Cloud service configurations with quantum-safe settings and policies",
+          "text": "Manage your own applications, including updating client software to negotiate post-quantum handshakes and managing the lifecycle of your asymmetric keys, and update Google Cloud service configurations with quantum-safe settings and policies",
           "audience": "customers",
           "by": null
         },
@@ -845,7 +845,7 @@
           "timeline_id": "edge-p256-ca"
         },
         {
-          "text": "Edge is working towards supporting Merkle Tree Certificates in early 2027, with the Microsoft Trusted Root Program and CAs; Edge will share updates in early 2027 in release notes and the Microsoft 365 Message center",
+          "text": "Edge is working towards supporting Merkle Tree Certificates in early 2027, with the Microsoft Trusted Root Program and CAs; this also applies to apps using WebView2; Edge will share updates in early 2027 in release notes and the Microsoft 365 Message center",
           "by": "2027",
           "timeline_id": null
         }
@@ -1004,7 +1004,7 @@
           "timeline_id": null
         },
         {
-          "text": "Milestone Tencent Cloud expects to reach: cryptographic agility and asset inventory, with algorithm replacement, key rotation and usage monitoring built on KMS and Cloud HSM, and migration of long-lived assets such as root certificates, firmware signatures and hardware roots of trust begun",
+          "text": "Milestone Tencent Cloud expects to reach: cryptographic agility and asset inventory, with algorithm replacement, key rotation and usage monitoring built on KMS and CloudHSM, and migration of long-lived assets such as root certificates, firmware signatures and hardware roots of trust begun",
           "by": "2026",
           "timeline_id": "tencent-2026"
         },
@@ -1034,7 +1034,7 @@
           "timeline_id": null
         },
         {
-          "text": "After each phase, Tencent Cloud will maintain cryptographic agility, progressively retire quantum-vulnerable algorithms (Tencent Cloud says options without a post-quantum component must be phased out to prevent downgrade, and credentials such as passwords and access tokens previously sent over vulnerable channels then rotated); it will monitor algorithm use across its services and update configurations and migration plans when standards, regulations or an algorithm's security change",
+          "text": "After each phase, Tencent Cloud will maintain cryptographic agility, progressively retire quantum-vulnerable algorithms (Tencent Cloud says options without a post-quantum component must be phased out to prevent downgrade, and credentials such as passwords and access tokens previously sent over vulnerable channels then rotated); it will monitor algorithm use across its services and update cryptographic configurations when standards, regulations or an algorithm's security change",
           "by": null,
           "timeline_id": null
         }
@@ -1072,5 +1072,6 @@
       "supersedes": null
     }
   ],
+  "sweeps": [],
   "gaps": []
 }

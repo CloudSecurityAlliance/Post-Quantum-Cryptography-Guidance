@@ -48,12 +48,13 @@ AUDIENCES = {"customers", "site_operators", "certificate_authorities", "administ
 FIELDS = ["id", "publisher", "functions", "source", "coverage", "plans", "capabilities", "advice", "reviewed_on", "revision_status", "supersedes"]
 ITEM_FIELDS = {"plans": ["text", "by", "timeline_id"], "capabilities": ["text", "readiness_id"], "advice": ["text", "audience", "by"]}
 GAP_FIELDS = ["subject", "functions", "searched_on", "note"]
-TOP = ["schema_version", "as_of", "status", "description", "sources", "records", "gaps"]
+TOP = ["schema_version", "as_of", "status", "description", "sources", "records", "sweeps", "gaps"]
+SWEEP_FIELDS = ["function", "completed_on", "note"]
 # A vendor's own praise stays out of the register. A short list on purpose: false alarms would teach people to ignore it.
 PRAISE = re.compile(r"\b(?:industry[- ]leading|world'?s leading|market[- ]leading|leader(?:s|ship)?|best[- ]in[- ]class|world[- ]class|"
                     r"cutting[- ]edge|pioneer\w*|unmatched|unrivall?ed|seamless\w*|first to)\b", re.I)
 # A gap is about our search, never about the vendor's plans. This catches some common phrasings, not every one.
-GAP_VERDICT = re.compile(r"\b(?:no plans?|not planning|no roadmap|has(?: not|n't) published|silent|lacks?|lagg\w*|behind|"
+GAP_VERDICT = re.compile(r"\b(?:no plans?|not planning|no roadmap|has(?: not|n't) published|silent|lacks?|lag(?:s|ged|ging|gards?)?|behind|"
                          r"fail\w*|ignor\w*|refus\w*|unprepared|not ready)\b", re.I)
 PERIOD = re.compile(r"((?:19|20)[0-9]{2})(?:-(Q[1-4]|H[12]))?")
 PERIOD_MONTHS = {"Q1": (1, 3), "Q2": (4, 6), "Q3": (7, 9), "Q4": (10, 12), "H1": (1, 6), "H2": (7, 12)}
@@ -186,7 +187,7 @@ def problems(doc, links=None):
         ("schema_version", cr.text, "non-empty text"), ("as_of", cr.is_date, "a YYYY-MM-DD date"),
         ("status", cr.text, "non-empty text"), ("description", cr.text, "non-empty text"),
         ("sources", lambda x: isinstance(x, dict), "an object"), ("records", lambda x: isinstance(x, list), "a list"),
-        ("gaps", lambda x: isinstance(x, list), "a list")) if not ok(doc.get(k))]
+        ("sweeps", lambda x: isinstance(x, list), "a list"), ("gaps", lambda x: isinstance(x, list), "a list")) if not ok(doc.get(k))]
     if bad:
         return bad
     if list(doc) != TOP:
@@ -284,9 +285,29 @@ def problems(doc, links=None):
             bad.append(f"{i}: revision_status must be 'current' or 'superseded'")
         if r["supersedes"] is not None and (not isinstance(r["supersedes"], str) or r["supersedes"] not in ids or r["supersedes"] == r["id"]):
             bad.append(f"{i}: supersedes {r['supersedes']!r}, which is not another record")
+    swept = set()
+    for n, w in enumerate(doc["sweeps"], 1):
+        at = f"sweep {n}"
+        if not isinstance(w, dict) or list(w) != SWEEP_FIELDS:
+            bad.append(f"{at}: must have exactly {SWEEP_FIELDS}, in that order")
+            continue
+        if not isinstance(w["function"], str) or w["function"] not in FUNCTIONS:
+            bad.append(f"{at}: function must be one of {list(FUNCTIONS)}")
+        elif w["function"] in swept:
+            bad.append(f"{at}: {w['function']} is listed as swept twice")
+        else:
+            swept.add(w["function"])
+        if not cr.is_date(w["completed_on"]):
+            bad.append(f"{at}: completed_on must be YYYY-MM-DD")
+        elif w["completed_on"] > doc["as_of"]:
+            bad.append(f"{at}: completed_on {w['completed_on']} is after as_of {doc['as_of']}")
+        words(f"{at} note", w["note"], bad)  # which vendors the sweep covered, and where its searches are logged
     fold = lambda x: name_key(x) if isinstance(x, str) else None
     subjects = [fold(g.get("subject")) if isinstance(g, dict) else None for g in doc["gaps"]]  # one slot per gap, so positions line up
     publishers = {fold(r.get("publisher")) for r in recs if isinstance(r, dict)}
+    for src in sources.values():  # bylines too, inside and outside a parenthesis: "Google (Chrome Security Team)"
+        if isinstance(src, dict) and isinstance(src.get("publisher"), str):
+            publishers |= {fold(part.strip()) for part in re.split(r"[()]", src["publisher"]) if part.strip()}
     for n, g in enumerate(doc["gaps"], 1):
         at = f"gap {n}"
         key = subjects[n - 1]
@@ -299,6 +320,10 @@ def problems(doc, links=None):
             continue
         if not functions_ok(g["functions"]):
             bad.append(f"{at}: functions must be a non-empty list of distinct values from {list(FUNCTIONS)}")
+        else:
+            for f in g["functions"]:
+                if f not in swept:
+                    bad.append(f"{at}: {f} has not been swept; a gap is listed only after its function's sweep is recorded in sweeps")
         if not cr.is_date(g["searched_on"]):
             bad.append(f"{at}: searched_on must be YYYY-MM-DD")
         elif g["searched_on"] > doc["as_of"]:
@@ -306,8 +331,9 @@ def problems(doc, links=None):
         if not cr.text(g["subject"]):  # a name is taken as written: the word lists apply to our note, not to it
             bad.append(f"{at} subject must be non-empty text")
         words(f"{at} note", g["note"], bad)  # the note says what was searched for and what was found
-        if cr.text(g["note"]) and GAP_VERDICT.search(g["note"]):
-            bad.append(f"{at} note: {GAP_VERDICT.search(g['note']).group(0)!r} judges the vendor; a gap only says what our search found")
+        verdict = GAP_VERDICT.search(g["note"].replace("\u2019", "'")) if cr.text(g["note"]) else None
+        if verdict:
+            bad.append(f"{at} note: {verdict.group(0)!r} judges the vendor; a gap only says what our search found")
     if bad:
         return bad
     by_id = {r["id"]: r for r in recs}
@@ -340,6 +366,15 @@ def problems(doc, links=None):
 def name_key(name):
     """Sort and compare names by their letters, accents and case aside, so "Exámple" matches "Example" and an accented initial isn't pushed after Z."""
     return "".join(ch for ch in unicodedata.normalize("NFKD", name) if not unicodedata.combining(ch)).casefold()
+
+
+def coverage_sentence(doc):
+    """Which functions have been fully searched, from the sweeps list, so the page can't claim more than the data records."""
+    done = [FUNCTIONS[f] for f in FUNCTIONS if f in {w["function"] for w in doc["sweeps"]}]
+    absent = "a vendor's absence from a table says nothing about whether it has published a statement or has a plan."
+    if not done:
+        return "No function has been fully searched yet, so " + absent
+    return f"Fully searched so far: {'; '.join(done)} (searches that found nothing are listed at the end). Elsewhere, " + absent
 
 
 def plural(n, word):
@@ -404,7 +439,7 @@ def render(doc):
            "Within each function, publishers are in alphabetical order; within a cell, items follow the order of the source. "
            "A statement appears only under the functions in which it names a product or service: in full under the first of them on this page and as a pointer under the others. "
            "Each publisher's other statements are in the list by date. The order of the functions is editorial, roughly where trust starts, not a ranking. "
-           "The register is selective and grows over time; no function has been fully searched yet, so a vendor's absence from a table says nothing about whether it has published a statement or has a plan. "
+           "The register is selective and grows over time. " + coverage_sentence(doc) + " "
            "Searches are logged on [issue #184](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/184).", ""]
     for key, title in FUNCTIONS.items():
         rows = sorted((r for r in current if key in r["functions"]), key=lambda r: (name_key(r["publisher"]), r["id"]))
