@@ -297,7 +297,7 @@
           "timeline_id": "aws-2027-acm"
         },
         {
-          "text": "AWS says it measures success across its certificate and authentication workstreams by whether all AWS services offer post-quantum digital certificates, on both AWS-managed service endpoints and customer-owned endpoints, and that the path ahead on this goal requires cross-industry collaboration to demonstrate the interoperability of post-quantum certificates in the first half of 2027; which goal that refers to is not stated",
+          "text": "AWS says it measures success across its Workstreams 3 and 4 by whether all AWS services offer post-quantum digital certificates, on both AWS-managed service endpoints and customer-owned endpoints, and that the path ahead on this goal requires cross-industry collaboration to demonstrate the interoperability of post-quantum certificates in the first half of 2027; which goal that refers to is not stated",
           "by": null,
           "timeline_id": null
         }

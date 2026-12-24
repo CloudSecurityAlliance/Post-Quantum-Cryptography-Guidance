@@ -248,8 +248,8 @@ class DatesAndLinksTest(unittest.TestCase):
                  "t-m7": (("2027-07", True), ("2027-Q3", True), ("2027-H2", True), ("2027-Q2", False), ("2027-H1", False)),
                  "t-m4": (("2027-04", True), ("2027-Q2", True), ("2027-H1", True), ("2027-Q1", False)),
                  "t-m10": (("2027-10", True), ("2027-Q4", True), ("2027-H2", True), ("2027-Q3", False)),
-                 "t-m-year": (("2027", True), ("2027-03", False)),
-                 "t-m-noyear": (("2027", False), ("2027-03", False)),  # a month on a year-precision milestone falls back to the year
+                 "t-m-year": (("2027", True), ("2027-03", False)),  # a month on a year-precision milestone falls back to the year
+                 "t-m-noyear": (("2027", False), ("2027-03", False)),  # no year: reported by the earlier no-date, no-year check
                  "t-m12": (("2027-12", True), ("2027-Q4", True), ("2027-H2", True), ("2027", True), ("2027-12-31", False), ("2027-Q3", False)),
                  "t-month-none": (("2027", False), ("2027-03", False)),  # month precision with no month is reported
                  "t-week": (("2027", False),),  # an unknown precision is reported, not matched by year

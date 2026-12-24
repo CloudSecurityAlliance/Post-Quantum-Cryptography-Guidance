@@ -1235,7 +1235,7 @@
         "AI accelerating the discovery of cryptographic weaknesses, per Microsoft, which calls quantum computing advances the initial driver"
       ],
       "context": "Attributed vendor rationale, not proof of a practical cryptographic break.",
-      "notes": "Target, not evidence of achieved deployment. The target is hybrid cryptography. Microsoft says it will publish an update on its plan and roadmap in late January 2027.",
+      "notes": "Target, not evidence of achieved deployment. The target is hybrid cryptography. Microsoft says it will publish an update on its plan and roadmap in late January 2027. It also says 'the process to accelerate our timeline is underway'.",
       "target_evidence_date": "2026-12-18",
       "target_evidence_date_type": "source_publication",
       "target_evidence_source_id": "ms-2026-12"
@@ -1338,7 +1338,7 @@
       "milestone_type": "key_establishment",
       "scope": "All public AWS service TLS endpoints, across all protocols",
       "authority_type": "vendor_target",
-      "summary": "AWS expects to complete the post-quantum key exchange migration across all public service TLS endpoints by March 2027.",
+      "summary": "AWS expects to complete the post-quantum key exchange migration across all public service TLS endpoints, and across all protocols, by March 2027.",
       "source_ids": [
         "aws-accelerating-pqc"
       ],
