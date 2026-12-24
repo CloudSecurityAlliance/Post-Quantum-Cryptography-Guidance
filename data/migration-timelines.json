@@ -1368,7 +1368,7 @@
       "evidence_status": "primary_verified",
       "reviewed_on": "2026-12-23",
       "announced_on": "2026-12-16",
-      "notes": "A goal. The earlier date of this goal is not stated in the post. AWS's broader, undated goal is that every AWS service offers post-quantum certificates; AWS says that goal requires cross-industry work to demonstrate the interoperability of post-quantum certificates in the first half of 2027. Checked against the page as retrieved on 2026-12-23, after its update of 2026-12-17; whether the text changed on that date was not established.",
+      "notes": "A goal. The earlier date of this goal is not stated in the post. AWS says it measures success across its Workstreams 3 and 4 by whether all AWS services offer PQC digital certificates on AWS-managed and customer-owned endpoints, and that 'the path ahead on this goal requires cross-industry collaboration to demonstrate the interoperability of PQC in digital certificates in the first half of 2027'; which goal 'this goal' refers to is not stated. Checked against the page as retrieved on 2026-12-23, after its update of 2026-12-17; whether the text changed on that date was not established.",
       "target_evidence_date": "2026-12-16",
       "target_evidence_date_type": "source_publication",
       "target_evidence_source_id": "aws-accelerating-pqc"

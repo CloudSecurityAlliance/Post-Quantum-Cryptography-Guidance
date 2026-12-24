@@ -1,6 +1,6 @@
 # PQC migration timeline — source-linked tracker
 
-As of **December 7, 2026** for the PQC migration milestones, except Microsoft's 2029 and end-2027 rows and the AWS and Okta rows, updated to December 23, 2026; the [root program section](#root-program-trust-changes-for-p-256-ca-certificates) is as announced by December 22, 2026. Selected published milestones; not proof of completion or universal obligations. Historical and superseded statements are preserved.
+As of **December 7, 2026** for the PQC migration milestones, except Microsoft's June 30 (2029) and December 18 (end-2027) rows and the AWS and Okta rows, updated to December 23, 2026; the [root program section](#root-program-trust-changes-for-p-256-ca-certificates) is as announced by December 22, 2026. Selected published milestones; not proof of completion or universal obligations. Historical and superseded statements are preserved.
 
 Dates in the third column are announcement dates where established, otherwise the relevant source's publication or update date; not necessarily the first time a target was announced.
 
