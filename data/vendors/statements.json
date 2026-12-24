@@ -292,7 +292,7 @@
           "timeline_id": null
         },
         {
-          "text": "Goal: issue post-quantum certificates in ACM by December 31, 2027; the goal was moved up, aligned with the browsers' timelines",
+          "text": "Goal: issue post-quantum certificates in ACM by December 31, 2027; AWS says it is moving this goal up, aligned with the browsers' timelines",
           "by": "2027-12-31",
           "timeline_id": "aws-2027-acm"
         },

@@ -1336,7 +1336,7 @@
       "target_date": null,
       "target_month": 3,
       "milestone_type": "key_establishment",
-      "scope": "All public AWS service TLS endpoints, across all protocols",
+      "scope": "All public AWS service TLS endpoints, and across all protocols",
       "authority_type": "vendor_target",
       "summary": "AWS expects to complete the post-quantum key exchange migration across all public service TLS endpoints, and across all protocols, by March 2027.",
       "source_ids": [
@@ -1360,7 +1360,7 @@
       "milestone_type": "authentication",
       "scope": "Post-quantum certificates issued in Amazon Certificate Manager (ACM)",
       "authority_type": "vendor_target",
-      "summary": "Goal: issue post-quantum certificates in ACM by December 31, 2027, moved up, aligned with the browsers' timelines.",
+      "summary": "Goal: issue post-quantum certificates in ACM by December 31, 2027; AWS says it is moving this goal up, aligned with the browsers' timelines.",
       "source_ids": [
         "aws-accelerating-pqc"
       ],
