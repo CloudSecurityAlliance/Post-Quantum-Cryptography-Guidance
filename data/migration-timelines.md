@@ -1,6 +1,6 @@
 # PQC migration timeline — source-linked tracker
 
-As of **December 7, 2026** for the PQC migration milestones, except the Microsoft, AWS and Okta rows, updated to December 23, 2026; the [root program section](#root-program-trust-changes-for-p-256-ca-certificates) is as announced by December 22, 2026. Selected published milestones; not proof of completion or universal obligations. Historical and superseded statements are preserved.
+As of **December 7, 2026** for the PQC migration milestones, except Microsoft's 2029 and end-2027 rows and the AWS and Okta rows, updated to December 23, 2026; the [root program section](#root-program-trust-changes-for-p-256-ca-certificates) is as announced by December 22, 2026. Selected published milestones; not proof of completion or universal obligations. Historical and superseded statements are preserved.
 
 Dates in the third column are announcement dates where established, otherwise the relevant source's publication or update date; not necessarily the first time a target was announced.
 
@@ -55,8 +55,8 @@ Dates in the third column are announcement dates where established, otherwise th
 | Tencent Cloud | 2029 | 2026-11-18 (announcement) | Extend PQC protection broadly across products and services; trust infrastructure work continues. | Primary document text checked | [Tencent Cloud](https://pqc.tencent.com/en/articles/tencent-cloud-pqc-migration-roadmap/) |
 | AWS | March 2027 | 2026-12-16 (announcement; page updated 2026-12-17) | AWS expects to complete post-quantum key exchange across all public service TLS endpoints, across all protocols. | Primary document text checked | [AWS](https://aws.amazon.com/blogs/security/accelerating-pqc-migration-on-aws/) |
 | AWS | 2027-12-31 | 2026-12-16 (announcement; page updated 2026-12-17) | Goal: issue post-quantum certificates in Amazon Certificate Manager (ACM), moved up to align with the browsers' timelines. | Primary document text checked | [AWS](https://aws.amazon.com/blogs/security/accelerating-pqc-migration-on-aws/) |
-| Okta | End Q2 2027 | 2026-12-16 (announcement; page updated 2026-12-22) | Support hybrid key exchange (X25519MLKEM768) on all TLS and mTLS connections for Auth0 and Okta-managed domains. | Primary document text checked | [Okta](https://www.okta.com/blog/identity-security/post-quantum-cryptography-readiness/) |
-| Okta | End Q4 2027 | 2026-12-16 (announcement; page updated 2026-12-22) | Project completion: post-quantum methods in use across key exchange, certificates, token signing and other public-key cryptography in Okta and Auth0 products. | Primary document text checked | [Okta](https://www.okta.com/blog/identity-security/post-quantum-cryptography-readiness/) |
+| Okta | Q2 2027 | 2026-12-16 (announcement; page updated 2026-12-22) | Support hybrid key exchange (X25519MLKEM768) on all TLS and mTLS connections for Auth0 and Okta-managed domains. | Primary document text checked | [Okta](https://www.okta.com/blog/identity-security/post-quantum-cryptography-readiness/) |
+| Okta | Q4 2027 | 2026-12-16 (announcement; page updated 2026-12-22) | Project completion: post-quantum methods in use across key exchange, certificates, token signing and other public-key cryptography in Okta and Auth0 products. | Primary document text checked | [Okta](https://www.okta.com/blog/identity-security/post-quantum-cryptography-readiness/) |
 
 ## Root program trust changes for P-256 CA certificates
 

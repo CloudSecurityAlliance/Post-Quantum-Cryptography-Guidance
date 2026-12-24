@@ -255,6 +255,12 @@ class DatesAndLinksTest(unittest.TestCase):
                 d["records"][0]["plans"][0].update(by=by, timeline_id=tid)
                 self.assertEqual(check(d) == [], ok, (tid, by, check(d)))
 
+    def test_month_milestone_problems_are_named(self):
+        for tid, words in (("t-month-none", "no valid target_month"), ("t-month-dated", "also a target_date")):
+            d = doc()
+            d["records"][0]["plans"][0].update(by="2027", timeline_id=tid)
+            self.assertIn(words, joined(d), tid)
+
     def test_fragments_when_matching_a_milestone_source(self):
         d = doc()
         d["sources"]["a"]["url"] = "https://example.org/a/#section"  # the milestone cites the page without a fragment

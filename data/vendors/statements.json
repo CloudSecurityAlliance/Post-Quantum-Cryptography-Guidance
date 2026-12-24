@@ -152,22 +152,22 @@
           "timeline_id": null
         },
         {
-          "text": "Stronger classical passkeys (P-384): Auth0 in Q1 2027; Okta lists this as complete",
+          "text": "Support stronger classical passkeys (P-384): Auth0 in Q1 2027; Okta lists this as complete",
           "by": "2027-Q1",
           "timeline_id": null
         },
         {
-          "text": "Post-quantum passkeys (ML-DSA)",
+          "text": "Support post-quantum passkeys (ML-DSA)",
           "by": "2027-Q2",
           "timeline_id": null
         },
         {
-          "text": "P-384 and RSA-4096 in Okta Verify",
+          "text": "Support p-384 and RSA-4096 in Okta Verify",
           "by": "2027-Q1",
           "timeline_id": null
         },
         {
-          "text": "Post-quantum implementation of Okta Verify (ML-DSA-65)",
+          "text": "Support post-quantum implementation of Okta Verify (ML-DSA-65)",
           "by": "2027-Q2",
           "timeline_id": null
         },

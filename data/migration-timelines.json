@@ -1210,7 +1210,7 @@
       "target_evidence_date": "2026-06-30",
       "target_evidence_date_type": "source_publication",
       "target_evidence_source_id": "ms-2026",
-      "notes": "The June 30 post states the goal as 'to transition products and services to PQC by 2029'. Microsoft's December 18 post describes this June target as its 'target to transition critical products and services'."
+      "notes": "The June 30 post states the goal as 'to transition products and services to PQC by 2029'. Microsoft's December 18 post describes this June target as its 'target to transition critical products and services'. Superseded on December 18, 2026 by an end-2027 target for critical products and services, to hybrid cryptography; Microsoft does not say whether a 2029 date remains for other products, and promises plan and roadmap details in late January 2027."
     },
     {
       "id": "ms-2027",
@@ -1235,7 +1235,7 @@
         "AI accelerating the discovery of cryptographic weaknesses, per Microsoft, which calls quantum computing advances the initial driver"
       ],
       "context": "Attributed vendor rationale, not proof of a practical cryptographic break.",
-      "notes": "Target, not evidence of achieved deployment. The target is hybrid cryptography (classical with post-quantum). Microsoft says it will publish an update on its plan and roadmap in late January 2027.",
+      "notes": "Target, not evidence of achieved deployment. The target is hybrid cryptography. Microsoft says it will publish an update on its plan and roadmap in late January 2027.",
       "target_evidence_date": "2026-12-18",
       "target_evidence_date_type": "source_publication",
       "target_evidence_source_id": "ms-2026-12"
