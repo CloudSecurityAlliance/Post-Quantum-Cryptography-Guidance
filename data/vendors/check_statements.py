@@ -302,12 +302,15 @@ def problems(doc, links=None):
         elif w["completed_on"] > doc["as_of"]:
             bad.append(f"{at}: completed_on {w['completed_on']} is after as_of {doc['as_of']}")
         words(f"{at} note", w["note"], bad)  # which vendors the sweep covered, and where its searches are logged
+        verdict = GAP_VERDICT.search(w["note"].replace("\u2019", "'")) if cr.text(w["note"]) else None
+        if verdict:
+            bad.append(f"{at} note: {verdict.group(0)!r} judges a vendor; a sweep note only says what was searched")
     fold = lambda x: name_key(x) if isinstance(x, str) else None
     subjects = [fold(g.get("subject")) if isinstance(g, dict) else None for g in doc["gaps"]]  # one slot per gap, so positions line up
     publishers = {fold(r.get("publisher")) for r in recs if isinstance(r, dict)}
     for src in sources.values():  # bylines too, inside and outside a parenthesis: "Google (Chrome Security Team)"
         if isinstance(src, dict) and isinstance(src.get("publisher"), str):
-            publishers |= {fold(part.strip()) for part in re.split(r"[()]", src["publisher"]) if part.strip()}
+            publishers |= {fold(src["publisher"])} | {fold(part.strip()) for part in re.split(r"[()]", src["publisher"]) if part.strip()}
     for n, g in enumerate(doc["gaps"], 1):
         at = f"gap {n}"
         key = subjects[n - 1]
@@ -374,7 +377,8 @@ def coverage_sentence(doc):
     absent = "a vendor's absence from a table says nothing about whether it has published a statement or has a plan."
     if not done:
         return "No function has been fully searched yet, so " + absent
-    return f"Fully searched so far: {'; '.join(done)} (searches that found nothing are listed at the end). Elsewhere, " + absent
+    listed = " (searches that found nothing are listed at the end)" if doc["gaps"] else ""
+    return f"Fully searched so far: {'; '.join(done)}{listed}. Elsewhere, " + absent
 
 
 def plural(n, word):

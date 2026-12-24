@@ -409,7 +409,7 @@
           "timeline_id": "cf-2027-q2"
         },
         {
-          "text": "All Cloudflare products and internal infrastructure fully post-quantum, by the end of 2027; critical vendors are to be required to protect Cloudflare data with post-quantum cryptography",
+          "text": "All Cloudflare products and internal infrastructure fully post-quantum, by the end of 2027; Cloudflare will require critical vendors to use post-quantum cryptography to protect its data",
           "by": "2027",
           "timeline_id": "cf-2027-confirmed"
         },
@@ -471,6 +471,11 @@
           "timeline_id": null
         },
         {
+          "text": "Google Cloud is collaborating with the IETF PLANTS working group on a public key infrastructure standard",
+          "by": null,
+          "timeline_id": null
+        },
+        {
           "text": "Google Cloud plans to achieve full post-quantum readiness by 2029; some physical components may transition later, and customer responsibilities are separate",
           "by": "2029",
           "timeline_id": "google-2029"
@@ -481,12 +486,12 @@
           "timeline_id": "google-2027"
         },
         {
-          "text": "Large-scale experiments: Merkle Tree Certificates for the Web PKI; pure ML-DSA and SLH-DSA certificates in private CA solutions such as Certificate Authority Service; quantum authentication added to ALTS",
+          "text": "Google Cloud is conducting large-scale experiments: Merkle Tree Certificates for the Web PKI; pure ML-DSA and SLH-DSA certificates in private CA solutions such as Certificate Authority Service; adding quantum authentication to ALTS",
           "by": null,
           "timeline_id": null
         },
         {
-          "text": "Google Cloud is targeting integrity and non-repudiation (software supply chain, quantum-safe certificates from internal and external CAs including Private CA, identity and access), and foundations and key management (including Cloud KMS, Cloud HSM and external key management), by the end of 2028; it projects most services will meet the domain's target date; the certificate transition will follow IETF standardization still in development",
+          "text": "Google Cloud is targeting integrity and non-repudiation (software supply chain, quantum-safe certificates from internal and external CAs including Private CA, identity and access), and foundations and key management (including Cloud KMS, Cloud HSM and external key management), by the end of 2028; it projects most services will meet the domain's target date; the certificate transition will follow IETF standardization still in development, to which Google is actively contributing",
           "by": "2028",
           "timeline_id": "google-2028"
         },
@@ -539,7 +544,7 @@
           "by": null
         },
         {
-          "text": "Test existing applications against Google Cloud's quantum-safe APIs and load balancers before production",
+          "text": "Test existing applications against Google Cloud's quantum-safe APIs and load balancers now, to find architectural bottlenecks before they affect production",
           "audience": "customers",
           "by": null
         }
@@ -569,7 +574,7 @@
           "timeline_id": null
         },
         {
-          "text": "Replacement certificates must comply with the Chrome CT Policy; Certificate Transparency requirements are unchanged",
+          "text": "Replacement certificates must comply with the Chrome CT Policy; Certificate Transparency requirements are unchanged, and the change is limited to CA keys. Chrome says a forged CT log signature, unlike a forged CA signature, cannot produce a certificate Chrome will trust, and that the ecosystem's focus should remain on post-quantum authentication",
           "by": null,
           "timeline_id": null
         },
@@ -596,7 +601,7 @@
       ],
       "advice": [
         {
-          "text": "Stop issuing from P-256 CAs now and issue from chains with no P-256 CA key; aligned with CNSA 1.0, Chrome recommends P-384 or RSA with a modulus of at least 3072 bits; a CA without such a CA should create one and disclose it in the CCADB, as existing policy requires. A 90-day certificate issued from a P-256 CA on or after December 15, 2026 will stop working in Chrome before it expires",
+          "text": "Stop issuing from P-256 CAs now and issue from chains with no P-256 CA key; aligned with CNSA 1.0, Chrome recommends P-384 or RSA with a modulus of at least 3072 bits; a CA Owner without such a CA should create one and disclose it in the CCADB, as existing policy requires. A 90-day certificate issued from a P-256 CA on or after December 15, 2026 will stop working in Chrome before it expires",
           "audience": "certificate_authorities",
           "by": null
         },
@@ -742,6 +747,11 @@
         {
           "text": "Microsoft's target: transition critical products and services to hybrid cryptography by the end of 2027 (accelerated from 2029)",
           "by": "2027",
+          "timeline_id": null
+        },
+        {
+          "text": "Microsoft continues to invest in studying, developing and standardizing new cryptographic algorithms, including FrodoKEM",
+          "by": null,
           "timeline_id": null
         },
         {
@@ -950,7 +960,7 @@
           "timeline_id": "apple-p256-issuance"
         },
         {
-          "text": "Apple will block all CA certificates currently in the program that have an ECDSA P-256 key, for every trust purpose; the block does not depend on the key in a subscriber certificate",
+          "text": "On this date, Apple will block all CA certificates currently in the program that have an ECDSA P-256 key, for every trust purpose; the block does not depend on the key in a subscriber certificate",
           "by": "2027-03-15",
           "timeline_id": "apple-p256-ca"
         }
@@ -1014,7 +1024,7 @@
           "timeline_id": "tencent-2027"
         },
         {
-          "text": "Milestone Tencent Cloud expects to reach: hybrid post-quantum certificates begun at public-facing endpoints as the CA/Browser Forum requirements evolve and client support arrives; protection extended to endpoints managed by individual services; certificate issuance, lifecycle management and validation capabilities upgraded",
+          "text": "Milestone Tencent Cloud expects to reach: hybrid post-quantum certificates begun at public-facing endpoints as the CA/Browser Forum requirements evolve and client support arrives; protection extended to internet-facing endpoints managed independently by individual services; certificate issuance, lifecycle management and validation capabilities upgraded",
           "by": "2028",
           "timeline_id": "tencent-2028"
         },

@@ -13,7 +13,8 @@ LINKS = {"timeline": {"t-2027": M(precision="end_of_year"), "t-day": M(date="202
                       "t-q2": M(quarter=2, precision="quarter_end"), "t-mid": M(precision="mid_year"),
                       "t-q-year": M(quarter=2, precision="year"),
                       "t-q-dated": M(date="2027-06-30", quarter=2, precision="quarter_end"),
-                      "t-month": M(date="2027-03-31", precision="month")},
+                      "t-month": M(date="2027-03-31", precision="month"),
+                      "t-day-undated": M(precision="day")},
          "readiness": {"r-1"}, "errors": []}
 
 
@@ -193,7 +194,7 @@ class ShapeTest(unittest.TestCase):
 
 class DatesAndLinksTest(unittest.TestCase):
     def test_by_accepts_stated_precisions_only(self):
-        for ok in ("2027", "2027-Q4", "2027-H1", "2027-03", "2027-03-15"):
+        for ok in ("2027", "2027-Q4", "2027-H1", "2027-03", "2027-03-15", "1900", "2099", "2099-12-31"):
             self.assertTrue(c.is_by(ok), ok)
         d = doc()
         d["records"][0]["advice"][0]["by"] = "early 2027"
@@ -232,7 +233,8 @@ class DatesAndLinksTest(unittest.TestCase):
                  "t-mid": (("2027", True), ("2027-H1", False), ("2027-06", False)),
                  "t-q2": (("2027", True), ("2027-Q2", True), ("2027-H1", True), ("2027-Q1", False), ("2027-H2", False), ("2027-06-30", False)),
                  "t-q-year": (("2027", True), ("2027-Q2", False)),  # a quarter without quarter_end precision falls back to the year
-                 "t-month": (("2027", False), ("2027-03", False)),  # an unknown precision is reported, not matched by year
+                 "t-month": (("2027", False), ("2027-03", False)),
+                 "t-day-undated": (("2027", True), ("2027-03", False)),  # a day milestone with no date falls back to its year  # an unknown precision is reported, not matched by year
                  "t-q-dated": (("2027-Q2", True), ("2027-06-30", False), ("2027-06", False))}  # a quarter's last day stored as a date is still the quarter
         for tid, pairs in cases.items():
             for by, ok in pairs:
@@ -370,8 +372,15 @@ class NeutralityTest(unittest.TestCase):
         self.assertIn("No function has been fully searched yet, so a vendor's absence", c.render(d))
         d = doc()
         self.assertIn("Fully searched so far: Identity providers (searches that found nothing are listed at the end). Elsewhere, a vendor's absence", c.render(d))
+        d["gaps"] = []
+        self.assertIn("Fully searched so far: Identity providers. Elsewhere,", c.render(d))  # no pointer to a section that isn't there
+        d = doc()
         d["sweeps"].append(dict(d["sweeps"][0]))
         self.assertIn("listed as swept twice", joined(d))
+        for note, msg in (("Vendor X has no roadmap.", "judges a vendor"), ("Covered the world\u2019s leading vendors.", "praise")):
+            d = doc()
+            d["sweeps"][0]["note"] = note
+            self.assertIn(msg, joined(d), note)
         for field, bad, msg in (("function", "telepathy", "function must be one of"), ("completed_on", "2027-01-01", "is after as_of"),
                                 ("completed_on", "soon", "completed_on must be"), ("note", "", "note must be non-empty")):
             d = doc()
@@ -392,7 +401,8 @@ class NeutralityTest(unittest.TestCase):
         d = doc()
         d["gaps"][0]["subject"] = "Exámple"  # accents aside, the fixture's publisher
         self.assertIn("has recorded statements", joined(d))
-        for byline, subject in (("Parent (Product Team)", "Product Team"), ("Parent (Product Team)", "parent"), ("Root Program", "root program")):
+        for byline, subject in (("Parent (Product Team)", "Product Team"), ("Parent (Product Team)", "parent"), ("Root Program", "root program"),
+                                ("Parent (Product Team)", "Parent (Product Team)")):
             d = doc()
             d["sources"]["a"]["publisher"] = byline
             d["gaps"][0]["subject"] = subject
