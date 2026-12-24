@@ -176,6 +176,8 @@ def check_plan_link(at, it, src, links, bad):
         elif m["precision"] == "month":
             if not (m["year"] and m.get("month")):
                 bad.append(f"{at}: milestone {tid} has month precision but no valid target_month (1-12), so the link can't be checked")
+            elif m["date"]:
+                bad.append(f"{at}: milestone {tid} has month precision but also a target_date; a month milestone leaves target_date null")
             else:
                 y, mo = m["year"], m["month"]
                 ok = (y, f"{y}-Q{(mo - 1) // 3 + 1}", f"{y}-H{1 if mo <= 6 else 2}", f"{y}-{mo:02d}")

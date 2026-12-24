@@ -14,7 +14,9 @@ LINKS = {"timeline": {"t-2027": M(precision="end_of_year"), "t-day": M(date="202
                       "t-q-year": M(quarter=2, precision="year"),
                       "t-q-dated": M(date="2027-06-30", quarter=2, precision="quarter_end"),
                       "t-month": M(month=3, precision="month"),
-                      "t-month-dated": M(date="2027-03-31", month=8, precision="month"),
+                      "t-month-dated": M(date="2027-03-31", month=3, precision="month"),
+                      "t-m1": M(month=1, precision="month"), "t-m6": M(month=6, precision="month"),
+                      "t-m7": M(month=7, precision="month"), "t-m12": M(month=12, precision="month"),
                       "t-month-none": M(precision="month"),
                       "t-week": M(precision="week"),
                       "t-day-undated": M(precision="day")},
@@ -238,10 +240,14 @@ class DatesAndLinksTest(unittest.TestCase):
                  "t-q-year": (("2027", True), ("2027-Q2", False)),  # a quarter without quarter_end precision falls back to the year
                  "t-month": (("2027", True), ("2027-Q1", True), ("2027-H1", True), ("2027-03", True),
                              ("2027-03-31", False), ("2027-04", False), ("2027-Q2", False), ("2027-H2", False), ("2028", False)),
-                 "t-month-dated": (("2027-08", True), ("2027-Q3", True), ("2027-H2", True), ("2027-03", False)),  # the month rules, not the stored date
+                 "t-month-dated": (("2027", False), ("2027-03", False)),  # a month milestone with a target_date is reported
+                 "t-m1": (("2027-01", True), ("2027-Q1", True), ("2027-H1", True), ("2027-Q2", False), ("2027-H2", False), ("2027-1", False)),
+                 "t-m6": (("2027-06", True), ("2027-Q2", True), ("2027-H1", True), ("2027-Q3", False), ("2027-H2", False)),
+                 "t-m7": (("2027-07", True), ("2027-Q3", True), ("2027-H2", True), ("2027-Q2", False), ("2027-H1", False)),
+                 "t-m12": (("2027-12", True), ("2027-Q4", True), ("2027-H2", True), ("2027", True), ("2027-12-31", False), ("2027-Q3", False)),
                  "t-month-none": (("2027", False), ("2027-03", False)),  # month precision with no month is reported
                  "t-week": (("2027", False),),  # an unknown precision is reported, not matched by year
-                 "t-day-undated": (("2027", True), ("2027-03", False)),  # a day milestone with no date falls back to its year  # an unknown precision is reported, not matched by year
+                 "t-day-undated": (("2027", True), ("2027-03", False)),  # a day milestone with no date falls back to its year
                  "t-q-dated": (("2027-Q2", True), ("2027-06-30", False), ("2027-06", False))}  # a quarter's last day stored as a date is still the quarter
         for tid, pairs in cases.items():
             for by, ok in pairs:
@@ -306,6 +312,8 @@ class DatesAndLinksTest(unittest.TestCase):
                                                     {"id": "mo", "target_year": 2027, "target_month": 3, "date_precision": "month", "source_ids": ["s"]},
                                                     {"id": "mo-bad", "target_year": 2027, "target_month": 13, "date_precision": "month", "source_ids": ["s"]},
                                                     {"id": "mo-bool", "target_year": 2027, "target_month": True, "date_precision": "month", "source_ids": ["s"]},
+                                                    {"id": "mo-zero", "target_year": 2027, "target_month": 0, "date_precision": "month", "source_ids": ["s"]},
+                                                    {"id": "mo-float", "target_year": 2027, "target_month": 3.0, "date_precision": "month", "source_ids": ["s"]},
                                                     {"id": "b", "target_year": True, "target_quarter": 7, "source_ids": ["s"]},
                                                     {"id": "f", "target_year": 2027, "target_quarter": 1.0, "source_ids": ["s"]},
                                                     {"id": "t", "target_year": 2027, "target_quarter": True, "source_ids": ["s"]}]}))
@@ -314,7 +322,7 @@ class DatesAndLinksTest(unittest.TestCase):
                 links = c.load_links()
             self.assertEqual(links["timeline"]["q"], {"urls": {"https://example.org/s"}, "date": None, "year": "2027", "quarter": 2, "month": None, "precision": "quarter_end"})
             self.assertEqual(links["timeline"]["mo"]["month"], 3)
-            self.assertEqual((links["timeline"]["mo-bad"]["month"], links["timeline"]["mo-bool"]["month"]), (None, None))
+            self.assertEqual({links["timeline"][k]["month"] for k in ("mo-bad", "mo-bool", "mo-zero", "mo-float")}, {None})
             self.assertEqual((links["timeline"]["b"]["year"], links["timeline"]["b"]["quarter"]), (None, None))
             self.assertEqual((links["timeline"]["f"]["quarter"], links["timeline"]["t"]["quarter"]), (None, None))
             self.assertEqual(links["readiness"], {"r-1"})

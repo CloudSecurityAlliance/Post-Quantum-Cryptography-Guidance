@@ -1232,7 +1232,7 @@
       "previous_milestone_id": "ms-2029",
       "revision_status": "revised_target",
       "stated_drivers": [
-        "AI accelerating the discovery of weaknesses in classical cryptography, per Microsoft"
+        "AI accelerating the discovery of cryptographic weaknesses, per Microsoft, which calls quantum computing advances the initial driver"
       ],
       "context": "Attributed vendor rationale, not proof of a practical cryptographic break.",
       "notes": "Target, not evidence of achieved deployment. The target is hybrid cryptography (classical with post-quantum). Microsoft says it will publish an update on its plan and roadmap in late January 2027.",
@@ -1346,7 +1346,7 @@
       "evidence_status": "primary_verified",
       "reviewed_on": "2026-12-23",
       "announced_on": "2026-12-16",
-      "notes": "An expectation, not evidence of achieved deployment. AWS says ninety percent of its services provide post-quantum key exchange on their public endpoints.",
+      "notes": "An expectation, not evidence of achieved deployment. AWS says ninety percent of its services provide post-quantum key exchange on their public endpoints. Checked against the page as retrieved on 2026-12-23, after its update of 2026-12-17; whether the text changed on that date was not established.",
       "target_evidence_date": "2026-12-16",
       "target_evidence_date_type": "source_publication",
       "target_evidence_source_id": "aws-accelerating-pqc"
@@ -1368,7 +1368,7 @@
       "evidence_status": "primary_verified",
       "reviewed_on": "2026-12-23",
       "announced_on": "2026-12-16",
-      "notes": "A goal. AWS says reaching it requires cross-industry work to demonstrate the interoperability of post-quantum certificates in the first half of 2027. The earlier date of this goal is not stated in the post.",
+      "notes": "A goal. The earlier date of this goal is not stated in the post. AWS's broader, undated goal is that every AWS service offers post-quantum certificates; AWS says that goal requires cross-industry work to demonstrate the interoperability of post-quantum certificates in the first half of 2027. Checked against the page as retrieved on 2026-12-23, after its update of 2026-12-17; whether the text changed on that date was not established.",
       "target_evidence_date": "2026-12-16",
       "target_evidence_date_type": "source_publication",
       "target_evidence_source_id": "aws-accelerating-pqc"
@@ -1391,7 +1391,7 @@
       "evidence_status": "primary_verified",
       "reviewed_on": "2026-12-23",
       "announced_on": "2026-12-16",
-      "notes": "Roadmap milestone, not evidence of achieved deployment. Q2 2027 for both Auth0 and Okta.",
+      "notes": "Roadmap milestone, not evidence of achieved deployment. Q2 2027 for both Auth0 and Okta. Checked against the page as retrieved on 2026-12-23, after its update of 2026-12-22; whether the text changed on that date was not established.",
       "target_evidence_date": "2026-12-16",
       "target_evidence_date_type": "source_publication",
       "target_evidence_source_id": "okta-pqc-readiness"
@@ -1414,7 +1414,7 @@
       "evidence_status": "primary_verified",
       "reviewed_on": "2026-12-23",
       "announced_on": "2026-12-16",
-      "notes": "Roadmap milestone, not evidence of achieved deployment. Q4 2027 for both Auth0 and Okta.",
+      "notes": "Roadmap milestone, not evidence of achieved deployment. Q4 2027 for both Auth0 and Okta. The same post says that in the Okta Integration Network, for example, ML-DSA will initially be opt-in, per tenant and per app, with RS256 still supported, and that there is currently no post-quantum standard for signing SAML assertions. Checked against the page as retrieved on 2026-12-23, after its update of 2026-12-22; whether the text changed on that date was not established.",
       "target_evidence_date": "2026-12-16",
       "target_evidence_date_type": "source_publication",
       "target_evidence_source_id": "okta-pqc-readiness"

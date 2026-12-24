@@ -142,7 +142,7 @@
           "timeline_id": null
         },
         {
-          "text": "Hybrid key exchange (X25519MLKEM768) on all TLS and mTLS connections for Auth0 and Okta-managed domains",
+          "text": "Support hybrid key exchange (X25519MLKEM768) on all TLS and mTLS connections for Auth0 and Okta-managed domains",
           "by": "2027-Q2",
           "timeline_id": "okta-2027-kex"
         },
