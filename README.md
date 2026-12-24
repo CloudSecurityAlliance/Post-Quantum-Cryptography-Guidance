@@ -147,6 +147,7 @@ Where you're already upgrading or renewing, address them together where practica
 | [Maturity and decision economics](docs/maturity.md) | Adapt assistance and compare options using evidence |
 | [Procurement](docs/procurement.md) | Renewal opportunities and verifiable supplier requirements |
 | [CSA publication history](docs/csa-pqc-publications.md) · [Source guide](docs/sources.md) | Research since 2015 and upstream references |
+| [All documents](docs/README.md) | Every document in docs/, grouped by purpose, with the design records and plans |
 | [Pitch kit](pitch/README.md) | An eight-slide deck for proposing a one-service pilot in your organization |
 | [Project charter](docs/PROJECT.md) · [Scope](docs/SCOPE.md) · [Interaction model](docs/INTERACTION.md) | Product philosophy, capabilities and assistance |
 | [Strategy and goals](docs/STRATEGY.md) · [Roadmap](docs/ROADMAP.md) · [Issues](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues) · [Change history](CHANGELOG.md) | Priorities, current work and release preparation |
