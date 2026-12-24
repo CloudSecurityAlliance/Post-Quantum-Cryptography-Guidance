@@ -590,7 +590,7 @@
     "result": "pass"
    },
    "llms.txt": {
-    "sha256": "13b682cfb849fc92cd1284251ffe0a4cd3dc0f20521b5f145e299192a00d37fe",
+    "sha256": "7987e5a64f97088791b0a54a31df14b8a85c157d4dc3d315600ba76699422e5d",
     "checked": "2026-12-23",
     "result": "pass",
     "note": "Resource index for AI tools. Read by the author; read again in full on 2026-12-23 after the vendor statement register line was added and then reworded (#184); read again in full on 2026-12-23 after the documents index, history, CSA timeline, still-current and contribution-evidence lines were added (#198), and a term scan found no attack, interception or bypass terms."
