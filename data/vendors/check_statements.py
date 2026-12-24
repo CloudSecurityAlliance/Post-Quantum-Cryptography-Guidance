@@ -120,9 +120,10 @@ def load_links():
             date = m.get("target_date") if cr.is_date(m.get("target_date")) else None
             year = date[:4] if date else (str(m["target_year"]) if type(m.get("target_year")) is int else None)
             quarter = m.get("target_quarter") if type(m.get("target_quarter")) is int and 1 <= m["target_quarter"] <= 4 else None
+            month = m.get("target_month") if type(m.get("target_month")) is int and 1 <= m["target_month"] <= 12 else None
             ids = m.get("source_ids") if isinstance(m.get("source_ids"), list) else []
             out["timeline"][m["id"]] = {"urls": {urls.get(s, "") for s in ids if isinstance(s, str)}, "date": date, "year": year,
-                                        "quarter": quarter, "precision": m.get("date_precision") if isinstance(m.get("date_precision"), str) else None}
+                                        "quarter": quarter, "month": month, "precision": m.get("date_precision") if isinstance(m.get("date_precision"), str) else None}
     except (OSError, UnicodeDecodeError, ValueError, RecursionError) as e:
         out["errors"].append(f"migration-timelines.json cannot be read, so timeline links can't be checked: {e}")
     try:
@@ -172,6 +173,14 @@ def check_plan_link(at, it, src, links, bad):
             ok = (m["year"], f"{m['year']}-Q{m['quarter']}", f"{m['year']}-H{1 if m['quarter'] <= 2 else 2}")
             if by not in ok:
                 bad.append(f"{at}: by {by} must be one of {', '.join(ok)}, the period of milestone {tid} or a coarser one containing it")
+        elif m["precision"] == "month":
+            if not (m["year"] and m.get("month")):
+                bad.append(f"{at}: milestone {tid} has month precision but no valid target_month (1-12), so the link can't be checked")
+            else:
+                y, mo = m["year"], m["month"]
+                ok = (y, f"{y}-Q{(mo - 1) // 3 + 1}", f"{y}-H{1 if mo <= 6 else 2}", f"{y}-{mo:02d}")
+                if by not in ok:
+                    bad.append(f"{at}: by {by} must be one of {', '.join(ok)}, the month of milestone {tid} or a coarser period containing it")
         elif m["precision"] not in KNOWN_PRECISIONS:
             bad.append(f"{at}: milestone {tid} has date precision {m['precision']!r}, which this check doesn't know; add a rule for it")
         elif m["year"] and by != m["year"]:

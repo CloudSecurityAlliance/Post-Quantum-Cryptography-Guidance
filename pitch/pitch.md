@@ -30,11 +30,11 @@ Decisions grounded in technical and security evidence, weighed against business 
 
 *NIST algorithm selection in July 2022. First final standards in August 2024. The direction is known; deployment takes time.*
 
-- **2027–2029:** Commercial roadmaps — Cloudflare end-2027; Microsoft, Google Cloud and Tencent Cloud 2029.
+- **2027–2029:** Commercial roadmaps — Cloudflare, Microsoft (critical products and services) and Okta end-2027; Google Cloud and Tencent Cloud 2029.
 - **2030–2031:** Priority milestones in US, European, Canadian and UK guidance; Australia targets broader migration by 2030.
 - **2035:** Broader migration targets in several government roadmaps.
 
-**In June 2026 Microsoft moved its target from 2033 to 2029; in December Cloudflare moved its target from 2029 to the end of 2027. Different dates and stated drivers; not proof of a universal break.**
+**In June 2026 Microsoft moved its target from 2033 to 2029; in December Cloudflare, and then Microsoft for critical products and services, moved theirs from 2029 to the end of 2027. Different dates and stated drivers; not proof of a universal break.**
 
 Use existing budgets, renewal cycles and validated capabilities where risk permits. Prioritize by data lifetime, business value, exposure and foundational trust; not every system needs the same timetable.
 
