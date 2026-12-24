@@ -27,8 +27,8 @@
 </g>
 <g transform="translate(0 52)">
 <text x="24" y="225" font-size="16" font-weight="700">Google Cloud</text><text x="24" y="242" font-size="12" fill="#59626F">Announced Aug 11, 2026</text><path d="M260 228 H1010" stroke="#DDE6EF"/>
-<g><title>Google Cloud · End of 2027 · Complete targeted retrospective-decryption mitigations. · primary_verified</title><rect x="326" y="222" width="12" height="12" rx="1" fill="#005D31" stroke="#005D31" stroke-width="1.6" /></g>
-<g><title>Google Cloud · End of 2028 · Target integrity, non-repudiation, key management and foundational upgrades. · primary_verified</title><rect x="401" y="222" width="12" height="12" rx="1" fill="#008757" stroke="#008757" stroke-width="1.6" /></g>
+<g><title>Google Cloud · End of 2027 · Complete targeted retrospective-decryption mitigations; Google Cloud projects most services will meet the date. · primary_verified</title><rect x="326" y="222" width="12" height="12" rx="1" fill="#005D31" stroke="#005D31" stroke-width="1.6" /></g>
+<g><title>Google Cloud · End of 2028 · Target integrity, non-repudiation, key management and foundational upgrades; Google Cloud projects most services will meet the date. · primary_verified</title><rect x="401" y="222" width="12" height="12" rx="1" fill="#008757" stroke="#008757" stroke-width="1.6" /></g>
 <g><title>Google Cloud · 2029 · Target broad PQC readiness; some physical components may transition later. · primary_verified</title><circle cx="447.5" cy="228" r="7" fill="#008757" stroke="#008757" stroke-width="1.6" /></g>
 </g>
 <text x="24" y="329" font-size="16" font-weight="700">Microsoft</text><text x="24" y="346" font-size="12" fill="#59626F">Revised Dec 18, 2026</text><path d="M260 332 H1010" stroke="#DDE6EF"/>
