@@ -716,6 +716,279 @@
       "url": "https://github.com/pq-code-package/mlkem-native/releases/tag/v1.0.0",
       "published": "2025-06-04",
       "updated": null
+    },
+    "chrome-kyber-2024-05": {
+      "publisher": "Google",
+      "label": "Chromium Blog: Advancing Our Amazing Bet on Asymmetric Cryptography",
+      "url": "https://blog.chromium.org/2024/05/advancing-our-amazing-bet-on-asymmetric.html",
+      "published": "2024-05-23",
+      "updated": null
+    },
+    "chrome-mlkem-2024-09": {
+      "publisher": "Google",
+      "label": "Google Security Blog: A new path for Kyber on the web",
+      "url": "https://security.googleblog.com/2024/09/a-new-path-for-kyber-on-web.html",
+      "published": "2024-09-13",
+      "updated": null
+    },
+    "chrome-131-stable": {
+      "publisher": "Google",
+      "label": "Chrome Releases: Stable Channel Update for Desktop, Chrome 131",
+      "url": "https://chromereleases.googleblog.com/2024/11/stable-channel-update-for-desktop_12.html",
+      "published": "2024-11-12",
+      "updated": null
+    },
+    "chrome-pq-policy": {
+      "publisher": "Google",
+      "label": "Chromium source: PostQuantumKeyAgreementEnabled policy definition",
+      "url": "https://github.com/chromium/chromium/blob/main/components/policy/resources/templates/policy_definitions/Miscellaneous/PostQuantumKeyAgreementEnabled.yaml",
+      "published": null,
+      "updated": null
+    },
+    "edge-pq-policy": {
+      "publisher": "Microsoft",
+      "label": "Microsoft Edge policy: PostQuantumKeyAgreementEnabled",
+      "url": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/postquantumkeyagreementenabled",
+      "published": null,
+      "updated": null
+    },
+    "firefox-132-notes": {
+      "publisher": "Mozilla",
+      "label": "Firefox 132 release notes",
+      "url": "https://www.firefox.com/en-US/firefox/132.0/releasenotes/",
+      "published": "2024-10-29",
+      "updated": null
+    },
+    "firefox-135-notes": {
+      "publisher": "Mozilla",
+      "label": "Firefox 135 release notes",
+      "url": "https://www.firefox.com/en-US/firefox/135.0/releasenotes/",
+      "published": "2025-02-04",
+      "updated": null
+    },
+    "firefox-android-145-notes": {
+      "publisher": "Mozilla",
+      "label": "Firefox for Android 145 release notes",
+      "url": "https://www.firefox.com/en-US/firefox/android/145.0/releasenotes/",
+      "published": "2025-11-11",
+      "updated": null
+    },
+    "firefox-132-prefs": {
+      "publisher": "Mozilla",
+      "label": "Firefox 132 source: StaticPrefList.yaml",
+      "url": "https://github.com/mozilla-firefox/firefox/blob/FIREFOX_132_0_RELEASE/modules/libpref/init/StaticPrefList.yaml",
+      "published": null,
+      "updated": null
+    },
+    "firefox-145-prefs": {
+      "publisher": "Mozilla",
+      "label": "Firefox 145 source: StaticPrefList.yaml",
+      "url": "https://github.com/mozilla-firefox/firefox/blob/FIREFOX_145_0_RELEASE/modules/libpref/init/StaticPrefList.yaml",
+      "published": null,
+      "updated": null
+    },
+    "nginx-ssl-docs": {
+      "publisher": "nginx",
+      "label": "nginx: ngx_http_ssl_module documentation",
+      "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html",
+      "published": null,
+      "updated": null
+    },
+    "nginx-1.31.11-ssl": {
+      "publisher": "nginx",
+      "label": "nginx 1.31.11 source: ngx_http_ssl_module.c",
+      "url": "https://github.com/nginx/nginx/blob/release-1.31.11/src/http/modules/ngx_http_ssl_module.c",
+      "published": null,
+      "updated": null
+    },
+    "httpd-2.4.68-ssl-init": {
+      "publisher": "Apache Software Foundation",
+      "label": "Apache HTTP Server 2.4.68 source: ssl_engine_init.c",
+      "url": "https://github.com/apache/httpd/blob/2.4.68/modules/ssl/ssl_engine_init.c",
+      "published": null,
+      "updated": null
+    },
+    "haproxy-3.5.0-ssl": {
+      "publisher": "HAProxy",
+      "label": "HAProxy 3.5.0 source: ssl_sock.c",
+      "url": "https://github.com/haproxy/haproxy/blob/v3.5.0/src/ssl_sock.c",
+      "published": null,
+      "updated": null
+    },
+    "envoy-1.40.0-release": {
+      "publisher": "Envoy project",
+      "label": "Envoy 1.40.0: GitHub release",
+      "url": "https://github.com/envoyproxy/envoy/releases/tag/v1.40.0",
+      "published": "2026-10-13",
+      "updated": null
+    },
+    "envoy-1.40.0-changelog": {
+      "publisher": "Envoy project",
+      "label": "Envoy: 1.40.0 changelog",
+      "url": "https://github.com/envoyproxy/envoy/blob/v1.40.2/changelogs/1.40.0.yaml",
+      "published": null,
+      "updated": null
+    },
+    "envoy-1.40.2-ssl-docs": {
+      "publisher": "Envoy project",
+      "label": "Envoy 1.40.2 documentation source: TLS",
+      "url": "https://github.com/envoyproxy/envoy/blob/v1.40.2/docs/root/intro/arch_overview/security/ssl.rst",
+      "published": null,
+      "updated": null
+    },
+    "strongswan-6.0.0": {
+      "publisher": "strongSwan",
+      "label": "strongSwan 6.0.0: GitHub release",
+      "url": "https://github.com/strongswan/strongswan/releases/tag/6.0.0",
+      "published": "2024-12-03",
+      "updated": null
+    },
+    "strongswan-6.2.0": {
+      "publisher": "strongSwan",
+      "label": "strongSwan 6.2.0: GitHub release",
+      "url": "https://github.com/strongswan/strongswan/releases/tag/6.2.0",
+      "published": "2026-12-07",
+      "updated": null
+    },
+    "strongswan-6.2.0-news": {
+      "publisher": "strongSwan",
+      "label": "strongSwan 6.2.0 source: NEWS",
+      "url": "https://github.com/strongswan/strongswan/blob/6.2.0/NEWS",
+      "published": null,
+      "updated": null
+    },
+    "strongswan-6.2.0-proposal": {
+      "publisher": "strongSwan",
+      "label": "strongSwan 6.2.0 source: proposal.c",
+      "url": "https://github.com/strongswan/strongswan/blob/6.2.0/src/libstrongswan/crypto/proposal/proposal.c",
+      "published": null,
+      "updated": null
+    },
+    "strongswan-proposals": {
+      "publisher": "strongSwan",
+      "label": "strongSwan documentation: algorithm proposals",
+      "url": "https://docs.strongswan.org/docs/latest/config/proposals.html",
+      "published": null,
+      "updated": null
+    },
+    "libreswan-5.4.2-changes": {
+      "publisher": "Libreswan",
+      "label": "Libreswan 5.4.2 source: CHANGES",
+      "url": "https://github.com/libreswan/libreswan/blob/v5.4.2/CHANGES",
+      "published": null,
+      "updated": null
+    },
+    "libreswan-5.4.2-ike-info": {
+      "publisher": "Libreswan",
+      "label": "Libreswan 5.4.2 source: ike_info.c",
+      "url": "https://github.com/libreswan/libreswan/blob/v5.4.2/lib/libswan/ike_info.c",
+      "published": null,
+      "updated": null
+    },
+    "openvpn-2.7.10-tls-options": {
+      "publisher": "OpenVPN",
+      "label": "OpenVPN 2.7.10 manual: TLS options",
+      "url": "https://github.com/OpenVPN/openvpn/blob/v2.7.10/doc/man-sections/tls-options.rst",
+      "published": null,
+      "updated": null
+    },
+    "openvpn-2.7.10-ssl": {
+      "publisher": "OpenVPN",
+      "label": "OpenVPN 2.7.10 source: ssl.c",
+      "url": "https://github.com/OpenVPN/openvpn/blob/v2.7.10/src/openvpn/ssl.c",
+      "published": null,
+      "updated": null
+    },
+    "wireguard-limits": {
+      "publisher": "WireGuard",
+      "label": "WireGuard: Known Limitations",
+      "url": "https://www.wireguard.com/known-limitations/",
+      "published": null,
+      "updated": null
+    },
+    "wireguard-protocol": {
+      "publisher": "WireGuard",
+      "label": "WireGuard: Protocol & Cryptography",
+      "url": "https://www.wireguard.com/protocol/",
+      "published": null,
+      "updated": null
+    },
+    "node-24.5.0": {
+      "publisher": "OpenJS Foundation",
+      "label": "Node.js 24.5.0: GitHub release",
+      "url": "https://github.com/nodejs/node/releases/tag/v24.5.0",
+      "published": "2025-07-31",
+      "updated": null
+    },
+    "node-24.6.0": {
+      "publisher": "OpenJS Foundation",
+      "label": "Node.js 24.6.0: GitHub release",
+      "url": "https://github.com/nodejs/node/releases/tag/v24.6.0",
+      "published": "2025-08-14",
+      "updated": null
+    },
+    "node-24.7.0": {
+      "publisher": "OpenJS Foundation",
+      "label": "Node.js 24.7.0: GitHub release",
+      "url": "https://github.com/nodejs/node/releases/tag/v24.7.0",
+      "published": "2025-08-27",
+      "updated": null
+    },
+    "node-tls-docs": {
+      "publisher": "OpenJS Foundation",
+      "label": "Node.js documentation source: TLS",
+      "url": "https://github.com/nodejs/node/blob/main/doc/api/tls.md",
+      "published": null,
+      "updated": null
+    },
+    "node-crypto-docs": {
+      "publisher": "OpenJS Foundation",
+      "label": "Node.js documentation source: Crypto",
+      "url": "https://github.com/nodejs/node/blob/main/doc/api/crypto.md",
+      "published": null,
+      "updated": null
+    },
+    "python-3.15.0": {
+      "publisher": "Python Software Foundation",
+      "label": "Python 3.15.0 release page",
+      "url": "https://www.python.org/downloads/release/python-3150/",
+      "published": "2026-10-09",
+      "updated": null
+    },
+    "python-3.15.0-win-build": {
+      "publisher": "Python Software Foundation",
+      "label": "Python 3.15.0 source: Windows build, get_externals.bat",
+      "url": "https://github.com/python/cpython/blob/v3.15.0/PCbuild/get_externals.bat",
+      "published": null,
+      "updated": null
+    },
+    "python-3.15.0-mac-build": {
+      "publisher": "Python Software Foundation",
+      "label": "Python 3.15.0 source: macOS build-installer.py",
+      "url": "https://github.com/python/cpython/blob/v3.15.0/Mac/BuildScript/build-installer.py",
+      "published": null,
+      "updated": null
+    },
+    "python-3.15-whatsnew": {
+      "publisher": "Python Software Foundation",
+      "label": "What's New In Python 3.15",
+      "url": "https://docs.python.org/3.15/whatsnew/3.15.html",
+      "published": null,
+      "updated": null
+    },
+    "dotnet-10-libraries": {
+      "publisher": "Microsoft",
+      "label": "What's new in .NET libraries for .NET 10",
+      "url": "https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-10/libraries",
+      "published": null,
+      "updated": null
+    },
+    "dotnet-10.0.0": {
+      "publisher": "Microsoft",
+      "label": ".NET runtime 10.0.0: GitHub release",
+      "url": "https://github.com/dotnet/runtime/releases/tag/v10.0.0",
+      "published": "2025-11-11",
+      "updated": null
     }
   },
   "records": [
@@ -5160,6 +5433,942 @@
         {
           "id": "mlkem-native-1.0.0",
           "location": "'v1.0.0 is the first stable release of mlkem-native, a secure, fast and portable C90 implementation of ML-KEM'"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "chrome-124-kyber",
+      "category": "application",
+      "vendor": "Google",
+      "product": "Chrome (desktop)",
+      "release": "124 to 130",
+      "patch": null,
+      "available_from": "2024-05-23",
+      "date_basis": "document",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "Chrome TLS and QUIC",
+      "protocol": "TLS",
+      "algorithms": [
+        "Kyber (draft)"
+      ],
+      "mechanisms": [
+        "X25519Kyber768"
+      ],
+      "hybrid": true,
+      "documented_state": "retired",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "On by default in those versions.",
+      "limitations": "A draft that does not interoperate with final ML-KEM; Chrome 131 replaced it. The date is the announcement post, not the release.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "chrome-kyber-2024-05",
+          "location": "'enabled the latest Kyber draft specification by default for TLS 1.3 and QUIC on all desktop Chrome platforms as of Chrome 124'"
+        },
+        {
+          "id": "chrome-mlkem-2024-09",
+          "location": "Chrome 131 changes: 'Chrome will no longer support hybrid Kyber (codepoint 0x6399)'"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "chrome-131-mlkem",
+      "category": "application",
+      "vendor": "Google",
+      "product": "Chrome (desktop)",
+      "release": "131",
+      "patch": null,
+      "available_from": "2024-11-12",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "Chrome TLS",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "X25519MLKEM768"
+      ],
+      "hybrid": true,
+      "documented_state": "default",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "The server must support it. The enterprise policy that can turn it off is listed as supported through version 146.",
+      "limitations": "Key exchange only; certificates are separate. The dated release is for Windows, Mac and Linux; the default on Android was not established.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "chrome-mlkem-2024-09",
+          "location": "Chrome 131 changes: 'Chrome will switch from supporting Kyber to ML-KEM'; codepoint 0x11EC"
+        },
+        {
+          "id": "chrome-131-stable",
+          "location": "Chrome 131 promoted to stable"
+        },
+        {
+          "id": "chrome-pq-policy",
+          "location": "description and supported_on"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "edge-147-tls",
+      "category": "application",
+      "vendor": "Microsoft",
+      "product": "Edge",
+      "release": "147",
+      "patch": null,
+      "available_from": null,
+      "date_basis": null,
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "Edge TLS",
+      "protocol": "TLS",
+      "algorithms": [],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "default",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "The server must support it. From 147 it cannot be turned off; versions 120 to 146 had a policy to do so.",
+      "limitations": "Key exchange only; certificates are separate. The page does not name the algorithm or say which version first turned it on by default. Edge on iOS is listed as not supported by the policy.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "edge-pq-policy",
+          "location": "'removed starting in Microsoft Edge version 147. Post-quantum key agreement is now enabled by default and cannot be disabled'"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "firefox-132-tls",
+      "category": "application",
+      "vendor": "Mozilla",
+      "product": "Firefox (desktop)",
+      "release": "132",
+      "patch": null,
+      "available_from": "2024-10-29",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "Firefox TLS",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "mlkem768x25519"
+      ],
+      "hybrid": true,
+      "documented_state": "default",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "The server must support it.",
+      "limitations": "Key exchange only; certificates are separate. An administrator or user can turn it off. HTTP/3 followed in 135.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "firefox-132-notes",
+          "location": "support for mlkem768x25519 in TLS 1.3"
+        },
+        {
+          "id": "firefox-132-prefs",
+          "location": "security.tls.enable_kyber: on, except on Android"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "firefox-135-http3",
+      "category": "application",
+      "vendor": "Mozilla",
+      "product": "Firefox (desktop)",
+      "release": "135",
+      "patch": null,
+      "available_from": "2025-02-04",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "Firefox HTTP/3",
+      "protocol": "QUIC (TLS 1.3)",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "mlkem768x25519"
+      ],
+      "hybrid": true,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "The server must support it.",
+      "limitations": "Key exchange only; certificates are separate. An administrator or user can turn it off. The notes do not say whether it is on by default.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "firefox-135-notes",
+          "location": "support for mlkem768x25519 for HTTP/3"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "firefox-android-145-tls",
+      "category": "application",
+      "vendor": "Mozilla",
+      "product": "Firefox for Android",
+      "release": "145",
+      "patch": null,
+      "available_from": "2025-11-11",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "Firefox TLS and HTTP/3",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "mlkem768x25519"
+      ],
+      "hybrid": true,
+      "documented_state": "default",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "The server must support it.",
+      "limitations": "Key exchange only; certificates are separate. An administrator or user can turn it off.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "firefox-android-145-notes",
+          "location": "'Added support for ML-KEM (mlkem768x25519) in TLS 1.3 and HTTP/3'"
+        },
+        {
+          "id": "firefox-145-prefs",
+          "location": "security.tls.enable_kyber: true on every platform"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "nginx-openssl35-tls",
+      "category": "application",
+      "vendor": "nginx",
+      "product": "nginx",
+      "release": "1.31.11 with OpenSSL 3.5 or later",
+      "patch": null,
+      "available_from": null,
+      "date_basis": null,
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "OpenSSL",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "X25519MLKEM768"
+      ],
+      "hybrid": true,
+      "documented_state": "default",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "Needs OpenSSL 3.5 or later, TLS 1.3 and ssl_ecdh_curve left at its default, auto. An explicit list without a hybrid group turns it off. The client must support it.",
+      "limitations": "The first version that behaves this way was not established. Key exchange only; certificates are separate. Inferred from the source code and the OpenSSL default; not tested.",
+      "conflicts": null,
+      "evidence_type": "component_version_inference",
+      "sources": [
+        {
+          "id": "nginx-ssl-docs",
+          "location": "ssl_ecdh_curve: auto 'instructs nginx to use a list built into the OpenSSL library'"
+        },
+        {
+          "id": "nginx-1.31.11-ssl",
+          "location": "NGX_DEFAULT_ECDH_CURVE is \"auto\""
+        },
+        {
+          "id": "openssl-35-notes",
+          "location": "3.5: default groups 'include and prefer hybrid PQC KEM groups'"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "httpd-openssl35-tls",
+      "category": "application",
+      "vendor": "Apache Software Foundation",
+      "product": "Apache HTTP Server",
+      "release": "2.4.68 with OpenSSL 3.5 or later",
+      "patch": null,
+      "available_from": null,
+      "date_basis": null,
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "mod_ssl with OpenSSL",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "X25519MLKEM768"
+      ],
+      "hybrid": true,
+      "documented_state": "default",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "Needs OpenSSL 3.5 or later, TLS 1.3 and no group list set through SSLOpenSSLConfCmd. If the certificate file holds EC parameters, mod_ssl limits key exchange to that one curve, which turns the hybrid off. The client must support it.",
+      "limitations": "The first version that behaves this way was not established. Key exchange only; certificates are separate. Inferred from the source code and the OpenSSL default; not tested.",
+      "conflicts": null,
+      "evidence_type": "component_version_inference",
+      "sources": [
+        {
+          "id": "httpd-2.4.68-ssl-init",
+          "location": "the block that reads the curve from SSLCertificateFile; no groups are set otherwise"
+        },
+        {
+          "id": "openssl-35-notes",
+          "location": "3.5: default groups 'include and prefer hybrid PQC KEM groups'"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "haproxy-openssl35-tls",
+      "category": "application",
+      "vendor": "HAProxy",
+      "product": "HAProxy",
+      "release": "3.5.0 with OpenSSL 3.5 or later",
+      "patch": null,
+      "available_from": null,
+      "date_basis": null,
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "OpenSSL",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "X25519MLKEM768"
+      ],
+      "hybrid": true,
+      "documented_state": "default",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "For bind lines. Needs OpenSSL 3.5 or later, TLS 1.3 and no curves, ecdhe or ssl-default-bind-curves setting. An explicit list without a hybrid group turns it off. The client must support it.",
+      "limitations": "The first version that behaves this way was not established. Key exchange only; certificates are separate. Inferred from the source code and the OpenSSL default; not tested. Builds with other TLS libraries, such as AWS-LC, need their own check.",
+      "conflicts": null,
+      "evidence_type": "component_version_inference",
+      "sources": [
+        {
+          "id": "haproxy-3.5.0-ssl",
+          "location": "curves and ecdhe handling for bind lines: no list is set unless one is configured"
+        },
+        {
+          "id": "openssl-35-notes",
+          "location": "3.5: default groups 'include and prefer hybrid PQC KEM groups'"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "envoy-1.40-tls-default",
+      "category": "application",
+      "vendor": "Envoy project",
+      "product": "Envoy",
+      "release": "1.40.0",
+      "patch": null,
+      "available_from": "2026-10-13",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "BoringSSL",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "X25519MLKEM768"
+      ],
+      "hybrid": true,
+      "documented_state": "default",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "Applies to upstream and downstream connections when ecdh_curves is not set. The runtime flag envoy.reloadable_features.pqc_default_ecdh_curves can turn it off. The peer must support it.",
+      "limitations": "Key exchange only; certificates are separate. 1.39.0 did not have it in its default list. Products built on Envoy can set their own list.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "envoy-1.40.0-changelog",
+          "location": "'Added X25519MLKEM768 (hybrid post-quantum key exchange) to the default ECDH curves', FIPS builds included"
+        },
+        {
+          "id": "envoy-1.40.2-ssl-docs",
+          "location": "Post-Quantum Cryptography (PQC)"
+        },
+        {
+          "id": "envoy-1.40.0-release",
+          "location": "publication date"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "strongswan-6.0-mlkem",
+      "category": "application",
+      "vendor": "strongSwan",
+      "product": "strongSwan",
+      "release": "6.0.0",
+      "patch": null,
+      "available_from": "2024-12-03",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "botan, wolfssl, openssl or ml plugin",
+      "protocol": "IKEv2",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "ML-KEM-512",
+        "ML-KEM-768",
+        "ML-KEM-1024"
+      ],
+      "hybrid": true,
+      "documented_state": "opt_in",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "Add it to the proposals, for example x25519-ke1_mlkem768. Needs a plugin that provides ML-KEM; the openssl plugin needs AWS-LC, or OpenSSL 3.5 or later from strongSwan 6.0.2. The peer must support it.",
+      "limitations": "Key exchange only; authentication is separate. ML-KEM can also be configured alone, which is not hybrid.",
+      "conflicts": "The documentation says the default IKEv2 proposals include all algorithms the loaded plugins support, unless marked. The 6.2.0 source adds only elliptic-curve and MODP groups. A test or the project's answer would settle it; this record follows the source.",
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "strongswan-6.0.0",
+          "location": "New Feature Additions: multiple key exchanges (RFC 9370) and ML-KEM"
+        },
+        {
+          "id": "strongswan-6.2.0-news",
+          "location": "6.0.2: ML-KEM is supported via OpenSSL 3.5+"
+        },
+        {
+          "id": "strongswan-6.2.0-proposal",
+          "location": "add_supported_ke_methods: the default lists leave out ML-KEM"
+        },
+        {
+          "id": "strongswan-proposals",
+          "location": "Default Proposals; ML-KEM keywords"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "strongswan-6.2-mldsa",
+      "category": "application",
+      "vendor": "strongSwan",
+      "product": "strongSwan",
+      "release": "6.2.0",
+      "patch": null,
+      "available_from": "2026-12-07",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "protocol",
+      "interface": "botan, ml, openssl, pkcs11 or wolfssl plugin",
+      "protocol": "IKEv2",
+      "algorithms": [
+        "ML-DSA"
+      ],
+      "mechanisms": [
+        "ML-DSA-44",
+        "ML-DSA-65",
+        "ML-DSA-87"
+      ],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "Needs a plugin that provides ML-DSA, and ML-DSA keys. The peer must support it.",
+      "limitations": "The new compsigs plugin adds composite ML-DSA and traditional signatures, which are not recorded separately.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "strongswan-6.2.0-news",
+          "location": "6.2.0: ML-DSA support and the compsigs plugin"
+        },
+        {
+          "id": "strongswan-proposals",
+          "location": "Post-Quantum Signature Algorithms"
+        },
+        {
+          "id": "strongswan-6.2.0",
+          "location": "publication date"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "libreswan-5.4-mlkem",
+      "category": "application",
+      "vendor": "Libreswan",
+      "product": "Libreswan",
+      "release": "5.4",
+      "patch": null,
+      "available_from": "2026-08-13",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "NSS",
+      "protocol": "IKEv2",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "ML-KEM-768"
+      ],
+      "hybrid": true,
+      "documented_state": "opt_in",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "Add ml_kem_768 to the IKE proposals. Needs NSS 3.118.1 or later. The peer must support it.",
+      "limitations": "Key exchange only; authentication is separate. ML-KEM can also be used alone, which is not hybrid. 5.4.2 (November 2026) fixed CVE-2026-115846, a bypass of the added key exchange: use 5.4.2 or later.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "libreswan-5.4.2-changes",
+          "location": "v5.4: ML_KEM_768 in IKE_SA_INIT and IKE_INTERMEDIATE; v5.4.2: CVE-2026-115846"
+        },
+        {
+          "id": "libreswan-5.4.2-ike-info",
+          "location": "default_ikev2_groups: no ML-KEM"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "openvpn-openssl35-tls",
+      "category": "application",
+      "vendor": "OpenVPN",
+      "product": "OpenVPN",
+      "release": "2.7.10 with OpenSSL 3.5 or later",
+      "patch": null,
+      "available_from": null,
+      "date_basis": null,
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "OpenSSL",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "X25519MLKEM768"
+      ],
+      "hybrid": true,
+      "documented_state": "default",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "Needs OpenSSL 3.5 or later on both ends, TLS 1.3 and no tls-groups setting. An explicit list without a hybrid group turns it off.",
+      "limitations": "The first version that behaves this way was not established. Key exchange only; certificates are separate. Inferred from the source code and the OpenSSL default; not tested. Builds with mbed TLS or wolfSSL need their own check. OpenVPN Connect and Access Server are separate products.",
+      "conflicts": "The manual gives an older default list for OpenSSL 1.1 and later, without a hybrid group. OpenSSL 3.5 changed that default.",
+      "evidence_type": "component_version_inference",
+      "sources": [
+        {
+          "id": "openvpn-2.7.10-ssl",
+          "location": "tls_ctx_set_tls_groups is called only when tls-groups is set"
+        },
+        {
+          "id": "openvpn-2.7.10-tls-options",
+          "location": "--dh: 'newer hybrid key agreement algorithms like X25519MLKEM768'; --tls-groups"
+        },
+        {
+          "id": "openssl-35-notes",
+          "location": "3.5: default groups 'include and prefer hybrid PQC KEM groups'"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "wireguard-protocol-pqc",
+      "category": "application",
+      "vendor": "WireGuard",
+      "product": "WireGuard",
+      "release": "protocol, read 2026-12-31",
+      "patch": null,
+      "available_from": null,
+      "date_basis": null,
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "WireGuard handshake",
+      "protocol": "WireGuard",
+      "algorithms": [],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "not_supported",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "An optional pre-shared key 'can be used to add a layer of post-quantum secrecy'. The project suggests running a post-quantum handshake on top and putting its key in the pre-shared key slot.",
+      "limitations": "Products built on WireGuard may add their own post-quantum key exchange; each needs its own record.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "wireguard-limits",
+          "location": "Post-Quantum Secrecy: 'WireGuard is not, by default, post-quantum secure'"
+        },
+        {
+          "id": "wireguard-protocol",
+          "location": "optional pre-shared key"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "node-24.5-tls-default",
+      "category": "library",
+      "vendor": "OpenJS Foundation",
+      "product": "Node.js",
+      "release": "24.5.0",
+      "patch": null,
+      "available_from": "2025-07-31",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "node:tls with the bundled OpenSSL 3.5",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "X25519MLKEM768"
+      ],
+      "hybrid": true,
+      "documented_state": "default",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "Applies when ecdhCurve is not set. The peer must support it.",
+      "limitations": "Inferred for 24.5.0 from its bundled OpenSSL 3.5.1; the documentation cited is for the main branch. A Node.js build linked to another OpenSSL can differ. Key exchange only; certificates are separate.",
+      "conflicts": null,
+      "evidence_type": "component_version_inference",
+      "sources": [
+        {
+          "id": "node-24.5.0",
+          "location": "'Upgrade to OpenSSL 3.5'"
+        },
+        {
+          "id": "node-tls-docs",
+          "location": "DEFAULT_ECDH_CURVE: 'With the bundled OpenSSL, that list prefers the X25519MLKEM768 hybrid post-quantum group for TLSv1.3'"
+        },
+        {
+          "id": "openssl-35-notes",
+          "location": "3.5: default groups 'include and prefer hybrid PQC KEM groups'"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "node-24.7-mlkem",
+      "category": "library",
+      "vendor": "OpenJS Foundation",
+      "product": "Node.js",
+      "release": "24.7.0",
+      "patch": null,
+      "available_from": "2025-08-27",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "algorithm",
+      "interface": "node:crypto and Web Crypto",
+      "protocol": null,
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "ML-KEM-512",
+        "ML-KEM-768",
+        "ML-KEM-1024"
+      ],
+      "hybrid": false,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "Needs OpenSSL 3.5 or later.",
+      "limitations": "An application must call it; runtime support does not show that one does.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "node-24.7.0",
+          "location": "'Post-Quantum Cryptography in node:crypto'"
+        },
+        {
+          "id": "node-crypto-docs",
+          "location": "asymmetric key types: ML-KEM"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "node-24.6-mldsa",
+      "category": "library",
+      "vendor": "OpenJS Foundation",
+      "product": "Node.js",
+      "release": "24.6.0",
+      "patch": null,
+      "available_from": "2025-08-14",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "node:crypto",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA"
+      ],
+      "mechanisms": [
+        "ML-DSA-44",
+        "ML-DSA-65",
+        "ML-DSA-87"
+      ],
+      "hybrid": false,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "Needs OpenSSL 3.5 or later.",
+      "limitations": "An application must call it; runtime support does not show that one does. Web Crypto support followed in 24.7.0.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "node-24.6.0",
+          "location": "'support ML-DSA KeyObject, sign, and verify'"
+        },
+        {
+          "id": "node-crypto-docs",
+          "location": "asymmetric key types: ML-DSA"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "python-3.15-tls-default",
+      "category": "library",
+      "vendor": "Python Software Foundation",
+      "product": "Python",
+      "release": "3.15.0",
+      "patch": null,
+      "available_from": "2026-10-09",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "ssl module with OpenSSL 3.5",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "X25519MLKEM768"
+      ],
+      "hybrid": true,
+      "documented_state": "default",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "For the python.org Windows and macOS installers, which build with OpenSSL 3.5.9, when the application does not call set_groups or set_ecdh_curve. Other builds depend on the OpenSSL they link to. The peer must support it.",
+      "limitations": "Inferred from the OpenSSL version; not tested. The 3.14.0 and 3.14.2 build scripts use OpenSSL 3.0, which has no ML-KEM. Key exchange only; certificates are separate.",
+      "conflicts": null,
+      "evidence_type": "component_version_inference",
+      "sources": [
+        {
+          "id": "python-3.15.0-win-build",
+          "location": "openssl-bin-3.5.9"
+        },
+        {
+          "id": "python-3.15.0-mac-build",
+          "location": "OpenSSL 3.5.9"
+        },
+        {
+          "id": "python-3.15-whatsnew",
+          "location": "ssl: set_groups supports post-quantum groups"
+        },
+        {
+          "id": "python-3.15.0",
+          "location": "release date"
+        },
+        {
+          "id": "openssl-35-notes",
+          "location": "3.5: default groups 'include and prefer hybrid PQC KEM groups'"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "dotnet-10-mlkem",
+      "category": "library",
+      "vendor": "Microsoft",
+      "product": ".NET",
+      "release": "10.0",
+      "patch": null,
+      "available_from": "2025-11-11",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "algorithm",
+      "interface": "System.Security.Cryptography.MLKem",
+      "protocol": null,
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [],
+      "hybrid": false,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "Needs OpenSSL 3.5 or later, or Windows CNG with PQC support.",
+      "limitations": "An application must call it; runtime support does not show that one does. Some MLKem methods are marked experimental.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "dotnet-10-libraries",
+          "location": "Post-quantum cryptography (PQC)"
+        },
+        {
+          "id": "dotnet-10.0.0",
+          "location": "publication date"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "dotnet-10-sig",
+      "category": "library",
+      "vendor": "Microsoft",
+      "product": ".NET",
+      "release": "10.0",
+      "patch": null,
+      "available_from": "2025-11-11",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "System.Security.Cryptography.MLDsa and SlhDsa",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA",
+        "SLH-DSA"
+      ],
+      "mechanisms": [],
+      "hybrid": false,
+      "documented_state": "preview",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "Needs OpenSSL 3.5 or later, or Windows CNG with PQC support.",
+      "limitations": "An application must call it; runtime support does not show that one does. The classes are marked experimental (SYSLIB5006). Their status in .NET 11 was not checked.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "dotnet-10-libraries",
+          "location": "'The MLDsa, SlhDsa, and CompositeMLDsa classes are marked as [Experimental]'"
+        },
+        {
+          "id": "dotnet-10.0.0",
+          "location": "publication date"
         }
       ],
       "reviewed_on": "2026-12-31",
