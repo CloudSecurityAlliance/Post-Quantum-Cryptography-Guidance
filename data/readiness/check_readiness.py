@@ -294,7 +294,7 @@ def timelines(doc):
         for r in recs:
             a = aspect(r)
             n = first.get(r["id"])
-            a = a if not n else f"**{a}** (first)" if n == 1 else f"**{a}** (one of {n} possible firsts; dates too coarse to order)"
+            a = a if not n else f"**{a}** (first)" if n == 1 else f"**{a}** (one of {n} possible firsts; same date, or dates too coarse to order)"
             out.append("| " + " | ".join(cell(x) for x in (
                 r["available_from"], r["date_basis"], a, f"{product(r)} {r['release']}",
                 LABEL[r["function"]], ", ".join(r["mechanisms"] or r["algorithms"]) or "not stated",

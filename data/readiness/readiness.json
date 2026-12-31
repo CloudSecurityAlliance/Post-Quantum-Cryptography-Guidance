@@ -395,6 +395,27 @@
       "published": "2025-02",
       "updated": null
     },
+    "go-godebug": {
+      "publisher": "The Go Project",
+      "label": "Go, Backwards Compatibility, and GODEBUG",
+      "url": "https://go.dev/doc/godebug",
+      "published": null,
+      "updated": null
+    },
+    "go-releases": {
+      "publisher": "The Go Project",
+      "label": "Go: Release History",
+      "url": "https://go.dev/doc/devel/release",
+      "published": null,
+      "updated": null
+    },
+    "jdk-24-project": {
+      "publisher": "OpenJDK",
+      "label": "JDK 24 project page",
+      "url": "https://openjdk.org/projects/jdk/24/",
+      "published": null,
+      "updated": null
+    },
     "nss-3105-notes": {
       "publisher": "Mozilla",
       "label": "NSS 3.105 release notes",
@@ -419,7 +440,7 @@
     "liboqs-readme": {
       "publisher": "Open Quantum Safe",
       "label": "liboqs: README",
-      "url": "https://github.com/open-quantum-safe/liboqs/blob/main/README.md",
+      "url": "https://github.com/open-quantum-safe/liboqs/blob/0.17.0/README.md",
       "published": null,
       "updated": null
     },
@@ -3112,7 +3133,7 @@
       "product": "Go standard library",
       "release": "1.24",
       "patch": null,
-      "available_from": "2025-02",
+      "available_from": "2025-02-11",
       "date_basis": "release",
       "function": "key_establishment",
       "stack_depth": "algorithm",
@@ -3139,6 +3160,10 @@
         {
           "id": "go-124-notes",
           "location": "'The new crypto/mlkem package implements ML-KEM-768 and ML-KEM-1024'"
+        },
+        {
+          "id": "go-releases",
+          "location": "go1.24.0 (released 2025-02-11)"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -3152,7 +3177,7 @@
       "product": "Go standard library",
       "release": "1.24",
       "patch": null,
-      "available_from": "2025-02",
+      "available_from": "2025-02-11",
       "date_basis": "release",
       "function": "key_establishment",
       "stack_depth": "protocol",
@@ -3170,14 +3195,22 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "Applies when Config.CurvePreferences is nil. GODEBUG tlsmlkem=0 turns it off. The peer must support it.",
-      "limitations": "Applies to programs built with this release that use crypto/tls. Does not cover certificates or signatures.",
+      "conditions": "Applies when Config.CurvePreferences is nil. The main module or workspace must declare go 1.24 or later, or set that GODEBUG default: a program that declares an older version keeps the older default even when built with 1.24. GODEBUG tlsmlkem=0 turns it off. The peer must support it.",
+      "limitations": "Rebuilding with Go 1.24 is not enough by itself (see the conditions). Does not cover certificates or signatures.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
         {
           "id": "go-124-notes",
           "location": "'X25519MLKEM768 key exchange mechanism is now supported and is enabled by default when Config.CurvePreferences is nil'"
+        },
+        {
+          "id": "go-godebug",
+          "location": "'When compiling a work module or workspace that declares an older Go version, the Go toolchain amends its defaults to match that older Go version as closely as possible'; the tlsmlkem setting"
+        },
+        {
+          "id": "go-releases",
+          "location": "go1.24.0 (released 2025-02-11)"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -3195,7 +3228,7 @@
       "date_basis": "release",
       "function": "key_establishment",
       "stack_depth": "algorithm",
-      "interface": "softoken and FreeBL",
+      "interface": "softoken, FreeBL and pk11wrap",
       "protocol": null,
       "algorithms": [
         "ML-KEM"
@@ -3269,8 +3302,8 @@
       "product": "JDK",
       "release": "24",
       "patch": null,
-      "available_from": null,
-      "date_basis": null,
+      "available_from": "2025-03-18",
+      "date_basis": "release",
       "function": "key_establishment",
       "stack_depth": "algorithm",
       "interface": "Java security APIs",
@@ -3297,6 +3330,10 @@
         {
           "id": "jep-496",
           "location": "Status: Closed / Delivered, release 24; parameter sets and non-goals"
+        },
+        {
+          "id": "jdk-24-project",
+          "location": "General Availability on 18 March 2025"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -3310,8 +3347,8 @@
       "product": "JDK",
       "release": "24",
       "patch": null,
-      "available_from": null,
-      "date_basis": null,
+      "available_from": "2025-03-18",
+      "date_basis": "release",
       "function": "signature",
       "stack_depth": "algorithm",
       "interface": "Java security APIs",
@@ -3338,6 +3375,10 @@
         {
           "id": "jep-497",
           "location": "Status: Closed / Delivered, release 24; parameter sets and non-goals"
+        },
+        {
+          "id": "jdk-24-project",
+          "location": "General Availability on 18 March 2025"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -3368,7 +3409,7 @@
       "key_protection": "not_applicable",
       "validation": null,
       "conditions": "For research and prototyping, in the project's own words.",
-      "limitations": "Recorded as preview because the project does not recommend production use. Its OpenSSL provider steps aside for algorithms OpenSSL 3.5 and later implement themselves. The date of first support is not recorded.",
+      "limitations": "Recorded as preview because the project does not recommend production use. Its OpenSSL provider steps aside for algorithms OpenSSL 3.5 and later implement themselves. The date of first support is not recorded. Only the ML-KEM, ML-DSA and SLH-DSA families are listed; liboqs has others, including HQC, which NIST has selected but not yet standardized.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -3414,7 +3455,7 @@
       "key_protection": "not_applicable",
       "validation": null,
       "conditions": "For research and prototyping, in the project's own words.",
-      "limitations": "Recorded as preview because the project does not recommend production use. Its OpenSSL provider steps aside for algorithms OpenSSL 3.5 and later implement themselves. The date of first support is not recorded.",
+      "limitations": "Recorded as preview because the project does not recommend production use. Its OpenSSL provider steps aside for algorithms OpenSSL 3.5 and later implement themselves. The date of first support is not recorded. Only the ML-KEM, ML-DSA and SLH-DSA families are listed; liboqs has others, including LMS and XMSS, which NIST has approved.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -3461,10 +3502,14 @@
       "key_protection": "unknown",
       "validation": null,
       "conditions": "Preferred by default. The peer must support it.",
-      "limitations": "Not a NIST-standardized algorithm. Key exchange only; host and user keys are separate.",
+      "limitations": "NIST did not select NTRU Prime. Key exchange only; host and user keys are separate.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
+        {
+          "id": "liboqs-readme",
+          "location": "NTRU-Prime: Not selected by NIST"
+        },
         {
           "id": "openssh-90-notes",
           "location": "ssh(1), sshd(8): the hybrid Streamlined NTRU Prime + x25519 key exchange method is used by default"
@@ -3500,10 +3545,14 @@
       "key_protection": "unknown",
       "validation": null,
       "conditions": "Offered by default, but not the first choice until 10.0. The peer must support it.",
-      "limitations": "Key exchange only; host and user keys are separate. Upgrading OpenSSL does not add it to an older OpenSSH.",
+      "limitations": "Key exchange only; host and user keys are separate. Requires OpenSSH 9.9 or later.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
+        {
+          "id": "openssh-pq",
+          "location": "'versions 9.9 and greater support mlkem768x25519-sha256'; 'made the new default scheme in OpenSSH 10.0'"
+        },
         {
           "id": "openssh-99-notes",
           "location": "'This algorithm \"mlkem768x25519-sha256\" is available by default'"
@@ -3545,7 +3594,7 @@
       "sources": [
         {
           "id": "openssh-100-notes",
-          "location": "'the hybrid post-quantum algorithm mlkem768x25519-sha256 is now used by default for key agreement'"
+          "location": "ssh(1): 'the hybrid post-quantum algorithm mlkem768x25519-sha256 is now used by default for key agreement'"
         },
         {
           "id": "openssh-pq",
