@@ -632,9 +632,10 @@
     "note": "Body identical to SKILLS.md (skills/check_skills.py); the front matter was read separately."
    },
    "skills/pqc-data-exposure/SKILL.md": {
-    "sha256": "65f629b4cb9d689f3f2a7a1f126cf986afe2ddf6da2a1a702101e84da75d6ca8",
-    "checked": "2026-12-23",
-    "result": "pass"
+    "sha256": "fd7657156708340687bfba45b0cc8909bf004a8d3934f07bfb8facc566e58a38",
+    "checked": "2026-12-31",
+    "result": "pass",
+    "note": "Read again by the author on 2026-12-31 after the note on attack cost over time was added (#202): planning advice for defenders, with no attack method."
    },
    "skills/pqc-inventory/SKILL.md": {
     "sha256": "58d886c92609c45ebea85f45b161b65ecf1b3a592f45192877b1a31f35d745cb",
