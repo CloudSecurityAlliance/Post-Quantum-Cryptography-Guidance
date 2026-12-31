@@ -8105,7 +8105,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "Linux: OpenSSL 3.5 or later. Windows: a version whose CNG has PQC support (see the Windows rows). Not supported on macOS, iOS or Android. .NET Framework can use it through the Microsoft.Bcl.Cryptography package, on the same Windows versions. Experimental: import and export in PKCS#8, SubjectPublicKeyInfo and PEM formats, pre-hash signing and external mu.",
+      "conditions": "Linux: OpenSSL 3.5 or later. Windows: a version whose CNG has PQC support (see the Windows rows). Not supported on macOS, iOS or Android. .NET Framework can use it through the Microsoft.Bcl.Cryptography package, on the same Windows versions. Experimental: import and export in PKCS#8, SubjectPublicKeyInfo and PEM formats, pre-hash signing and external mu (external mu on Linux only).",
       "limitations": "An application must call it; runtime support does not show that one does. The class and its main methods (key generation, SignData, VerifyData) are not marked experimental.",
       "conflicts": "Microsoft's cross-platform page still says 'Windows 11 Insiders (Latest)' for Windows. Its Windows update pages say the APIs shipped in released versions from KB5067036 (October 2025). Microsoft's What's new page says the MLDsa class is marked experimental; the 10.0.0 source marks only some of its methods.",
       "evidence_type": "vendor_statement",
