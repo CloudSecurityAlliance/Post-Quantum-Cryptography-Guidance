@@ -485,6 +485,181 @@
       "url": "https://www.openssh.com/txt/release-9.0",
       "published": "2022-04-08",
       "updated": null
+    },
+    "aws-lc-pq-readme": {
+      "publisher": "Amazon Web Services",
+      "label": "AWS-LC: post-quantum cryptography README",
+      "url": "https://github.com/aws/aws-lc/blob/main/crypto/fipsmodule/PQREADME.md",
+      "published": null,
+      "updated": null
+    },
+    "aws-lc-1.35.0": {
+      "publisher": "Amazon Web Services",
+      "label": "AWS-LC v1.35.0: GitHub release",
+      "url": "https://github.com/aws/aws-lc/releases/tag/v1.35.0",
+      "published": "2024-09-17",
+      "updated": null
+    },
+    "aws-lc-1.35.1": {
+      "publisher": "Amazon Web Services",
+      "label": "AWS-LC v1.35.1: GitHub release",
+      "url": "https://github.com/aws/aws-lc/releases/tag/v1.35.1",
+      "published": "2024-09-19",
+      "updated": null
+    },
+    "aws-lc-1.41.0": {
+      "publisher": "Amazon Web Services",
+      "label": "AWS-LC v1.41.0: GitHub release",
+      "url": "https://github.com/aws/aws-lc/releases/tag/v1.41.0",
+      "published": "2024-12-10",
+      "updated": null
+    },
+    "boringssl-readme": {
+      "publisher": "Google",
+      "label": "BoringSSL: README",
+      "url": "https://boringssl.googlesource.com/boringssl/+/refs/heads/main/README.md",
+      "published": null,
+      "updated": null
+    },
+    "boringssl-mlkem-h": {
+      "publisher": "Google",
+      "label": "BoringSSL: include/openssl/mlkem.h",
+      "url": "https://boringssl.googlesource.com/boringssl/+/refs/heads/main/include/openssl/mlkem.h",
+      "published": null,
+      "updated": null
+    },
+    "boringssl-mldsa-h": {
+      "publisher": "Google",
+      "label": "BoringSSL: include/openssl/mldsa.h",
+      "url": "https://boringssl.googlesource.com/boringssl/+/refs/heads/main/include/openssl/mldsa.h",
+      "published": null,
+      "updated": null
+    },
+    "boringssl-slhdsa-h": {
+      "publisher": "Google",
+      "label": "BoringSSL: include/openssl/slhdsa.h",
+      "url": "https://boringssl.googlesource.com/boringssl/+/refs/heads/main/include/openssl/slhdsa.h",
+      "published": null,
+      "updated": null
+    },
+    "boringssl-ssl-h": {
+      "publisher": "Google",
+      "label": "BoringSSL: include/openssl/ssl.h",
+      "url": "https://boringssl.googlesource.com/boringssl/+/refs/heads/main/include/openssl/ssl.h",
+      "published": null,
+      "updated": null
+    },
+    "bc-java-notes": {
+      "publisher": "Legion of the Bouncy Castle",
+      "label": "Bouncy Castle Java: release notes",
+      "url": "https://github.com/bcgit/bc-java/blob/main/docs/releasenotes.md",
+      "published": null,
+      "updated": null
+    },
+    "bc-csharp-notes": {
+      "publisher": "Legion of the Bouncy Castle",
+      "label": "Bouncy Castle C#: release notes",
+      "url": "https://github.com/bcgit/bc-csharp/blob/master/crypto/ReleaseNotes.md",
+      "published": null,
+      "updated": null
+    },
+    "symcrypt-changelog": {
+      "publisher": "Microsoft",
+      "label": "SymCrypt: CHANGELOG",
+      "url": "https://github.com/microsoft/SymCrypt/blob/main/CHANGELOG.md",
+      "published": null,
+      "updated": null
+    },
+    "symcrypt-103.5.0": {
+      "publisher": "Microsoft",
+      "label": "SymCrypt 103.5.0: GitHub release",
+      "url": "https://github.com/microsoft/SymCrypt/releases/tag/v103.5.0",
+      "published": "2024-09-06",
+      "updated": null
+    },
+    "symcrypt-103.6.0": {
+      "publisher": "Microsoft",
+      "label": "SymCrypt 103.6.0: GitHub release",
+      "url": "https://github.com/microsoft/SymCrypt/releases/tag/v103.6.0",
+      "published": "2024-11-23",
+      "updated": null
+    },
+    "gnutls-news": {
+      "publisher": "GnuTLS",
+      "label": "GnuTLS: NEWS",
+      "url": "https://gitlab.com/gnutls/gnutls/-/blob/master/NEWS",
+      "published": null,
+      "updated": null
+    },
+    "wolfssl-changelog": {
+      "publisher": "wolfSSL",
+      "label": "wolfSSL: ChangeLog",
+      "url": "https://github.com/wolfSSL/wolfssl/blob/master/ChangeLog.md",
+      "published": null,
+      "updated": null
+    },
+    "rustls-0.23.22": {
+      "publisher": "The rustls project",
+      "label": "rustls 0.23.22: GitHub release",
+      "url": "https://github.com/rustls/rustls/releases/tag/v%2F0.23.22",
+      "published": "2025-01-30",
+      "updated": null
+    },
+    "rustls-0.23.27": {
+      "publisher": "The rustls project",
+      "label": "rustls 0.23.27: GitHub release",
+      "url": "https://github.com/rustls/rustls/releases/tag/v%2F0.23.27",
+      "published": "2025-05-05",
+      "updated": null
+    },
+    "rustls-0.23.44": {
+      "publisher": "The rustls project",
+      "label": "rustls 0.23.44: GitHub release",
+      "url": "https://github.com/rustls/rustls/releases/tag/v%2F0.23.44",
+      "published": "2026-09-07",
+      "updated": null
+    },
+    "rustls-readme": {
+      "publisher": "The rustls project",
+      "label": "rustls: README",
+      "url": "https://github.com/rustls/rustls/blob/main/README.md",
+      "published": null,
+      "updated": null
+    },
+    "circl-readme": {
+      "publisher": "Cloudflare",
+      "label": "CIRCL: README",
+      "url": "https://github.com/cloudflare/circl/blob/main/README.md",
+      "published": null,
+      "updated": null
+    },
+    "circl-1.4.0": {
+      "publisher": "Cloudflare",
+      "label": "CIRCL 1.4.0: GitHub release",
+      "url": "https://github.com/cloudflare/circl/releases/tag/v1.4.0",
+      "published": "2024-08-20",
+      "updated": null
+    },
+    "circl-1.5.0": {
+      "publisher": "Cloudflare",
+      "label": "CIRCL 1.5.0: GitHub release",
+      "url": "https://github.com/cloudflare/circl/releases/tag/v1.5.0",
+      "published": "2024-10-10",
+      "updated": null
+    },
+    "circl-1.6.2": {
+      "publisher": "Cloudflare",
+      "label": "CIRCL 1.6.2: GitHub release",
+      "url": "https://github.com/cloudflare/circl/releases/tag/v1.6.2",
+      "published": "2025-12-22",
+      "updated": null
+    },
+    "mlkem-native-1.0.0": {
+      "publisher": "PQ Code Package",
+      "label": "mlkem-native 1.0.0: GitHub release",
+      "url": "https://github.com/pq-code-package/mlkem-native/releases/tag/v1.0.0",
+      "published": "2025-06-04",
+      "updated": null
     }
   },
   "records": [
@@ -3599,6 +3774,1158 @@
         {
           "id": "openssh-pq",
           "location": "'it was made the new default scheme in OpenSSH 10.0 (April 2025)'"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "aws-lc-1.35.0-mlkem",
+      "category": "library",
+      "vendor": "Amazon Web Services",
+      "product": "AWS-LC",
+      "release": "1.35.0",
+      "patch": null,
+      "available_from": "2024-09-17",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "algorithm",
+      "interface": "EVP KEM API",
+      "protocol": null,
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "ML-KEM-512",
+        "ML-KEM-768",
+        "ML-KEM-1024"
+      ],
+      "hybrid": false,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Library support does not show that an application uses it. Earlier releases had draft versions, which are not recorded here.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "aws-lc-1.35.0",
+          "location": "'ML-KEM-IPD to ML-KEM as defined in FIPS 203'"
+        },
+        {
+          "id": "aws-lc-pq-readme",
+          "location": "FIPS 203: parameter sets"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "aws-lc-1.35.1-tls",
+      "category": "library",
+      "vendor": "Amazon Web Services",
+      "product": "AWS-LC",
+      "release": "1.35.1",
+      "patch": null,
+      "available_from": "2024-09-19",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "libssl",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "X25519MLKEM768",
+        "SecP256r1MLKEM768"
+      ],
+      "hybrid": true,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "The peer must support a hybrid group.",
+      "limitations": "The sources do not say whether the groups are on by default. AWS recommends its s2n-tls library for post-quantum TLS; that needs its own record.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "aws-lc-1.35.1",
+          "location": "'Add MLKEM768 Hybrid Groups to libssl'"
+        },
+        {
+          "id": "aws-lc-pq-readme",
+          "location": "Hybrid Post-Quantum TLS Specifications: supported groups"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "aws-lc-1.41.0-mldsa",
+      "category": "library",
+      "vendor": "Amazon Web Services",
+      "product": "AWS-LC",
+      "release": "1.41.0",
+      "patch": null,
+      "available_from": "2024-12-10",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "PQDSA API",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA"
+      ],
+      "mechanisms": [
+        "ML-DSA-44",
+        "ML-DSA-65",
+        "ML-DSA-87"
+      ],
+      "hybrid": false,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Library support does not show that an application uses it. The date is when the release notes add ML-DSA-44 and ML-DSA-87; support for ML-DSA-65 may be earlier.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "aws-lc-1.41.0",
+          "location": "'Add ML-DSA-44 and ML-DSA-87 to PQDSA API'"
+        },
+        {
+          "id": "aws-lc-pq-readme",
+          "location": "FIPS 204: parameter sets"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "boringssl-main-mlkem",
+      "category": "library",
+      "vendor": "Google",
+      "product": "BoringSSL",
+      "release": "main branch, read 2026-12-31",
+      "patch": null,
+      "available_from": null,
+      "date_basis": null,
+      "function": "key_establishment",
+      "stack_depth": "algorithm",
+      "interface": "openssl/mlkem.h",
+      "protocol": null,
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "ML-KEM-768",
+        "ML-KEM-1024"
+      ],
+      "hybrid": false,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Google says BoringSSL 'is not intended for general use' and does not recommend that third parties depend on it. It has no numbered releases, so there is no release or first date. Chrome and Android need their own records.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "boringssl-mlkem-h",
+          "location": "ML-KEM-768 and ML-KEM-1024 sections"
+        },
+        {
+          "id": "boringssl-readme",
+          "location": "opening section"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "boringssl-main-sig",
+      "category": "library",
+      "vendor": "Google",
+      "product": "BoringSSL",
+      "release": "main branch, read 2026-12-31",
+      "patch": null,
+      "available_from": null,
+      "date_basis": null,
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "openssl/mldsa.h and openssl/slhdsa.h",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA",
+        "SLH-DSA"
+      ],
+      "mechanisms": [
+        "ML-DSA-44",
+        "ML-DSA-65",
+        "ML-DSA-87",
+        "SLH-DSA-SHA2-128s",
+        "SLH-DSA-SHAKE-256f"
+      ],
+      "hybrid": false,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Google says BoringSSL 'is not intended for general use' and does not recommend that third parties depend on it. It has no numbered releases, so there is no release or first date. Chrome and Android need their own records.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "boringssl-mldsa-h",
+          "location": "ML-DSA-44, ML-DSA-65 and ML-DSA-87 sections"
+        },
+        {
+          "id": "boringssl-slhdsa-h",
+          "location": "SLH-DSA-SHA2-128s and SLH-DSA-SHAKE-256f definitions"
+        },
+        {
+          "id": "boringssl-readme",
+          "location": "opening section"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "boringssl-main-tls",
+      "category": "library",
+      "vendor": "Google",
+      "product": "BoringSSL",
+      "release": "main branch, read 2026-12-31",
+      "patch": null,
+      "available_from": null,
+      "date_basis": null,
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "libssl",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "X25519MLKEM768"
+      ],
+      "hybrid": true,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "The application chooses its groups, or gets the library default. The peer must support it.",
+      "limitations": "Google says BoringSSL 'is not intended for general use' and does not recommend that third parties depend on it. It has no numbered releases, so there is no release or first date. Chrome and Android need their own records. The header does not say whether this group is in the default list.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "boringssl-ssl-h",
+          "location": "SSL_GROUP_X25519_MLKEM768"
+        },
+        {
+          "id": "boringssl-readme",
+          "location": "opening section"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "bc-java-1.79-mlkem",
+      "category": "library",
+      "vendor": "Legion of the Bouncy Castle",
+      "product": "Bouncy Castle Java",
+      "release": "1.79",
+      "patch": null,
+      "available_from": "2024-10-30",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "algorithm",
+      "interface": "BC provider and lightweight API",
+      "protocol": null,
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Library support does not show that an application uses it. The separately certified FIPS edition (BC-FJA) needs its own record. The notes do not list parameter sets.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "bc-java-notes",
+          "location": "1.79: 'The PQC algorithms, ML-KEM, ML-DSA (including pre-hash), and SLH-DSA (including pre-hash) have been added to the BC provider and the lightweight API'"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "bc-csharp-2.5.0-mlkem",
+      "category": "library",
+      "vendor": "Legion of the Bouncy Castle",
+      "product": "Bouncy Castle C#",
+      "release": "2.5.0",
+      "patch": null,
+      "available_from": "2024-12-01",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "algorithm",
+      "interface": "C# API",
+      "protocol": null,
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Library support does not show that an application uses it. The notes do not list parameter sets.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "bc-csharp-notes",
+          "location": "2.5.0: 'Added support for the PQC algorithms ML-DSA (including pre-hash), ML-KEM, and SLH-DSA (including pre-hash)'"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "bc-java-1.79-sig",
+      "category": "library",
+      "vendor": "Legion of the Bouncy Castle",
+      "product": "Bouncy Castle Java",
+      "release": "1.79",
+      "patch": null,
+      "available_from": "2024-10-30",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "BC provider and lightweight API",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA",
+        "SLH-DSA"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Library support does not show that an application uses it. The separately certified FIPS edition (BC-FJA) needs its own record. The notes do not list parameter sets.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "bc-java-notes",
+          "location": "1.79: 'The PQC algorithms, ML-KEM, ML-DSA (including pre-hash), and SLH-DSA (including pre-hash) have been added to the BC provider and the lightweight API'"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "bc-csharp-2.5.0-sig",
+      "category": "library",
+      "vendor": "Legion of the Bouncy Castle",
+      "product": "Bouncy Castle C#",
+      "release": "2.5.0",
+      "patch": null,
+      "available_from": "2024-12-01",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "C# API",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA",
+        "SLH-DSA"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Library support does not show that an application uses it. The notes do not list parameter sets.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "bc-csharp-notes",
+          "location": "2.5.0: 'Added support for the PQC algorithms ML-DSA (including pre-hash), ML-KEM, and SLH-DSA (including pre-hash)'"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "bc-java-1.81-tls",
+      "category": "library",
+      "vendor": "Legion of the Bouncy Castle",
+      "product": "Bouncy Castle Java",
+      "release": "1.81",
+      "patch": null,
+      "available_from": "2025-06-04",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "BCJSSE",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [],
+      "hybrid": true,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "The peer must support it.",
+      "limitations": "The notes call this 'draft support' and do not name the groups or say whether they are on by default.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "bc-java-notes",
+          "location": "1.81: 'Draft support for hybrid ECDHE-MLKEM (draft-ietf-tls-ecdhe-mlkem-00)'"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "bc-csharp-2.7.0-tls",
+      "category": "library",
+      "vendor": "Legion of the Bouncy Castle",
+      "product": "Bouncy Castle C#",
+      "release": "2.7.0",
+      "patch": null,
+      "available_from": "2026-07-30",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "TLS API",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [],
+      "hybrid": true,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "The peer must support it.",
+      "limitations": "The notes do not name the groups or say whether they are on by default.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "bc-csharp-notes",
+          "location": "2.7.0: 'Hybrid ECDHE-MLKEM key shares in TLS 1.3 per draft-ietf-tls-ecdhe-mlkem-00'"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "symcrypt-103.5.0-mlkem",
+      "category": "library",
+      "vendor": "Microsoft",
+      "product": "SymCrypt",
+      "release": "103.5.0",
+      "patch": null,
+      "available_from": "2024-09-06",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "algorithm",
+      "interface": "SymCrypt API",
+      "protocol": null,
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [],
+      "hybrid": false,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Windows, Azure Linux and other products that use SymCrypt need their own records. The changelog does not list parameter sets.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "symcrypt-changelog",
+          "location": "103.5.0: 'Add ML-KEM per final FIPS 203'"
+        },
+        {
+          "id": "symcrypt-103.5.0",
+          "location": "103.5.0, published 2024-09-06"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "symcrypt-103.5.0-xmss",
+      "category": "library",
+      "vendor": "Microsoft",
+      "product": "SymCrypt",
+      "release": "103.5.0",
+      "patch": null,
+      "available_from": "2024-09-06",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "SymCrypt API",
+      "protocol": null,
+      "algorithms": [
+        "XMSS"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Windows, Azure Linux and other products that use SymCrypt need their own records. The changelog does not list parameter sets.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "symcrypt-changelog",
+          "location": "103.5.0: 'Add XMSS and XMSS^MT implementations'"
+        },
+        {
+          "id": "symcrypt-103.5.0",
+          "location": "103.5.0, published 2024-09-06"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "symcrypt-103.6.0-lms",
+      "category": "library",
+      "vendor": "Microsoft",
+      "product": "SymCrypt",
+      "release": "103.6.0",
+      "patch": null,
+      "available_from": "2024-11-23",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "SymCrypt API",
+      "protocol": null,
+      "algorithms": [
+        "LMS"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Windows, Azure Linux and other products that use SymCrypt need their own records. The changelog does not list parameter sets.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "symcrypt-changelog",
+          "location": "103.6.0: 'Add LMS implementation'"
+        },
+        {
+          "id": "symcrypt-103.6.0",
+          "location": "103.6.0, published 2024-11-23"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "symcrypt-103.7.0-mldsa",
+      "category": "library",
+      "vendor": "Microsoft",
+      "product": "SymCrypt",
+      "release": "103.7.0",
+      "patch": null,
+      "available_from": null,
+      "date_basis": null,
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "SymCrypt API",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Windows, Azure Linux and other products that use SymCrypt need their own records. The changelog does not list parameter sets. No GitHub release page was found for this version, so it has no date.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "symcrypt-changelog",
+          "location": "103.7.0: 'Add ML-DSA implementation'"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "gnutls-3.8.8-tls",
+      "category": "library",
+      "vendor": "GnuTLS",
+      "product": "GnuTLS",
+      "release": "3.8.8",
+      "patch": null,
+      "available_from": "2024-11-05",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "libgnutls",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "X25519MLKEM768",
+        "SecP256r1MLKEM768"
+      ],
+      "hybrid": true,
+      "documented_state": "preview",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "Needs a build with liboqs (3.8.9 adds leancrypto as an option). The peer must support it.",
+      "limitations": "Recorded as preview because the project calls it experimental. A distribution's build can differ.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "gnutls-news",
+          "location": "3.8.8: 'Experimental support for X25519MLKEM768 and SecP256r1MLKEM768 key exchange in TLS 1.3'"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "gnutls-3.8.10-mldsa-tls",
+      "category": "library",
+      "vendor": "GnuTLS",
+      "product": "GnuTLS",
+      "release": "3.8.10",
+      "patch": null,
+      "available_from": "2025-07-08",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "protocol",
+      "interface": "libgnutls",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-DSA"
+      ],
+      "mechanisms": [
+        "ML-DSA-44",
+        "ML-DSA-65",
+        "ML-DSA-87"
+      ],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "ML-DSA support was introduced in 3.8.9 as a build option (leancrypto or liboqs); the notes do not say whether that still applies.",
+      "limitations": "The 3.8.9 notes call ML-DSA support experimental; the 3.8.10 notes do not repeat or withdraw that.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "gnutls-news",
+          "location": "3.8.10: 'ML-DSA signatures can now be used in TLS'; 3.8.9: 'Experimental support for ML-DSA signature algorithm'"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "wolfssl-5.7.2-mldsa",
+      "category": "library",
+      "vendor": "wolfSSL",
+      "product": "wolfSSL",
+      "release": "5.7.2",
+      "patch": null,
+      "available_from": "2024-07-08",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "wolfCrypt",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA"
+      ],
+      "mechanisms": [
+        "ML-DSA-44",
+        "ML-DSA-65",
+        "ML-DSA-87"
+      ],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "This release came out before NIST published the final FIPS 204 in August 2024, so use a later release. Library support does not show that an application uses it.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "wolfssl-changelog",
+          "location": "5.7.2 (July 08, 2024): 'Added Dilithium/ML-DSA: Implementation of ML-DSA-44/65/87'"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "wolfssl-5.9.0-slhdsa",
+      "category": "library",
+      "vendor": "wolfSSL",
+      "product": "wolfSSL",
+      "release": "5.9.0",
+      "patch": null,
+      "available_from": "2026-03-18",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "wolfCrypt",
+      "protocol": null,
+      "algorithms": [
+        "SLH-DSA"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Library support does not show that an application uses it.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "wolfssl-changelog",
+          "location": "5.9.0 (Mar. 18, 2026): 'FIPS 205, SLH-DSA implementation'"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "wolfssl-5.9.1-mlkem-default",
+      "category": "library",
+      "vendor": "wolfSSL",
+      "product": "wolfSSL",
+      "release": "5.9.1",
+      "patch": null,
+      "available_from": "2026-04-08",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "algorithm",
+      "interface": "wolfCrypt",
+      "protocol": null,
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "default",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "A build can turn it off.",
+      "limitations": "On by default in the build. The note does not say that TLS connections offer it by default. Earlier releases had ML-KEM as an option; the first date is not recorded.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "wolfssl-changelog",
+          "location": "5.9.1 (Apr. 8, 2026): 'Enabled PQC algorithm ML-KEM (FIPS203) on by default'"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "rustls-0.23.22-tls",
+      "category": "library",
+      "vendor": "The rustls project",
+      "product": "rustls",
+      "release": "0.23.22",
+      "patch": null,
+      "available_from": "2025-01-30",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "aws-lc-rs provider",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "X25519MLKEM768"
+      ],
+      "hybrid": true,
+      "documented_state": "default",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "Only with the aws-lc-rs provider; the ring provider does not support post-quantum algorithms. The peer must support it.",
+      "limitations": "Offered by default at low priority until 0.23.27. Key exchange only.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "rustls-0.23.22",
+          "location": "'Support for post-quantum-secure key exchange using X25519MLKEM768 ... supported by default, but offered at a low algorithm negotiation priority'"
+        },
+        {
+          "id": "rustls-readme",
+          "location": "First-party providers"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "rustls-0.23.27-tls-preferred",
+      "category": "library",
+      "vendor": "The rustls project",
+      "product": "rustls",
+      "release": "0.23.27",
+      "patch": null,
+      "available_from": "2025-05-05",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "aws-lc-rs provider",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "X25519MLKEM768"
+      ],
+      "hybrid": true,
+      "documented_state": "default",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "Only with the aws-lc-rs provider; the ring provider does not support post-quantum algorithms. The peer must support it. An application can turn off the prefer-post-quantum feature.",
+      "limitations": "Preferred by default. Key exchange only.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "rustls-0.23.27",
+          "location": "'Prefer post-quantum key exchange algorithms by default'"
+        },
+        {
+          "id": "rustls-0.23.22",
+          "location": "what prefer-post-quantum does"
+        },
+        {
+          "id": "rustls-readme",
+          "location": "First-party providers"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "rustls-0.23.44-mldsa",
+      "category": "library",
+      "vendor": "The rustls project",
+      "product": "rustls",
+      "release": "0.23.44",
+      "patch": null,
+      "available_from": "2026-09-07",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "protocol",
+      "interface": "aws-lc-rs provider",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-DSA"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "default",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "Only with the aws-lc-rs provider; the ring provider does not support post-quantum algorithms. The peer must support it.",
+      "limitations": "For private certificate hierarchies: the project notes that the public web PKI does not support ML-DSA certificates.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "rustls-0.23.44",
+          "location": "'Support for post-quantum secure ML-DSA certificates is now enabled by default in the aws-lc-rs crypto provider'"
+        },
+        {
+          "id": "rustls-readme",
+          "location": "First-party providers"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "circl-1.4.0-mlkem",
+      "category": "library",
+      "vendor": "Cloudflare",
+      "product": "CIRCL",
+      "release": "1.4.0",
+      "patch": null,
+      "available_from": "2024-08-20",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "algorithm",
+      "interface": "Go packages",
+      "protocol": null,
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "ML-KEM-512",
+        "ML-KEM-768",
+        "ML-KEM-1024"
+      ],
+      "hybrid": false,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "The project recommends caution before using it in production, 'since part of its content is experimental'. Library support does not show that an application uses it.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "circl-1.4.0",
+          "location": "'New: ML-KEM compatible with FIPS-203'"
+        },
+        {
+          "id": "circl-readme",
+          "location": "Security Disclaimer; list of algorithms and modes"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "circl-1.5.0-mldsa",
+      "category": "library",
+      "vendor": "Cloudflare",
+      "product": "CIRCL",
+      "release": "1.5.0",
+      "patch": null,
+      "available_from": "2024-10-10",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "Go packages",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA"
+      ],
+      "mechanisms": [
+        "ML-DSA-44",
+        "ML-DSA-65",
+        "ML-DSA-87"
+      ],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "The project recommends caution before using it in production, 'since part of its content is experimental'. Library support does not show that an application uses it.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "circl-1.5.0",
+          "location": "'New: ML-DSA, Module-Lattice-based Digital Signature Algorithm'"
+        },
+        {
+          "id": "circl-readme",
+          "location": "Security Disclaimer; list of algorithms and modes"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "circl-1.6.2-slhdsa",
+      "category": "library",
+      "vendor": "Cloudflare",
+      "product": "CIRCL",
+      "release": "1.6.2",
+      "patch": null,
+      "available_from": "2025-12-22",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "Go packages",
+      "protocol": null,
+      "algorithms": [
+        "SLH-DSA"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "The project recommends caution before using it in production, 'since part of its content is experimental'. Library support does not show that an application uses it.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "circl-1.6.2",
+          "location": "'New SLH-DSA'"
+        },
+        {
+          "id": "circl-readme",
+          "location": "Security Disclaimer; list of algorithms and modes"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "mlkem-native-1.0.0",
+      "category": "library",
+      "vendor": "PQ Code Package",
+      "product": "mlkem-native",
+      "release": "1.0.0",
+      "patch": null,
+      "available_from": "2025-06-04",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "algorithm",
+      "interface": "C API",
+      "protocol": null,
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [],
+      "hybrid": false,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "A building block for other libraries, not a TLS or SSH library. Its authors describe formal proofs of parts of the code; those were not checked here.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "mlkem-native-1.0.0",
+          "location": "'v1.0.0 is the first stable release of mlkem-native, a secure, fast and portable C90 implementation of ML-KEM'"
         }
       ],
       "reviewed_on": "2026-12-31",
