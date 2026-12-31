@@ -86,6 +86,6 @@
   {"family": "IBM Power and Z", "pattern": "POWER\\d|Power ?\\d+|IBM z\\d+|z1\\d\\b|Telum"},
   {"family": "RISC-V", "pattern": "RISC[- ]?V|RV64|SiFive|SpacemiT|Andes N\\d"},
   {"family": "Simulator, emulator or prototyping platform", "pattern": "Protium|Palladium|HAPS|Veloce|Zebu|emulat|simulator|Verilator|Questa|\\bVCS\\b"},
-  {"family": "FPGA, or chip with FPGA fabric", "pattern": "FPGA|Zynq|Versal|Kintex|Virtex|Artix|Agilex|Stratix|Polar ?Fire|\\bXC(7[AKSVZ]|KU|VU|ZU|VC|VE|VM|VP)\\d"}
+  {"family": "FPGA, or chip with FPGA fabric", "pattern": "FPGA|Zynq|Versal|Kintex|Virtex|Artix|Agilex|Stratix|Polar ?Fire|\\bVU\\d+P\\b|\\bXC(7[AKSVZ]|KU|VU|ZU|VC|VE|VM|VP)\\d"}
  ]
 }

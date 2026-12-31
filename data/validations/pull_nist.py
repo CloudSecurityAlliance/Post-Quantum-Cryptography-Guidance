@@ -318,10 +318,11 @@ def fetch(args):
         refresh = args.refresh_details or old or manifest.get(str(c)) != key
         get(args.cache, cmvp_cert_url(c), refresh, args.pause)
         manifest[str(c)] = key
+        with open(manifest_path + ".tmp", "w") as fh:  # after every page, so a resumed pull repeats none
+            json.dump(manifest, fh)
+        os.replace(manifest_path + ".tmp", manifest_path)
         if n % 100 == 0:
             say(f"  CMVP certificate pages: {n}/{len(certs)}")
-            json.dump(manifest, open(manifest_path, "w"))
-    json.dump(manifest, open(manifest_path, "w"))
     for url in IN_PROCESS.values():
         get(args.cache, url, True, args.pause)
     done["pulled_on"] = datetime.date.today().isoformat()
@@ -600,7 +601,8 @@ def view_coverage(cavp, cmvp, inproc, watch, readiness_vendors):
       f"Vendors in the NIST data that no watch-list entry above matches: **{len(others)} vendor names, "
       f"{sum(len(v[0]) for v in others.values())} algorithm validations and {sum(len(v[1]) for v in others.values())} "
       "FIPS 140-3 modules.** This is where new entrants show up; add one to [watchlist.json](watchlist.json) when a "
-      "survey group covers it. Dates and algorithms are from the algorithm validations.\n\n"
+      "survey group covers it. Dates and algorithms are from the algorithm validations. Names are matched exactly as NIST "
+      "spells them, so \"none found\" can mean the validation is listed under another spelling of the same company's name.\n\n"
       "| Vendor | Algorithm validations (CAVP) | First | Latest | Algorithms | FIPS 140-3 modules with PQC |\n"
       "|---|---|---|---|---|---|\n")
     for vendor, (xs, ms) in sorted(others.items(), key=lambda kv: (-len(kv[1][0]), -len(kv[1][1]), kv[0].lower())):
@@ -616,8 +618,8 @@ def view_coverage(cavp, cmvp, inproc, watch, readiness_vendors):
       "the processor ran the post-quantum code (an environment can name both a processor and an FPGA, for example), "
       "nor that the processor accelerates post-quantum algorithms; most entries are software. Families are matched "
       "by name, ignoring case, so an environment can count under more than one, and unnamed processors are not "
-      "counted.\n\n"
-      "| Processor family | Validations | Vendors | First |\n|---|---|---|---|\n")
+      "counted. Vendor names are counted as NIST spells them, so one company can count more than once.\n\n"
+      "| Processor family | Validations | Vendor names | First |\n|---|---|---|---|\n")
     for p in watch["processors"]:
         hits = [x for x in cavp["validations"] if any(re.search(p["pattern"], oe, re.I) for oe in x["operating_environments"])]
         if hits:
