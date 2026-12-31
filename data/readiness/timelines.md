@@ -210,6 +210,7 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 | 2025-07-31 | release | **SDK or library** (first) | OpenJS Foundation Node.js 24.5.0 | Key establishment | X25519MLKEM768 | unknown | default | `node-24.5-tls-default` |
 | 2025-08-14 | release | SDK or library | OpenJS Foundation Node.js 24.6.0 | Signature | ML-DSA-44, ML-DSA-65, ML-DSA-87 | unknown | available | `node-24.6-mldsa` |
 | 2025-08-27 | release | SDK or library | OpenJS Foundation Node.js 24.7.0 | Key establishment | ML-KEM-512, ML-KEM-768, ML-KEM-1024 | unknown | preview | `node-24.7-mlkem` |
+| 2026-06-24 | release | SDK or library | OpenJS Foundation Node.js 26.4.0 | Key establishment | ML-KEM-512, ML-KEM-768, ML-KEM-1024 | unknown | available | `node-26.4-mlkem` |
 | 2026-08-03 | release | SDK or library | OpenJS Foundation Node.js 24.19.0 | Key establishment | ML-KEM-512, ML-KEM-768, ML-KEM-1024 | unknown | available | `node-24.19-mlkem` |
 
 ### OpenSSH

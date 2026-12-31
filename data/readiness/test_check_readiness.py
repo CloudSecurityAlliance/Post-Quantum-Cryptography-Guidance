@@ -77,6 +77,18 @@ class Summary(unittest.TestCase):
         self.assertIn("| 2 (2026-01-01): available |", rows(old, new)[0][0])
         self.assertIn("| 1 (2025-01-01): preview |", rows(old)[0][0])
 
+    def test_an_undated_release_comes_after_a_dated_one_and_says_so(self):
+        k = dict(documented_state="available", mechanisms=[])
+        old, new = rec(id="a", release="1", available_from="2025-01-01", **k), rec(id="b", release="2", available_from=None, date_basis=None, **k)
+        self.assertEqual(rows(new, old)[0][0].split(" | ")[4], "1 (2025-01-01): available; 2 (order unknown): available")
+        self.assertEqual(rows(new)[0][0].split(" | ")[4], "2 (not dated): available")
+
+    def test_an_unnamed_preview_is_hidden_only_by_a_supported_release(self):
+        old = rec(id="a", release="1", available_from="2025-01-01", documented_state="preview", algorithms=[])
+        new = rec(id="b", release="2", available_from="2026-01-01", documented_state="available")
+        self.assertEqual([x.split(" | ")[3] for x in rows(old)[0]], ["not named"])
+        self.assertEqual([x.split(" | ")[3] for x in rows(old, new)[0]], ["ML-KEM"])
+
     def test_superseded_records_are_left_out(self):
         r, _ = rows(rec(id="a", release="1", available_from="2023-01-01", documented_state="default", revision_status="superseded"))
         self.assertEqual(r, [])

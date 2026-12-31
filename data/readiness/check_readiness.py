@@ -334,20 +334,20 @@ def reach(r):
 
 
 def earliest(recs):
-    """The dated records that could be the earliest, plus undated ones, whose place is unknown."""
+    """The dated records that could be the earliest, then undated ones, whose place is unknown."""
     dated = [r for r in recs if r["available_from"]]
     if not dated:
         return recs
     end = min(date_range(r["available_from"])[1] for r in dated)
-    return [r for r in recs if not r["available_from"] or date_range(r["available_from"])[0] <= end]
+    return [r for r in dated if date_range(r["available_from"])[0] <= end] + [r for r in recs if not r["available_from"]]
 
 
 def releases(recs, fam):
     """Each release with its own state and methods, so an opt-in method can't be read as a default."""
-    out = []
+    out, undated = [], "order unknown" if any(r["available_from"] for r in recs) else "not dated"
     for r in recs:
         methods = [m for m in r["mechanisms"] if family(m) in (fam, None)]
-        out.append(f"{r['release']} ({r['available_from'] or 'not dated'}): {state_label(r)}" + (f", {', '.join(methods)}" if methods else ""))
+        out.append(f"{r['release']} ({r['available_from'] or undated}): {state_label(r)}" + (f", {', '.join(methods)}" if methods else ""))
     return "; ".join(dict.fromkeys(out))
 
 
