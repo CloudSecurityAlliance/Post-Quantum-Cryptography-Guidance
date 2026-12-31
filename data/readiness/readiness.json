@@ -1535,7 +1535,241 @@
       "url": "https://support.microsoft.com/help/5095093",
       "published": "2026-06-23",
       "updated": null
+    },
+    "openssh-100-mlkem-c": {
+      "publisher": "OpenSSH",
+      "label": "OpenSSH 10.0p1 source: kexmlkem768x25519.c",
+      "url": "https://raw.githubusercontent.com/openssh/openssh-portable/V_10_0_P1/kexmlkem768x25519.c",
+      "published": null,
+      "updated": null
+    },
+    "openssh-99-mlkem-c": {
+      "publisher": "OpenSSH",
+      "label": "OpenSSH 9.9p1 source: kexmlkem768x25519.c",
+      "url": "https://raw.githubusercontent.com/openssh/openssh-portable/V_9_9_P1/kexmlkem768x25519.c",
+      "published": null,
+      "updated": null
+    },
+    "adobe-pqc-2025-09": {
+      "publisher": "Adobe",
+      "label": "Adobe Community: Post quantum cryptography (PQC) in PDF signatures",
+      "url": "https://community.adobe.com/questions-9/post-quantum-cryptography-pqc-in-pdf-signatures-1304833",
+      "published": "2025-09-29",
+      "updated": null
+    },
+    "adobe-digsig-standards": {
+      "publisher": "Adobe",
+      "label": "Acrobat digital signatures: supported standards",
+      "url": "https://www.adobe.com/devnet-docs/acrobatetk/tools/DigSigDC/standards.html",
+      "published": null,
+      "updated": "2025-07-23"
+    },
+    "ms-kb5067036": {
+      "publisher": "Microsoft",
+      "label": "October 28, 2025: KB5067036 (OS Builds 26200.7019 and 26100.7019) Preview",
+      "url": "https://support.microsoft.com/help/5067036",
+      "published": "2025-10-28",
+      "updated": null
+    },
+    "ms-kb5068861-win11": {
+      "publisher": "Microsoft",
+      "label": "November 11, 2025: KB5068861 (OS Builds 26200.7171 and 26100.7171)",
+      "url": "https://support.microsoft.com/help/5068861",
+      "published": "2025-11-11",
+      "updated": null
+    },
+    "ms-kb5068861-server": {
+      "publisher": "Microsoft",
+      "label": "November 11, 2025: KB5068861 (OS Build 26100.7171), Windows Server 2025",
+      "url": "https://support.microsoft.com/en-gb/servicing/os/windows-server/2025/11/november-11-2025-kb5068861-os-build-26100-7171",
+      "published": "2025-11-11",
+      "updated": null
+    },
+    "ms-windows-crypto": {
+      "publisher": "Microsoft",
+      "label": "Cryptography and certificate management",
+      "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/system-security/cryptography-certificate-mgmt",
+      "published": null,
+      "updated": "2026-11-17"
+    },
+    "node-22.20.0": {
+      "publisher": "OpenJS Foundation",
+      "label": "Node.js 22.20.0: GitHub release",
+      "url": "https://github.com/nodejs/node/releases/tag/v22.20.0",
+      "published": "2025-09-24",
+      "updated": null
+    },
+    "node-22.20.0-context": {
+      "publisher": "OpenJS Foundation",
+      "label": "Node.js 22.20.0 source: crypto_context.cc",
+      "url": "https://github.com/nodejs/node/blob/v22.20.0/src/crypto/crypto_context.cc",
+      "published": null,
+      "updated": null
+    },
+    "node-22.20.0-openssl": {
+      "publisher": "OpenJS Foundation",
+      "label": "Node.js 22.20.0 source: bundled OpenSSL VERSION.dat",
+      "url": "https://github.com/nodejs/node/blob/v22.20.0/deps/openssl/openssl/VERSION.dat",
+      "published": null,
+      "updated": null
+    },
+    "node-22.20.0-tls-docs": {
+      "publisher": "OpenJS Foundation",
+      "label": "Node.js 22.20.0 documentation source: TLS",
+      "url": "https://github.com/nodejs/node/blob/v22.20.0/doc/api/tls.md",
+      "published": null,
+      "updated": null
+    },
+    "jdk-17.0.21-release": {
+      "publisher": "OpenJDK",
+      "label": "JDK 17.0.21: GitHub release",
+      "url": "https://github.com/openjdk/jdk17u/releases/tag/jdk-17.0.21-ga",
+      "published": "2026-10-20",
+      "updated": null
+    },
+    "jdk-17.0.21-sunjce": {
+      "publisher": "OpenJDK",
+      "label": "JDK 17.0.21 source: SunJCE.java",
+      "url": "https://github.com/openjdk/jdk17u/blob/jdk-17.0.21-ga/src/java.base/share/classes/com/sun/crypto/provider/SunJCE.java",
+      "published": null,
+      "updated": null
+    },
+    "jdk-17.0.21-sun": {
+      "publisher": "OpenJDK",
+      "label": "JDK 17.0.21 source: SunEntries.java",
+      "url": "https://github.com/openjdk/jdk17u/blob/jdk-17.0.21-ga/src/java.base/share/classes/sun/security/provider/SunEntries.java",
+      "published": null,
+      "updated": null
+    },
+    "jdk-21.0.13-release": {
+      "publisher": "OpenJDK",
+      "label": "JDK 21.0.13: GitHub release",
+      "url": "https://github.com/openjdk/jdk21u/releases/tag/jdk-21.0.13-ga",
+      "published": "2026-10-20",
+      "updated": null
+    },
+    "jdk-21.0.13-sunjce": {
+      "publisher": "OpenJDK",
+      "label": "JDK 21.0.13 source: SunJCE.java",
+      "url": "https://github.com/openjdk/jdk21u/blob/jdk-21.0.13-ga/src/java.base/share/classes/com/sun/crypto/provider/SunJCE.java",
+      "published": null,
+      "updated": null
+    },
+    "jdk-21.0.13-sun": {
+      "publisher": "OpenJDK",
+      "label": "JDK 21.0.13 source: SunEntries.java",
+      "url": "https://github.com/openjdk/jdk21u/blob/jdk-21.0.13-ga/src/java.base/share/classes/sun/security/provider/SunEntries.java",
+      "published": null,
+      "updated": null
+    },
+    "jdk-25.0.5-release": {
+      "publisher": "OpenJDK",
+      "label": "JDK 25.0.5: GitHub release",
+      "url": "https://github.com/openjdk/jdk25u/releases/tag/jdk-25.0.5-ga",
+      "published": "2026-10-20",
+      "updated": null
+    },
+    "jdk-25.0.5-groups": {
+      "publisher": "OpenJDK",
+      "label": "JDK 25.0.5 source: NamedGroup.java",
+      "url": "https://github.com/openjdk/jdk25u/blob/jdk-25.0.5-ga/src/java.base/share/classes/sun/security/ssl/NamedGroup.java",
+      "published": null,
+      "updated": null
+    },
+    "jdk-27-release": {
+      "publisher": "OpenJDK",
+      "label": "JDK 27: GitHub release",
+      "url": "https://github.com/openjdk/jdk/releases/tag/jdk-27-ga",
+      "published": "2026-09",
+      "updated": null
+    },
+    "jdk-27-groups": {
+      "publisher": "OpenJDK",
+      "label": "JDK 27 source: NamedGroup.java",
+      "url": "https://github.com/openjdk/jdk/blob/jdk-27-ga/src/java.base/share/classes/sun/security/ssl/NamedGroup.java",
+      "published": null,
+      "updated": null
+    },
+    "nginx-1.28.0-openssl": {
+      "publisher": "nginx",
+      "label": "nginx 1.28.0 source: ngx_event_openssl.c",
+      "url": "https://github.com/nginx/nginx/blob/release-1.28.0/src/event/ngx_event_openssl.c",
+      "published": null,
+      "updated": null
+    },
+    "nginx-1.30.0-openssl": {
+      "publisher": "nginx",
+      "label": "nginx 1.30.0 source: ngx_event_openssl.c",
+      "url": "https://github.com/nginx/nginx/blob/release-1.30.0/src/event/ngx_event_openssl.c",
+      "published": null,
+      "updated": null
+    },
+    "haproxy-3.0.0-ssl": {
+      "publisher": "HAProxy",
+      "label": "HAProxy 3.0.0 source: ssl_sock.c",
+      "url": "https://github.com/haproxy/haproxy/blob/v3.0.0/src/ssl_sock.c",
+      "published": null,
+      "updated": null
+    },
+    "haproxy-3.2.0-ssl": {
+      "publisher": "HAProxy",
+      "label": "HAProxy 3.2.0 source: ssl_sock.c",
+      "url": "https://github.com/haproxy/haproxy/blob/v3.2.0/src/ssl_sock.c",
+      "published": null,
+      "updated": null
+    },
+    "envoy-1.39.0-context": {
+      "publisher": "Envoy project",
+      "label": "Envoy 1.39.0 source: context_impl.cc",
+      "url": "https://github.com/envoyproxy/envoy/blob/v1.39.0/source/common/tls/context_impl.cc",
+      "published": null,
+      "updated": null
+    },
+    "bc-lts-2.73.7-provider": {
+      "publisher": "Legion of the Bouncy Castle",
+      "label": "Bouncy Castle Java LTS 2.73.7 source: BouncyCastleProvider.java",
+      "url": "https://github.com/bcgit/bc-lts-java/blob/r2rv73dot7/prov/src/main/java/org/bouncycastle/jce/provider/BouncyCastleProvider.java",
+      "published": null,
+      "updated": null
+    },
+    "dotnet-cross-platform-crypto": {
+      "publisher": "Microsoft",
+      "label": "Cross-platform cryptography in .NET",
+      "url": "https://learn.microsoft.com/en-us/dotnet/standard/security/cross-platform-cryptography",
+      "published": null,
+      "updated": null
+    },
+    "dotnet-10.0.0-mlkem": {
+      "publisher": "Microsoft",
+      "label": ".NET 10.0.0 source: MLKem.cs",
+      "url": "https://github.com/dotnet/runtime/blob/v10.0.0/src/libraries/Common/src/System/Security/Cryptography/MLKem.cs",
+      "published": null,
+      "updated": null
+    },
+    "dotnet-10.0.0-mldsa": {
+      "publisher": "Microsoft",
+      "label": ".NET 10.0.0 source: MLDsa.cs",
+      "url": "https://github.com/dotnet/runtime/blob/v10.0.0/src/libraries/Common/src/System/Security/Cryptography/MLDsa.cs",
+      "published": null,
+      "updated": null
+    },
+    "dotnet-10.0.0-slhdsa": {
+      "publisher": "Microsoft",
+      "label": ".NET 10.0.0 source: SlhDsa.cs",
+      "url": "https://github.com/dotnet/runtime/blob/v10.0.0/src/libraries/Common/src/System/Security/Cryptography/SlhDsa.cs",
+      "published": null,
+      "updated": null
     }
+  },
+  "release_lines": {
+    "JDK": "17, 21, 25 and 26 checked; 8 and 11 not checked",
+    "Node.js": "22 checked for TLS; 20 not checked",
+    "Python": "3.13 checked; older not checked",
+    "nginx": "1.28.0 and 1.30.0 checked",
+    "HAProxy": "3.0.0 and 3.2.0 checked",
+    "Envoy (downstream: clients to Envoy)": "1.39.0 checked",
+    "Envoy (upstream: Envoy to servers)": "1.39.0 checked",
+    "Bouncy Castle Java": "LTS 2.73.7 checked for library support"
   },
   "records": [
     {
@@ -1559,7 +1793,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "The snapshot says PQ3 is deployed.",
+      "conditions": null,
       "limitations": "Messaging-specific; says nothing about other apps or protocols on the device. Function and default state not recorded in the snapshot.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -1602,7 +1836,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "Apps using the specified APIs; the peer must support a compatible hybrid group.",
+      "conditions": "Apple names X25519MLKEM768 for iOS, iPadOS, macOS and visionOS; for tvOS and watchOS it says only quantum-secure encryption. Apps using the specified APIs; the peer must support a compatible hybrid group.",
       "limitations": "Does not establish PQ certificate authentication. Apple's TLS pages name X25519MLKEM768 for iOS, iPadOS, macOS and visionOS 26; for tvOS and watchOS the overview says only quantum-secure encryption.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -1904,6 +2138,96 @@
       "supersedes": null
     },
     {
+      "id": "winserver2025-mlkem-api",
+      "category": "operating_system",
+      "vendor": "Microsoft",
+      "product": "Windows Server",
+      "release": "2025",
+      "patch": "KB5068861",
+      "available_from": "2025-11-11",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "platform_api",
+      "interface": "CNG",
+      "protocol": null,
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "ML-KEM-512",
+        "ML-KEM-768",
+        "ML-KEM-1024"
+      ],
+      "hybrid": false,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": null,
+      "limitations": "API support does not show that an application uses it. The parameter sets come from a later Microsoft page about Windows, not from the update page.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "ms-kb5068861-server",
+          "location": "[Post-Quantum Cryptography]: 'this update adds API support for NIST post-quantum cryptography algorithms ML-KEM and ML-DSA'"
+        },
+        {
+          "id": "ms-windows-crypto",
+          "location": "Post-quantum cryptography at a glance"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "winserver2025-mldsa-api",
+      "category": "operating_system",
+      "vendor": "Microsoft",
+      "product": "Windows Server",
+      "release": "2025",
+      "patch": "KB5068861",
+      "available_from": "2025-11-11",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "platform_api",
+      "interface": "CNG",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA"
+      ],
+      "mechanisms": [
+        "ML-DSA-44",
+        "ML-DSA-65",
+        "ML-DSA-87"
+      ],
+      "hybrid": false,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": null,
+      "limitations": "API support does not show that an application uses it. The parameter sets come from a later Microsoft page about Windows, not from the update page.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "ms-kb5068861-server",
+          "location": "[Post-Quantum Cryptography]: 'this update adds API support for NIST post-quantum cryptography algorithms ML-KEM and ML-DSA'"
+        },
+        {
+          "id": "ms-windows-crypto",
+          "location": "Post-quantum cryptography at a glance"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
       "id": "winserver2025-2026-07-composite-api",
       "category": "operating_system",
       "vendor": "Microsoft",
@@ -1927,7 +2251,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": null,
+      "conditions": "Composite formats only: the algorithm combined with a classical one. Plain ML-KEM and ML-DSA came earlier and have their own records.",
       "limitations": "Covers both key establishment and signatures, so the function is left as not stated. Exact parameter sets are not recorded here.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -2227,7 +2551,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": null,
+      "conditions": "The algorithms are in OpenSSL's default provider, not the FIPS provider. In FIPS mode only SecP256r1MLKEM768 and SecP384r1MLKEM1024 key exchange works, and Red Hat tells customers who need strict compliance to choose between FIPS compliance and PQC.",
       "limitations": "All twelve SLH-DSA parameter sets are listed too; see the source. The algorithms are in OpenSSL's default provider, not the FIPS provider, so in FIPS mode only SecP256r1MLKEM768 and SecP384r1MLKEM1024 key exchange works. Working in FIPS mode is not FIPS 140-3 validation, which Red Hat says is still in progress; it tells customers who need strict compliance to choose between FIPS compliance and PQC.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -2278,7 +2602,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "Default policy prefers hybrid key exchange; the peer must support it.",
+      "conditions": "In FIPS mode only SecP256r1MLKEM768 and SecP384r1MLKEM1024 key exchange works, and Red Hat tells customers who need strict compliance to choose between FIPS compliance and PQC. Default policy prefers hybrid key exchange; the peer must support it.",
       "limitations": "FIPS provider and policy restrictions differ; check the exact build and validation. 10.2 adds further capabilities, not itemized here.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -2329,7 +2653,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "Default policy prefers hybrid key exchange; the peer must support it.",
+      "conditions": "FIPS mode and other policies can restrict it. Default policy prefers hybrid key exchange; the peer must support it.",
       "limitations": "FIPS provider and policy restrictions differ; check the exact build and validation. 10.2 adds further capabilities, not itemized here.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -3592,7 +3916,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": null,
+      "conditions": "XMSS signing and key generation were not validated with Intel's constant-time tests.",
       "limitations": "General availability of features first shipped as previews (see the 2021.10, 2021.12, 1.2.0 and 1.4.0 records). How they are accelerated is not stated. The v2.4.0 release notes still say ippsXMSSSign() and ippsXMSSKeyGen() were not validated with Intel's constant-time execution tests.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -4276,7 +4600,7 @@
       "observed": null,
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
-      "validation": null,
+      "validation": "NIST CMVP certificate 5586 (OpenSSL FIPS Provider, active, listed 2026-11-13) lists ML-KEM. A certificate covers the module version it names, not this library release; check it before relying on it. NIST data as of 2026-12-09.",
       "conditions": null,
       "limitations": "Library support does not show that an application uses it. The notes do not list parameter sets.",
       "conflicts": null,
@@ -4318,7 +4642,7 @@
       "observed": null,
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
-      "validation": null,
+      "validation": "NIST CMVP certificate 5586 (OpenSSL FIPS Provider, active, listed 2026-11-13) lists ML-DSA and SLH-DSA. A certificate covers the module version it names, not this library release; check it before relying on it. NIST data as of 2026-12-09.",
       "conditions": null,
       "limitations": "Library support does not show that an application uses it. The notes do not list parameter sets.",
       "conflicts": null,
@@ -4405,7 +4729,7 @@
       "observed": null,
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
-      "validation": null,
+      "validation": "NIST CMVP certificates 5247 and 5581 (Go Cryptographic Module, both active, listed 2026-04-27 and 2026-11-13) list ML-KEM. A certificate covers the module version it names, not this library release; check it before relying on it. NIST data as of 2026-12-09.",
       "conditions": null,
       "limitations": "Library support does not show that an application uses it.",
       "conflicts": null,
@@ -4550,6 +4874,96 @@
       "supersedes": null
     },
     {
+      "id": "jdk-17.0.21-mlkem",
+      "category": "library",
+      "vendor": "OpenJDK",
+      "product": "JDK",
+      "release": "17.0.21",
+      "patch": null,
+      "available_from": "2026-10-20",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "algorithm",
+      "interface": "Java security APIs",
+      "protocol": null,
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "ML-KEM-512",
+        "ML-KEM-768",
+        "ML-KEM-1024"
+      ],
+      "hybrid": false,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "17 series: 17.0.21 or later. 21 series: 21.0.13 or later. Otherwise 24 or later. Oracle JDK and other builds were not checked.",
+      "limitations": "An API programs can call. Read from the source code: 17.0.20 does not have it. The default TLS groups in this release have no post-quantum group.",
+      "conflicts": null,
+      "evidence_type": "component_version_inference",
+      "sources": [
+        {
+          "id": "jdk-17.0.21-sunjce",
+          "location": "registers ML-KEM and its three parameter sets"
+        },
+        {
+          "id": "jdk-17.0.21-release",
+          "location": "Release date"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "jdk-21.0.13-mlkem",
+      "category": "library",
+      "vendor": "OpenJDK",
+      "product": "JDK",
+      "release": "21.0.13",
+      "patch": null,
+      "available_from": "2026-10-20",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "algorithm",
+      "interface": "Java security APIs",
+      "protocol": null,
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "ML-KEM-512",
+        "ML-KEM-768",
+        "ML-KEM-1024"
+      ],
+      "hybrid": false,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "17 series: 17.0.21 or later. 21 series: 21.0.13 or later. Otherwise 24 or later. Oracle JDK and other builds were not checked.",
+      "limitations": "An API programs can call. Read from the source code: 21.0.12 does not have it. The default TLS groups in this release have no post-quantum group.",
+      "conflicts": null,
+      "evidence_type": "component_version_inference",
+      "sources": [
+        {
+          "id": "jdk-21.0.13-sunjce",
+          "location": "registers ML-KEM and its three parameter sets"
+        },
+        {
+          "id": "jdk-21.0.13-release",
+          "location": "Release date"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
       "id": "jdk-24-mlkem",
       "category": "library",
       "vendor": "OpenJDK",
@@ -4576,7 +4990,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": null,
+      "conditions": "17 series: 17.0.21 or later. 21 series: 21.0.13 or later. Otherwise 24 or later. Oracle JDK and other builds were not checked.",
       "limitations": "An API programs can call. The JEP lists ML-KEM in TLS among its non-goals, so this is not TLS support.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -4588,6 +5002,96 @@
         {
           "id": "jdk-24-project",
           "location": "General Availability on 18 March 2025"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "jdk-17.0.21-mldsa",
+      "category": "library",
+      "vendor": "OpenJDK",
+      "product": "JDK",
+      "release": "17.0.21",
+      "patch": null,
+      "available_from": "2026-10-20",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "Java security APIs",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA"
+      ],
+      "mechanisms": [
+        "ML-DSA-44",
+        "ML-DSA-65",
+        "ML-DSA-87"
+      ],
+      "hybrid": false,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "17 series: 17.0.21 or later. 21 series: 21.0.13 or later. Otherwise 24 or later. Oracle JDK and other builds were not checked.",
+      "limitations": "An API programs can call. Read from the source code: 17.0.20 does not have it. The default TLS groups in this release have no post-quantum group.",
+      "conflicts": null,
+      "evidence_type": "component_version_inference",
+      "sources": [
+        {
+          "id": "jdk-17.0.21-sun",
+          "location": "registers ML-DSA and its three parameter sets"
+        },
+        {
+          "id": "jdk-17.0.21-release",
+          "location": "Release date"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "jdk-21.0.13-mldsa",
+      "category": "library",
+      "vendor": "OpenJDK",
+      "product": "JDK",
+      "release": "21.0.13",
+      "patch": null,
+      "available_from": "2026-10-20",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "Java security APIs",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA"
+      ],
+      "mechanisms": [
+        "ML-DSA-44",
+        "ML-DSA-65",
+        "ML-DSA-87"
+      ],
+      "hybrid": false,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "17 series: 17.0.21 or later. 21 series: 21.0.13 or later. Otherwise 24 or later. Oracle JDK and other builds were not checked.",
+      "limitations": "An API programs can call. Read from the source code: 21.0.12 does not have it. The default TLS groups in this release have no post-quantum group.",
+      "conflicts": null,
+      "evidence_type": "component_version_inference",
+      "sources": [
+        {
+          "id": "jdk-21.0.13-sun",
+          "location": "registers ML-DSA and its three parameter sets"
+        },
+        {
+          "id": "jdk-21.0.13-release",
+          "location": "Release date"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -4621,7 +5125,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": null,
+      "conditions": "17 series: 17.0.21 or later. 21 series: 21.0.13 or later. Otherwise 24 or later. Oracle JDK and other builds were not checked.",
       "limitations": "An API programs can call. The JEP lists JAR-file signing among its non-goals.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -4633,6 +5137,92 @@
         {
           "id": "jdk-24-project",
           "location": "General Availability on 18 March 2025"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "jdk-25.0.5-tls-default",
+      "category": "library",
+      "vendor": "OpenJDK",
+      "product": "JDK",
+      "release": "25.0.5",
+      "patch": null,
+      "available_from": "2026-10-20",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "JSSE (sun.security.ssl)",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "X25519MLKEM768"
+      ],
+      "hybrid": true,
+      "documented_state": "default",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "25 series: 25.0.5 or later. Otherwise 27 or later. Not in 17.0.21, 21.0.13 or 26. Applies when neither the application nor jdk.tls.namedGroups sets the groups. Oracle JDK and other builds were not checked. The peer must support it.",
+      "limitations": "Read from the source code; not tested. 25.0.4 does not have it. Key exchange only; certificates are separate.",
+      "conflicts": null,
+      "evidence_type": "component_version_inference",
+      "sources": [
+        {
+          "id": "jdk-25.0.5-groups",
+          "location": "default named groups: X25519MLKEM768 comes first"
+        },
+        {
+          "id": "jdk-25.0.5-release",
+          "location": "Release date"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "jdk-27-tls-default",
+      "category": "library",
+      "vendor": "OpenJDK",
+      "product": "JDK",
+      "release": "27",
+      "patch": null,
+      "available_from": "2026-09",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "JSSE (sun.security.ssl)",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "X25519MLKEM768"
+      ],
+      "hybrid": true,
+      "documented_state": "default",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "25 series: 25.0.5 or later. Otherwise 27 or later. Not in 17.0.21, 21.0.13 or 26. Applies when neither the application nor jdk.tls.namedGroups sets the groups. Oracle JDK and other builds were not checked. The peer must support it.",
+      "limitations": "Read from the source code; not tested. JDK 26 does not have it. Key exchange only; certificates are separate.",
+      "conflicts": null,
+      "evidence_type": "component_version_inference",
+      "sources": [
+        {
+          "id": "jdk-27-groups",
+          "location": "default named groups: X25519MLKEM768 comes first"
+        },
+        {
+          "id": "jdk-27-release",
+          "location": "Release date"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -4761,12 +5351,12 @@
       "evidence_type": "vendor_statement",
       "sources": [
         {
-          "id": "liboqs-readme",
-          "location": "NTRU-Prime: Not selected by NIST"
-        },
-        {
           "id": "openssh-90-notes",
           "location": "ssh(1), sshd(8): the hybrid Streamlined NTRU Prime + x25519 key exchange method is used by default"
+        },
+        {
+          "id": "liboqs-readme",
+          "location": "NTRU-Prime: Not selected by NIST"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -4799,7 +5389,7 @@
       "key_protection": "unknown",
       "validation": null,
       "conditions": "Offered by default, but not the first choice until 10.0. The peer must support it.",
-      "limitations": "Key exchange only; host and user keys are separate. Requires OpenSSH 9.9 or later.",
+      "limitations": "Key exchange only; host and user keys are separate. Requires OpenSSH 9.9 or later. The ML-KEM code is OpenSSH's own copy of libcrux, not the system's OpenSSL; a distribution can change that.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -4810,6 +5400,10 @@
         {
           "id": "openssh-99-notes",
           "location": "'This algorithm \"mlkem768x25519-sha256\" is available by default'"
+        },
+        {
+          "id": "openssh-99-mlkem-c",
+          "location": "includes libcrux_mlkem768_sha3.h"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -4842,7 +5436,7 @@
       "key_protection": "unknown",
       "validation": null,
       "conditions": "Preferred by default. The peer must support it.",
-      "limitations": "Key exchange only; host and user keys are separate. A distribution can change the default.",
+      "limitations": "Key exchange only; host and user keys are separate. A distribution can change the default. The ML-KEM code is OpenSSH's own copy of libcrux, not the system's OpenSSL; a distribution can change that.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -4853,6 +5447,10 @@
         {
           "id": "openssh-pq",
           "location": "'it was made the new default scheme in OpenSSH 10.0 (April 2025)'"
+        },
+        {
+          "id": "openssh-100-mlkem-c",
+          "location": "includes libcrux_mlkem768_sha3.h"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -4885,7 +5483,7 @@
       "observed": null,
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
-      "validation": null,
+      "validation": "NIST CMVP certificates 5298, 5314, 5595 and 5596 (AWS-LC 3 and AWS-LC 4 Cryptographic Modules, dynamic and static, all active) list ML-KEM. A certificate covers the module version it names, not this library release; check it before relying on it. NIST data as of 2026-12-09.",
       "conditions": null,
       "limitations": "Library support does not show that an application uses it. Earlier releases had draft versions, which are not recorded here.",
       "conflicts": null,
@@ -4974,7 +5572,7 @@
       "observed": null,
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
-      "validation": null,
+      "validation": "NIST CMVP certificates 5595 and 5596 (AWS-LC 4 Cryptographic Module, dynamic and static, active, listed 2026-11-19) list ML-DSA. A certificate covers the module version it names, not this library release; check it before relying on it. NIST data as of 2026-12-09.",
       "conditions": null,
       "limitations": "Library support does not show that an application uses it. The date is when the release notes add ML-DSA-44 and ML-DSA-87; support for ML-DSA-65 may be earlier.",
       "conflicts": null,
@@ -5019,7 +5617,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": null,
+      "conditions": "Google says BoringSSL 'is not intended for general use'.",
       "limitations": "Google says BoringSSL 'is not intended for general use' and does not recommend that third parties depend on it. It tags periodic snapshots as numbered releases but says they are not stability or development milestones, so this record covers the main branch. The first snapshot with this support was not established. Chrome and Android need their own records.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -5071,7 +5669,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": null,
+      "conditions": "Google says BoringSSL 'is not intended for general use'.",
       "limitations": "Google says BoringSSL 'is not intended for general use' and does not recommend that third parties depend on it. It tags periodic snapshots as numbered releases but says they are not stability or development milestones, so this record covers the main branch. The first snapshot with this support was not established. Chrome and Android need their own records.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -5122,7 +5720,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "The application chooses its groups, or gets the library default. The peer must support it.",
+      "conditions": "The application chooses its groups, or gets the library default. The peer must support it. Google says BoringSSL 'is not intended for general use'.",
       "limitations": "Google says BoringSSL 'is not intended for general use' and does not recommend that third parties depend on it. It tags periodic snapshots as numbered releases but says they are not stability or development milestones, so this record covers the main branch. The first snapshot with this support was not established. Chrome and Android need their own records. The header does not say whether this group is in the default list.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -5167,7 +5765,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": null,
+      "conditions": "The separate LTS edition has ML-KEM in 2.73.7; earlier LTS versions were not checked.",
       "limitations": "Library support does not show that an application uses it. Earlier releases had draft versions, which are not recorded here. The separately certified FIPS edition (BC-FJA) needs its own record. The notes do not list parameter sets.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -5175,6 +5773,10 @@
         {
           "id": "bc-java-notes",
           "location": "1.79: 'The PQC algorithms, ML-KEM, ML-DSA (including pre-hash), and SLH-DSA (including pre-hash) have been added to the BC provider and the lightweight API'"
+        },
+        {
+          "id": "bc-lts-2.73.7-provider",
+          "location": "loads the SLHDSA, MLDSA and MLKEM algorithm classes"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -5242,7 +5844,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": null,
+      "conditions": "The separate LTS edition has ML-DSA and SLH-DSA in 2.73.7; earlier LTS versions were not checked.",
       "limitations": "Library support does not show that an application uses it. The separately certified FIPS edition (BC-FJA) needs its own record. The notes do not list parameter sets.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -5250,6 +5852,10 @@
         {
           "id": "bc-java-notes",
           "location": "1.79: 'The PQC algorithms, ML-KEM, ML-DSA (including pre-hash), and SLH-DSA (including pre-hash) have been added to the BC provider and the lightweight API'"
+        },
+        {
+          "id": "bc-lts-2.73.7-provider",
+          "location": "loads the SLHDSA, MLDSA and MLKEM algorithm classes"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -5319,7 +5925,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "Applies when neither the application nor jdk.tls.namedGroups sets the groups. The peer must support it.",
+      "conditions": "Draft support, offered after the classical groups until 1.87. Applies when neither the application nor jdk.tls.namedGroups sets the groups. The peer must support it.",
       "limitations": "Offered after the classical groups until 1.87. Key exchange only. The notes call this 'draft support'. 1.78 (April 2024) had initial, non-hybrid ML-KEM support in TLS.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -5442,7 +6048,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": null,
+      "conditions": "Microsoft says to use the latest version: 103.5.0 has a bug that can crash a program.",
       "limitations": "Windows, Azure Linux and other products that use SymCrypt need their own records. The changelog does not list parameter sets. Microsoft warns that 103.5.0 has a bug that can crash a program when it imports an RSA public key, and says to use the latest version.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -5483,7 +6089,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": null,
+      "conditions": "Microsoft says to use the latest version: 103.5.0 has a bug that can crash a program.",
       "limitations": "Windows, Azure Linux and other products that use SymCrypt need their own records. The changelog does not list parameter sets. Microsoft warns that 103.5.0 has a bug that can crash a program when it imports an RSA public key, and says to use the latest version.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -5769,7 +6375,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "Off by default when SHA-3 or SHAKE is disabled, or in a FIPS build older than version 7. --disable-mlkem turns it off.",
+      "conditions": "Off by default when SHA-3 or SHAKE is disabled, or in a FIPS build older than version 7. --disable-mlkem turns it off. Use 5.9.2 or later: it fixed two ML-KEM security flaws.",
       "limitations": "On by default in the build. Earlier releases had ML-KEM as an option; the first date is not recorded. 5.9.2 (June 2026) fixed two ML-KEM security flaws, CVE-2026-10097 and CVE-2026-6330: use 5.9.2 or later.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -5813,7 +6419,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "Needs ML-KEM in the build: see the wolfCrypt record for when it is off by default. The peer must support it.",
+      "conditions": "Needs ML-KEM in the build, which is off by default when SHA-3 or SHAKE is disabled, or in a FIPS build older than version 7. The peer must support it. Use 5.9.2 or later: it fixed two ML-KEM security flaws.",
       "limitations": "A client sends a SecP384r1MLKEM1024 key share by default when Curve25519 is not in the build. X25519MLKEM768 has its own record. The hybrids are ranked above the classical groups. Pure ML-KEM groups are off by default. 5.9.2 (June 2026) fixed two ML-KEM security flaws, CVE-2026-10097 and CVE-2026-6330: use 5.9.2 or later.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -5864,7 +6470,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "Needs Curve25519, which is off by default in the build (--enable-curve25519; some other options also turn it on). Needs ML-KEM in the build: see the wolfCrypt record for when it is off by default. The peer must support it.",
+      "conditions": "Needs Curve25519, which is off by default in the build (--enable-curve25519; some other options also turn it on). Needs ML-KEM in the build, which is off by default when SHA-3 or SHAKE is disabled, or in a FIPS build older than version 7. The peer must support it. Use 5.9.2 or later: it fixed two ML-KEM security flaws.",
       "limitations": "Once Curve25519 is in the build, a client offers this group and sends a key share for it by default. The hybrids are ranked above the classical groups. Pure ML-KEM groups are off by default. 5.9.2 (June 2026) fixed two ML-KEM security flaws, CVE-2026-10097 and CVE-2026-6330: use 5.9.2 or later.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -5915,7 +6521,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "Only with the aws-lc-rs provider; the ring provider does not support post-quantum algorithms. The peer must support it.",
+      "conditions": "Offered at low priority until 0.23.27. Only with the aws-lc-rs provider; the ring provider does not support post-quantum algorithms. The peer must support it.",
       "limitations": "Offered by default at low priority until 0.23.27. Key exchange only.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -6003,7 +6609,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "Only with the aws-lc-rs provider; the ring provider does not support post-quantum algorithms. The peer must support it.",
+      "conditions": "Only with the aws-lc-rs provider; the ring provider does not support post-quantum algorithms. The peer must support it. For private certificate hierarchies: the public web PKI does not support ML-DSA certificates.",
       "limitations": "For private certificate hierarchies: the project notes that the public web PKI does not support ML-DSA certificates.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -6048,7 +6654,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": null,
+      "conditions": "The project recommends caution before production use.",
       "limitations": "The project recommends caution before using it in production, 'since part of its content is experimental'. Library support does not show that an application uses it.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -6093,7 +6699,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": null,
+      "conditions": "The project recommends caution before production use.",
       "limitations": "The project recommends caution before using it in production, 'since part of its content is experimental'. Library support does not show that an application uses it.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -6134,7 +6740,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": null,
+      "conditions": "The project recommends caution before production use.",
       "limitations": "The project recommends caution before using it in production, 'since part of its content is experimental'. Library support does not show that an application uses it.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -6343,7 +6949,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "The server must support it.",
+      "conditions": "The server must support it. The PostQuantumKeyAgreementEnabled policy can turn it off.",
       "limitations": "Key exchange only; certificates are separate. The PostQuantumKeyAgreementEnabled policy can turn it off. HTTP/3 followed in 135.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -6390,7 +6996,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "The server must support it.",
+      "conditions": "The server must support it. The PostQuantumKeyAgreementEnabled policy can turn it off.",
       "limitations": "Key exchange only; certificates are separate. The PostQuantumKeyAgreementEnabled policy can turn it off.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -6480,7 +7086,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "Needs OpenSSL 3.5 or later, TLS 1.3 and ssl_ecdh_curve left at its default, auto. An explicit list without a hybrid group turns it off. The client must support it.",
+      "conditions": "1.28.0 and 1.30.0 behave the same way. The first version that behaves this way was not established. Needs OpenSSL 3.5 or later, TLS 1.3 and ssl_ecdh_curve left at its default, auto. An explicit list without a hybrid group turns it off. The client must support it.",
       "limitations": "The first version that behaves this way was not established. Key exchange only; certificates are separate. Inferred from the source code and the OpenSSL default; not tested. HTTP/3 was not checked separately.",
       "conflicts": null,
       "evidence_type": "component_version_inference",
@@ -6496,6 +7102,14 @@
         {
           "id": "openssl-35-notes",
           "location": "3.5: default groups 'include and prefer hybrid PQC KEM groups'"
+        },
+        {
+          "id": "nginx-1.28.0-openssl",
+          "location": "ngx_ssl_ecdh_curve: returns without setting a list when the value is auto"
+        },
+        {
+          "id": "nginx-1.30.0-openssl",
+          "location": "ngx_ssl_ecdh_curve: returns without setting a list when the value is auto"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -6527,7 +7141,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "Needs OpenSSL 3.5 or later, TLS 1.3 and no group list set through SSLOpenSSLConfCmd. If the certificate file holds EC parameters, mod_ssl limits key exchange to that one curve, which turns the hybrid off. The client must support it.",
+      "conditions": "The first version that behaves this way was not established. Needs OpenSSL 3.5 or later, TLS 1.3 and no group list set through SSLOpenSSLConfCmd. If the certificate file holds EC parameters, mod_ssl limits key exchange to that one curve, which turns the hybrid off. The client must support it.",
       "limitations": "The first version that behaves this way was not established. Key exchange only; certificates are separate. Inferred from the source code and the OpenSSL default; not tested.",
       "conflicts": null,
       "evidence_type": "component_version_inference",
@@ -6570,7 +7184,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "For TCP bind lines. Needs OpenSSL 3.5 or later, TLS 1.3 and no curves, ecdhe or ssl-default-bind-curves setting. An explicit list without a hybrid group turns it off. The client must support it.",
+      "conditions": "3.0.0 and 3.2.0 behave the same way. The first version that behaves this way was not established. For TCP bind lines. Needs OpenSSL 3.5 or later, TLS 1.3 and no curves, ecdhe or ssl-default-bind-curves setting. An explicit list without a hybrid group turns it off. The client must support it.",
       "limitations": "The first version that behaves this way was not established. Key exchange only; certificates are separate. Inferred from the source code and the OpenSSL default; not tested. QUIC bind lines use HAProxy's own list. It puts X25519MLKEM768 last with OpenSSL's QUIC API and leaves it out in other builds. Builds with other TLS libraries, such as AWS-LC, need their own check.",
       "conflicts": null,
       "evidence_type": "component_version_inference",
@@ -6586,6 +7200,14 @@
         {
           "id": "openssl-35-notes",
           "location": "3.5: default groups 'include and prefer hybrid PQC KEM groups'"
+        },
+        {
+          "id": "haproxy-3.0.0-ssl",
+          "location": "no list is set when neither curves nor ecdhe is given"
+        },
+        {
+          "id": "haproxy-3.2.0-ssl",
+          "location": "no list is set when neither curves nor ecdhe is given"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -6617,7 +7239,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "Applies when neither ecdh_curves nor a compliance policy is set. A compliance policy can replace the group list: FIPS_202205 allows only P-256 and P-384. The runtime flag envoy.reloadable_features.pqc_default_ecdh_curves can turn it off. The client must support it.",
+      "conditions": "1.40.0 made it the default. 1.39.0 can use it if you list the group in ecdh_curves (from the source code; not tested). Applies when neither ecdh_curves nor a compliance policy is set. A compliance policy can replace the group list: FIPS_202205 allows only P-256 and P-384. The runtime flag envoy.reloadable_features.pqc_default_ecdh_curves can turn it off. The client must support it.",
       "limitations": "Key exchange only; certificates are separate. 1.39.0 did not have it in its default list. HTTP/3 was not checked separately. Products built on Envoy can set their own list.",
       "conflicts": "The API documentation in the same release still lists the older default curves, without the hybrid. This record follows the source code.",
       "evidence_type": "vendor_statement",
@@ -6645,6 +7267,10 @@
         {
           "id": "envoy-1.40.0-release",
           "location": "publication date"
+        },
+        {
+          "id": "envoy-1.39.0-context",
+          "location": "ecdh_curves is passed to BoringSSL without an allowlist"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -6676,7 +7302,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "Set tls_maximum_protocol_version to TLSv1_3. The group is then offered, unless ecdh_curves or a compliance policy is set. A compliance policy can replace the group list: FIPS_202205 allows only P-256 and P-384. The runtime flag envoy.reloadable_features.pqc_default_ecdh_curves can turn it off. The server must support it.",
+      "conditions": "1.39.0 can also use it if you list the group in ecdh_curves (from the source code; not tested). Set tls_maximum_protocol_version to TLSv1_3. The group is then offered, unless ecdh_curves or a compliance policy is set. A compliance policy can replace the group list: FIPS_202205 allows only P-256 and P-384. The runtime flag envoy.reloadable_features.pqc_default_ecdh_curves can turn it off. The server must support it.",
       "limitations": "Key exchange only; certificates are separate. The group is in the default list, but a client connection stops at TLS 1.2 by default and the group needs TLS 1.3. HTTP/3 was not checked separately. Products built on Envoy can set their own list.",
       "conflicts": "The changelog and documentation say the default covers upstream connections. That is true of the group list, but not of what is offered while the maximum version is TLS 1.2. The API documentation in the same release still lists the older default curves, without the hybrid. This record follows the source code.",
       "evidence_type": "vendor_statement",
@@ -6696,6 +7322,10 @@
         {
           "id": "envoy-1.40.0-release",
           "location": "publication date"
+        },
+        {
+          "id": "envoy-1.39.0-context",
+          "location": "ecdh_curves is passed to BoringSSL without an allowlist"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -6829,7 +7459,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "Add ml_kem_768 to the IKE proposals. Needs NSS 3.118.1 or later. The peer must support it.",
+      "conditions": "Add ml_kem_768 to the IKE proposals. Needs NSS 3.118.1 or later. The peer must support it. Use 5.4.2 or later: it fixed a bypass of the added key exchange.",
       "limitations": "Key exchange only; authentication is separate. ML-KEM can also be used alone, which is not hybrid. The change log names only ML-KEM-768. 5.4.2 (November 2026) fixed CVE-2026-115846, a bypass of the added key exchange: use 5.4.2 or later.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -6872,7 +7502,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "Needs OpenSSL 3.5 or later, TLS 1.3 and no tls-groups setting. An explicit list without a hybrid group turns it off. The peer must support it.",
+      "conditions": "The first version that behaves this way was not established. Needs OpenSSL 3.5 or later, TLS 1.3 and no tls-groups setting. An explicit list without a hybrid group turns it off. The peer must support it.",
       "limitations": "The first version that behaves this way was not established. Key exchange only; certificates are separate. Inferred from the source code and the OpenSSL default; not tested. Builds with mbed TLS or wolfSSL need their own check. OpenVPN Connect and Access Server are separate products.",
       "conflicts": "The manual gives an older default list for OpenSSL 1.1 and later, without a hybrid group. OpenSSL 3.5 changed that default.",
       "evidence_type": "component_version_inference",
@@ -6934,6 +7564,61 @@
       "supersedes": null
     },
     {
+      "id": "node-22.20-tls-default",
+      "category": "library",
+      "vendor": "OpenJS Foundation",
+      "product": "Node.js",
+      "release": "22.20.0",
+      "patch": null,
+      "available_from": "2025-09-24",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "node:tls with the bundled OpenSSL 3.5",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "X25519MLKEM768"
+      ],
+      "hybrid": true,
+      "documented_state": "default",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "22 series: 22.20.0 or later. 24 series: 24.5.0 or later. For builds with the bundled OpenSSL 3.5; other builds depend on the OpenSSL they link to. Applies when ecdhCurve is not set. The peer must support it.",
+      "limitations": "Inferred from its bundled OpenSSL 3.5.2; not tested. 22.19.0 bundled OpenSSL 3.0.17, which has no ML-KEM. A Node.js build linked to another OpenSSL can differ. Key exchange only; certificates are separate.",
+      "conflicts": null,
+      "evidence_type": "component_version_inference",
+      "sources": [
+        {
+          "id": "node-22.20.0",
+          "location": "'Node.js now bundles OpenSSL 3.5.2'"
+        },
+        {
+          "id": "node-22.20.0-openssl",
+          "location": "3.5.2"
+        },
+        {
+          "id": "node-22.20.0-context",
+          "location": "SetECDHCurve: no list is set when the value is auto"
+        },
+        {
+          "id": "node-22.20.0-tls-docs",
+          "location": "ecdhCurve defaults to tls.DEFAULT_ECDH_CURVE"
+        },
+        {
+          "id": "openssl-35-notes",
+          "location": "3.5: default groups 'include and prefer hybrid PQC KEM groups'"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
       "id": "node-24.5-tls-default",
       "category": "library",
       "vendor": "OpenJS Foundation",
@@ -6958,7 +7643,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "Applies when ecdhCurve is not set. The peer must support it.",
+      "conditions": "22 series: 22.20.0 or later. 24 series: 24.5.0 or later. For builds with the bundled OpenSSL 3.5; other builds depend on the OpenSSL they link to. Applies when ecdhCurve is not set. The peer must support it.",
       "limitations": "Inferred for 24.5.0 from its bundled OpenSSL 3.5.1; the documentation cited is for the main branch. A Node.js build linked to another OpenSSL can differ. Key exchange only; certificates are separate.",
       "conflicts": null,
       "evidence_type": "component_version_inference",
@@ -7060,7 +7745,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "Needs OpenSSL 3.5 or later.",
+      "conditions": "24 series: 24.19.0 or later. 26 series: 26.4.0 or later. Needs OpenSSL 3.5 or later.",
       "limitations": "An application must call it; runtime support does not show that one does. Shipped in 24.7.0 as experimental; from 24.19.0 the documentation no longer marks the functions that way. In the 26 series that starts at 26.4.0 (2026-06-24). Web Crypto was not checked for this release.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -7076,6 +7761,47 @@
         {
           "id": "node-24.19.0",
           "location": "publication date"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "node-26.4-mlkem",
+      "category": "library",
+      "vendor": "OpenJS Foundation",
+      "product": "Node.js",
+      "release": "26.4.0",
+      "patch": null,
+      "available_from": "2026-06-24",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "algorithm",
+      "interface": "node:crypto",
+      "protocol": null,
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "ML-KEM-512",
+        "ML-KEM-768",
+        "ML-KEM-1024"
+      ],
+      "hybrid": false,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "24 series: 24.19.0 or later. 26 series: 26.4.0 or later. Needs OpenSSL 3.5 or later.",
+      "limitations": "An application must call it; runtime support does not show that one does. Web Crypto was not checked for this release.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "node-26.4.0-crypto-docs",
+          "location": "crypto.encapsulate(): no stability warning"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -7152,7 +7878,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "For the python.org Windows and macOS installers, which build with OpenSSL 3.5.7, when the application does not call set_ecdh_curve. Other builds depend on the OpenSSL they link to. The peer must support it.",
+      "conditions": "3.13 series: 3.13.16 or later. 3.14 series: 3.14.6 or later. For the python.org Windows and macOS installers, which build with OpenSSL 3.5.7, when the application does not call set_ecdh_curve. Other builds depend on the OpenSSL they link to. The peer must support it.",
       "limitations": "Inferred from the OpenSSL version; not tested. 3.14.5 was built with OpenSSL 3.0.20, which has no ML-KEM. 3.15.0 (October 2026) also builds with OpenSSL 3.5 and adds set_groups, which can choose post-quantum groups. Key exchange only; certificates are separate.",
       "conflicts": null,
       "evidence_type": "component_version_inference",
@@ -7219,7 +7945,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "For the python.org Windows and macOS installers, which build with OpenSSL 3.5.9, when the application does not call set_ecdh_curve. Other builds depend on the OpenSSL they link to. The peer must support it.",
+      "conditions": "3.13 series: 3.13.16 or later. 3.14 series: 3.14.6 or later. For the python.org Windows and macOS installers, which build with OpenSSL 3.5.9, when the application does not call set_ecdh_curve. Other builds depend on the OpenSSL they link to. The peer must support it.",
       "limitations": "Inferred from the OpenSSL version; not tested. 3.13.15 was built with OpenSSL 3.0.21, which has no ML-KEM. Key exchange only; certificates are separate.",
       "conflicts": null,
       "evidence_type": "component_version_inference",
@@ -7269,16 +7995,20 @@
       "algorithms": [
         "ML-KEM"
       ],
-      "mechanisms": [],
+      "mechanisms": [
+        "ML-KEM-512",
+        "ML-KEM-768",
+        "ML-KEM-1024"
+      ],
       "hybrid": false,
       "documented_state": "available",
       "observed": null,
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "Needs OpenSSL 3.5 or later, or Windows CNG with PQC support.",
-      "limitations": "An application must call it; runtime support does not show that one does. Some MLKem methods are marked experimental.",
-      "conflicts": null,
+      "conditions": "Linux: OpenSSL 3.5 or later. Windows: a version whose CNG has PQC support (see the Windows rows). Not supported on macOS, iOS or Android. .NET Framework can use it through the Microsoft.Bcl.Cryptography package, on the same Windows versions. Experimental: import and export in PKCS#8, SubjectPublicKeyInfo and PEM formats.",
+      "limitations": "An application must call it; runtime support does not show that one does. The class and its main methods are not marked experimental.",
+      "conflicts": "Microsoft's cross-platform page still says 'Windows 11 Insiders (Latest)' for Windows. Its Windows update pages say the APIs shipped in released versions from KB5067036 (October 2025).",
       "evidence_type": "vendor_statement",
       "sources": [
         {
@@ -7288,6 +8018,18 @@
         {
           "id": "dotnet-10.0.0",
           "location": "publication date"
+        },
+        {
+          "id": "dotnet-cross-platform-crypto",
+          "location": "ML-KEM platform table; '.NET Framework using the Microsoft.Bcl.Cryptography NuGet package'"
+        },
+        {
+          "id": "dotnet-10.0.0-mlkem",
+          "location": "[Experimental] on some methods, not on the class"
+        },
+        {
+          "id": "ms-kb5067036",
+          "location": "[Post-Quantum Cryptography]: API support for ML-KEM and ML-DSA through CNG and .NET"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -7333,8 +8075,127 @@
         }
       ],
       "reviewed_on": "2026-12-31",
-      "revision_status": "current",
+      "revision_status": "superseded",
       "supersedes": null
+    },
+    {
+      "id": "dotnet-10-mldsa",
+      "category": "library",
+      "vendor": "Microsoft",
+      "product": ".NET",
+      "release": "10.0",
+      "patch": null,
+      "available_from": "2025-11-11",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "System.Security.Cryptography.MLDsa",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA"
+      ],
+      "mechanisms": [
+        "ML-DSA-44",
+        "ML-DSA-65",
+        "ML-DSA-87"
+      ],
+      "hybrid": false,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "Linux: OpenSSL 3.5 or later. Windows: a version whose CNG has PQC support (see the Windows rows). Not supported on macOS, iOS or Android. .NET Framework can use it through the Microsoft.Bcl.Cryptography package, on the same Windows versions. Experimental: import and export in PKCS#8, SubjectPublicKeyInfo and PEM formats, pre-hash signing and external mu (external mu on Linux only).",
+      "limitations": "An application must call it; runtime support does not show that one does. The class and its main methods (key generation, SignData, VerifyData) are not marked experimental.",
+      "conflicts": "Microsoft's cross-platform page still says 'Windows 11 Insiders (Latest)' for Windows. Its Windows update pages say the APIs shipped in released versions from KB5067036 (October 2025). Microsoft's What's new page says the MLDsa class is marked experimental; the 10.0.0 source marks only some of its methods.",
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "dotnet-10-libraries",
+          "location": "'The MLDsa, SlhDsa, and CompositeMLDsa classes are marked as [Experimental]'"
+        },
+        {
+          "id": "dotnet-10.0.0",
+          "location": "publication date"
+        },
+        {
+          "id": "dotnet-cross-platform-crypto",
+          "location": "ML-DSA platform table"
+        },
+        {
+          "id": "dotnet-10.0.0-mldsa",
+          "location": "[Experimental] on some methods, not on the class"
+        },
+        {
+          "id": "ms-kb5067036",
+          "location": "[Post-Quantum Cryptography]: API support for ML-KEM and ML-DSA through CNG and .NET"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": "dotnet-10-sig"
+    },
+    {
+      "id": "dotnet-10-slhdsa",
+      "category": "library",
+      "vendor": "Microsoft",
+      "product": ".NET",
+      "release": "10.0",
+      "patch": null,
+      "available_from": "2025-11-11",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "System.Security.Cryptography.SlhDsa",
+      "protocol": null,
+      "algorithms": [
+        "SLH-DSA"
+      ],
+      "mechanisms": [
+        "SLH-DSA-SHA2-128s",
+        "SLH-DSA-SHA2-128f",
+        "SLH-DSA-SHA2-192s",
+        "SLH-DSA-SHA2-192f",
+        "SLH-DSA-SHA2-256s",
+        "SLH-DSA-SHA2-256f",
+        "SLH-DSA-SHAKE-128s",
+        "SLH-DSA-SHAKE-128f",
+        "SLH-DSA-SHAKE-192s",
+        "SLH-DSA-SHAKE-192f",
+        "SLH-DSA-SHAKE-256s",
+        "SLH-DSA-SHAKE-256f"
+      ],
+      "hybrid": false,
+      "documented_state": "preview",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "Linux with OpenSSL 3.5 or later only. Not supported on Windows, macOS, iOS or Android, so .NET Framework cannot use it either.",
+      "limitations": "An application must call it; runtime support does not show that one does. The class is marked experimental (SYSLIB5006). Its status in .NET 11 was not checked.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "dotnet-10-libraries",
+          "location": "'The MLDsa, SlhDsa, and CompositeMLDsa classes are marked as [Experimental]'"
+        },
+        {
+          "id": "dotnet-10.0.0",
+          "location": "publication date"
+        },
+        {
+          "id": "dotnet-cross-platform-crypto",
+          "location": "SLH-DSA platform table"
+        },
+        {
+          "id": "dotnet-10.0.0-slhdsa",
+          "location": "[Experimental] on the class"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": "dotnet-10-sig"
     },
     {
       "id": "apple-26-watch-link",
@@ -7404,7 +8265,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "TLS 1.3. Enable the groups by one of the methods linked from the groups page. The peer must support it.",
+      "conditions": "24H2 and 25H2: KB5089573 or later. 26H1: KB5095091 or later. TLS 1.3. Enable the groups by one of the methods linked from the groups page. The peer must support it.",
       "limitations": "Off by default in Schannel: an administrator must enable the groups. The groups page does not say which update added which group. Applications that don't use Schannel are separate.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -7453,7 +8314,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "TLS 1.3. Enable the groups by one of the methods linked from the groups page. The peer must support it.",
+      "conditions": "24H2 and 25H2: KB5089573 or later. 26H1: KB5095091 or later. TLS 1.3. Enable the groups by one of the methods linked from the groups page. The peer must support it.",
       "limitations": "Off by default in Schannel: an administrator must enable the groups. The groups page does not say which update added which group. Applications that don't use Schannel are separate.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -7609,6 +8470,104 @@
       "supersedes": "win-27h2-secure-boot"
     },
     {
+      "id": "win11-24h2-25h2-mlkem-api",
+      "category": "operating_system",
+      "vendor": "Microsoft",
+      "product": "Windows 11",
+      "release": "24H2/25H2",
+      "patch": "KB5067036",
+      "available_from": "2025-10-28",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "platform_api",
+      "interface": "CNG",
+      "protocol": null,
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "ML-KEM-512",
+        "ML-KEM-768",
+        "ML-KEM-1024"
+      ],
+      "hybrid": false,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "KB5067036 is an optional preview update; the November 11, 2025 security update (KB5068861) also includes it.",
+      "limitations": "API support does not show that an application uses it. The parameter sets come from a later Microsoft page about Windows, not from the update page.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "ms-kb5067036",
+          "location": "[Post-Quantum Cryptography]: 'this update adds API support for NIST post-quantum cryptography algorithms ML-KEM and ML-DSA'"
+        },
+        {
+          "id": "ms-kb5068861-win11",
+          "location": "Includes the non-security updates from the previous month's optional preview release"
+        },
+        {
+          "id": "ms-windows-crypto",
+          "location": "Post-quantum cryptography at a glance"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "win11-24h2-25h2-mldsa-api",
+      "category": "operating_system",
+      "vendor": "Microsoft",
+      "product": "Windows 11",
+      "release": "24H2/25H2",
+      "patch": "KB5067036",
+      "available_from": "2025-10-28",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "platform_api",
+      "interface": "CNG",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA"
+      ],
+      "mechanisms": [
+        "ML-DSA-44",
+        "ML-DSA-65",
+        "ML-DSA-87"
+      ],
+      "hybrid": false,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "KB5067036 is an optional preview update; the November 11, 2025 security update (KB5068861) also includes it.",
+      "limitations": "API support does not show that an application uses it. The parameter sets come from a later Microsoft page about Windows, not from the update page.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "ms-kb5067036",
+          "location": "[Post-Quantum Cryptography]: 'this update adds API support for NIST post-quantum cryptography algorithms ML-KEM and ML-DSA'"
+        },
+        {
+          "id": "ms-kb5068861-win11",
+          "location": "Includes the non-security updates from the previous month's optional preview release"
+        },
+        {
+          "id": "ms-windows-crypto",
+          "location": "Post-quantum cryptography at a glance"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
       "id": "win11-24h2-25h2-composite-api",
       "category": "operating_system",
       "vendor": "Microsoft",
@@ -7632,7 +8591,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "KB5095093 or later; it is an optional preview update.",
+      "conditions": "Composite formats only: the algorithm combined with a classical one. Plain ML-KEM and ML-DSA came earlier and have their own records. KB5095093 or later; it is an optional preview update.",
       "limitations": "Covers both key establishment and signatures, so the function is left as not stated. Exact parameter sets are not recorded here. The update page itself does not mention composite formats; the blog does.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -7674,7 +8633,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "KB5095091 or later; it is an optional preview update.",
+      "conditions": "Composite formats only: the algorithm combined with a classical one. Plain ML-KEM and ML-DSA on 26H1 are not recorded here. KB5095091 or later; it is an optional preview update.",
       "limitations": "Covers both key establishment and signatures, so the function is left as not stated. Exact parameter sets are not recorded here. The update page itself does not mention composite formats; the blog does.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -8644,7 +9603,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "An updated default system policy enables hybrid SSH key exchange; it applies from the update that changed the policy.",
+      "conditions": "An updated default system policy enables hybrid SSH key exchange; it applies from the update that changed the policy. Not every 16.0 installation has it.",
       "limitations": "The date is when the release notes section was added. Exact package threshold not established, so not every 16.0 installation is covered.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -9059,7 +10018,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "The peer must support it.",
+      "conditions": "sntrup761 is preferred; ML-KEM is offered after it. The peer must support it.",
       "limitations": "sntrup761 is preferred and is not a NIST standard; ML-KEM is offered after it. The base OpenSSL is 3.0.16, which predates the PQC algorithms, so TLS from the base system is a separate question.",
       "conflicts": null,
       "evidence_type": "package_evidence",
@@ -9075,6 +10034,45 @@
         {
           "id": "freebsd-143-ann",
           "location": "Release date"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "adobe-acrobat-pdf-signatures",
+      "category": "application",
+      "vendor": "Adobe",
+      "product": "Acrobat",
+      "release": "as stated 2026-12-10",
+      "patch": null,
+      "available_from": null,
+      "date_basis": null,
+      "function": "signature",
+      "stack_depth": "format",
+      "interface": "PDF signatures",
+      "protocol": null,
+      "algorithms": [],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "not_supported",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "From a community manager's reply on Adobe's forum, not product documentation.",
+      "limitations": "A community manager's reply on Adobe's forum, not product documentation. It names Acrobat, not Reader. It gives no date for support.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "adobe-pqc-2025-09",
+          "location": "Adobe Community Manager reply, 2026-12-10: 'Acrobat does not currently support post-quantum signatures'"
+        },
+        {
+          "id": "adobe-digsig-standards",
+          "location": "Supported algorithms: no post-quantum algorithm listed"
         }
       ],
       "reviewed_on": "2026-12-31",

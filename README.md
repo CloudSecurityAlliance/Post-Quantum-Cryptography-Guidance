@@ -132,7 +132,7 @@ Where you're already upgrading or renewing, address them together where practica
 | [Evaluation harness](evaluation/README.md) · [Results](evaluation/results/) | Adversarial tests of the skills on real AI clients, with published results |
 | [Migration evidence](data/README.md) · [Research watchlist](docs/research-watchlist.md) | Timeline, open questions and research opportunities |
 | [Current situation](docs/intelligence.md) | A dated briefing on the December 2026 developments, separating facts, statements and research leads |
-| [OS readiness directory](data/readiness/operating-systems.md) | Vendor evidence on PQC capabilities and defaults, by OS version |
+| [Does the software you run support PQC?](data/readiness/summary.md) | Operating systems, applications and libraries: earliest recorded release, key exchange or signatures, and whether it is on by default. Details by [OS version](data/readiness/operating-systems.md), [application](data/readiness/applications.md) and [library](data/readiness/libraries.md) |
 | [Vendor statements](data/vendors/index.md) | What vendors have published about their own post-quantum plans, shipped capabilities and advice, by function and date; attributed, not ranked |
 | [Questions the news is prompting](docs/questions-from-the-news.md) | Questions the December 2026 news may prompt from leaders, boards, customers, insurers and vendors |
 | [Misconceptions](docs/misconceptions.md) | Common misconceptions, what is true in each, and the correction, with sources |

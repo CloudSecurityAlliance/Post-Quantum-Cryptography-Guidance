@@ -1,6 +1,6 @@
 # Readiness records
 
-**What a product release supports, for which function, and how far up the stack.** [readiness.json](readiness.json) holds the records. [check_readiness.py](check_readiness.py) generates the views: tables for [operating systems](operating-systems.md), [hardware](hardware.md), [libraries and SDKs](libraries.md) and [applications](applications.md), and per-vendor [timelines](timelines.md). The records come from vendor statements, package evidence and clearly labelled inferences. They are not proof of configuration, negotiated use or security, and not a ranking. The design and its reasons are in [docs/design/2026-12-08-readiness-records.md](../../docs/design/2026-12-08-readiness-records.md).
+**What a product release supports, for which function, and how far up the stack.** [readiness.json](readiness.json) holds the records. [check_readiness.py](check_readiness.py) generates the views: a [summary](summary.md) by product, tables for [operating systems](operating-systems.md), [hardware](hardware.md), [libraries and SDKs](libraries.md) and [applications](applications.md), and per-vendor [timelines](timelines.md). The records come from vendor statements, package evidence and clearly labelled inferences. They are not proof of configuration, negotiated use or security, and not a ranking. The design and its reasons are in [docs/design/2026-12-08-readiness-records.md](../../docs/design/2026-12-08-readiness-records.md).
 
 ## One record, four questions
 
@@ -44,6 +44,8 @@ A record covers one product release or build range, one function, and one point 
 ## All fields
 
 Every record has every field, in this order. `null` means not recorded or not established, never "no".
+
+`release_lines`, at the top level of the file, says for an application or library which older maintained release lines were checked for the same support. A product that is not listed shows as *not checked* in the summary.
 
 | Field | Content |
 | --- | --- |

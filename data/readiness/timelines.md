@@ -174,12 +174,18 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 | 2024-09-06 | release | **SDK or library** (one of 2 possible firsts; same date, or dates too coarse to order) | Microsoft SymCrypt 103.5.0 | Key establishment | ML-KEM | unknown | available | `symcrypt-103.5.0-mlkem` |
 | 2024-09-06 | release | **SDK or library** (one of 2 possible firsts; same date, or dates too coarse to order) | Microsoft SymCrypt 103.5.0 | Signature | XMSS | unknown | available | `symcrypt-103.5.0-xmss` |
 | 2024-11-23 | release | SDK or library | Microsoft SymCrypt 103.6.0 | Signature | LMS | unknown | available | `symcrypt-103.6.0-lms` |
-| 2025-11-11 | release | SDK or library | Microsoft .NET 10.0 | Key establishment | ML-KEM | unknown | available | `dotnet-10-mlkem` |
-| 2025-11-11 | release | SDK or library | Microsoft .NET 10.0 | Signature | ML-DSA, SLH-DSA | unknown | preview | `dotnet-10-sig` |
+| 2025-10-28 | release | **Platform API (OS)** (one of 2 possible firsts; same date, or dates too coarse to order) | Microsoft Windows 11 24H2/25H2 | Signature | ML-DSA-44, ML-DSA-65, ML-DSA-87 | unknown | available | `win11-24h2-25h2-mldsa-api` |
+| 2025-10-28 | release | **Platform API (OS)** (one of 2 possible firsts; same date, or dates too coarse to order) | Microsoft Windows 11 24H2/25H2 | Key establishment | ML-KEM-512, ML-KEM-768, ML-KEM-1024 | unknown | available | `win11-24h2-25h2-mlkem-api` |
+| 2025-11-11 | release | SDK or library | Microsoft .NET 10.0 | Signature | ML-DSA-44, ML-DSA-65, ML-DSA-87 | unknown | available | `dotnet-10-mldsa` |
+| 2025-11-11 | release | SDK or library | Microsoft .NET 10.0 | Key establishment | ML-KEM-512, ML-KEM-768, ML-KEM-1024 | unknown | available | `dotnet-10-mlkem` |
+| 2025-11-11 | release | SDK or library | Microsoft .NET 10.0 | Signature | ML-DSA, SLH-DSA | unknown | superseded: preview | `dotnet-10-sig` |
+| 2025-11-11 | release | SDK or library | Microsoft .NET 10.0 | Signature | SLH-DSA-SHA2-128s, SLH-DSA-SHA2-128f, SLH-DSA-SHA2-192s, SLH-DSA-SHA2-192f, SLH-DSA-SHA2-256s, SLH-DSA-SHA2-256f, SLH-DSA-SHAKE-128s, SLH-DSA-SHAKE-128f, SLH-DSA-SHAKE-192s, SLH-DSA-SHAKE-192f, SLH-DSA-SHAKE-256s, SLH-DSA-SHAKE-256f | unknown | preview | `dotnet-10-slhdsa` |
+| 2025-11-11 | release | Platform API (OS) | Microsoft Windows Server 2025 | Signature | ML-DSA-44, ML-DSA-65, ML-DSA-87 | unknown | available | `winserver2025-mldsa-api` |
+| 2025-11-11 | release | Platform API (OS) | Microsoft Windows Server 2025 | Key establishment | ML-KEM-512, ML-KEM-768, ML-KEM-1024 | unknown | available | `winserver2025-mlkem-api` |
 | 2026-05 | release | **PKI (OS)** (first) | Microsoft Active Directory Certificate Services Windows Server 2025 | Signature | ML-DSA-44, ML-DSA-65, ML-DSA-87 | unknown | available | `ms-adcs-mldsa` |
 | 2026-05-26 | release | **Protocol (OS)** (first) | Microsoft Windows 11 24H2/25H2 | Key establishment | X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024 | unknown | opt-in | `win11-24h2-25h2-tls-hybrid-optin` |
-| 2026-06-23 | release | **Platform API (OS)** (one of 2 possible firsts; same date, or dates too coarse to order) | Microsoft Windows 11 24H2/25H2 | Not stated | ML-KEM, ML-DSA | unknown | available | `win11-24h2-25h2-composite-api` |
-| 2026-06-23 | release | **Platform API (OS)** (one of 2 possible firsts; same date, or dates too coarse to order) | Microsoft Windows 11 26H1 | Not stated | ML-KEM, ML-DSA | unknown | available | `win11-26h1-composite-api` |
+| 2026-06-23 | release | Platform API (OS) | Microsoft Windows 11 24H2/25H2 | Not stated | ML-KEM, ML-DSA | unknown | available | `win11-24h2-25h2-composite-api` |
+| 2026-06-23 | release | Platform API (OS) | Microsoft Windows 11 26H1 | Not stated | ML-KEM, ML-DSA | unknown | available | `win11-26h1-composite-api` |
 | 2026-06-23 | release | Protocol (OS) | Microsoft Windows 11 26H1 | Key establishment | X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024 | unknown | opt-in | `win11-26h1-tls-hybrid-optin` |
 | 2026-07-14 | release | Platform API (OS) | Microsoft Windows Server 2025 | Not stated | ML-KEM, ML-DSA | unknown | available | `winserver2025-2026-07-composite-api` |
 | 2026-07-14 | release | Protocol (OS) | Microsoft Windows Server 2025 | Key establishment | X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024 | unknown | opt-in | `winserver2025-2026-07-tls-hybrid-optin` |
@@ -202,6 +208,12 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2025-03-18 | release | **SDK or library** (one of 2 possible firsts; same date, or dates too coarse to order) | OpenJDK JDK 24 | Signature | ML-DSA-44, ML-DSA-65, ML-DSA-87 | unknown | available | `jdk-24-mldsa` |
 | 2025-03-18 | release | **SDK or library** (one of 2 possible firsts; same date, or dates too coarse to order) | OpenJDK JDK 24 | Key establishment | ML-KEM-512, ML-KEM-768, ML-KEM-1024 | unknown | available | `jdk-24-mlkem` |
+| 2026-09 | release | SDK or library | OpenJDK JDK 27 | Key establishment | X25519MLKEM768 | unknown | default | `jdk-27-tls-default` |
+| 2026-10-20 | release | SDK or library | OpenJDK JDK 17.0.21 | Signature | ML-DSA-44, ML-DSA-65, ML-DSA-87 | unknown | available | `jdk-17.0.21-mldsa` |
+| 2026-10-20 | release | SDK or library | OpenJDK JDK 17.0.21 | Key establishment | ML-KEM-512, ML-KEM-768, ML-KEM-1024 | unknown | available | `jdk-17.0.21-mlkem` |
+| 2026-10-20 | release | SDK or library | OpenJDK JDK 21.0.13 | Signature | ML-DSA-44, ML-DSA-65, ML-DSA-87 | unknown | available | `jdk-21.0.13-mldsa` |
+| 2026-10-20 | release | SDK or library | OpenJDK JDK 21.0.13 | Key establishment | ML-KEM-512, ML-KEM-768, ML-KEM-1024 | unknown | available | `jdk-21.0.13-mlkem` |
+| 2026-10-20 | release | SDK or library | OpenJDK JDK 25.0.5 | Key establishment | X25519MLKEM768 | unknown | default | `jdk-25.0.5-tls-default` |
 
 ### OpenJS Foundation
 
@@ -210,6 +222,8 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 | 2025-07-31 | release | **SDK or library** (first) | OpenJS Foundation Node.js 24.5.0 | Key establishment | X25519MLKEM768 | unknown | default | `node-24.5-tls-default` |
 | 2025-08-14 | release | SDK or library | OpenJS Foundation Node.js 24.6.0 | Signature | ML-DSA-44, ML-DSA-65, ML-DSA-87 | unknown | available | `node-24.6-mldsa` |
 | 2025-08-27 | release | SDK or library | OpenJS Foundation Node.js 24.7.0 | Key establishment | ML-KEM-512, ML-KEM-768, ML-KEM-1024 | unknown | preview | `node-24.7-mlkem` |
+| 2025-09-24 | release | SDK or library | OpenJS Foundation Node.js 22.20.0 | Key establishment | X25519MLKEM768 | unknown | default | `node-22.20-tls-default` |
+| 2026-06-24 | release | SDK or library | OpenJS Foundation Node.js 26.4.0 | Key establishment | ML-KEM-512, ML-KEM-768, ML-KEM-1024 | unknown | available | `node-26.4-mlkem` |
 | 2026-08-03 | release | SDK or library | OpenJS Foundation Node.js 24.19.0 | Key establishment | ML-KEM-512, ML-KEM-768, ML-KEM-1024 | unknown | available | `node-24.19-mlkem` |
 
 ### OpenSSH
@@ -298,8 +312,9 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 
 ### Not yet dated
 
-38 records have no `available_from` yet, so they are not placed on a timeline:
+39 records have no `available_from` yet, so they are not placed on a timeline:
 
+- Adobe: `adobe-acrobat-pdf-signatures`
 - AMD: `amd-aocl-crypto-other-pqc-unknown`
 - Apache Software Foundation: `httpd-openssl35-tls`
 - Canonical: `ubuntu-26.10-openssl4`, `ubuntu-24.04-openssl`, `ubuntu-22.04-openssl`

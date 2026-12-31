@@ -15,7 +15,8 @@ VIEWS = {"operating-systems.md": lambda doc: table(doc, "operating_system"),
          "hardware.md": lambda doc: table(doc, "hardware"),
          "libraries.md": lambda doc: table(doc, "library"),
          "applications.md": lambda doc: table(doc, "application"),
-         "timelines.md": lambda doc: timelines(doc)}
+         "timelines.md": lambda doc: timelines(doc),
+         "summary.md": lambda doc: summary(doc)}
 BEGIN, END = "<!-- BEGIN GENERATED: check_readiness.py -->", "<!-- END GENERATED -->"
 
 ENUMS = {
@@ -110,6 +111,11 @@ def problems(doc):
     if bad:
         return bad
     sources, recs = doc["sources"], doc["records"]
+    lines = doc.get("release_lines", {})
+    if not isinstance(lines, dict) or not all(text(v) for v in lines.values()):
+        return ["top level: 'release_lines' must map product names to non-empty text"]
+    named = {r.get("product") for r in recs if isinstance(r, dict) and r.get("category") in ("application", "library") and text(r.get("product"))}
+    bad += [f"release_lines: no application or library record for {k!r}" for k in lines if k not in named]
     for sid, s in sources.items():
         if not isinstance(s, dict) or not set(SOURCE_REQUIRED) <= set(s) or not set(s) <= set(SOURCE_REQUIRED + SOURCE_OPTIONAL):
             bad.append(f"source {sid}: needs exactly {SOURCE_REQUIRED}, optionally {SOURCE_OPTIONAL}")
@@ -306,6 +312,107 @@ def timelines(doc):
             by_vendor.setdefault(r["vendor"], []).append(r["id"])
         out += ["### Not yet dated", "", f"{len(undated)} records have no `available_from` yet, so they are not placed on a timeline:", ""]
         out += [f"- {cell(v)}: " + ", ".join(f"`{i}`" for i in ids) for v, ids in sorted(by_vendor.items(), key=lambda kv: kv[0].lower())]
+    while out[-1] == "":
+        out.pop()
+    return "\n".join(out + [END])
+
+
+SUMMARY = (("operating_system", "Operating systems"), ("application", "Applications and servers"), ("library", "Libraries and runtimes"))
+FAMILY = (("kyber", "Kyber (draft)"), ("sntrup", "Streamlined NTRU Prime"), ("mlkem", "ML-KEM"), ("mldsa", "ML-DSA"), ("slhdsa", "SLH-DSA"),
+          ("lms", "LMS"), ("xmss", "XMSS"))
+NOT_STANDARD = {"Kyber (draft)": "Kyber (draft; replaced by ML-KEM)", "Streamlined NTRU Prime": "Streamlined NTRU Prime (not a NIST standard)"}
+UNNAMED = "not named"
+CMVP = "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/"
+
+
+def family(mechanism):
+    """The algorithm family of a parameter set or wire name, or None. Kyber and sntrup come first: hybrids name several things."""
+    name = mechanism.lower().replace("-", "")
+    return next((f for key, f in FAMILY if key in name), None)
+
+
+def reach(r):
+    """In a protocol (and which), or only there for software to call."""
+    if r["stack_depth"] == "protocol":
+        return r["protocol"] or "protocol not stated"
+    return {"format": "signed formats", "pki": "certificates", "not_stated": "not stated"}.get(r["stack_depth"], "library or API")
+
+
+def earliest(recs):
+    """The dated records that could be the earliest, then undated ones, whose place is unknown."""
+    dated = [r for r in recs if r["available_from"]]
+    if not dated:
+        return recs
+    end = min(date_range(r["available_from"])[1] for r in dated)
+    return [r for r in dated if date_range(r["available_from"])[0] <= end] + [r for r in recs if not r["available_from"]]
+
+
+def releases(recs, fam):
+    """Each release with its own state and methods, so an opt-in method can't be read as a default."""
+    out, undated = [], "order unknown" if any(r["available_from"] for r in recs) else "not dated"
+    for r in recs:
+        methods = [m for m in r["mechanisms"] if family(m) in (fam, None)]
+        out.append(f"{r['release']}{', ' + r['patch'] if r['patch'] else ''} ({r['available_from'] or undated}): {state_label(r)}" + (f", {', '.join(methods)}" if methods else ""))
+    return "; ".join(dict.fromkeys(out))
+
+
+def needs(recs):
+    """The conditions, without the peer's part, which the page states once."""
+    texts = [re.sub(r"The (peer|client|server) must support it\.", "", r["conditions"] or "").strip() for r in recs]
+    if len(set(texts)) == 1:
+        return texts[0]
+    return " / ".join(f"{r['release']}, {state_label(r)}: {x or 'none recorded'}" for r, x in zip(recs, texts))
+
+
+def source_links(recs, src):
+    seen, out = {}, []
+    for s in dict.fromkeys(s["id"] for r in recs for s in r["sources"]):
+        name = src[s]["publisher"]
+        seen[name] = seen.get(name, 0) + 1
+        out.append(f"[{cell(name)}{' ' + str(seen[name]) if seen[name] > 1 else ''}]({link(src[s]['url'])})")
+    return ", ".join(out)
+
+
+def summary(doc):
+    """One row per product, function, place in the stack and algorithm family, from the current records."""
+    out = [BEGIN, f"*Generated from [readiness.json](readiness.json) by `check_readiness.py`, as of {doc['as_of']}. Edit the JSON, not this page.*", ""]
+    for category, title in SUMMARY:
+        recs = [r for r in doc["records"] if r["category"] == category and r["revision_status"] == "current"]
+        groups, other = {}, []
+        for r in recs:
+            if r["documented_state"] not in SUPPORTING:
+                other.append(r)
+                continue
+            for fam in r["algorithms"] or [UNNAMED]:
+                groups.setdefault((r["product"], r["function"], reach(r), fam), []).append(r)
+        lines = category != "operating_system"  # an operating system release is its own line and has its own record
+        supported = {k[:3] for k, g in groups.items() if any(r["documented_state"] != "preview" for r in g)}
+        out += [f"## {title}", "", "| Product | For | Where | Algorithm | Earliest recorded | On by default | Conditions | FIPS 140-3 certificates | Sources | Checked |" + (" Older releases |" if lines else ""),
+                "|" + " --- |" * (11 if lines else 10)]
+        for key, g in sorted(groups.items(), key=lambda kv: tuple(x.lower() for x in kv[0])):
+            fam = key[3]
+            ready = [r for r in g if r["documented_state"] != "preview"]
+            if fam == UNNAMED and not ready and key[:3] in supported:
+                continue  # an unnamed preview says nothing that the supported release's row doesn't
+            first = earliest(ready or g)  # a preview must not hide a supported release
+            on = [r for r in g if r["documented_state"] in ("default", "required")]
+            on = earliest(on) if on else []
+            shown = list({r["id"]: r for r in first + on}.values())
+            certs = sorted({c for r in g for part in re.findall(r"CMVP certificates? ([\d, and]+)", r["validation"] or "") for c in re.findall(r"\d+", part)}, key=int)
+            a, b = releases(first, fam), releases(on, fam)
+            out.append("| " + " | ".join([
+                cell(key[0]), LABEL[key[1]], cell(key[2]), cell(NOT_STANDARD.get(fam, fam)), cell(a), "none recorded" if not on else ("from that release" if any(r["available_from"] for r in first) else "in that release") if a == b else cell(b),
+                cell(needs(shown)) or "none recorded", ", ".join(f"[{c}]({CMVP}{c})" for c in certs) or "none recorded", source_links(shown, doc["sources"]),
+                min(r["reviewed_on"] for r in shown)] + ([cell(doc.get("release_lines", {}).get(key[0], "not checked"))] if lines else [])) + " |")
+        out.append("")
+        if other:
+            out += ["Recorded as planned, not supported, retired or unknown:", ""]
+            out += [f"- {cell(r['product'])} {cell(r['release'])}, {LABEL[r['function']].lower()}, {cell(reach(r))}, "
+                    f"{cell(', '.join(NOT_STANDARD.get(x, x) for x in r['algorithms']) or 'algorithm not named')}: {state_label(r)}."
+                    + "".join(f" {cell(x)}" for x in (needs([r]), r["limitations"] if r["documented_state"] == "unknown" else None) if x)
+                    + f" Sources: {source_links([r], doc['sources'])}"
+                    for r in sorted(other, key=lambda r: (r["product"].lower(), r["id"]))]
+            out.append("")
     while out[-1] == "":
         out.pop()
     return "\n".join(out + [END])
