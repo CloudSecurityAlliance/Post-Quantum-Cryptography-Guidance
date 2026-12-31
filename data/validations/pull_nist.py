@@ -42,7 +42,7 @@ PQC_ANYWHERE = re.compile(r"\b(ML-KEM|ML-DSA|SLH-DSA|LMS|XMSS|HSS|FN-DSA)\b")
 FIRST_140_3_YEAR = 2020
 SCHEMA = "1.0.0"
 RECENT_DAYS = 90
-MAX_AGE_DAYS = 30  # CMVP certificate pages older than this are refetched, since updates do not change the listing
+MAX_AGE_DAYS = 2  # reuse a CMVP certificate page only to resume an interrupted pull: updates do not change the listing
 # Anything that looks like contact details must never reach the committed files.
 CONTACT_LIKE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|email-protection|\+\d[\d ()-]{7,}\d|\(?\b\d{3}\)?[-. ]?\d{3}[-. ]\d{4}\b")
 

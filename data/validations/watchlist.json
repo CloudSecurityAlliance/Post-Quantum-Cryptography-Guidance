@@ -68,19 +68,24 @@
   ]}
  ],
  "processors": [
-  {"family": "Intel Xeon", "pattern": "Xeon"},
-  {"family": "Intel Core and other Intel client", "pattern": "Intel(\\(R\\)|®)? ?Core|Core\\(TM\\)|Core Ultra|\\bAtom\\b"},
+  {"family": "Intel Xeon", "pattern": "Xeon|Intel E[357]-\\d"},
+  {"family": "Intel Core and other Intel client", "pattern": "Intel(\\(R\\)|\u00ae)? ?Core|Core\\(TM\\)|Core Ultra|\\bAtom\\b|\\bi[3579]\\b|Lake Ultra [579]|Celeron|Pentium"},
   {"family": "AMD EPYC", "pattern": "EPYC"},
   {"family": "AMD Ryzen", "pattern": "Ryzen"},
   {"family": "AWS Graviton", "pattern": "Graviton"},
-  {"family": "Apple silicon", "pattern": "Apple (M\\d|M[- ]?series|A\\d{2})|Apple silicon|\\(M\\d, 20\\d\\d\\)"},
+  {"family": "Apple silicon", "pattern": "Apple (M\\d|[MAS][- ]?series|A\\d{2})|Apple silicon|\\(M\\d, 20\\d\\d\\)|(MacBook|iMac|Mac mini|Mac Studio|iPad|iPhone)\\b.*\\b[MA]\\d{1,2}\\b"},
+  {"family": "Google Tensor", "pattern": "Tensor"},
+  {"family": "Samsung Exynos", "pattern": "Exynos"},
   {"family": "Ampere", "pattern": "Ampere|Altra"},
+  {"family": "Arm Neoverse (as named)", "pattern": "Neoverse"},
   {"family": "NVIDIA Grace", "pattern": "Grace"},
   {"family": "Qualcomm Snapdragon", "pattern": "Snapdragon|Qualcomm"},
-  {"family": "Arm Cortex-M (microcontrollers)", "pattern": "Cortex[- ]?M\\d"},
-  {"family": "Arm Cortex-A", "pattern": "Cortex[- ]?A\\d"},
-  {"family": "IBM Power and Z", "pattern": "POWER\\d|Power ?\\d+|IBM z\\d+|z1\\d\\b"},
-  {"family": "RISC-V", "pattern": "RISC-?V|RV64"},
-  {"family": "Emulator, FPGA or prototyping platform", "pattern": "Protium|Palladium|HAPS|Veloce|Zebu|FPGA|emulat"}
+  {"family": "Marvell OCTEON", "pattern": "OCTEON|\\bCN\\d{4,5}"},
+  {"family": "Arm Cortex-M (microcontrollers)", "pattern": "Cortex[- ]?M(\\d|\\b)"},
+  {"family": "Arm Cortex-A", "pattern": "Cortex[- ]?A(\\d|\\b)"},
+  {"family": "IBM Power and Z", "pattern": "POWER\\d|Power ?\\d+|IBM z\\d+|z1\\d\\b|Telum"},
+  {"family": "RISC-V", "pattern": "RISC[- ]?V|RV64|SiFive|SpacemiT|Andes N\\d"},
+  {"family": "Simulator, emulator or prototyping platform", "pattern": "Protium|Palladium|HAPS|Veloce|Zebu|emulat|simulator|Verilator|Questa|\\bVCS\\b"},
+  {"family": "FPGA, or chip with FPGA fabric", "pattern": "FPGA|Zynq|Versal|Kintex|Virtex|Artix|Agilex|Stratix|Polar ?Fire|\\bXC(7[AKSVZ]|KU|VU|ZU|VC|VE|VM|VP)\\d"}
  ]
 }

@@ -182,17 +182,22 @@ Each CAVP validation lists the environments the implementation was tested in, us
 
 | Processor family | Validations | Vendors | First |
 |---|---|---|---|
-| Intel Xeon | 101 | 41 | 2024-03-04 |
-| Intel Core and other Intel client | 34 | 24 | 2023-07-27 |
+| Intel Xeon | 102 | 41 | 2024-03-04 |
+| Intel Core and other Intel client | 62 | 27 | 2023-07-27 |
 | AMD EPYC | 37 | 16 | 2024-03-04 |
 | AMD Ryzen | 3 | 3 | 2024-08-28 |
 | AWS Graviton | 47 | 5 | 2024-11-16 |
-| Apple silicon | 28 | 9 | 2024-08-13 |
+| Apple silicon | 30 | 10 | 2024-08-13 |
+| Google Tensor | 10 | 7 | 2024-08-28 |
+| Samsung Exynos | 1 | 1 | 2025-12-12 |
 | Ampere | 3 | 2 | 2025-03-06 |
+| Arm Neoverse (as named) | 9 | 4 | 2025-03-06 |
 | NVIDIA Grace | none found | | |
 | Qualcomm Snapdragon | 7 | 5 | 2025-03-06 |
-| Arm Cortex-M (microcontrollers) | 23 | 7 | 2025-05-15 |
-| Arm Cortex-A | 35 | 15 | 2024-01-30 |
+| Marvell OCTEON | 6 | 4 | 2025-03-06 |
+| Arm Cortex-M (microcontrollers) | 24 | 8 | 2025-05-15 |
+| Arm Cortex-A | 36 | 16 | 2024-01-30 |
 | IBM Power and Z | 5 | 3 | 2025-03-06 |
-| RISC-V | 3 | 3 | 2025-08-19 |
-| Emulator, FPGA or prototyping platform | 9 | 4 | 2024-09-25 |
+| RISC-V | 17 | 6 | 2024-08-13 |
+| Simulator, emulator or prototyping platform | 22 | 6 | 2024-09-25 |
+| FPGA, or chip with FPGA fabric | 23 | 17 | 2023-07-14 |
