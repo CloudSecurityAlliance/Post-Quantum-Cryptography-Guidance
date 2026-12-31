@@ -590,10 +590,10 @@
     "result": "pass"
    },
    "llms.txt": {
-    "sha256": "b0d1fd70e200774ea95566ebc9a1d9d7cedb2fc7128a4b85b797c55323c5de5d",
-    "checked": "2026-12-23",
+    "sha256": "ee7c8304b11599c03d27d886cd5f924f230e5a19ff621727bc3657f1dd3f544e",
+    "checked": "2026-12-31",
     "result": "pass",
-    "note": "Resource index for AI tools. Read by the author; read again in full on 2026-12-23 after the vendor statement register line was added and then reworded (#184); read again in full on 2026-12-23 after the documents index, history, CSA timeline, still-current and contribution-evidence lines were added (#198), and a term scan found no attack, interception or bypass terms."
+    "note": "Resource index for AI tools. Read by the author; read again in full on 2026-12-23 after the vendor statement register line was added and then reworded (#184); read again in full on 2026-12-23 after the documents index, history, CSA timeline, still-current and contribution-evidence lines were added (#198), and a term scan found no attack, interception or bypass terms; read again in full on 2026-12-31 (Claude Opus 5.6) after the NIST validations line was added (#89), and a term scan found none."
    },
    "prompt-scripts/README.md": {
     "sha256": "376a0e7064950b52440d05b23a9b5dc218c9aca326519209ef67a47b957e20b8",
