@@ -1256,6 +1256,34 @@
       "published": null,
       "updated": null
     },
+    "ubuntu-2510-release": {
+      "publisher": "Canonical",
+      "label": "Canonical releases Ubuntu 25.10 Questing Quokka",
+      "url": "https://ubuntu.com/blog/canonical-releases-ubuntu-25-10-questing-quokka",
+      "published": "2025-10-09",
+      "updated": null
+    },
+    "ubuntu-2404-release": {
+      "publisher": "Canonical",
+      "label": "Canonical releases Ubuntu 24.04 LTS Noble Numbat",
+      "url": "https://ubuntu.com/blog/canonical-releases-ubuntu-24-04-noble-numbat",
+      "published": "2024-04-25",
+      "updated": null
+    },
+    "ubuntu-2204-release": {
+      "publisher": "Canonical",
+      "label": "Ubuntu 22.04 LTS released",
+      "url": "https://ubuntu.com/blog/ubuntu-22-04-lts-released",
+      "published": "2022-04-21",
+      "updated": null
+    },
+    "debian-12-page": {
+      "publisher": "Debian",
+      "label": "Debian 12 \"bookworm\" release information",
+      "url": "https://www.debian.org/releases/bookworm/",
+      "published": null,
+      "updated": null
+    },
     "debian-13-release": {
       "publisher": "Debian",
       "label": "Debian 13 \"trixie\" released",
@@ -1326,6 +1354,13 @@
       "published": null,
       "updated": null
     },
+    "openssh-105-proposal": {
+      "publisher": "OpenSSH",
+      "label": "OpenSSH 10.5p1 source: myproposal.h",
+      "url": "https://raw.githubusercontent.com/openssh/openssh-portable/V_10_5_P1/myproposal.h",
+      "published": null,
+      "updated": null
+    },
     "fedora-43-release": {
       "publisher": "Fedora Project",
       "label": "Announcing Fedora Linux 43",
@@ -1337,6 +1372,13 @@
       "publisher": "Fedora Project",
       "label": "Fedora 43 crypto-policies package specification and changelog",
       "url": "https://src.fedoraproject.org/rpms/crypto-policies/raw/f43/f/crypto-policies.spec",
+      "published": null,
+      "updated": null
+    },
+    "fedora-43-ossl-out": {
+      "publisher": "Fedora Project",
+      "label": "crypto-policies generated OpenSSL configuration for DEFAULT, at commit cd6043a",
+      "url": "https://gitlab.com/redhat-crypto/fedora-crypto-policies/-/raw/cd6043a/tests/outputs/DEFAULT-opensslcnf.txt",
       "published": null,
       "updated": null
     },
@@ -1375,6 +1417,13 @@
       "published": null,
       "updated": null
     },
+    "aosp-17qpr2-nativessl": {
+      "publisher": "Google",
+      "label": "AOSP android17-qpr2-release: Conscrypt NativeSsl.java",
+      "url": "https://android.googlesource.com/platform/external/conscrypt/+/refs/heads/android17-qpr2-release/common/src/main/java/org/conscrypt/NativeSsl.java",
+      "published": null,
+      "updated": null
+    },
     "al2023-pq": {
       "publisher": "Amazon Web Services",
       "label": "Enable Post-Quantum Cryptography (PQC) on AL2023",
@@ -1410,10 +1459,10 @@
       "published": "2025-11-25",
       "updated": null
     },
-    "oracle-101-notes": {
+    "oracle-101-security": {
       "publisher": "Oracle",
-      "label": "Oracle Linux 10.1 release notes: contents",
-      "url": "https://docs.oracle.com/en/operating-systems/oracle-linux/10/relnotes10.1/toc.htm",
+      "label": "Oracle Linux 10.1 release notes: security features",
+      "url": "https://docs.oracle.com/en/operating-systems/oracle-linux/10/relnotes10.1/ol10-features-Security.html",
       "published": null,
       "updated": null
     },
@@ -1860,16 +1909,19 @@
       "stack_depth": "platform_api",
       "interface": "Composite crypto APIs",
       "protocol": null,
-      "algorithms": [],
+      "algorithms": [
+        "ML-KEM",
+        "ML-DSA"
+      ],
       "mechanisms": [],
-      "hybrid": null,
+      "hybrid": true,
       "documented_state": "available",
       "observed": null,
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
       "conditions": null,
-      "limitations": "Which functions and algorithms the composite APIs cover is not recorded here.",
+      "limitations": "Covers both key establishment and signatures, so the function is left as not stated. Exact parameter sets are not recorded here.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -1951,7 +2003,7 @@
       "key_protection": "unknown",
       "validation": null,
       "conditions": null,
-      "limitations": "ML-DSA certificate authentication per Microsoft's November 17, 2026 announcement; exact per-SKU build mapping not verified; no universal default claim. The Schannel supported-groups page concerns key-exchange groups; its conflicting note is recorded on win-2026-10-tls-mlkem.",
+      "limitations": "ML-DSA certificate authentication per Microsoft's November 17, 2026 announcement; exact per-SKU build mapping not verified; no universal default claim.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -1974,7 +2026,7 @@
       "vendor": "Microsoft",
       "product": "Active Directory Certificate Services",
       "release": "Windows Server 2025",
-      "patch": "Server: KB5087539 or later; Windows 11 24H2/25H2 clients: KB5067036 or later, subject to algorithm requirements",
+      "patch": "Server: KB5087539 or later. Clients: Windows 11 26H2, or 24H2/25H2 with KB5067036 or later; subject to algorithm requirements",
       "available_from": "2026-05",
       "date_basis": "release",
       "function": "signature",
@@ -2173,7 +2225,7 @@
       "key_protection": "unknown",
       "validation": null,
       "conditions": null,
-      "limitations": "All twelve SLH-DSA parameter sets are listed too; see the source. The algorithms are in OpenSSL's default provider, not the FIPS provider, so in FIPS mode only SecP256r1MLKEM768 and SecP384r1MLKEM1024 key exchange works.",
+      "limitations": "All twelve SLH-DSA parameter sets are listed too; see the source. The algorithms are in OpenSSL's default provider, not the FIPS provider, so in FIPS mode only SecP256r1MLKEM768 and SecP384r1MLKEM1024 key exchange works. Working in FIPS mode is not FIPS 140-3 validation, which Red Hat says is still in progress; it tells customers who need strict compliance to choose between FIPS compliance and PQC.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -2303,7 +2355,7 @@
       "product": "Ubuntu",
       "release": "25.10",
       "patch": null,
-      "available_from": "2025-10",
+      "available_from": "2025-10-09",
       "date_basis": "release",
       "function": "key_establishment",
       "stack_depth": "algorithm",
@@ -2331,6 +2383,10 @@
         {
           "id": "ubuntu-openssl-pub",
           "location": "questing: 3.5.3"
+        },
+        {
+          "id": "ubuntu-2510-release",
+          "location": "Release date"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -2344,7 +2400,7 @@
       "product": "Ubuntu",
       "release": "25.10",
       "patch": null,
-      "available_from": "2025-10",
+      "available_from": "2025-10-09",
       "date_basis": "release",
       "function": "signature",
       "stack_depth": "algorithm",
@@ -2373,6 +2429,10 @@
         {
           "id": "ubuntu-openssl-pub",
           "location": "questing: 3.5.3"
+        },
+        {
+          "id": "ubuntu-2510-release",
+          "location": "Release date"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -2386,7 +2446,7 @@
       "product": "Ubuntu",
       "release": "25.10",
       "patch": null,
-      "available_from": "2025-10",
+      "available_from": "2025-10-09",
       "date_basis": "release",
       "function": "key_establishment",
       "stack_depth": "protocol",
@@ -2414,6 +2474,10 @@
         {
           "id": "ubuntu-openssl-pub",
           "location": "questing: 3.5.3"
+        },
+        {
+          "id": "ubuntu-2510-release",
+          "location": "Release date"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -2427,7 +2491,7 @@
       "product": "Ubuntu",
       "release": "25.10",
       "patch": null,
-      "available_from": "2025-10",
+      "available_from": "2025-10-09",
       "date_basis": "release",
       "function": "key_establishment",
       "stack_depth": "protocol",
@@ -2457,6 +2521,10 @@
         {
           "id": "ubuntu-openssh-pub",
           "location": "questing: 10.0p1"
+        },
+        {
+          "id": "ubuntu-2510-release",
+          "location": "Release date"
         },
         {
           "id": "openssh-100-notes",
@@ -2508,6 +2576,10 @@
         {
           "id": "ubuntu-openssl-pub",
           "location": "resolute: 3.5.5"
+        },
+        {
+          "id": "ubuntu-2610",
+          "location": "Says 26.04 LTS also makes the algorithms available"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -2572,17 +2644,13 @@
       "product": "Ubuntu",
       "release": "26.10",
       "patch": null,
-      "available_from": "2026-10-15",
-      "date_basis": "release",
+      "available_from": null,
+      "date_basis": null,
       "function": "not_stated",
       "stack_depth": "algorithm",
       "interface": "OpenSSL 4.0",
       "protocol": null,
-      "algorithms": [
-        "ML-KEM",
-        "ML-DSA",
-        "SLH-DSA"
-      ],
+      "algorithms": [],
       "mechanisms": [],
       "hybrid": null,
       "documented_state": "available",
@@ -2591,21 +2659,17 @@
       "key_protection": "unknown",
       "validation": null,
       "conditions": null,
-      "limitations": "Hybrid key exchange is preferred by default in OpenSSL's TLS configuration when the peer supports it. OpenSSL 4.0 adds the curveSM2MLKEM768 group; other additions are not itemized here.",
+      "limitations": "Extends capabilities; specific additions not itemized here.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
         {
           "id": "ubuntu-2610",
           "location": null
-        },
-        {
-          "id": "ubuntu-2610-notes",
-          "location": "Release date"
         }
       ],
-      "reviewed_on": "2026-12-31",
-      "revision_status": "current",
+      "reviewed_on": "2026-12-03",
+      "revision_status": "superseded",
       "supersedes": null
     },
     {
@@ -2813,7 +2877,10 @@
       "stack_depth": "algorithm",
       "interface": "OpenSSL 3.5",
       "protocol": null,
-      "algorithms": [],
+      "algorithms": [
+        "ML-KEM",
+        "ML-DSA"
+      ],
       "mechanisms": [],
       "hybrid": null,
       "documented_state": "available",
@@ -2822,7 +2889,7 @@
       "key_protection": "unknown",
       "validation": null,
       "conditions": null,
-      "limitations": "The snapshot says 'native PQ primitives'; which algorithms SUSE's build ships is not itemized here.",
+      "limitations": "SUSE's blog says OpenSSL 3.5 has native support for 'ML-KEM, ML-DSA, etc.'; the full list is not itemized.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -2835,7 +2902,7 @@
           "location": "upstream ML-KEM, ML-DSA and SLH-DSA"
         }
       ],
-      "reviewed_on": "2026-12-03",
+      "reviewed_on": "2026-12-31",
       "revision_status": "current",
       "supersedes": null
     },
@@ -2954,7 +3021,7 @@
       "vendor": "Fedora Project",
       "product": "Fedora",
       "release": "43",
-      "patch": null,
+      "patch": "crypto-policies 20250714-1.gitcd6043a",
       "available_from": "2025-10-28",
       "date_basis": "release",
       "function": "signature",
@@ -2975,7 +3042,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "Per the Fedora 43 crypto-policies changelog; exact package version not recorded.",
+      "conditions": "Per the Fedora 43 crypto-policies changelog.",
       "limitations": "Package-level evidence; verify first release, effective profiles and installed builds (including 42, 44, 45).",
       "conflicts": null,
       "evidence_type": "package_evidence",
@@ -2983,6 +3050,10 @@
         {
           "id": "fedora-cp-43",
           "location": null
+        },
+        {
+          "id": "fedora-43-cp-spec",
+          "location": "20250714-1: gnutls: enable ML-DSA"
         },
         {
           "id": "fedora-43-default-pol",
@@ -7518,7 +7589,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "The 2027 milestone makes devices capable and upgradeable. Microsoft targets the Windows 2028 release cycle for making it the default on new devices. Depends on firmware and OEM support.",
+      "conditions": "Off by default at the 2027 milestone, which makes devices capable and upgradeable, and optional for hardware manufacturers. Microsoft targets the Windows 2028 release cycle for making it the default on new devices. Depends on firmware and OEM support.",
       "limitations": "Roadmap only. Distinguish firmware/OEM capability from a future default.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -7559,10 +7630,14 @@
       "key_protection": "unknown",
       "validation": null,
       "conditions": "The peer must support it.",
-      "limitations": "Adds NIST-curve hybrids to mlkem768x25519-sha256. Whether they are in the default policy is not recorded here.",
+      "limitations": "Adds NIST-curve hybrids to mlkem768x25519-sha256. Red Hat says 10.2 expands the default hybrid parameters; whether that means these two methods was not confirmed.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
+        {
+          "id": "rh-pqc-matrix",
+          "location": "RHEL 10.2 updates expand default hybrid parameters"
+        },
         {
           "id": "rh-kb-7119430",
           "location": "RHEL 10.2: OpenSSH"
@@ -7651,7 +7726,7 @@
       "supersedes": null
     },
     {
-      "id": "rocky-10.1-tls-default",
+      "id": "rocky-10.1-openssl",
       "category": "operating_system",
       "vendor": "Rocky Linux",
       "product": "Rocky Linux",
@@ -7659,10 +7734,10 @@
       "patch": null,
       "available_from": "2025-11-25",
       "date_basis": "release",
-      "function": "key_establishment",
-      "stack_depth": "protocol",
+      "function": "not_stated",
+      "stack_depth": "not_stated",
       "interface": "OpenSSL",
-      "protocol": "TLS",
+      "protocol": null,
       "algorithms": [],
       "mechanisms": [],
       "hybrid": null,
@@ -7671,8 +7746,8 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "The peer must support it.",
-      "limitations": "The announcement says OpenSSL now prioritizes post-quantum over classical algorithms; it does not name them.",
+      "conditions": null,
+      "limitations": "The announcement says OpenSSL now prioritizes post-quantum over classical algorithms and more libraries and policies enable them; it does not name algorithms or protocols.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -7686,7 +7761,7 @@
       "supersedes": null
     },
     {
-      "id": "oracle-linux-10.1-policy-default",
+      "id": "oracle-linux-10.1-tls-default",
       "category": "operating_system",
       "vendor": "Oracle",
       "product": "Oracle Linux",
@@ -7694,25 +7769,72 @@
       "patch": null,
       "available_from": null,
       "date_basis": null,
-      "function": "not_stated",
+      "function": "key_establishment",
       "stack_depth": "protocol",
-      "interface": "System-wide cryptographic policies, OpenSSL 3.5",
-      "protocol": null,
-      "algorithms": [],
-      "mechanisms": [],
-      "hybrid": null,
+      "interface": "OpenSSL 3.5, GnuTLS 3.8.10, NSS 3.112",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "X25519MLKEM768",
+        "SecP256r1MLKEM768",
+        "SecP384r1MLKEM1024"
+      ],
+      "hybrid": true,
       "documented_state": "default",
       "observed": null,
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": null,
-      "limitations": "Taken from section titles in the release notes contents. Protocols, algorithms and the release date are not itemized here.",
+      "conditions": "The peer must support it.",
+      "limitations": "The three groups are named for NSS; those for OpenSSL and GnuTLS are not itemized here. Release date not recorded. Key exchange only; certificates are separate.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
         {
-          "id": "oracle-101-notes",
+          "id": "oracle-101-security",
+          "location": "Post-Quantum Cryptography Enabled by Default in System-Wide Crypto Policies"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "oracle-linux-10.1-signatures-default",
+      "category": "operating_system",
+      "vendor": "Oracle",
+      "product": "Oracle Linux",
+      "release": "10.1",
+      "patch": null,
+      "available_from": null,
+      "date_basis": null,
+      "function": "signature",
+      "stack_depth": "protocol",
+      "interface": "GnuTLS 3.8.10, NSS 3.112",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-DSA"
+      ],
+      "mechanisms": [
+        "ML-DSA-44",
+        "ML-DSA-65",
+        "ML-DSA-87"
+      ],
+      "hybrid": false,
+      "documented_state": "default",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "Both ends need ML-DSA certificates and support.",
+      "limitations": "Enabled for TLS connections; a certificate still has to be issued with ML-DSA. Release date not recorded.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "oracle-101-security",
           "location": "Post-Quantum Cryptography Enabled by Default in System-Wide Crypto Policies"
         }
       ],
@@ -7727,7 +7849,7 @@
       "product": "Amazon Linux 2023",
       "release": "AL2023.12 or later",
       "patch": null,
-      "available_from": "2026-08-03",
+      "available_from": "2026-06-23",
       "date_basis": "document",
       "function": "key_establishment",
       "stack_depth": "protocol",
@@ -7754,7 +7876,7 @@
         },
         {
           "id": "al2023-history",
-          "location": "August 3, 2026"
+          "location": "Enabling Post-Quantum Cryptography: June 23, 2026"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -7768,7 +7890,7 @@
       "product": "Amazon Linux 2023",
       "release": "AL2023.12 or later",
       "patch": null,
-      "available_from": "2026-08-03",
+      "available_from": "2026-06-23",
       "date_basis": "document",
       "function": "signature",
       "stack_depth": "algorithm",
@@ -7800,7 +7922,178 @@
         },
         {
           "id": "al2023-history",
-          "location": "August 3, 2026"
+          "location": "Enabling Post-Quantum Cryptography: June 23, 2026"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "ubuntu-26.10-openssl-kem",
+      "category": "operating_system",
+      "vendor": "Canonical",
+      "product": "Ubuntu",
+      "release": "26.10",
+      "patch": null,
+      "available_from": "2026-10-15",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "algorithm",
+      "interface": "OpenSSL 4.0",
+      "protocol": null,
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": null,
+      "limitations": "OpenSSL 4.0 also adds the curveSM2MLKEM768 group; other additions are not itemized here.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "ubuntu-2610",
+          "location": null
+        },
+        {
+          "id": "ubuntu-2610-notes",
+          "location": "Release date"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": "ubuntu-26.10-openssl4"
+    },
+    {
+      "id": "ubuntu-26.10-openssl-sig",
+      "category": "operating_system",
+      "vendor": "Canonical",
+      "product": "Ubuntu",
+      "release": "26.10",
+      "patch": null,
+      "available_from": "2026-10-15",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "OpenSSL 4.0",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA",
+        "SLH-DSA"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Interim release, supported for nine months.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "ubuntu-2610",
+          "location": "OpenSSL 4.0 and OpenSSH 10.5"
+        },
+        {
+          "id": "ubuntu-2610-notes",
+          "location": "Release date"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "ubuntu-26.10-tls-default",
+      "category": "operating_system",
+      "vendor": "Canonical",
+      "product": "Ubuntu",
+      "release": "26.10",
+      "patch": null,
+      "available_from": "2026-10-15",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "OpenSSL 4.0",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [],
+      "hybrid": true,
+      "documented_state": "default",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "The peer must support it.",
+      "limitations": "The source does not name the preferred group. Key exchange only; certificates are separate.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "ubuntu-2610",
+          "location": "OpenSSL 4.0 and OpenSSH 10.5"
+        },
+        {
+          "id": "ubuntu-2610-notes",
+          "location": "Release date"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "ubuntu-26.10-ssh-default",
+      "category": "operating_system",
+      "vendor": "Canonical",
+      "product": "Ubuntu",
+      "release": "26.10",
+      "patch": null,
+      "available_from": "2026-10-15",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "OpenSSH 10.5",
+      "protocol": "SSH",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "mlkem768x25519-sha256"
+      ],
+      "hybrid": true,
+      "documented_state": "default",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "The peer must support it.",
+      "limitations": "Canonical says the hybrid default remains; the method name is from the upstream 10.5 source.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "ubuntu-2610",
+          "location": "OpenSSL 4.0 and OpenSSH 10.5"
+        },
+        {
+          "id": "openssh-105-proposal",
+          "location": "KEX_SERVER_KEX: mlkem768x25519-sha256 first"
+        },
+        {
+          "id": "ubuntu-2610-notes",
+          "location": "Release date"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -7900,7 +8193,7 @@
       "product": "Ubuntu",
       "release": "24.04 LTS",
       "patch": null,
-      "available_from": "2024-04",
+      "available_from": "2024-04-25",
       "date_basis": "release",
       "function": "key_establishment",
       "stack_depth": "protocol",
@@ -7934,6 +8227,10 @@
         {
           "id": "ubuntu-2404-openssh-log",
           "location": "sntrup761x25519-sha512@openssh.com by default"
+        },
+        {
+          "id": "ubuntu-2404-release",
+          "location": "Release date"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -7941,13 +8238,13 @@
       "supersedes": null
     },
     {
-      "id": "ubuntu-22.04-ssh",
+      "id": "ubuntu-22.04-ssh-default",
       "category": "operating_system",
       "vendor": "Canonical",
       "product": "Ubuntu",
       "release": "22.04 LTS",
       "patch": null,
-      "available_from": "2022-04",
+      "available_from": "2022-04-21",
       "date_basis": "release",
       "function": "key_establishment",
       "stack_depth": "protocol",
@@ -7960,12 +8257,12 @@
         "sntrup761x25519-sha512@openssh.com"
       ],
       "hybrid": true,
-      "documented_state": "available",
+      "documented_state": "default",
       "observed": null,
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "Enabled, but listed after the classical curves. The client's order decides, so a newer client gets it and a 22.04 client gets X25519.",
+      "conditions": "Offered without configuration, but listed after the classical curves. The client's order decides, so a newer client gets it and a 22.04 client gets X25519.",
       "limitations": "sntrup761 (Streamlined NTRU Prime) is a hybrid post-quantum method but not a NIST standard. Defaults read from upstream source; the installed sshd_config can change them.",
       "conflicts": null,
       "evidence_type": "component_version_inference",
@@ -7977,6 +8274,10 @@
         {
           "id": "ubuntu-openssh-pub",
           "location": "jammy: 8.9p1"
+        },
+        {
+          "id": "ubuntu-2204-release",
+          "location": "Release date"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -8183,8 +8484,8 @@
       "product": "Debian",
       "release": "12 (bookworm)",
       "patch": null,
-      "available_from": null,
-      "date_basis": null,
+      "available_from": "2023-06-10",
+      "date_basis": "release",
       "function": "key_establishment",
       "stack_depth": "protocol",
       "interface": "OpenSSH 9.2p1",
@@ -8217,6 +8518,10 @@
         {
           "id": "debian-12-openssh-log",
           "location": "sntrup761x25519-sha512@openssh.com by default"
+        },
+        {
+          "id": "debian-12-page",
+          "location": "Initial release, June 10, 2023"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -8236,7 +8541,10 @@
       "stack_depth": "protocol",
       "interface": "System crypto policy",
       "protocol": "SSH",
-      "algorithms": [],
+      "algorithms": [
+        "ML-KEM",
+        "Streamlined NTRU Prime"
+      ],
       "mechanisms": [
         "mlkem768x25519-sha256",
         "sntrup761x25519-sha512"
@@ -8284,8 +8592,7 @@
       "mechanisms": [
         "X25519MLKEM768",
         "SecP256r1MLKEM768",
-        "SecP384r1MLKEM1024",
-        "X448MLKEM1024"
+        "SecP384r1MLKEM1024"
       ],
       "hybrid": true,
       "documented_state": "default",
@@ -8294,7 +8601,7 @@
       "key_protection": "unknown",
       "validation": null,
       "conditions": "DEFAULT policy. The peer must support it.",
-      "limitations": "The policy's own group names are mapped here to their TLS names. Each library uses the groups it supports. Fedora 42 and 44 were not checked.",
+      "limitations": "These are the groups for OpenSSL and GnuTLS; the NSS policy lists only the X25519 hybrid. Fedora 42, 44 and 45 were not checked.",
       "conflicts": null,
       "evidence_type": "package_evidence",
       "sources": [
@@ -8303,8 +8610,8 @@
           "location": null
         },
         {
-          "id": "fedora-43-default-pol",
-          "location": "group: ML-KEM hybrids listed first"
+          "id": "fedora-43-ossl-out",
+          "location": "Groups: three hybrids listed first"
         },
         {
           "id": "fedora-43-cp-spec",
@@ -8320,7 +8627,7 @@
       "supersedes": "fedora-43-tls-policy"
     },
     {
-      "id": "android-17-qpr2-tls-default",
+      "id": "android-17-qpr2-tls-optin",
       "category": "operating_system",
       "vendor": "Google",
       "product": "Android",
@@ -8339,19 +8646,23 @@
         "X25519MLKEM768"
       ],
       "hybrid": true,
-      "documented_state": "default",
+      "documented_state": "opt_in",
       "observed": null,
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "The peer must support it.",
-      "limitations": "Read from the android17-qpr2-release source branch; no Google statement or release date found. Conscrypt can be updated separately from the operating system, and manufacturers can change it, so check the device. Chrome and apps that bundle their own TLS are separate.",
+      "conditions": "The app must name the group, through SSLParameters.setNamedGroups or the jdk.tls.namedGroups property. The peer must support it.",
+      "limitations": "Read from the android17-qpr2-release source branch; no Google statement or release date found. BoringSSL's own default on this branch lists X25519MLKEM768 first, but Conscrypt replaces it with a classical list. Conscrypt can be updated separately from the operating system, and manufacturers can change it, so check the device. Chrome and apps that bundle their own TLS are separate.",
       "conflicts": null,
       "evidence_type": "package_evidence",
       "sources": [
         {
           "id": "aosp-conscrypt",
           "location": null
+        },
+        {
+          "id": "aosp-17qpr2-nativessl",
+          "location": "DEFAULT_NAMED_GROUPS: X25519, P-256, P-384"
         },
         {
           "id": "aosp-17qpr2-ks",
@@ -8387,7 +8698,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "An app must name the group in its TLS parameters.",
+      "conditions": "The app must name the group, through SSLParameters.setNamedGroups or the jdk.tls.namedGroups property. The peer must support it.",
       "limitations": "Read from the android17-release source branch: the default groups are X25519, P-256 and P-384. Conscrypt can be updated separately from the operating system, and manufacturers can change it, so check the device. Chrome and apps that bundle their own TLS are separate.",
       "conflicts": null,
       "evidence_type": "package_evidence",
@@ -8398,7 +8709,7 @@
         },
         {
           "id": "aosp-17-nativessl",
-          "location": "toBoringSslGroup accepts X25519MLKEM768"
+          "location": "setDefaultNamedGroups uses the BoringSSL default; toBoringSslGroup accepts X25519MLKEM768"
         },
         {
           "id": "android-17-blog",
@@ -8468,7 +8779,9 @@
       "algorithms": [
         "ML-KEM"
       ],
-      "mechanisms": [],
+      "mechanisms": [
+        "X25519MLKEM768"
+      ],
       "hybrid": true,
       "documented_state": "default",
       "observed": null,

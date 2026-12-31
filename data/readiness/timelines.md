@@ -19,7 +19,7 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 | Date | Date is | Aspect | Product and release | Function | Algorithms | Layer | Documented state | Record |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2025-05-30 | release | **Protocol (OS)** (one of 2 possible firsts; same date, or dates too coarse to order) | Alpine Linux 3.22 | Key establishment | mlkem768x25519-sha256 | unknown | default | `alpine-3.22-ssh-default` |
-| 2025-05-30 | release | **Protocol (OS)** (one of 2 possible firsts; same date, or dates too coarse to order) | Alpine Linux 3.22 | Key establishment | ML-KEM | unknown | default | `alpine-3.22-tls-default` |
+| 2025-05-30 | release | **Protocol (OS)** (one of 2 possible firsts; same date, or dates too coarse to order) | Alpine Linux 3.22 | Key establishment | X25519MLKEM768 | unknown | default | `alpine-3.22-tls-default` |
 
 ### Amazon Web Services
 
@@ -28,8 +28,8 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 | 2024-09-17 | release | **SDK or library** (first) | Amazon Web Services AWS-LC 1.35.0 | Key establishment | ML-KEM-512, ML-KEM-768, ML-KEM-1024 | unknown | available | `aws-lc-1.35.0-mlkem` |
 | 2024-09-19 | release | SDK or library | Amazon Web Services AWS-LC 1.35.1 | Key establishment | X25519MLKEM768, SecP256r1MLKEM768 | unknown | available | `aws-lc-1.35.1-tls` |
 | 2024-12-10 | release | SDK or library | Amazon Web Services AWS-LC 1.41.0 | Signature | ML-DSA-44, ML-DSA-65, ML-DSA-87 | unknown | available | `aws-lc-1.41.0-mldsa` |
-| 2026-08-03 | document | **Full algorithm (OS)** (first) | Amazon Web Services Amazon Linux 2023 AL2023.12 or later | Signature | ML-DSA-44, ML-DSA-65, ML-DSA-87 | unknown | opt-in | `al2023-signatures-optin` |
-| 2026-08-03 | document | **Protocol (OS)** (first) | Amazon Web Services Amazon Linux 2023 AL2023.12 or later | Key establishment | ML-KEM | unknown | opt-in | `al2023-tls-optin` |
+| 2026-06-23 | document | **Full algorithm (OS)** (first) | Amazon Web Services Amazon Linux 2023 AL2023.12 or later | Signature | ML-DSA-44, ML-DSA-65, ML-DSA-87 | unknown | opt-in | `al2023-signatures-optin` |
+| 2026-06-23 | document | **Protocol (OS)** (first) | Amazon Web Services Amazon Linux 2023 AL2023.12 or later | Key establishment | ML-KEM | unknown | opt-in | `al2023-tls-optin` |
 
 ### AMD
 
@@ -59,15 +59,18 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 
 | Date | Date is | Aspect | Product and release | Function | Algorithms | Layer | Documented state | Record |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2022-04 | release | **Protocol (OS)** (first) | Canonical Ubuntu 22.04 LTS | Key establishment | sntrup761x25519-sha512@openssh.com | unknown | available | `ubuntu-22.04-ssh` |
-| 2024-04 | release | Protocol (OS) | Canonical Ubuntu 24.04 LTS | Key establishment | sntrup761x25519-sha512@openssh.com | unknown | default | `ubuntu-24.04-ssh-default` |
-| 2025-10 | release | **Full algorithm (OS)** (one of 2 possible firsts; same date, or dates too coarse to order) | Canonical Ubuntu 25.10 | Key establishment | ML-KEM | unknown | available | `ubuntu-25.10-openssl-mlkem` |
-| 2025-10 | release | **Full algorithm (OS)** (one of 2 possible firsts; same date, or dates too coarse to order) | Canonical Ubuntu 25.10 | Signature | ML-DSA, SLH-DSA | unknown | available | `ubuntu-25.10-openssl-sig` |
-| 2025-10 | release | Protocol (OS) | Canonical Ubuntu 25.10 | Key establishment | mlkem768x25519-sha256 | unknown | default | `ubuntu-25.10-ssh-default` |
-| 2025-10 | release | Protocol (OS) | Canonical Ubuntu 25.10 | Key establishment | ML-KEM | unknown | default | `ubuntu-25.10-tls-default` |
+| 2022-04-21 | release | **Protocol (OS)** (first) | Canonical Ubuntu 22.04 LTS | Key establishment | sntrup761x25519-sha512@openssh.com | unknown | default | `ubuntu-22.04-ssh-default` |
+| 2024-04-25 | release | Protocol (OS) | Canonical Ubuntu 24.04 LTS | Key establishment | sntrup761x25519-sha512@openssh.com | unknown | default | `ubuntu-24.04-ssh-default` |
+| 2025-10-09 | release | **Full algorithm (OS)** (one of 2 possible firsts; same date, or dates too coarse to order) | Canonical Ubuntu 25.10 | Key establishment | ML-KEM | unknown | available | `ubuntu-25.10-openssl-mlkem` |
+| 2025-10-09 | release | **Full algorithm (OS)** (one of 2 possible firsts; same date, or dates too coarse to order) | Canonical Ubuntu 25.10 | Signature | ML-DSA, SLH-DSA | unknown | available | `ubuntu-25.10-openssl-sig` |
+| 2025-10-09 | release | Protocol (OS) | Canonical Ubuntu 25.10 | Key establishment | mlkem768x25519-sha256 | unknown | default | `ubuntu-25.10-ssh-default` |
+| 2025-10-09 | release | Protocol (OS) | Canonical Ubuntu 25.10 | Key establishment | ML-KEM | unknown | default | `ubuntu-25.10-tls-default` |
 | 2026-04-23 | release | Protocol (OS) | Canonical Ubuntu 26.04 LTS | Key establishment | mlkem768x25519-sha256 | unknown | default | `ubuntu-26.04-ssh-default` |
 | 2026-04-23 | release | Protocol (OS) | Canonical Ubuntu 26.04 LTS | Key establishment | not stated | unknown | default | `ubuntu-26.04-tls-default` |
-| 2026-10-15 | release | Full algorithm (OS) | Canonical Ubuntu 26.10 | Not stated | ML-KEM, ML-DSA, SLH-DSA | unknown | available | `ubuntu-26.10-openssl4` |
+| 2026-10-15 | release | Full algorithm (OS) | Canonical Ubuntu 26.10 | Key establishment | ML-KEM | unknown | available | `ubuntu-26.10-openssl-kem` |
+| 2026-10-15 | release | Full algorithm (OS) | Canonical Ubuntu 26.10 | Signature | ML-DSA, SLH-DSA | unknown | available | `ubuntu-26.10-openssl-sig` |
+| 2026-10-15 | release | Protocol (OS) | Canonical Ubuntu 26.10 | Key establishment | mlkem768x25519-sha256 | unknown | default | `ubuntu-26.10-ssh-default` |
+| 2026-10-15 | release | Protocol (OS) | Canonical Ubuntu 26.10 | Key establishment | ML-KEM | unknown | default | `ubuntu-26.10-tls-default` |
 
 ### Cloudflare
 
@@ -81,10 +84,11 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 
 | Date | Date is | Aspect | Product and release | Function | Algorithms | Layer | Documented state | Record |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2023-06-10 | release | **Protocol (OS)** (first) | Debian 12 (bookworm) | Key establishment | sntrup761x25519-sha512@openssh.com | unknown | default | `debian-12-ssh-default` |
 | 2025-08-09 | release | **Full algorithm (OS)** (one of 2 possible firsts; same date, or dates too coarse to order) | Debian 13 (trixie) | Key establishment | ML-KEM | unknown | available | `debian-13-openssl-kem-r2` |
 | 2025-08-09 | release | **Full algorithm (OS)** (one of 2 possible firsts; same date, or dates too coarse to order) | Debian 13 (trixie) | Signature | ML-DSA, SLH-DSA | unknown | available | `debian-13-openssl-sig-r2` |
-| 2025-08-09 | release | **Protocol (OS)** (one of 2 possible firsts; same date, or dates too coarse to order) | Debian 13 (trixie) | Key establishment | mlkem768x25519-sha256 | unknown | default | `debian-13-ssh-default` |
-| 2025-08-09 | release | **Protocol (OS)** (one of 2 possible firsts; same date, or dates too coarse to order) | Debian 13 (trixie) | Key establishment | X25519MLKEM768 | unknown | default | `debian-13-tls-default` |
+| 2025-08-09 | release | Protocol (OS) | Debian 13 (trixie) | Key establishment | mlkem768x25519-sha256 | unknown | default | `debian-13-ssh-default` |
+| 2025-08-09 | release | Protocol (OS) | Debian 13 (trixie) | Key establishment | X25519MLKEM768 | unknown | default | `debian-13-tls-default` |
 
 ### Envoy project
 
@@ -98,7 +102,7 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 | Date | Date is | Aspect | Product and release | Function | Algorithms | Layer | Documented state | Record |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2025-10-28 | release | **Full algorithm (OS)** (first) | Fedora 43 | Signature | ML-DSA-44, ML-DSA-65, ML-DSA-87 | unknown | available | `fedora-43-gnutls-mldsa` |
-| 2025-10-28 | release | **Protocol (OS)** (first) | Fedora 43 | Key establishment | X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, X448MLKEM1024 | unknown | default | `fedora-43-tls-default` |
+| 2025-10-28 | release | **Protocol (OS)** (first) | Fedora 43 | Key establishment | X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024 | unknown | default | `fedora-43-tls-default` |
 
 ### FreeBSD
 
@@ -175,7 +179,7 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 | 2026-05 | release | **PKI (OS)** (first) | Microsoft Active Directory Certificate Services Windows Server 2025 | Signature | ML-DSA-44, ML-DSA-65, ML-DSA-87 | unknown | available | `ms-adcs-mldsa` |
 | 2026-05-26 | release | **Protocol (OS)** (first) | Microsoft Windows 11 24H2/25H2 | Key establishment | X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024 | unknown | opt-in | `win11-24h2-25h2-tls-hybrid-optin` |
 | 2026-06-23 | release | Protocol (OS) | Microsoft Windows 11 26H1 | Key establishment | X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024 | unknown | opt-in | `win11-26h1-tls-hybrid-optin` |
-| 2026-07-14 | release | **Platform API (OS)** (first) | Microsoft Windows Server 2025 | Not stated | not stated | unknown | available | `winserver2025-2026-07-composite-api` |
+| 2026-07-14 | release | **Platform API (OS)** (first) | Microsoft Windows Server 2025 | Not stated | ML-KEM, ML-DSA | unknown | available | `winserver2025-2026-07-composite-api` |
 | 2026-07-14 | release | Protocol (OS) | Microsoft Windows Server 2025 | Key establishment | X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024 | unknown | opt-in | `winserver2025-2026-07-tls-hybrid-optin` |
 | 2026-10 | retrospective | Protocol (OS) | Microsoft Windows 11, Windows Server October 2026 security update | Signature | ML-DSA | unknown | available | `win-2026-10-tls-mldsa-auth` |
 | 2026-10 | retrospective | Protocol (OS) | Microsoft Windows 11, Windows Server October 2026 security update | Key establishment | ML-KEM-512, ML-KEM-768, ML-KEM-1024 | unknown | opt-in | `win-2026-10-tls-mlkem-optin` |
@@ -250,7 +254,7 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 
 | Date | Date is | Aspect | Product and release | Function | Algorithms | Layer | Documented state | Record |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2025-11-25 | release | **Protocol (OS)** (first) | Rocky Linux 10.1 | Key establishment | not stated | unknown | default | `rocky-10.1-tls-default` |
+| 2025-11-25 | release | PQC, depth not stated (OS) | Rocky Linux 10.1 | Not stated | not stated | unknown | default | `rocky-10.1-openssl` |
 
 ### strongSwan
 
@@ -292,21 +296,21 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 
 ### Not yet dated
 
-37 records have no `available_from` yet, so they are not placed on a timeline:
+38 records have no `available_from` yet, so they are not placed on a timeline:
 
 - AMD: `amd-aocl-crypto-other-pqc-unknown`
 - Apache Software Foundation: `httpd-openssl35-tls`
-- Canonical: `ubuntu-24.04-openssl`, `ubuntu-22.04-openssl`
-- Debian: `debian-13-openssl-kem`, `debian-13-openssl-sig`, `debian-13-ssh`, `debian-12-openssl`, `debian-12-ssh`, `debian-12-ssh-default`
+- Canonical: `ubuntu-26.10-openssl4`, `ubuntu-24.04-openssl`, `ubuntu-22.04-openssl`
+- Debian: `debian-13-openssl-kem`, `debian-13-openssl-sig`, `debian-13-ssh`, `debian-12-openssl`, `debian-12-ssh`
 - Fedora Project: `fedora-43-tls-policy`, `fedora-48-openpgp-signing`
-- Google: `android-tls-unresolved`, `boringssl-main-mlkem`, `boringssl-main-sig`, `boringssl-main-tls`, `android-17-qpr2-tls-default`, `android-16-tls`
+- Google: `android-tls-unresolved`, `boringssl-main-mlkem`, `boringssl-main-sig`, `boringssl-main-tls`, `android-17-qpr2-tls-optin`, `android-16-tls`
 - HAProxy: `haproxy-openssl35-tls`
 - Intel: `intel-qat-pqc-role`
 - Microsoft: `win11-24h2-25h2-tls-hybrid`, `win11-26h1-tls-hybrid`, `winserver2025-2026-07-tls-hybrid`, `win-2026-10-tls-mlkem`, `win-27h2-secure-boot`, `symcrypt-103.7.0-mldsa`, `edge-147-tls`, `win-2027-secure-boot`
 - nginx: `nginx-openssl35-tls`
 - Open Quantum Safe: `liboqs-0.17-kem`, `liboqs-0.17-sig`
 - OpenVPN: `openvpn-openssl35-tls`
-- Oracle: `oracle-linux-10.1-policy-default`
+- Oracle: `oracle-linux-10.1-tls-default`, `oracle-linux-10.1-signatures-default`
 - SUSE: `sles-16-openssl`, `sles-16-ssh-default`, `sles-16-tls`
 - WireGuard: `wireguard-protocol-pqc`
 <!-- END GENERATED -->
