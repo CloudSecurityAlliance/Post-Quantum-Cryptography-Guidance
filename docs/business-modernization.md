@@ -59,7 +59,7 @@ For each relevant system establish what it protects and for how long, who depend
 
 ## Evidence and further reading
 
-- [NIST PQC project](https://csrc.nist.gov/projects/post-quantum-cryptography) and [IR 8547](https://csrc.nist.gov/pubs/ir/8547/final): standards, transition and confidentiality timing considerations.
+- [NIST PQC project](https://csrc.nist.gov/projects/post-quantum-cryptography) and [IR 8547](https://csrc.nist.gov/pubs/ir/8547/final): standards, transition and confidentiality timing considerations. For dates, use [NIST's schedule of December 30, 2026](https://csrc.nist.gov/projects/crypto-transitions/timelines), which supersedes IR 8547's.
 - [US OMB M-26-15](https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf): scoped federal migration policy and use of existing modernization cycles.
 - [France ANSSI PQC guidance](https://cyber.gouv.fr/en/technological-and-cybersecurity-challenges/post-quantum-cryptography/): procurement and planned renewal.
 - [G7 call to action](https://cyber.gouv.fr/en/publications/jointly-led-international-publications/preparing-for-the-post-quantum-era-a-call-to-action/): risk and migration planning.

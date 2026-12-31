@@ -53,14 +53,14 @@ Dates are publication dates on CSA pages unless noted. "What it added" is this p
 |---|---|---|
 | 2024-07-30 | [Governance with the Cloud Controls Matrix][ccm] (v1.1 dated 2024-09-26) | Maps PQC work to CCM controls. Says QKD is not part of any PQC solution. |
 | 2024-08-15 | [Blog on FIPS 203, 204 and 205][b2024] | Published two days after the standards were finalized. |
-| 2025-03-20 | [Blog on draft NIST IR 8547][b2025] | Turns the standards into transition steps. Use the final report's dates now. |
+| 2025-03-20 | [Blog on draft NIST IR 8547][b2025] | Turns the standards into transition steps. For dates, use [NIST's schedule of December 30, 2026](https://csrc.nist.gov/projects/crypto-transitions/timelines). |
 | 2025-11-10 | [A Practitioner's Guide to Post-Quantum Cryptography][guide] | Data value, mitigation cost and where the risk sits: at rest, in transit and in signatures. Listed for the record; not used as a source here. |
 | 2025-11-17 | [Blog on hybrid key exchange][bhybrid] | A hybrid TLS rollout, including tracking classical fallback. |
 | 2026-03-15 | [Earliest Labs note found that is mainly about PQC][labs1] | AI-assisted rapid research; 14 notes found by December 3. |
 | 2026-06-17 | [Quantum Computing & Artificial Intelligence][qai] | Related research, not migration guidance. |
 | 2026-08-19 | [Post-Quantum Cryptography Key Management][km] | Key lifecycle, downgrade detection, HSM and KMS limits, and a phased roadmap. |
 | 2026-09-28 | [Blog on starting at the root][root] | Find vulnerable wrapping keys and roots, sequence the change carefully, and don't declare success until the roots have moved. |
-| 2026-10-30 | [Labs note on the final NIST IR 8547][labs8547] | Deadlines as vendor requirements. |
+| 2026-10-30 | [Labs note on the final NIST IR 8547][labs8547] | Deadlines as vendor requirements. NIST has since moved the dates earlier (December 30, 2026). |
 | 2026-11-20 | [Blog on defense contractors][bdef] | Plan PQC alongside US and Canadian defense compliance. |
 | 2026-12-04 | [Joint statement][joint] | Start with one critical service within 30 days; providers should publish a usable migration plan. |
 | Open to 2027-01-01 | Peer review of the [Practitioner's Guide v2][v2] and the [PQC Reference Architecture][arch] | Drafts, not final guidance. |

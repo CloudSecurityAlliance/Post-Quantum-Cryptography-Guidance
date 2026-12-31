@@ -1,6 +1,6 @@
 {
   "schema_version": "0.1.0",
-  "as_of": "2026-12-23",
+  "as_of": "2026-12-31",
   "status": "draft_source_checked_not_approved_CSA_policy",
   "description": "Selected publicly announced PQC migration milestones. Source-linked synthesis, not a prediction of security, completion or universal legal obligation. Also selected root-program trust and issuance changes (authority_type root_program_policy), which are not PQC migration targets.",
   "sources": {
@@ -103,7 +103,18 @@
       "url": "https://csrc.nist.gov/pubs/ir/8547/final",
       "document_url": "https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf",
       "published": "2026-10-27",
-      "type": "primary"
+      "type": "primary",
+      "notes": "NIST says the statuses and dates in its schedule of December 30, 2026 (nist-transitions) supersede this report's transition guidelines."
+    },
+    "nist-transitions": {
+      "publisher": "NIST",
+      "title": "Cryptographic Algorithm Transitions: status of each NIST-approved algorithm, and when it changes",
+      "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines",
+      "announcement_url": "https://csrc.nist.gov/News/2026/accelerating-cryptographic-algorithm-transition",
+      "document_url": "https://csrc.nist.gov/csrc/media/Projects/crypto-transitions/data/crypto-status.json",
+      "published": "2026-12-30",
+      "type": "primary",
+      "notes": "A living page: NIST says it will update it as it assesses new research results and risks. Its statuses and dates supersede the transition guidelines in SP 800-131A and NIST IR 8547."
     },
     "cf-quantum-leap": {
       "publisher": "Cloudflare",
@@ -126,6 +137,14 @@
       "published": "2026-12-02",
       "type": "primary",
       "notes": "Reiterates acceleration and references EO 14412; does not itself set a new dated deadline or identify a demonstrated practical universal break."
+    },
+    "us-joint-dec30": {
+      "publisher": "ODNI / ONCD / NSA / CISA / NIST",
+      "title": "USG Follow-Up Joint Statement on Post Quantum Cryptography",
+      "url": "https://www.nist.gov/news-events/news/2026/12/usg-follow-joint-statement-post-quantum-cryptography",
+      "published": "2026-12-30",
+      "type": "primary",
+      "notes": "Names the algorithms to migrate first. Sets no dates of its own; it points to NIST's revised guidelines and to NSA."
     },
     "eu-quantum-act": {
       "publisher": "European Commission",
@@ -873,10 +892,11 @@
       "source_location": "IR 8547 §§4.1.1–4.1.2, tables 2 and 4",
       "evidence_status": "primary_verified",
       "reviewed_on": "2026-12-03",
-      "notes": "The status changes after the stated year. Not an enterprise migration deadline or universal statutory obligation.",
+      "notes": "The status changes after the stated year. Not an enterprise migration deadline or universal statutory obligation. Superseded by NIST's schedule of December 30, 2026: see nist-2026-ecc-deprecated and nist-2028.",
       "target_evidence_date": "2026-10-27",
       "target_evidence_date_type": "source_publication",
-      "target_evidence_source_id": "nist-ir8547"
+      "target_evidence_source_id": "nist-ir8547",
+      "revision_status": "superseded"
     },
     {
       "id": "nist-2035",
@@ -894,10 +914,123 @@
       "source_location": "IR 8547 §§4.1.1–4.1.2, tables 2 and 4",
       "evidence_status": "primary_verified",
       "reviewed_on": "2026-12-03",
-      "notes": "The status changes after the stated year. Not an enterprise migration deadline or universal statutory obligation.",
+      "notes": "The status changes after the stated year. Not an enterprise migration deadline or universal statutory obligation. Superseded by NIST's schedule of December 30, 2026: see nist-2027-ecc-disallowed and nist-2032.",
       "target_evidence_date": "2026-10-27",
       "target_evidence_date_type": "source_publication",
-      "target_evidence_source_id": "nist-ir8547"
+      "target_evidence_source_id": "nist-ir8547",
+      "revision_status": "superseded"
+    },
+    {
+      "id": "nist-2026-ecc-deprecated",
+      "organization": "NIST",
+      "target_year": 2026,
+      "date_precision": "day",
+      "target_date": "2026-12-30",
+      "milestone_type": "standards_deprecation",
+      "scope": "Elliptic-curve signatures and key establishment under NIST standards on curves smaller than 384 bits, including P-256 and Ed25519",
+      "authority_type": "standards_transition",
+      "summary": "Elliptic curves smaller than 384 bits, including P-256 and Ed25519, are deprecated now.",
+      "source_ids": [
+        "nist-transitions"
+      ],
+      "source_location": "Announcement, first bullet; schedule rows for ECDSA, EdDSA, ECDH and ECMQV",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-31",
+      "announced_on": "2026-12-30",
+      "previous_milestone_id": "nist-2030",
+      "revision_status": "revised_target",
+      "stated_drivers": [
+        "Continued progress toward a cryptanalytically relevant quantum computer",
+        "Recently disclosed cryptanalytic advances that affect traditional public-key algorithms"
+      ],
+      "notes": "The date is when NIST published the status, which applies immediately. Deprecated means still allowed, with some security risk that the user must assess. The larger binary curves (K-409, K-571, B-409 and B-571) are deprecated now too, but stay so until the general disallowance after 2032. Not an enterprise migration deadline or universal statutory obligation.",
+      "target_evidence_date": "2026-12-30",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "nist-transitions"
+    },
+    {
+      "id": "nist-2027-ecc-disallowed",
+      "organization": "NIST",
+      "target_year": 2027,
+      "date_precision": "end_of_year",
+      "target_date": null,
+      "milestone_type": "standards_disallowance",
+      "scope": "Elliptic-curve signatures and key establishment under NIST standards on curves smaller than 384 bits, including P-256 and Ed25519",
+      "authority_type": "standards_transition",
+      "summary": "Disallow elliptic curves smaller than 384 bits after 2027, except for verifying signatures and recomputing keys for information already protected.",
+      "source_ids": [
+        "nist-transitions"
+      ],
+      "source_location": "Announcement, second bullet; schedule rows for ECDSA, EdDSA, ECDH and ECMQV",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-31",
+      "announced_on": "2026-12-30",
+      "previous_milestone_id": "nist-2035",
+      "revision_status": "revised_target",
+      "stated_drivers": [
+        "Continued progress toward a cryptanalytically relevant quantum computer",
+        "Recently disclosed cryptanalytic advances that affect traditional public-key algorithms"
+      ],
+      "notes": "The status changes after the stated year. After a scheme is disallowed for new key establishment, NIST says it can still be one input to an approved composite (hybrid) technique, as long as another input comes from an approved key-establishment scheme. Not an enterprise migration deadline or universal statutory obligation.",
+      "target_evidence_date": "2026-12-30",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "nist-transitions"
+    },
+    {
+      "id": "nist-2028",
+      "organization": "NIST",
+      "target_year": 2028,
+      "date_precision": "end_of_year",
+      "target_date": null,
+      "milestone_type": "standards_deprecation",
+      "scope": "Other quantum-vulnerable public-key algorithms still acceptable under NIST standards: RSA of 2048 bits or more, P-384, P-521, Ed448, and finite-field Diffie-Hellman and MQV with safe-prime groups",
+      "authority_type": "standards_transition",
+      "summary": "Deprecate the other quantum-vulnerable public-key algorithms, such as RSA and P-384, after 2028.",
+      "source_ids": [
+        "nist-transitions"
+      ],
+      "source_location": "Announcement, third bullet; schedule rows for RSA, ECDSA, EdDSA, ECDH, ECMQV and finite-field DH and MQV",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-31",
+      "announced_on": "2026-12-30",
+      "previous_milestone_id": "nist-2030",
+      "revision_status": "revised_target",
+      "stated_drivers": [
+        "Continued progress toward a cryptanalytically relevant quantum computer",
+        "Recently disclosed cryptanalytic advances that affect traditional public-key algorithms"
+      ],
+      "notes": "The status changes after the stated year. Not an enterprise migration deadline or universal statutory obligation.",
+      "target_evidence_date": "2026-12-30",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "nist-transitions"
+    },
+    {
+      "id": "nist-2032",
+      "organization": "NIST",
+      "target_year": 2032,
+      "date_precision": "end_of_year",
+      "target_date": null,
+      "milestone_type": "standards_disallowance",
+      "scope": "Quantum-vulnerable public-key algorithms under NIST standards and guidelines",
+      "authority_type": "standards_transition",
+      "summary": "Quantum-vulnerable public-key algorithms are planned to be generally disallowed after 2032.",
+      "source_ids": [
+        "nist-transitions"
+      ],
+      "source_location": "Announcement, fourth bullet; schedule column '2033 and later'",
+      "evidence_status": "primary_verified",
+      "reviewed_on": "2026-12-31",
+      "announced_on": "2026-12-30",
+      "previous_milestone_id": "nist-2035",
+      "revision_status": "revised_target",
+      "stated_drivers": [
+        "Continued progress toward a cryptanalytically relevant quantum computer",
+        "Recently disclosed cryptanalytic advances that affect traditional public-key algorithms"
+      ],
+      "notes": "The status changes after the stated year. NIST's words are 'planned to be generally disallowed': verifying signatures and recomputing keys for information already protected stay allowed as legacy use. After a scheme is disallowed for new key establishment, NIST says it can still be one input to an approved composite (hybrid) technique, as long as another input comes from an approved key-establishment scheme. Not an enterprise migration deadline or universal statutory obligation.",
+      "target_evidence_date": "2026-12-30",
+      "target_evidence_date_type": "source_publication",
+      "target_evidence_source_id": "nist-transitions"
     },
     {
       "id": "cf-2027-confirmed",

@@ -595,3 +595,23 @@ IDs show the track: **R** research, **N** NIST, **S** NSA, **G** other US govern
 > to accelerate the migration as soon as possible
 - **Date is:** publication.
 - **Source:** [Joint statement](https://openai.com/index/joint-statement-post-quantum-cryptography/)
+
+### N20 · 2026-12-30 · NIST brings its transition dates forward
+- **What happened:** NIST deprecated elliptic curves smaller than 384 bits, including P-256 and Ed25519, and will disallow them after 2027 except for information already protected. Other quantum-vulnerable public-key algorithms are deprecated after 2028, and all are planned to be generally disallowed after 2032. The new dates replace those in SP 800-131A and IR 8547 (N16).
+> elliptic-curve cryptography on curves smaller than 384 bits, including P-256 and Ed25519, is deprecated
+> those elliptic curves are disallowed, except for verifying signatures and recomputing keys for information that is already protected
+> other quantum-vulnerable public-key algorithms, such as RSA and elliptic-curve cryptography on P-384 and larger curves, are deprecated
+> quantum-vulnerable public-key algorithms are planned to be generally disallowed
+> Its statuses and dates supersede the transition guidelines in SP 800-131A and NIST IR 8547
+- **Date is:** publication. The first deprecation applies from that day.
+- **Source:** [NIST announcement](https://csrc.nist.gov/News/2026/accelerating-cryptographic-algorithm-transition); [NIST schedule](https://csrc.nist.gov/projects/crypto-transitions/timelines)
+- **Limits:** A summary. The status depends on the algorithm, its parameters and its use, and NIST says it will update the page.
+
+### G08 · 2026-12-30 · Five US agencies name the algorithms to migrate first
+- **What happened:** ODNI, ONCD, NSA, CISA and NIST listed DSA, deprecated Diffie-Hellman groups, pairing-based cryptography, and prime-field elliptic curves other than P-384 and P-521 for accelerated migration. They called the first three the most vulnerable, to be mitigated immediately.
+> should be migrated to PQC on an accelerated timeline
+> Prime Field Elliptic Curves other than P-384 or P-521
+> are the most vulnerable and should be mitigated immediately
+- **Date is:** publication.
+- **Source:** [Follow-up joint statement](https://www.nist.gov/news-events/news/2026/12/usg-follow-joint-statement-post-quantum-cryptography)
+- **Limits:** It doesn't describe an attack, and it leaves the dates to NIST and NSA guidance.

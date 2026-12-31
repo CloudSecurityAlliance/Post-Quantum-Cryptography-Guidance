@@ -1,6 +1,6 @@
 # PQC migration timeline — source-linked tracker
 
-As of **December 7, 2026** for the PQC migration milestones, except Microsoft's June 30 (2029) and December 18 (end-2027) rows and the AWS and Okta rows, updated to December 23, 2026; the [root program section](#root-program-trust-changes-for-p-256-ca-certificates) is as announced by December 22, 2026. Selected published milestones; not proof of completion or universal obligations. Historical and superseded statements are preserved.
+As of **December 7, 2026** for the PQC migration milestones, except Microsoft's June 30 (2029) and December 18 (end-2027) rows and the AWS and Okta rows, updated to December 23, 2026, and the NIST rows, updated to December 31, 2026; the [root program section](#root-program-trust-changes-for-p-256-ca-certificates) is as announced by December 22, 2026. Selected published milestones; not proof of completion or universal obligations. Historical and superseded statements are preserved.
 
 Dates in the third column are announcement dates where established, otherwise the relevant source's publication or update date; not necessarily the first time a target was announced.
 
@@ -32,8 +32,12 @@ Dates in the third column are announcement dates where established, otherwise th
 | US NSA / NSS | 2027 | 2026-10-01 (published) | Starting in 2027, new commercial NSS must support quantum-resistant algorithms. | Primary document text checked | [NSA](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/article/4615285/nsa-announces-post-quantum-cryptography-measures-to-safeguard-national-security/) |
 | US NSA / NSS | 2030 | 2026-10-01 (published) | Phase out incompatible legacy systems by 2030. | Primary document text checked | [NSA](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/article/4615285/nsa-announces-post-quantum-cryptography-measures-to-safeguard-national-security/) |
 | US NSA / NSS (national security systems under CNSSP 15) | 2031-12-31 | 2024-12 (published) | CNSA 2.0 algorithms are mandated for use by December 31, 2031, unless otherwise noted. | Primary document text checked | [NSA CNSA 2.0 FAQ](https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF) |
-| NIST | End of 2030 | 2026-10-27 (published) | Deprecate quantum-vulnerable public-key signature and key-establishment algorithms after 2030. | Primary document text checked | [NIST](https://csrc.nist.gov/pubs/ir/8547/final) |
-| NIST | End of 2035 | 2026-10-27 (published) | Disallow use of quantum-vulnerable public-key signature and key-establishment algorithms under NIST standards after 2035. | Primary document text checked | [NIST](https://csrc.nist.gov/pubs/ir/8547/final) |
+| NIST | End of 2030 | 2026-10-27 (published) | Deprecate quantum-vulnerable public-key signature and key-establishment algorithms after 2030. | Primary document text checked; superseded | [NIST](https://csrc.nist.gov/pubs/ir/8547/final) |
+| NIST | End of 2035 | 2026-10-27 (published) | Disallow use of quantum-vulnerable public-key signature and key-establishment algorithms under NIST standards after 2035. | Primary document text checked; superseded | [NIST](https://csrc.nist.gov/pubs/ir/8547/final) |
+| NIST | 2026-12-30 (now) | 2026-12-30 (announcement) | Elliptic curves smaller than 384 bits, including P-256 and Ed25519, are deprecated now. | Primary document text checked | [NIST schedule](https://csrc.nist.gov/projects/crypto-transitions/timelines) · [announcement](https://csrc.nist.gov/News/2026/accelerating-cryptographic-algorithm-transition) |
+| NIST | End of 2027 | 2026-12-30 (announcement) | Disallow elliptic curves smaller than 384 bits after 2027, except for verifying signatures and recomputing keys for information already protected. Hybrids can still use them; see the note below. | Primary document text checked | [NIST schedule](https://csrc.nist.gov/projects/crypto-transitions/timelines) · [announcement](https://csrc.nist.gov/News/2026/accelerating-cryptographic-algorithm-transition) |
+| NIST | End of 2028 | 2026-12-30 (announcement) | Deprecate the other quantum-vulnerable public-key algorithms, such as RSA and P-384, after 2028. | Primary document text checked | [NIST schedule](https://csrc.nist.gov/projects/crypto-transitions/timelines) · [announcement](https://csrc.nist.gov/News/2026/accelerating-cryptographic-algorithm-transition) |
+| NIST | End of 2032 | 2026-12-30 (announcement) | Quantum-vulnerable public-key algorithms are planned to be generally disallowed after 2032. | Primary document text checked | [NIST schedule](https://csrc.nist.gov/projects/crypto-transitions/timelines) · [announcement](https://csrc.nist.gov/News/2026/accelerating-cryptographic-algorithm-transition) |
 | Cloudflare | End of 2027 | 2026-12-03 (announcement) | Revised target: all products and internal infrastructure fully post-quantum by end-2027. | Primary document text checked; revised target | [Cloudflare](https://blog.cloudflare.com/project-quantum-leap/) |
 | Cloudflare | End of 2026 | 2026-12-03 (announcement) | Key components to support PQC by end-2026. | Primary document text checked | [Cloudflare](https://blog.cloudflare.com/project-quantum-leap/) |
 | Cloudflare | End Q1 2027 | 2026-12-03 (announcement) | Ready to issue post-quantum MTC certificates by end-Q1 2027. | Primary document text checked | [Cloudflare](https://blog.cloudflare.com/project-quantum-leap/) |
@@ -71,6 +75,15 @@ Planned changes by browser and platform root programs, as announced by December 
 | Mozilla Firefox | 2027-03-15 | 2026-12-10 (announcement of intent) | Stop accepting publicly trusted certificate chains that include a P-256 signature (intermediate and root certificates). | Primary document text checked; stated intent | [Mozilla dev-security-policy](https://groups.google.com/a/mozilla.org/g/dev-security-policy/c/Hz2eddjL68c) |
 | Apple | 2027-03-15 | 2026-12-10 (policy published) | Block all CA certificates in Apple's root program that have a P-256 key, for every trust purpose, not only TLS. | Primary document text checked | [Apple Root Program Policy 2.1, §1.7.1](https://github.com/apple/apple-root-program/blob/main/policy.md#171-ecdsa-p-256-keys-in-ca-certificates) |
 
+## NIST's revised schedule, and hybrids
+
+On December 30, 2026 NIST replaced the dates in IR 8547 with [a schedule that gives a status for each algorithm, parameter set and use](https://csrc.nist.gov/projects/crypto-transitions/timelines). The four new NIST rows summarize it; the two IR 8547 rows are kept as history. Check the schedule for the exact algorithm you use: DSA signing, RSA below 2048 bits and finite-field Diffie-Hellman with FIPS 186-type parameters, for example, are already disallowed for new use.
+
+**A hybrid that uses P-256 or X25519 with ML-KEM doesn't have to be turned off.** NIST says a scheme disallowed for new key establishment "can still be one input to an approved composite (hybrid) key-establishment technique, such as one that combines it with ML-KEM, as long as another input comes from an approved key-establishment scheme."
+
+- **X25519MLKEM768:** NIST's schedule doesn't list X25519, so ML-KEM is the approved input.
+- **SecP256r1MLKEM768:** once P-256 is disallowed after 2027, ML-KEM has to be the approved input. [RFC 10024, section 5](https://www.rfc-editor.org/rfc/rfc10024#section-5) says that today, for FIPS, the P-256 part of this group must be certified and the ML-KEM part need not be. Our reading, not NIST's statement: if your FIPS compliance rests on the P-256 part, ask your supplier or validation laboratory about validated ML-KEM well before the end of 2027.
+
 ## Additional statements without fixed migration dates
 
 - Incorporate PQC into information-system renewal cycles to manage and potentially reduce transition cost. ([ANSSI](https://cyber.gouv.fr/en/technological-and-cybersecurity-challenges/post-quantum-cryptography/))
@@ -84,4 +97,4 @@ Planned changes by browser and platform root programs, as announced by December 
 
 [Canonical JSON](migration-timelines.json) · [Evidence and chart methodology](README.md).
 
-The [December 2 ONCD/NSA/CISA statement](https://www.whitehouse.gov/wp-content/uploads/2026/12/Encryption-Statement.pdf) reinforces urgency without specifying a replacement deadline. EO 14412 and OMB establish the dated US milestones.
+The [December 2 ONCD/NSA/CISA statement](https://www.whitehouse.gov/wp-content/uploads/2026/12/Encryption-Statement.pdf) reinforces urgency without specifying a replacement deadline. The [follow-up statement of December 30](https://www.nist.gov/news-events/news/2026/12/usg-follow-joint-statement-post-quantum-cryptography) names the algorithms to migrate first and points to NIST's revised schedule. EO 14412 and OMB establish the dated US milestones.
