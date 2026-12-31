@@ -1590,6 +1590,34 @@
       "label": "Cryptography and certificate management",
       "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/system-security/cryptography-certificate-mgmt",
       "published": null,
+      "updated": "2026-11-17"
+    },
+    "node-22.20.0": {
+      "publisher": "OpenJS Foundation",
+      "label": "Node.js 22.20.0: GitHub release",
+      "url": "https://github.com/nodejs/node/releases/tag/v22.20.0",
+      "published": "2025-09-24",
+      "updated": null
+    },
+    "node-22.20.0-context": {
+      "publisher": "OpenJS Foundation",
+      "label": "Node.js 22.20.0 source: crypto_context.cc",
+      "url": "https://github.com/nodejs/node/blob/v22.20.0/src/crypto/crypto_context.cc",
+      "published": null,
+      "updated": null
+    },
+    "node-22.20.0-openssl": {
+      "publisher": "OpenJS Foundation",
+      "label": "Node.js 22.20.0 source: bundled OpenSSL VERSION.dat",
+      "url": "https://github.com/nodejs/node/blob/v22.20.0/deps/openssl/openssl/VERSION.dat",
+      "published": null,
+      "updated": null
+    },
+    "node-22.20.0-tls-docs": {
+      "publisher": "OpenJS Foundation",
+      "label": "Node.js 22.20.0 documentation source: TLS",
+      "url": "https://github.com/nodejs/node/blob/v22.20.0/doc/api/tls.md",
+      "published": null,
       "updated": null
     }
   },
@@ -1980,14 +2008,14 @@
         "ML-KEM-768",
         "ML-KEM-1024"
       ],
-      "hybrid": true,
+      "hybrid": false,
       "documented_state": "available",
       "observed": null,
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
       "conditions": null,
-      "limitations": "API support does not show that an application uses it. The parameter sets come from an undated Microsoft page about Windows, not from the update page.",
+      "limitations": "API support does not show that an application uses it. The parameter sets come from a later Microsoft page about Windows, not from the update page.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -2025,14 +2053,14 @@
         "ML-DSA-65",
         "ML-DSA-87"
       ],
-      "hybrid": true,
+      "hybrid": false,
       "documented_state": "available",
       "observed": null,
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
       "conditions": null,
-      "limitations": "API support does not show that an application uses it. The parameter sets come from an undated Microsoft page about Windows, not from the update page.",
+      "limitations": "API support does not show that an application uses it. The parameter sets come from a later Microsoft page about Windows, not from the update page.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -7088,6 +7116,61 @@
       "supersedes": null
     },
     {
+      "id": "node-22.20-tls-default",
+      "category": "library",
+      "vendor": "OpenJS Foundation",
+      "product": "Node.js",
+      "release": "22.20.0",
+      "patch": null,
+      "available_from": "2025-09-24",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "node:tls with the bundled OpenSSL 3.5",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "X25519MLKEM768"
+      ],
+      "hybrid": true,
+      "documented_state": "default",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "22 series: 22.20.0 or later. 24 series: 24.5.0 or later. For builds with the bundled OpenSSL 3.5; other builds depend on the OpenSSL they link to. Applies when ecdhCurve is not set. The peer must support it.",
+      "limitations": "Inferred from its bundled OpenSSL 3.5.2; not tested. 22.19.0 bundled OpenSSL 3.0.17, which has no ML-KEM. A Node.js build linked to another OpenSSL can differ. Key exchange only; certificates are separate.",
+      "conflicts": null,
+      "evidence_type": "component_version_inference",
+      "sources": [
+        {
+          "id": "node-22.20.0",
+          "location": "'Node.js now bundles OpenSSL 3.5.2'"
+        },
+        {
+          "id": "node-22.20.0-openssl",
+          "location": "3.5.2"
+        },
+        {
+          "id": "node-22.20.0-context",
+          "location": "SetECDHCurve: no list is set when the value is auto"
+        },
+        {
+          "id": "node-22.20.0-tls-docs",
+          "location": "ecdhCurve defaults to tls.DEFAULT_ECDH_CURVE"
+        },
+        {
+          "id": "openssl-35-notes",
+          "location": "3.5: default groups 'include and prefer hybrid PQC KEM groups'"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
       "id": "node-24.5-tls-default",
       "category": "library",
       "vendor": "OpenJS Foundation",
@@ -7112,7 +7195,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "For builds with the bundled OpenSSL 3.5; other builds depend on the OpenSSL they link to. Applies when ecdhCurve is not set. The peer must support it.",
+      "conditions": "22 series: 22.20.0 or later. 24 series: 24.5.0 or later. For builds with the bundled OpenSSL 3.5; other builds depend on the OpenSSL they link to. Applies when ecdhCurve is not set. The peer must support it.",
       "limitations": "Inferred for 24.5.0 from its bundled OpenSSL 3.5.1; the documentation cited is for the main branch. A Node.js build linked to another OpenSSL can differ. Key exchange only; certificates are separate.",
       "conflicts": null,
       "evidence_type": "component_version_inference",
@@ -7824,14 +7907,14 @@
         "ML-KEM-768",
         "ML-KEM-1024"
       ],
-      "hybrid": true,
+      "hybrid": false,
       "documented_state": "available",
       "observed": null,
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
       "conditions": "KB5067036 is an optional preview update; the November 11, 2025 security update (KB5068861) also includes it.",
-      "limitations": "API support does not show that an application uses it. The parameter sets come from an undated Microsoft page about Windows, not from the update page.",
+      "limitations": "API support does not show that an application uses it. The parameter sets come from a later Microsoft page about Windows, not from the update page.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -7873,14 +7956,14 @@
         "ML-DSA-65",
         "ML-DSA-87"
       ],
-      "hybrid": true,
+      "hybrid": false,
       "documented_state": "available",
       "observed": null,
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
       "conditions": "KB5067036 is an optional preview update; the November 11, 2025 security update (KB5068861) also includes it.",
-      "limitations": "API support does not show that an application uses it. The parameter sets come from an undated Microsoft page about Windows, not from the update page.",
+      "limitations": "API support does not show that an application uses it. The parameter sets come from a later Microsoft page about Windows, not from the update page.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [

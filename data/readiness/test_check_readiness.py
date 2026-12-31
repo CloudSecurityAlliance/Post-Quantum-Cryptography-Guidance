@@ -68,6 +68,15 @@ class Summary(unittest.TestCase):
                 want = [cr.cell(x["product"]), cr.LABEL[x["function"]], cr.cell(cr.reach(x)), cr.NOT_STANDARD.get(a, a)]
                 self.assertTrue(any(line[2:].split(" | ")[:4] == want for line in page), (x["id"], a))
 
+    def test_an_unknown_gives_its_reason(self):
+        _, page = rows(rec(id="a", release="1", available_from=None, date_basis=None, documented_state="unknown", conditions=None, limitations="Backports not checked."))
+        self.assertIn("ML-KEM: unknown. Backports not checked. Sources: [", page)
+
+    def test_plain_parameter_sets_are_not_called_hybrid(self):
+        # IKEv2 adds plain ML-KEM as a second exchange, so protocol records can be hybrid without a combined name.
+        plain = cr.re.compile(r"(ML-KEM|ML-DSA|SLH-DSA)-[A-Z0-9-]+")
+        self.assertEqual([x["id"] for x in DOC["records"] if x["hybrid"] and x["stack_depth"] != "protocol" and x["mechanisms"] and all(plain.fullmatch(m) for m in x["mechanisms"])], [])
+
     def test_every_named_mechanism_has_a_family(self):
         self.assertEqual([m for x in DOC["records"] for m in x["mechanisms"] if not cr.family(m)], [])
 

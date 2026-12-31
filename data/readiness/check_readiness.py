@@ -403,7 +403,8 @@ def summary(doc):
             out += ["Recorded as planned, not supported, retired or unknown:", ""]
             out += [f"- {cell(r['product'])} {cell(r['release'])}, {LABEL[r['function']].lower()}, {cell(reach(r))}, "
                     f"{cell(', '.join(NOT_STANDARD.get(x, x) for x in r['algorithms']) or 'algorithm not named')}: {state_label(r)}."
-                    + (f" {cell(needs([r]))}" if needs([r]) else "") + f" Sources: {source_links([r], doc['sources'])}"
+                    + "".join(f" {cell(x)}" for x in (needs([r]), r["limitations"] if r["documented_state"] == "unknown" else None) if x)
+                    + f" Sources: {source_links([r], doc['sources'])}"
                     for r in sorted(other, key=lambda r: (r["product"].lower(), r["id"]))]
             out.append("")
     while out[-1] == "":
