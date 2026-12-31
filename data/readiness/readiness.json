@@ -1,6 +1,6 @@
 {
   "schema_version": "0.2.0",
-  "as_of": "2026-12-08",
+  "as_of": "2026-12-31",
   "status": "draft_not_tested",
   "description": "PQC capability records by product, release, function and stack depth, from vendor statements, package evidence, labelled inferences and labelled secondary reports. Not proof of configuration, negotiated use or security. Unknown is not a negative finding.",
   "sources": {
@@ -380,6 +380,90 @@
       "published": null,
       "updated": null,
       "date_note": "Releases 4.1 (2023-08-07) to 6.0.0 (2026-11-11) were read on 2026-12-08."
+    },
+    "openssl-350-release": {
+      "publisher": "OpenSSL",
+      "label": "OpenSSL 3.5.0: GitHub release",
+      "url": "https://github.com/openssl/openssl/releases/tag/openssl-3.5.0",
+      "published": "2025-04-08",
+      "updated": null
+    },
+    "go-124-notes": {
+      "publisher": "The Go Project",
+      "label": "Go 1.24 Release Notes",
+      "url": "https://go.dev/doc/go1.24",
+      "published": "2025-02",
+      "updated": null
+    },
+    "nss-3105-notes": {
+      "publisher": "Mozilla",
+      "label": "NSS 3.105 release notes",
+      "url": "https://firefox-source-docs.mozilla.org/security/nss/releases/nss_3_105.html",
+      "published": "2024-09-26",
+      "updated": null
+    },
+    "jep-496": {
+      "publisher": "OpenJDK",
+      "label": "JEP 496: Quantum-Resistant Module-Lattice-Based Key Encapsulation Mechanism",
+      "url": "https://openjdk.org/jeps/496",
+      "published": null,
+      "updated": null
+    },
+    "jep-497": {
+      "publisher": "OpenJDK",
+      "label": "JEP 497: Quantum-Resistant Module-Lattice-Based Digital Signature Algorithm",
+      "url": "https://openjdk.org/jeps/497",
+      "published": null,
+      "updated": null
+    },
+    "liboqs-readme": {
+      "publisher": "Open Quantum Safe",
+      "label": "liboqs: README",
+      "url": "https://github.com/open-quantum-safe/liboqs/blob/main/README.md",
+      "published": null,
+      "updated": null
+    },
+    "liboqs-0170-release": {
+      "publisher": "Open Quantum Safe",
+      "label": "liboqs 0.17.0: GitHub release",
+      "url": "https://github.com/open-quantum-safe/liboqs/releases/tag/0.17.0",
+      "published": "2026-12-09",
+      "updated": null
+    },
+    "oqsprovider-readme": {
+      "publisher": "Open Quantum Safe",
+      "label": "oqs-provider: README",
+      "url": "https://github.com/open-quantum-safe/oqs-provider/blob/main/README.md",
+      "published": null,
+      "updated": null
+    },
+    "openssh-99-notes": {
+      "publisher": "OpenSSH",
+      "label": "OpenSSH 9.9 release notes",
+      "url": "https://www.openssh.com/txt/release-9.9",
+      "published": "2024-09-19",
+      "updated": null
+    },
+    "openssh-pq": {
+      "publisher": "OpenSSH",
+      "label": "OpenSSH: Post-Quantum Cryptography",
+      "url": "https://www.openssh.com/pq.html",
+      "published": null,
+      "updated": null
+    },
+    "openssh-100-notes": {
+      "publisher": "OpenSSH",
+      "label": "OpenSSH 10.0 release notes",
+      "url": "https://www.openssh.com/txt/release-10.0",
+      "published": "2025-04-09",
+      "updated": null
+    },
+    "openssh-90-notes": {
+      "publisher": "OpenSSH",
+      "label": "OpenSSH 9.0 release notes",
+      "url": "https://www.openssh.com/txt/release-9.0",
+      "published": "2022-04-08",
+      "updated": null
     }
   },
   "records": [
@@ -2892,6 +2976,583 @@
         }
       ],
       "reviewed_on": "2026-12-08",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "openssl-3.5-mlkem",
+      "category": "library",
+      "vendor": "OpenSSL",
+      "product": "OpenSSL",
+      "release": "3.5.0",
+      "patch": null,
+      "available_from": "2025-04-08",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "algorithm",
+      "interface": "OpenSSL 3.5",
+      "protocol": null,
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Library support does not show that an application uses it. The notes do not list parameter sets.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "openssl-35-notes",
+          "location": "'Support for PQC algorithms (ML-KEM, ML-DSA and SLH-DSA)'"
+        },
+        {
+          "id": "openssl-350-release",
+          "location": "3.5.0, published 2025-04-08"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "openssl-3.5-sig",
+      "category": "library",
+      "vendor": "OpenSSL",
+      "product": "OpenSSL",
+      "release": "3.5.0",
+      "patch": null,
+      "available_from": "2025-04-08",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "OpenSSL 3.5",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA",
+        "SLH-DSA"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Library support does not show that an application uses it. The notes do not list parameter sets.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "openssl-35-notes",
+          "location": "'Support for PQC algorithms (ML-KEM, ML-DSA and SLH-DSA)'"
+        },
+        {
+          "id": "openssl-350-release",
+          "location": "3.5.0, published 2025-04-08"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "openssl-3.5-tls-default",
+      "category": "library",
+      "vendor": "OpenSSL",
+      "product": "OpenSSL",
+      "release": "3.5.0",
+      "patch": null,
+      "available_from": "2025-04-08",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "OpenSSL 3.5",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "X25519MLKEM768"
+      ],
+      "hybrid": true,
+      "documented_state": "default",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "The peer must support a hybrid group. An application or distribution can override the default groups.",
+      "limitations": "Upstream default. A distribution's build or policy can differ.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "openssl-35-notes",
+          "location": "'The default TLS keyshares have been changed to offer X25519MLKEM768 and and X25519'; default groups 'include and prefer hybrid PQC KEM groups'"
+        },
+        {
+          "id": "openssl-350-release",
+          "location": "3.5.0, published 2025-04-08"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "go-1.24-mlkem",
+      "category": "library",
+      "vendor": "The Go Project",
+      "product": "Go standard library",
+      "release": "1.24",
+      "patch": null,
+      "available_from": "2025-02",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "algorithm",
+      "interface": "crypto/mlkem",
+      "protocol": null,
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "ML-KEM-768",
+        "ML-KEM-1024"
+      ],
+      "hybrid": false,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Library support does not show that an application uses it.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "go-124-notes",
+          "location": "'The new crypto/mlkem package implements ML-KEM-768 and ML-KEM-1024'"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "go-1.24-tls-default",
+      "category": "library",
+      "vendor": "The Go Project",
+      "product": "Go standard library",
+      "release": "1.24",
+      "patch": null,
+      "available_from": "2025-02",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "crypto/tls",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "X25519MLKEM768"
+      ],
+      "hybrid": true,
+      "documented_state": "default",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "Applies when Config.CurvePreferences is nil. GODEBUG tlsmlkem=0 turns it off. The peer must support it.",
+      "limitations": "Applies to programs built with this release that use crypto/tls. Does not cover certificates or signatures.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "go-124-notes",
+          "location": "'X25519MLKEM768 key exchange mechanism is now supported and is enabled by default when Config.CurvePreferences is nil'"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "nss-3.105-mlkem",
+      "category": "library",
+      "vendor": "Mozilla",
+      "product": "Network Security Services (NSS)",
+      "release": "3.105",
+      "patch": null,
+      "available_from": "2024-09-26",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "algorithm",
+      "interface": "softoken and FreeBL",
+      "protocol": null,
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "ML-KEM-768"
+      ],
+      "hybrid": null,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "Library support does not show that an application uses it.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "nss-3105-notes",
+          "location": "'support for ML-KEM-768 in softoken and pk11wrap'; 'Add Libcrux implementation of ML-KEM 768 to FreeBL'"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "nss-3.105-tls",
+      "category": "library",
+      "vendor": "Mozilla",
+      "product": "Network Security Services (NSS)",
+      "release": "3.105",
+      "patch": null,
+      "available_from": "2024-09-26",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "libssl",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "mlkem768x25519"
+      ],
+      "hybrid": true,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "The notes do not say whether it is on by default. Firefox needs its own record.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "nss-3105-notes",
+          "location": "'libssl support for mlkem768x25519'"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "jdk-24-mlkem",
+      "category": "library",
+      "vendor": "OpenJDK",
+      "product": "JDK",
+      "release": "24",
+      "patch": null,
+      "available_from": null,
+      "date_basis": null,
+      "function": "key_establishment",
+      "stack_depth": "algorithm",
+      "interface": "Java security APIs",
+      "protocol": null,
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "ML-KEM-512",
+        "ML-KEM-768",
+        "ML-KEM-1024"
+      ],
+      "hybrid": false,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "An API programs can call. The JEP lists ML-KEM in TLS among its non-goals, so this is not TLS support.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "jep-496",
+          "location": "Status: Closed / Delivered, release 24; parameter sets and non-goals"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "jdk-24-mldsa",
+      "category": "library",
+      "vendor": "OpenJDK",
+      "product": "JDK",
+      "release": "24",
+      "patch": null,
+      "available_from": null,
+      "date_basis": null,
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "Java security APIs",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA"
+      ],
+      "mechanisms": [
+        "ML-DSA-44",
+        "ML-DSA-65",
+        "ML-DSA-87"
+      ],
+      "hybrid": false,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": null,
+      "limitations": "An API programs can call. The JEP lists JAR-file signing among its non-goals.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "jep-497",
+          "location": "Status: Closed / Delivered, release 24; parameter sets and non-goals"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "liboqs-0.17-kem",
+      "category": "library",
+      "vendor": "Open Quantum Safe",
+      "product": "liboqs",
+      "release": "0.17.0",
+      "patch": null,
+      "available_from": null,
+      "date_basis": null,
+      "function": "key_establishment",
+      "stack_depth": "algorithm",
+      "interface": "liboqs C API",
+      "protocol": null,
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "preview",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "For research and prototyping, in the project's own words.",
+      "limitations": "Recorded as preview because the project does not recommend production use. Its OpenSSL provider steps aside for algorithms OpenSSL 3.5 and later implement themselves. The date of first support is not recorded.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "liboqs-readme",
+          "location": "'WE DO NOT CURRENTLY RECOMMEND RELYING ON THIS LIBRARY IN A PRODUCTION ENVIRONMENT OR TO PROTECT ANY SENSITIVE DATA'; supported algorithms"
+        },
+        {
+          "id": "liboqs-0170-release",
+          "location": "0.17.0, published 2026-12-09"
+        },
+        {
+          "id": "oqsprovider-readme",
+          "location": "Using with OpenSSL >= 3.5"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "liboqs-0.17-sig",
+      "category": "library",
+      "vendor": "Open Quantum Safe",
+      "product": "liboqs",
+      "release": "0.17.0",
+      "patch": null,
+      "available_from": null,
+      "date_basis": null,
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "liboqs C API",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA",
+        "SLH-DSA"
+      ],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "preview",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "For research and prototyping, in the project's own words.",
+      "limitations": "Recorded as preview because the project does not recommend production use. Its OpenSSL provider steps aside for algorithms OpenSSL 3.5 and later implement themselves. The date of first support is not recorded.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "liboqs-readme",
+          "location": "'WE DO NOT CURRENTLY RECOMMEND RELYING ON THIS LIBRARY IN A PRODUCTION ENVIRONMENT OR TO PROTECT ANY SENSITIVE DATA'; supported algorithms"
+        },
+        {
+          "id": "liboqs-0170-release",
+          "location": "0.17.0, published 2026-12-09"
+        },
+        {
+          "id": "oqsprovider-readme",
+          "location": "Using with OpenSSL >= 3.5"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "openssh-9.0-sntrup",
+      "category": "application",
+      "vendor": "OpenSSH",
+      "product": "OpenSSH",
+      "release": "9.0",
+      "patch": null,
+      "available_from": "2022-04-08",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "ssh, sshd",
+      "protocol": "SSH",
+      "algorithms": [
+        "Streamlined NTRU Prime"
+      ],
+      "mechanisms": [
+        "sntrup761x25519-sha512@openssh.com"
+      ],
+      "hybrid": true,
+      "documented_state": "default",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "Preferred by default. The peer must support it.",
+      "limitations": "Not a NIST-standardized algorithm. Key exchange only; host and user keys are separate.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "openssh-90-notes",
+          "location": "ssh(1), sshd(8): the hybrid Streamlined NTRU Prime + x25519 key exchange method is used by default"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "openssh-9.9-mlkem",
+      "category": "application",
+      "vendor": "OpenSSH",
+      "product": "OpenSSH",
+      "release": "9.9",
+      "patch": null,
+      "available_from": "2024-09-19",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "ssh, sshd",
+      "protocol": "SSH",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "mlkem768x25519-sha256"
+      ],
+      "hybrid": true,
+      "documented_state": "default",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "Offered by default, but not the first choice until 10.0. The peer must support it.",
+      "limitations": "Key exchange only; host and user keys are separate. Upgrading OpenSSL does not add it to an older OpenSSH.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "openssh-99-notes",
+          "location": "'This algorithm \"mlkem768x25519-sha256\" is available by default'"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "openssh-10.0-mlkem-default",
+      "category": "application",
+      "vendor": "OpenSSH",
+      "product": "OpenSSH",
+      "release": "10.0",
+      "patch": null,
+      "available_from": "2025-04-09",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "ssh, sshd",
+      "protocol": "SSH",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "mlkem768x25519-sha256"
+      ],
+      "hybrid": true,
+      "documented_state": "default",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "Preferred by default. The peer must support it.",
+      "limitations": "Key exchange only; host and user keys are separate. A distribution can change the default.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "openssh-100-notes",
+          "location": "'the hybrid post-quantum algorithm mlkem768x25519-sha256 is now used by default for key agreement'"
+        },
+        {
+          "id": "openssh-pq",
+          "location": "'it was made the new default scheme in OpenSSH 10.0 (April 2025)'"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
       "revision_status": "current",
       "supersedes": null
     }

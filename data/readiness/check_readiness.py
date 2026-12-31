@@ -14,6 +14,7 @@ DATA = HERE / "readiness.json"
 VIEWS = {"operating-systems.md": lambda doc: table(doc, "operating_system"),
          "hardware.md": lambda doc: table(doc, "hardware"),
          "libraries.md": lambda doc: table(doc, "library"),
+         "applications.md": lambda doc: table(doc, "application"),
          "timelines.md": lambda doc: timelines(doc)}
 BEGIN, END = "<!-- BEGIN GENERATED: check_readiness.py -->", "<!-- END GENERATED -->"
 
