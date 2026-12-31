@@ -8,9 +8,10 @@ The recommendation is this project's. The facts under it are sourced.
 
 ## How urgent is it?
 
-- **Sign-in must move before a capable quantum computer exists.** To forge a passkey or token signature, an attacker first has to work out the private key, which takes such a machine, and the key must still be trusted. A recorded sign-in can't simply be replayed, but it can reveal a public key to attack later. So retire old keys once their replacements work.
-- **Passwords and stored keys are different.** A password or API key sent over a connection with classical key exchange could be recorded now and recovered later, if it is still valid. That is one more reason to stop sending them.
-- **NIST's dates have moved.** Many passkeys use P-256 signatures. Under NIST standards, [P-256 is deprecated now and disallowed for new signatures after 2027](../data/migration-timelines.md#nists-revised-schedule-and-hybrids). If those standards bind you, ask your suppliers now when they will support something else. P-384 is a possible interim step where it is supported: NIST deprecates it only after 2028. It isn't post-quantum.
+- **Don't wait for a quantum computer to appear.** To forge a passkey or token signature, an attacker first needs the private key. A capable quantum computer could work it out from the public key. No public source shows a practical way to do that today, but [NIST cites](https://csrc.nist.gov/News/2026/accelerating-cryptographic-algorithm-transition) recent cryptanalytic advances, as well as progress in quantum computing, as reasons for its earlier dates.
+- **Recordings can matter too.** A recorded passkey sign-in can't be replayed, because each one answers a new challenge. But it can reveal a public key to attack later, so retire old keys once their replacements work.
+- **Passwords, stored keys and tokens are different.** If one is sent over a connection with classical key exchange, it could be recorded now and recovered later, and used as it is if it is still valid. That covers passwords, API keys, OAuth client secrets, and access or refresh tokens that work for whoever holds them. That is one more reason to stop using long-lived ones.
+- **NIST's dates have moved.** Many passkeys use P-256 signatures. Under NIST standards, [P-256 is deprecated now and disallowed for new signatures after 2027](../data/migration-timelines.md#nists-revised-schedule-and-hybrids). If those standards bind you, ask your suppliers now when they will support something else. P-384 is a possible interim step where it is supported: NIST deprecates it only after 2028. It isn't post-quantum, and changing a passkey's algorithm means creating a new one, so some people may have to change twice.
 
 ## People: passkeys
 
@@ -27,7 +28,7 @@ The recommendation is this project's. The facts under it are sourced.
 - **The web standard:** not blocked, but not named. [WebAuthn Level 3](https://www.w3.org/TR/webauthn-3/) doesn't mention ML-DSA, but lets a site ask for more signature algorithms than those it lists.
 - **Both sides:** the site and the person's password manager or security key must both support it. Support has started: [1Password says](https://1password.com/blog/post-quantum-passkeys) it can create and use ML-DSA passkeys on sites that accept them, though not yet create them on iOS or through its native macOS autofill extension. Okta [plans them for Q2 2027](https://www.okta.com/blog/identity-security/post-quantum-cryptography-readiness/). Existing passkeys keep their old algorithm, so each will need replacing.
 
-**An open question: how the sync itself is protected.** A post-quantum passkey is only as safe as the copy that travels between devices. Published designs still describe classical cryptography: [Apple's guide](https://support.apple.com/guide/security/secure-keychain-syncing-sec0a319b35f/web) (page dated May 2024) describes device identities using P-384, and P-256 for older devices. [1Password's white paper](https://1passwordstatic.com/files/security/1password-white-paper.pdf) (undated copy, read December 31, 2026) describes public-key encryption with 2048-bit RSA. Either may have changed, and neither page shows that synced passkeys are exposed. Ask your supplier.
+**An open question: how the sync itself is protected.** A post-quantum passkey is only as safe as the copy that travels between devices. Published designs still describe classical cryptography: [Apple's guide](https://support.apple.com/guide/security/secure-keychain-syncing-sec0a319b35f/web) (page dated May 2024) describes device syncing identities using P-384 and, for compatibility with older devices, a group of trusted devices also signed with a P-256 key derived from the account password. [1Password's white paper](https://1passwordstatic.com/files/security/1password-white-paper.pdf) (undated copy, read December 31, 2026) describes public-key encryption with 2048-bit RSA. Either may have changed, and neither page shows that synced passkeys are exposed. Ask your supplier.
 
 ## Machines and services: OAuth
 
@@ -41,7 +42,7 @@ The recommendation is this project's. The facts under it are sourced.
 
 | Key | Why it matters |
 |---|---|
-| Token-signing keys at your identity provider | The public half is usually published. Someone who could derive the private half could issue tokens for any user or service. Short token lifetimes don't help against that, so these come first |
+| Token-signing keys at your identity provider, and at any platform that issues workload identities | The public half is usually published. Someone who could derive the private half could issue tokens for any user or service. Short token lifetimes don't help against that, so these come first |
 | Client keys (`private_key_jwt`) | Someone who could derive one could act as that service |
 | The certificate authorities and certificates behind mutual TLS | The same, for every service that trusts them |
 
