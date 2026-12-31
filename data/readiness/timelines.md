@@ -35,12 +35,26 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 | 2024-10-10 | release | SDK or library | Cloudflare CIRCL 1.5.0 | Signature | ML-DSA-44, ML-DSA-65, ML-DSA-87 | unknown | available | `circl-1.5.0-mldsa` |
 | 2025-12-22 | release | SDK or library | Cloudflare CIRCL 1.6.2 | Signature | SLH-DSA | unknown | available | `circl-1.6.2-slhdsa` |
 
+### Envoy project
+
+| Date | Date is | Aspect | Product and release | Function | Algorithms | Layer | Documented state | Record |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-10-13 | release | **Protocol** (one of 2 possible firsts; same date, or dates too coarse to order) | Envoy project Envoy (downstream: clients to Envoy) 1.40.0 | Key establishment | X25519MLKEM768 | unknown | default | `envoy-1.40-downstream-tls` |
+| 2026-10-13 | release | **Protocol** (one of 2 possible firsts; same date, or dates too coarse to order) | Envoy project Envoy (upstream: Envoy to servers) 1.40.0 | Key establishment | X25519MLKEM768 | unknown | opt-in | `envoy-1.40-upstream-tls` |
+
 ### GnuTLS
 
 | Date | Date is | Aspect | Product and release | Function | Algorithms | Layer | Documented state | Record |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2024-11-05 | release | **SDK or library** (first) | GnuTLS 3.8.8 | Key establishment | X25519MLKEM768, SecP256r1MLKEM768 | unknown | preview | `gnutls-3.8.8-tls` |
 | 2025-07-08 | release | SDK or library | GnuTLS 3.8.10 | Signature | ML-DSA-44, ML-DSA-65, ML-DSA-87 | unknown | available | `gnutls-3.8.10-mldsa-tls` |
+
+### Google
+
+| Date | Date is | Aspect | Product and release | Function | Algorithms | Layer | Documented state | Record |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2024-05-23 | document | Protocol | Google Chrome (desktop) 124 to 130 | Key establishment | X25519Kyber768 | unknown | retired | `chrome-124-kyber` |
+| 2024-11-12 | release | **Protocol** (first) | Google Chrome (desktop) 131 | Key establishment | X25519MLKEM768 | unknown | default | `chrome-131-mlkem` |
 
 ### Intel
 
@@ -74,6 +88,12 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 | 2026-07-30 | release | SDK or library | Legion of the Bouncy Castle Bouncy Castle C# 2.7.0 | Key establishment | ML-KEM | unknown | available | `bc-csharp-2.7.0-tls` |
 | 2026-11-11 | release | SDK or library | Legion of the Bouncy Castle Bouncy Castle Java 1.87 | Key establishment | X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024 | unknown | default | `bc-java-1.87-tls-preferred` |
 
+### Libreswan
+
+| Date | Date is | Aspect | Product and release | Function | Algorithms | Layer | Documented state | Record |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-08-13 | release | **Protocol** (first) | Libreswan 5.4 | Key establishment | ML-KEM-768 | unknown | opt-in | `libreswan-5.4-mlkem` |
+
 ### Microsoft
 
 | Date | Date is | Aspect | Product and release | Function | Algorithms | Layer | Documented state | Record |
@@ -81,6 +101,8 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 | 2024-09-06 | release | **SDK or library** (one of 2 possible firsts; same date, or dates too coarse to order) | Microsoft SymCrypt 103.5.0 | Key establishment | ML-KEM | unknown | available | `symcrypt-103.5.0-mlkem` |
 | 2024-09-06 | release | **SDK or library** (one of 2 possible firsts; same date, or dates too coarse to order) | Microsoft SymCrypt 103.5.0 | Signature | XMSS | unknown | available | `symcrypt-103.5.0-xmss` |
 | 2024-11-23 | release | SDK or library | Microsoft SymCrypt 103.6.0 | Signature | LMS | unknown | available | `symcrypt-103.6.0-lms` |
+| 2025-11-11 | release | SDK or library | Microsoft .NET 10.0 | Key establishment | ML-KEM | unknown | available | `dotnet-10-mlkem` |
+| 2025-11-11 | release | SDK or library | Microsoft .NET 10.0 | Signature | ML-DSA, SLH-DSA | unknown | preview | `dotnet-10-sig` |
 
 ### Mozilla
 
@@ -88,6 +110,9 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2024-09-26 | release | **SDK or library** (one of 2 possible firsts; same date, or dates too coarse to order) | Mozilla Network Security Services (NSS) 3.105 | Key establishment | ML-KEM-768 | unknown | available | `nss-3.105-mlkem` |
 | 2024-09-26 | release | **SDK or library** (one of 2 possible firsts; same date, or dates too coarse to order) | Mozilla Network Security Services (NSS) 3.105 | Key establishment | mlkem768x25519 | unknown | available | `nss-3.105-tls` |
+| 2024-10-29 | release | **Protocol** (first) | Mozilla Firefox (desktop) 132 | Key establishment | mlkem768x25519 | unknown | default | `firefox-132-tls` |
+| 2025-02-04 | release | Protocol | Mozilla Firefox (desktop) 135 | Key establishment | mlkem768x25519 | unknown | default | `firefox-135-http3` |
+| 2025-11-11 | release | Protocol | Mozilla Firefox for Android 145 | Key establishment | mlkem768x25519 | unknown | default | `firefox-android-145-tls` |
 
 ### OpenJDK
 
@@ -95,6 +120,15 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2025-03-18 | release | **SDK or library** (one of 2 possible firsts; same date, or dates too coarse to order) | OpenJDK JDK 24 | Signature | ML-DSA-44, ML-DSA-65, ML-DSA-87 | unknown | available | `jdk-24-mldsa` |
 | 2025-03-18 | release | **SDK or library** (one of 2 possible firsts; same date, or dates too coarse to order) | OpenJDK JDK 24 | Key establishment | ML-KEM-512, ML-KEM-768, ML-KEM-1024 | unknown | available | `jdk-24-mlkem` |
+
+### OpenJS Foundation
+
+| Date | Date is | Aspect | Product and release | Function | Algorithms | Layer | Documented state | Record |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2025-07-31 | release | **SDK or library** (first) | OpenJS Foundation Node.js 24.5.0 | Key establishment | X25519MLKEM768 | unknown | default | `node-24.5-tls-default` |
+| 2025-08-14 | release | SDK or library | OpenJS Foundation Node.js 24.6.0 | Signature | ML-DSA-44, ML-DSA-65, ML-DSA-87 | unknown | available | `node-24.6-mldsa` |
+| 2025-08-27 | release | SDK or library | OpenJS Foundation Node.js 24.7.0 | Key establishment | ML-KEM-512, ML-KEM-768, ML-KEM-1024 | unknown | preview | `node-24.7-mlkem` |
+| 2026-08-03 | release | SDK or library | OpenJS Foundation Node.js 24.19.0 | Key establishment | ML-KEM-512, ML-KEM-768, ML-KEM-1024 | unknown | available | `node-24.19-mlkem` |
 
 ### OpenSSH
 
@@ -117,6 +151,20 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 | Date | Date is | Aspect | Product and release | Function | Algorithms | Layer | Documented state | Record |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2025-06-04 | release | **SDK or library** (first) | PQ Code Package mlkem-native 1.0.0 | Key establishment | ML-KEM | unknown | available | `mlkem-native-1.0.0` |
+
+### Python Software Foundation
+
+| Date | Date is | Aspect | Product and release | Function | Algorithms | Layer | Documented state | Record |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-06-10 | release | **SDK or library** (first) | Python 3.14.6 | Key establishment | X25519MLKEM768 | unknown | default | `python-3.14.6-tls-default` |
+| 2026-09-30 | release | SDK or library | Python 3.13.16 | Key establishment | X25519MLKEM768 | unknown | default | `python-3.13.16-tls-default` |
+
+### strongSwan
+
+| Date | Date is | Aspect | Product and release | Function | Algorithms | Layer | Documented state | Record |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2024-12-03 | release | **Protocol** (first) | strongSwan 6.0.0 | Key establishment | ML-KEM-512, ML-KEM-768, ML-KEM-1024 | unknown | opt-in | `strongswan-6.0-mlkem` |
+| 2026-12-07 | release | Protocol | strongSwan 6.2.0 | Signature | ML-DSA-44, ML-DSA-65, ML-DSA-87 | unknown | available | `strongswan-6.2-mldsa` |
 
 ### The Go Project
 
@@ -145,17 +193,22 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 
 ### Not yet dated
 
-48 records have no `available_from` yet, so they are not placed on a timeline:
+54 records have no `available_from` yet, so they are not placed on a timeline:
 
 - AMD: `amd-aocl-crypto-other-pqc-unknown`
+- Apache Software Foundation: `httpd-openssl35-tls`
 - Apple: `apple-17.4-imessage-pq3`, `apple-26-tls-hybrid`, `apple-26-ikev2`, `apple-26-cryptokit-mlkem`, `apple-26-cryptokit-mldsa`, `apple-macos-26-ssh`
 - Canonical: `ubuntu-25.10-openssl-mlkem`, `ubuntu-25.10-openssl-sig`, `ubuntu-25.10-tls-default`, `ubuntu-25.10-ssh-default`, `ubuntu-26.04-tls-default`, `ubuntu-26.04-ssh-default`, `ubuntu-26.10-openssl4`
 - Debian: `debian-13-openssl-kem`, `debian-13-openssl-sig`, `debian-13-ssh`, `debian-12-openssl`, `debian-12-ssh`
 - Fedora Project: `fedora-43-tls-policy`, `fedora-43-gnutls-mldsa`, `fedora-48-openpgp-signing`
 - Google: `android-17-keystore-mldsa`, `android-17-apk-signing`, `android-tls-unresolved`, `boringssl-main-mlkem`, `boringssl-main-sig`, `boringssl-main-tls`
+- HAProxy: `haproxy-openssl35-tls`
 - Intel: `intel-qat-pqc-role`
-- Microsoft: `win11-24h2-25h2-tls-hybrid`, `win11-26h1-tls-hybrid`, `winserver2025-2026-07-tls-hybrid`, `winserver2025-2026-07-composite-api`, `win-2026-10-tls-mlkem`, `win-2026-10-tls-mldsa-auth`, `ms-adcs-mldsa`, `win-27h2-secure-boot`, `symcrypt-103.7.0-mldsa`
+- Microsoft: `win11-24h2-25h2-tls-hybrid`, `win11-26h1-tls-hybrid`, `winserver2025-2026-07-tls-hybrid`, `winserver2025-2026-07-composite-api`, `win-2026-10-tls-mlkem`, `win-2026-10-tls-mldsa-auth`, `ms-adcs-mldsa`, `win-27h2-secure-boot`, `symcrypt-103.7.0-mldsa`, `edge-147-tls`
+- nginx: `nginx-openssl35-tls`
 - Open Quantum Safe: `liboqs-0.17-kem`, `liboqs-0.17-sig`
+- OpenVPN: `openvpn-openssl35-tls`
 - Red Hat: `rhel-9.7-tls-optin`, `rhel-10.0-oqs-preview`, `rhel-10.1-openssl`, `rhel-10.1-tls-default`, `rhel-10.1-ssh-default`
 - SUSE: `sles-16-openssl`, `sles-16-ssh-default`, `sles-16-tls`
+- WireGuard: `wireguard-protocol-pqc`
 <!-- END GENERATED -->
