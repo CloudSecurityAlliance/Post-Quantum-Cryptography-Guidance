@@ -549,6 +549,13 @@
       "published": null,
       "updated": null
     },
+    "boringssl-0.20240913.0": {
+      "publisher": "Google",
+      "label": "BoringSSL 0.20240913.0: GitHub release",
+      "url": "https://github.com/google/boringssl/releases/tag/0.20240913.0",
+      "published": "2024-09-13",
+      "updated": null
+    },
     "bc-java-notes": {
       "publisher": "Legion of the Bouncy Castle",
       "label": "Bouncy Castle Java: release notes",
@@ -3990,7 +3997,7 @@
       "key_protection": "not_applicable",
       "validation": null,
       "conditions": null,
-      "limitations": "Google says BoringSSL 'is not intended for general use' and does not recommend that third parties depend on it. It has no numbered releases, so there is no release or first date. Chrome and Android need their own records.",
+      "limitations": "Google says BoringSSL 'is not intended for general use' and does not recommend that third parties depend on it. It tags periodic snapshots as numbered releases but says they are not stability or development milestones, so this record covers the main branch. The first snapshot with this support was not established. Chrome and Android need their own records.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -4001,6 +4008,10 @@
         {
           "id": "boringssl-readme",
           "location": "opening section"
+        },
+        {
+          "id": "boringssl-0.20240913.0",
+          "location": "what its numbered releases mean"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -4038,7 +4049,7 @@
       "key_protection": "not_applicable",
       "validation": null,
       "conditions": null,
-      "limitations": "Google says BoringSSL 'is not intended for general use' and does not recommend that third parties depend on it. It has no numbered releases, so there is no release or first date. Chrome and Android need their own records.",
+      "limitations": "Google says BoringSSL 'is not intended for general use' and does not recommend that third parties depend on it. It tags periodic snapshots as numbered releases but says they are not stability or development milestones, so this record covers the main branch. The first snapshot with this support was not established. Chrome and Android need their own records.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -4053,6 +4064,10 @@
         {
           "id": "boringssl-readme",
           "location": "opening section"
+        },
+        {
+          "id": "boringssl-0.20240913.0",
+          "location": "what its numbered releases mean"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -4085,7 +4100,7 @@
       "key_protection": "not_applicable",
       "validation": null,
       "conditions": "The application chooses its groups, or gets the library default. The peer must support it.",
-      "limitations": "Google says BoringSSL 'is not intended for general use' and does not recommend that third parties depend on it. It has no numbered releases, so there is no release or first date. Chrome and Android need their own records. The header does not say whether this group is in the default list.",
+      "limitations": "Google says BoringSSL 'is not intended for general use' and does not recommend that third parties depend on it. It tags periodic snapshots as numbered releases but says they are not stability or development milestones, so this record covers the main branch. The first snapshot with this support was not established. Chrome and Android need their own records. The header does not say whether this group is in the default list.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -4096,6 +4111,10 @@
         {
           "id": "boringssl-readme",
           "location": "opening section"
+        },
+        {
+          "id": "boringssl-0.20240913.0",
+          "location": "what its numbered releases mean"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -4728,13 +4747,13 @@
       "key_protection": "not_applicable",
       "validation": null,
       "conditions": "Off by default when SHA-3 or SHAKE is disabled, or in a FIPS build older than version 7. --disable-mlkem turns it off.",
-      "limitations": "On by default in the build. Earlier releases had ML-KEM as an option; the first date is not recorded.",
+      "limitations": "On by default in the build. Earlier releases had ML-KEM as an option; the first date is not recorded. 5.9.2 (June 2026) fixed two ML-KEM security flaws, CVE-2026-10097 and CVE-2026-6330: use 5.9.2 or later.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
         {
           "id": "wolfssl-changelog",
-          "location": "5.9.1 (Apr. 8, 2026): 'Enabled PQC algorithm ML-KEM (FIPS203) on by default'"
+          "location": "5.9.1 (Apr. 8, 2026): 'Enabled PQC algorithm ML-KEM (FIPS203) on by default'; 5.9.2: CVE-2026-10097 and CVE-2026-6330"
         },
         {
           "id": "wolfssl-5.9.1-configure",
@@ -4772,7 +4791,7 @@
       "key_protection": "not_applicable",
       "validation": null,
       "conditions": "Needs ML-KEM in the build: see the wolfCrypt record for when it is off by default. The peer must support it.",
-      "limitations": "A client sends a SecP384r1MLKEM1024 key share by default when Curve25519 is not in the build. X25519MLKEM768 has its own record. The hybrids are ranked above the classical groups. Pure ML-KEM groups are off by default.",
+      "limitations": "A client sends a SecP384r1MLKEM1024 key share by default when Curve25519 is not in the build. X25519MLKEM768 has its own record. The hybrids are ranked above the classical groups. Pure ML-KEM groups are off by default. 5.9.2 (June 2026) fixed two ML-KEM security flaws, CVE-2026-10097 and CVE-2026-6330: use 5.9.2 or later.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -4782,7 +4801,7 @@
         },
         {
           "id": "wolfssl-changelog",
-          "location": "5.9.1: PR 9732"
+          "location": "5.9.1: PR 9732; 5.9.2: CVE-2026-10097 and CVE-2026-6330"
         },
         {
           "id": "wolfssl-5.9.1-configure",
@@ -4823,7 +4842,7 @@
       "key_protection": "not_applicable",
       "validation": null,
       "conditions": "Needs Curve25519, which is off by default in the build (--enable-curve25519; some other options also turn it on). Needs ML-KEM in the build: see the wolfCrypt record for when it is off by default. The peer must support it.",
-      "limitations": "Once Curve25519 is in the build, a client offers this group and sends a key share for it by default. The hybrids are ranked above the classical groups. Pure ML-KEM groups are off by default.",
+      "limitations": "Once Curve25519 is in the build, a client offers this group and sends a key share for it by default. The hybrids are ranked above the classical groups. Pure ML-KEM groups are off by default. 5.9.2 (June 2026) fixed two ML-KEM security flaws, CVE-2026-10097 and CVE-2026-6330: use 5.9.2 or later.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -4833,7 +4852,7 @@
         },
         {
           "id": "wolfssl-changelog",
-          "location": "5.9.1: PR 9732"
+          "location": "5.9.1: PR 9732; 5.9.2: CVE-2026-10097 and CVE-2026-6330"
         },
         {
           "id": "wolfssl-5.9.1-configure",
