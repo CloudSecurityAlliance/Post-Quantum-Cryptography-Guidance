@@ -597,7 +597,7 @@ IDs show the track: **R** research, **N** NIST, **S** NSA, **G** other US govern
 - **Source:** [Joint statement](https://openai.com/index/joint-statement-post-quantum-cryptography/)
 
 ### N20 · 2026-12-30 · NIST brings its transition dates forward
-- **What happened:** NIST deprecated elliptic curves smaller than 384 bits, including P-256 and Ed25519, and will disallow them after 2027 except for information already protected. Other quantum-vulnerable public-key algorithms are deprecated after 2028, and all are planned to be generally disallowed after 2032. The new dates replace those in SP 800-131A and IR 8547 (N16).
+- **What happened:** Under its standards, NIST deprecated elliptic curves smaller than 384 bits, including P-256 and Ed25519, and will disallow them after 2027 except for information already protected. Other quantum-vulnerable public-key algorithms are deprecated after 2028, and all are planned to be generally disallowed after 2032. The new dates replace those in SP 800-131A and IR 8547 (N16).
 > elliptic-curve cryptography on curves smaller than 384 bits, including P-256 and Ed25519, is deprecated
 > those elliptic curves are disallowed, except for verifying signatures and recomputing keys for information that is already protected
 > other quantum-vulnerable public-key algorithms, such as RSA and elliptic-curve cryptography on P-384 and larger curves, are deprecated

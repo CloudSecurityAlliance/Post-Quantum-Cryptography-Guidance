@@ -295,7 +295,7 @@ Two kinds of claims need care:
 
 ### MC27 · "There's one deadline for everyone: 2030 or 2035."
 - **Heard from:** news coverage *(observed)*.
-- **True in it:** the NIST dates are widely cited.
+- **True in it:** NIST's earlier dates (after 2030 and after 2035) are widely cited. NIST replaced them on December 30, 2026.
 - **Correction:** obligations differ by issuer, jurisdiction, sector and contract. NIST, OMB, CNSA 2.0, NCSC, the EU and customers' own requirements each have their own scope and force. Find the ones that bind you, from the issuer's text (MC38).
 - **Evidence:** [strategy: obligations](STRATEGY.md#obligations-the-plans-rely-on); [migration timeline data](../data/migration-timelines.json).
 - **Skills:** `pqc-plan`, `pqc-validate`.
