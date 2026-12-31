@@ -20,7 +20,7 @@ Map assets and cryptographic functions to expected support life, planned replace
 | Missing capabilities | Dated, scoped migration plan with milestones, dependencies, accountable vendor contact, written commitment and acceptance tests; distinguish public roadmap from contractual obligation. |
 | Interoperability and exit | Integration tests, migration/export paths, coexistence, alternative suppliers, exit/termination terms and transition assistance. |
 
-For common operating systems, applications and libraries, check a vendor's answer against the [software summary](../data/readiness/summary.md): the earliest release we recorded, the conditions, and the source. It is a starting point, not proof about the product you are buying, and a missing product means only that we have no record.
+For common operating systems, applications and libraries, check a vendor's answer against the [software summary](../data/readiness/summary.md): the earliest release we recorded, the conditions, and the source. It is a starting point, not proof about the product you are buying, and a missing product means only that we have no record. If a vendor names an earlier release than ours, ask for its evidence.
 
 Ask whether features are available now, enabled by default, only offered on a different tier or product, or merely planned. Check both sides of protocols and the entire trust/update chain. Do not treat marketing claims such as “quantum safe” as proof. Do not require irrelevant algorithms on a product with no affected crypto function; derive fit-for-purpose requirements and consider applicable sector rules. A product that supports PQC in one interface may still use classical signatures or insecure dependencies elsewhere.
 

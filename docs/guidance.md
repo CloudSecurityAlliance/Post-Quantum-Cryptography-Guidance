@@ -8,7 +8,7 @@ The [integrated expertise model](SCOPE.md#integrated-expertise-model) connects t
 
 Use the skill to inventory assets, versions, patches, ownership, documentation, capabilities, configuration, actual usage, counterparties and business consequences. The right tools are different for different environments. Ask where TLS/VPN terminates, what logs are available, what their fields mean, whether they count requests or handshakes, whether client support was observed, and how to safely validate. See maturity.md.
 
-Once you know the versions you run, compare them with the [software summary](../data/readiness/summary.md). It shows, for common operating systems, applications and libraries, the earliest release we recorded with PQC support and whether it is on by default. Support in a release doesn't show that your systems use it, so measure what is negotiated.
+Once you know the versions you run, compare them with the [software summary](../data/readiness/summary.md). It shows, for common operating systems, applications and libraries, the earliest release we recorded with PQC support and whether it is on by default. An older release may also have it, so check the conditions and the older-release notes before you plan an upgrade. Support in a release doesn't show that your systems use it, so measure what is negotiated.
 
 ## Days, weeks, months, years
 
