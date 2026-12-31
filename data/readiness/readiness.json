@@ -1562,7 +1562,7 @@
       "label": "Acrobat digital signatures: supported standards",
       "url": "https://www.adobe.com/devnet-docs/acrobatetk/tools/DigSigDC/standards.html",
       "published": null,
-      "updated": null
+      "updated": "2025-07-23"
     }
   },
   "records": [
@@ -4789,12 +4789,12 @@
       "evidence_type": "vendor_statement",
       "sources": [
         {
-          "id": "liboqs-readme",
-          "location": "NTRU-Prime: Not selected by NIST"
-        },
-        {
           "id": "openssh-90-notes",
           "location": "ssh(1), sshd(8): the hybrid Streamlined NTRU Prime + x25519 key exchange method is used by default"
+        },
+        {
+          "id": "liboqs-readme",
+          "location": "NTRU-Prime: Not selected by NIST"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -5478,7 +5478,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": null,
+      "conditions": "Microsoft says to use the latest version: 103.5.0 has a bug that can crash a program.",
       "limitations": "Windows, Azure Linux and other products that use SymCrypt need their own records. The changelog does not list parameter sets. Microsoft warns that 103.5.0 has a bug that can crash a program when it imports an RSA public key, and says to use the latest version.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -5519,7 +5519,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": null,
+      "conditions": "Microsoft says to use the latest version: 103.5.0 has a bug that can crash a program.",
       "limitations": "Windows, Azure Linux and other products that use SymCrypt need their own records. The changelog does not list parameter sets. Microsoft warns that 103.5.0 has a bug that can crash a program when it imports an RSA public key, and says to use the latest version.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -5805,7 +5805,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "Off by default when SHA-3 or SHAKE is disabled, or in a FIPS build older than version 7. --disable-mlkem turns it off.",
+      "conditions": "Off by default when SHA-3 or SHAKE is disabled, or in a FIPS build older than version 7. --disable-mlkem turns it off. Use 5.9.2 or later: it fixed two ML-KEM security flaws.",
       "limitations": "On by default in the build. Earlier releases had ML-KEM as an option; the first date is not recorded. 5.9.2 (June 2026) fixed two ML-KEM security flaws, CVE-2026-10097 and CVE-2026-6330: use 5.9.2 or later.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -5849,7 +5849,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "Needs ML-KEM in the build: see the wolfCrypt record for when it is off by default. The peer must support it.",
+      "conditions": "Needs ML-KEM in the build: see the wolfCrypt record for when it is off by default. The peer must support it. Use 5.9.2 or later: it fixed two ML-KEM security flaws.",
       "limitations": "A client sends a SecP384r1MLKEM1024 key share by default when Curve25519 is not in the build. X25519MLKEM768 has its own record. The hybrids are ranked above the classical groups. Pure ML-KEM groups are off by default. 5.9.2 (June 2026) fixed two ML-KEM security flaws, CVE-2026-10097 and CVE-2026-6330: use 5.9.2 or later.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -5900,7 +5900,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "Needs Curve25519, which is off by default in the build (--enable-curve25519; some other options also turn it on). Needs ML-KEM in the build: see the wolfCrypt record for when it is off by default. The peer must support it.",
+      "conditions": "Needs Curve25519, which is off by default in the build (--enable-curve25519; some other options also turn it on). Needs ML-KEM in the build: see the wolfCrypt record for when it is off by default. The peer must support it. Use 5.9.2 or later: it fixed two ML-KEM security flaws.",
       "limitations": "Once Curve25519 is in the build, a client offers this group and sends a key share for it by default. The hybrids are ranked above the classical groups. Pure ML-KEM groups are off by default. 5.9.2 (June 2026) fixed two ML-KEM security flaws, CVE-2026-10097 and CVE-2026-6330: use 5.9.2 or later.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -6865,7 +6865,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "Add ml_kem_768 to the IKE proposals. Needs NSS 3.118.1 or later. The peer must support it.",
+      "conditions": "Add ml_kem_768 to the IKE proposals. Needs NSS 3.118.1 or later. The peer must support it. Use 5.4.2 or later: it fixed a bypass of the added key exchange.",
       "limitations": "Key exchange only; authentication is separate. ML-KEM can also be used alone, which is not hybrid. The change log names only ML-KEM-768. 5.4.2 (November 2026) fixed CVE-2026-115846, a bypass of the added key exchange: use 5.4.2 or later.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -8680,7 +8680,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "An updated default system policy enables hybrid SSH key exchange; it applies from the update that changed the policy.",
+      "conditions": "An updated default system policy enables hybrid SSH key exchange; it applies from the update that changed the policy. Not every 16.0 installation has it.",
       "limitations": "The date is when the release notes section was added. Exact package threshold not established, so not every 16.0 installation is covered.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -9095,7 +9095,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "The peer must support it.",
+      "conditions": "sntrup761 is preferred; ML-KEM is offered after it. The peer must support it.",
       "limitations": "sntrup761 is preferred and is not a NIST standard; ML-KEM is offered after it. The base OpenSSL is 3.0.16, which predates the PQC algorithms, so TLS from the base system is a separate question.",
       "conflicts": null,
       "evidence_type": "package_evidence",

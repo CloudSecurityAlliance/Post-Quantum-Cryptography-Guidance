@@ -313,15 +313,17 @@ def timelines(doc):
 
 
 SUMMARY = (("operating_system", "Operating systems"), ("application", "Applications and servers"), ("library", "Libraries and runtimes"))
-NIST_FAMILIES = {"ML-KEM", "ML-DSA", "SLH-DSA", "LMS", "XMSS"}
+FAMILY = (("kyber", "Kyber (draft)"), ("sntrup", "Streamlined NTRU Prime"), ("mlkem", "ML-KEM"), ("mldsa", "ML-DSA"), ("slhdsa", "SLH-DSA"),
+          ("lms", "LMS"), ("xmss", "XMSS"))
+NOT_STANDARD = {"Kyber (draft)": "Kyber (draft; replaced by ML-KEM)", "Streamlined NTRU Prime": "Streamlined NTRU Prime (not a NIST standard)"}
+UNNAMED = "not named"
 CMVP = "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/"
 
 
-def method_group(r):
-    """Keep methods outside NIST's standards in their own rows, so an early date for one can't pass for ML-KEM."""
-    if not r["algorithms"]:
-        return "not named"
-    return "NIST" if NIST_FAMILIES & set(r["algorithms"]) else "not a NIST standard"
+def family(mechanism):
+    """The algorithm family of a parameter set or wire name, or None. Kyber and sntrup come first: hybrids name several things."""
+    name = mechanism.lower().replace("-", "")
+    return next((f for key, f in FAMILY if key in name), None)
 
 
 def reach(r):
@@ -332,50 +334,75 @@ def reach(r):
 
 
 def earliest(recs):
-    """The dated records that could be the earliest, or all of them if none is dated."""
+    """The dated records that could be the earliest, plus undated ones, whose place is unknown."""
     dated = [r for r in recs if r["available_from"]]
     if not dated:
         return recs
     end = min(date_range(r["available_from"])[1] for r in dated)
-    return [r for r in dated if date_range(r["available_from"])[0] <= end]
+    return [r for r in recs if not r["available_from"] or date_range(r["available_from"])[0] <= end]
 
 
-def releases(recs):
-    seen = dict.fromkeys(f"{r['release']} ({r['available_from'] or 'not dated'}): {state_label(r)}" for r in recs)
-    return "; ".join(seen)
+def releases(recs, fam):
+    """Each release with its own state and methods, so an opt-in method can't be read as a default."""
+    out = []
+    for r in recs:
+        methods = [m for m in r["mechanisms"] if family(m) in (fam, None)]
+        out.append(f"{r['release']} ({r['available_from'] or 'not dated'}): {state_label(r)}" + (f", {', '.join(methods)}" if methods else ""))
+    return "; ".join(dict.fromkeys(out))
+
+
+def needs(recs):
+    """The conditions, without the peer's part, which the page states once."""
+    texts = [re.sub(r"The (peer|client|server) must support it\.", "", r["conditions"] or "").strip() for r in recs]
+    if len(set(texts)) == 1:
+        return texts[0]
+    return " / ".join(f"{r['release']}, {state_label(r)}: {x or 'none recorded'}" for r, x in zip(recs, texts))
+
+
+def source_links(recs, src):
+    seen, out = {}, []
+    for s in dict.fromkeys(s["id"] for r in recs for s in r["sources"]):
+        name = src[s]["publisher"]
+        seen[name] = seen.get(name, 0) + 1
+        out.append(f"[{cell(name)}{' ' + str(seen[name]) if seen[name] > 1 else ''}]({link(src[s]['url'])})")
+    return ", ".join(out)
 
 
 def summary(doc):
-    """One row per product, function, place in the stack and kind of method, from the current records."""
-    src, out = doc["sources"], [BEGIN, f"*Generated from [readiness.json](readiness.json) by `check_readiness.py`, as of {doc['as_of']}. Edit the JSON, not this page.*", ""]
+    """One row per product, function, place in the stack and algorithm family, from the current records."""
+    out = [BEGIN, f"*Generated from [readiness.json](readiness.json) by `check_readiness.py`, as of {doc['as_of']}. Edit the JSON, not this page.*", ""]
     for category, title in SUMMARY:
         recs = [r for r in doc["records"] if r["category"] == category and r["revision_status"] == "current"]
         groups, other = {}, []
         for r in recs:
-            if r["documented_state"] in SUPPORTING:
-                groups.setdefault((r["product"], r["function"], reach(r), method_group(r)), []).append(r)
-            else:
+            if r["documented_state"] not in SUPPORTING:
                 other.append(r)
-        out += [f"## {title}", "", "| Product | For | Where | Earliest recorded | On by default | Methods | FIPS 140-3 certificates | Sources | Checked |",
-                "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+                continue
+            for fam in r["algorithms"] or [UNNAMED]:
+                groups.setdefault((r["product"], r["function"], reach(r), fam), []).append(r)
+        supported = {k[:3] for k, g in groups.items() if any(r["documented_state"] != "preview" for r in g)}
+        out += [f"## {title}", "", "| Product | For | Where | Algorithm | Earliest recorded | On by default | Conditions | FIPS 140-3 certificates | Sources | Checked |",
+                "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
         for key, g in sorted(groups.items(), key=lambda kv: tuple(x.lower() for x in kv[0])):
-            first = earliest([r for r in g if r["documented_state"] != "preview"] or g)  # a preview must not hide a supported release
+            fam = key[3]
+            ready = [r for r in g if r["documented_state"] != "preview"]
+            if fam == UNNAMED and not ready and key[:3] in supported:
+                continue  # an unnamed preview says nothing that the supported release's row doesn't
+            first = earliest(ready or g)  # a preview must not hide a supported release
             on = [r for r in g if r["documented_state"] in ("default", "required")]
             on = earliest(on) if on else []
             shown = list({r["id"]: r for r in first + on}.values())
-            methods = list(dict.fromkeys(m for r in shown for m in (r["mechanisms"] or r["algorithms"]))) or ["not named"]
-            if len(methods) > 6:
-                methods = list(dict.fromkeys(a for r in shown for a in r["algorithms"]))
-            note = " (not a NIST standard)" if key[3] == "not a NIST standard" else ""
-            certs = sorted({c for r in g for c in re.findall(r"CMVP certificates? ([\d, and]+)", r["validation"] or "") for c in re.findall(r"\d+", c)}, key=int)
-            links = list(dict.fromkeys(f"[{src[s['id']]['publisher']}]({link(src[s['id']]['url'])})" for r in shown for s in r["sources"][:1]))
-            out.append("| " + " | ".join([cell(key[0]), LABEL[key[1]], cell(key[2]), cell(releases(first)), "none recorded" if not on else "from that release" if releases(on) == releases(first) else cell(releases(on)),
-                                           cell(", ".join(methods) + note), ", ".join(f"[{c}]({CMVP}{c})" for c in certs) or "none recorded", "; ".join(links),
-                                           min(r["reviewed_on"] for r in shown)]) + " |")
+            certs = sorted({c for r in g for part in re.findall(r"CMVP certificates? ([\d, and]+)", r["validation"] or "") for c in re.findall(r"\d+", part)}, key=int)
+            a, b = releases(first, fam), releases(on, fam)
+            out.append("| " + " | ".join([
+                cell(key[0]), LABEL[key[1]], cell(key[2]), cell(NOT_STANDARD.get(fam, fam)), cell(a), "none recorded" if not on else "from that release" if a == b else cell(b),
+                cell(needs(shown)) or "none recorded", ", ".join(f"[{c}]({CMVP}{c})" for c in certs) or "none recorded", source_links(shown, doc["sources"]),
+                min(r["reviewed_on"] for r in shown)]) + " |")
         out.append("")
         if other:
             out += ["Recorded as planned, not supported, retired or unknown:", ""]
-            out += [f"- {cell(r['product'])} {cell(r['release'])}, {LABEL[r['function']].lower()}, {cell(reach(r))}: {state_label(r)}"
+            out += [f"- {cell(r['product'])} {cell(r['release'])}, {LABEL[r['function']].lower()}, {cell(reach(r))}, "
+                    f"{cell(', '.join(NOT_STANDARD.get(x, x) for x in r['algorithms']) or 'algorithm not named')}: {state_label(r)}"
                     for r in sorted(other, key=lambda r: (r["product"].lower(), r["id"]))]
             out.append("")
     while out[-1] == "":

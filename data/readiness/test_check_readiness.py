@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """Tests for the summary view: what it may and may not claim."""
-import json, pathlib, sys, unittest
+import json, pathlib, subprocess, sys, unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import check_readiness as cr
@@ -21,16 +21,55 @@ def rows(*recs):
 
 class Summary(unittest.TestCase):
     def test_default_is_not_dated_from_an_earlier_opt_in(self):
-        r, _ = rows(rec(id="a", release="1", available_from="2025-01-01", documented_state="opt_in"),
-                    rec(id="b", release="2", available_from="2026-01-01", documented_state="default"))
+        r, _ = rows(rec(id="a", release="1", available_from="2025-01-01", documented_state="opt_in", mechanisms=["X25519MLKEM768"]),
+                    rec(id="b", release="2", available_from="2026-01-01", documented_state="default", mechanisms=["SecP256r1MLKEM768"]))
         cells = r[0].split(" | ")
-        self.assertEqual((len(r), cells[3], cells[4]), (1, "1 (2025-01-01): opt-in", "2 (2026-01-01): default"))
+        self.assertEqual((len(r), cells[4], cells[5]), (1, "1 (2025-01-01): opt-in, X25519MLKEM768", "2 (2026-01-01): default, SecP256r1MLKEM768"))
 
     def test_a_method_outside_nist_standards_gets_its_own_marked_row(self):
         r, _ = rows(rec(id="a", release="1", available_from="2023-01-01", documented_state="default", algorithms=["Streamlined NTRU Prime"]),
                     rec(id="b", release="2", available_from="2025-01-01", documented_state="default"))
-        self.assertEqual([("not a NIST standard" in x) for x in sorted(r)].count(True), 1)
-        self.assertEqual(len(r), 2)
+        marked = {x.split(" | ")[4].split(" ")[0]: "not a NIST standard" in x for x in r}
+        self.assertEqual(marked, {"1": True, "2": False})
+
+    def test_one_release_with_both_kinds_keeps_them_apart(self):
+        r, _ = rows(rec(id="a", release="1", available_from="2025-01-01", documented_state="default", algorithms=["Streamlined NTRU Prime", "ML-KEM"],
+                        mechanisms=["sntrup761x25519-sha512", "mlkem768x25519-sha256"]))
+        for x in r:
+            self.assertEqual("not a NIST standard" in x, "sntrup761" in x)
+            self.assertNotEqual("mlkem768" in x, "sntrup761" in x)
+
+    def test_every_algorithm_keeps_its_own_row(self):
+        k = dict(function="signature", stack_depth="algorithm", documented_state="available")
+        r, _ = rows(rec(id="a", release="1", available_from="2024-01-01", algorithms=["XMSS"], **k),
+                    rec(id="b", release="2", available_from=None, date_basis=None, algorithms=["ML-DSA"], **k),
+                    rec(id="c", release="3", available_from="2026-01-01", algorithms=["SLH-DSA"], **k))
+        self.assertEqual(sorted(x.split(" | ")[3] for x in r), ["ML-DSA", "SLH-DSA", "XMSS"])
+
+    def test_conditions_are_shown(self):
+        r, _ = rows(rec(id="a", release="1", available_from="2025-01-01", documented_state="default", conditions="Use 1.2 or later. The peer must support it."))
+        self.assertEqual(r[0].split(" | ")[6], "Use 1.2 or later.")
+
+    def test_conditions_of_two_releases_name_their_release(self):
+        r, _ = rows(rec(id="a", release="1", available_from="2025-01-01", documented_state="opt_in", conditions="Set a policy."),
+                    rec(id="b", release="2", available_from="2025-01-01", documented_state="default", conditions=None))
+        self.assertEqual(r[0].split(" | ")[6], "1, opt-in: Set a policy. / 2, default: none recorded")
+
+    def test_every_current_supporting_algorithm_is_on_the_page(self):
+        page = (cr.HERE / "summary.md").read_text(encoding="utf-8").split("\n")
+        for x in DOC["records"]:
+            if x["category"] == "hardware" or x["revision_status"] != "current" or x["documented_state"] not in cr.SUPPORTING:
+                continue
+            for a in x["algorithms"]:
+                want = [cr.cell(x["product"]), cr.LABEL[x["function"]], cr.cell(cr.reach(x)), cr.NOT_STANDARD.get(a, a)]
+                self.assertTrue(any(line[2:].split(" | ")[:4] == want for line in page), (x["id"], a))
+
+    def test_every_named_mechanism_has_a_family(self):
+        self.assertEqual([m for x in DOC["records"] for m in x["mechanisms"] if not cr.family(m)], [])
+
+    def test_the_generated_pages_are_current(self):
+        done = subprocess.run([sys.executable, "-I", str(cr.HERE / "check_readiness.py")], capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.returncode, 0, done.stdout)
 
     def test_a_preview_does_not_hide_a_supported_release(self):
         old, new = (rec(id="a", release="1", available_from="2025-01-01", documented_state="preview"),
@@ -45,7 +84,7 @@ class Summary(unittest.TestCase):
     def test_unsupported_and_unknown_are_listed_not_tabulated(self):
         r, page = rows(rec(id="a", release="1", available_from=None, date_basis=None, documented_state="not_supported"))
         self.assertEqual(r, [])
-        self.assertIn("- P 1, key establishment, TLS: not supported", page)
+        self.assertIn("- P 1, key establishment, TLS, ML-KEM: not supported", page)
 
     def test_only_module_certificates_are_linked(self):
         r, _ = rows(rec(id="a", release="1", available_from="2025-01-01", documented_state="available", stack_depth="algorithm",
@@ -55,6 +94,7 @@ class Summary(unittest.TestCase):
 
     def test_linked_certificates_list_the_algorithm(self):
         nist = json.loads((cr.HERE.parent / "validations" / "cmvp-pqc.json").read_text(encoding="utf-8"))
+        module = {str(m["cert"]): m for m in nist["modules"]}
         have = {str(m["cert"]): " ".join(m["algorithms"]) for m in nist["modules"]}
         seen = 0
         for r in DOC["records"]:
@@ -62,9 +102,14 @@ class Summary(unittest.TestCase):
                 self.assertEqual(len(cr.re.findall(r"\d+", group)), len(set(cr.re.findall(r"\b[45]\d{3}\b", r["validation"]))), r["id"])
                 for cert in cr.re.findall(r"\d+", group):
                     seen += 1
+                    self.assertEqual(module[cert]["status"], "Active", cert)
                     for a in r["algorithms"]:
                         self.assertIn(a, have[cert], f"{r['id']}: certificate {cert}")
+                dates = set(cr.re.findall(r"\d{4}-\d\d-\d\d", r["validation"].split("NIST data as of")[0]))
+                self.assertLessEqual(dates, {module[c]["listed_date"] for c in cr.re.findall(r"\d+", group)}, r["id"])
+                self.assertIn("NIST data as of " + nist["pulled_on"], r["validation"])
         self.assertGreater(seen, 0)
+        self.assertIn("NIST data as of " + nist["pulled_on"], (cr.HERE / "summary.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
