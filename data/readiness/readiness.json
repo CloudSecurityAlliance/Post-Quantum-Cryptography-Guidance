@@ -640,6 +640,13 @@
       "published": null,
       "updated": null
     },
+    "wolfssl-5.9.1-tls-c": {
+      "publisher": "wolfSSL",
+      "label": "wolfSSL 5.9.1: src/tls.c",
+      "url": "https://github.com/wolfSSL/wolfssl/blob/v5.9.1-stable/src/tls.c",
+      "published": null,
+      "updated": null
+    },
     "rustls-0.23.22": {
       "publisher": "The rustls project",
       "label": "rustls 0.23.22: GitHub release",
@@ -4342,7 +4349,9 @@
         "ML-KEM"
       ],
       "mechanisms": [
-        "X25519MLKEM768"
+        "X25519MLKEM768",
+        "SecP256r1MLKEM768",
+        "SecP384r1MLKEM1024"
       ],
       "hybrid": true,
       "documented_state": "default",
@@ -4351,17 +4360,17 @@
       "key_protection": "not_applicable",
       "validation": null,
       "conditions": "Applies when neither the application nor jdk.tls.namedGroups sets the groups. The peer must support it.",
-      "limitations": "Preferred by default, with a key share sent in the first message. It was already offered by default from 1.81, after the classical groups. Key exchange only.",
+      "limitations": "Only X25519MLKEM768 is preferred, with a key share sent in the first message; it was already offered by default from 1.81. The two SecP hybrids come after the classical groups and joined the defaults in 1.86. Key exchange only.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
         {
           "id": "bc-java-notes",
-          "location": "1.87: 'BCJSSE now lists X25519MLKEM768 first among its default named groups, and a TLS 1.3 client sends a key share for it'"
+          "location": "1.87: 'BCJSSE now lists X25519MLKEM768 first among its default named groups, and a TLS 1.3 client sends a key share for it'; 1.86: the default list 'gains SecP256r1MLKEM768 and SecP384r1MLKEM1024'"
         },
         {
           "id": "bc-java-1.87-groups",
-          "location": "CANDIDATES_DEFAULT: X25519MLKEM768 is the first entry"
+          "location": "CANDIDATES_DEFAULT: X25519MLKEM768 is the first entry; the two SecP hybrids are the last"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -4753,7 +4762,6 @@
         "ML-KEM"
       ],
       "mechanisms": [
-        "X25519MLKEM768",
         "SecP256r1MLKEM768",
         "SecP384r1MLKEM1024"
       ],
@@ -4764,7 +4772,7 @@
       "key_protection": "not_applicable",
       "validation": null,
       "conditions": "Needs ML-KEM in the build: see the wolfCrypt record for when it is off by default. The peer must support it.",
-      "limitations": "The hybrids are ranked above the classical groups. A client sends an X25519MLKEM768 key share by default when Curve25519 is enabled. Pure ML-KEM groups are off by default.",
+      "limitations": "A client sends a SecP384r1MLKEM1024 key share by default when Curve25519 is not in the build. X25519MLKEM768 has its own record. The hybrids are ranked above the classical groups. Pure ML-KEM groups are off by default.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -4778,7 +4786,62 @@
         },
         {
           "id": "wolfssl-5.9.1-configure",
-          "location": "the pqc-hybrids and tls-mlkem-standalone options"
+          "location": "the curve25519, pqc-hybrids and tls-mlkem-standalone options"
+        },
+        {
+          "id": "wolfssl-5.9.1-tls-c",
+          "location": "the group lists: X25519MLKEM768 only with HAVE_CURVE25519"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "wolfssl-5.9.1-tls-x25519",
+      "category": "library",
+      "vendor": "wolfSSL",
+      "product": "wolfSSL",
+      "release": "5.9.1",
+      "patch": null,
+      "available_from": "2026-04-08",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "wolfSSL",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "X25519MLKEM768"
+      ],
+      "hybrid": true,
+      "documented_state": "opt_in",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "Needs Curve25519, which is off by default in the build (--enable-curve25519; some other options also turn it on). Needs ML-KEM in the build: see the wolfCrypt record for when it is off by default. The peer must support it.",
+      "limitations": "Once Curve25519 is in the build, a client offers this group and sends a key share for it by default. The hybrids are ranked above the classical groups. Pure ML-KEM groups are off by default.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "wolfssl-pr-9732",
+          "location": "Algorithm changes: groups enabled by default, key share and ranking"
+        },
+        {
+          "id": "wolfssl-changelog",
+          "location": "5.9.1: PR 9732"
+        },
+        {
+          "id": "wolfssl-5.9.1-configure",
+          "location": "the curve25519, pqc-hybrids and tls-mlkem-standalone options"
+        },
+        {
+          "id": "wolfssl-5.9.1-tls-c",
+          "location": "the group lists: X25519MLKEM768 only with HAVE_CURVE25519"
         }
       ],
       "reviewed_on": "2026-12-31",
