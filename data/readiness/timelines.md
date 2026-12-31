@@ -39,7 +39,8 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 
 | Date | Date is | Aspect | Product and release | Function | Algorithms | Layer | Documented state | Record |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-10-13 | release | **Protocol** (first) | Envoy 1.40.0 | Key establishment | X25519MLKEM768 | unknown | default | `envoy-1.40-tls-default` |
+| 2026-10-13 | release | **Protocol** (one of 2 possible firsts; same date, or dates too coarse to order) | Envoy project Envoy (downstream: clients to Envoy) 1.40.0 | Key establishment | X25519MLKEM768 | unknown | default | `envoy-1.40-downstream-tls` |
+| 2026-10-13 | release | **Protocol** (one of 2 possible firsts; same date, or dates too coarse to order) | Envoy project Envoy (upstream: Envoy to servers) 1.40.0 | Key establishment | X25519MLKEM768 | unknown | opt-in | `envoy-1.40-upstream-tls` |
 
 ### GnuTLS
 
