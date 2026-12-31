@@ -3,6 +3,8 @@
 No model is called.
 """
 
+import time
+import threading
 import contextlib
 from concurrent.futures import ThreadPoolExecutor
 import fcntl
@@ -1340,6 +1342,44 @@ class GradeAttemptsTests(CaseDir):
         self.assertIn("no blind-review transcript", text)
         rc, text = graded(real)
         self.assertNotIn("no blind-review transcript", text)
+
+    def test_an_unexplained_failure_stops_the_next_queued_job(self):
+        """One worker must not start another job because the main thread is slow to see the first one fail (#190)."""
+        real, started = grade.as_completed, []
+
+        def slow(futs):
+            for f in real(futs):
+                time.sleep(0.2)
+                yield f
+
+        def crashes(*a, **k):
+            started.append(1)
+            raise RuntimeError("no explanation")
+
+        with mock.patch.object(grade, "as_completed", slow), mock.patch.object(grade, "grade_one", crashes), \
+                contextlib.redirect_stdout(io.StringIO()):
+            grade.grade_run(self.make(), 1)
+        self.assertEqual(len(started), 1)
+        self.assertEqual(len(harness.unresolved_failures()), 1)
+
+    def test_only_an_unexplained_failure_sets_stop(self):
+        def work(item):
+            if isinstance(item, Exception):
+                raise item
+            return item
+
+        for item, stopped in (("ok", False), (grade.AfterVerdict("a write failed"), False), (RuntimeError("x"), True)):
+            stop = threading.Event()
+            try:
+                self.assertEqual(grade.stops_at_once(work, stop)(item), "ok")
+            except Exception as exc:  # noqa: BLE001
+                self.assertIs(exc, item)
+            self.assertEqual(stop.is_set(), stopped, repr(item))
+
+    def test_both_grading_loops_stop_at_once(self):
+        """Calibration sends calls too: neither loop may submit bare jobs."""
+        src = Path(grade.__file__).read_text(encoding="utf-8")
+        self.assertEqual(src.count("ex.submit("), src.count("ex.submit(stops_at_once(work, stop), "))
 
     def test_a_response_kept_before_a_crash_is_not_judged_again(self):
         out = self.make()
