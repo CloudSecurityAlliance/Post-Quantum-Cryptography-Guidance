@@ -114,7 +114,7 @@ def problems(doc):
     lines = doc.get("release_lines", {})
     if not isinstance(lines, dict) or not all(text(v) for v in lines.values()):
         return ["top level: 'release_lines' must map product names to non-empty text"]
-    named = {r.get("product") for r in recs if isinstance(r, dict) and r.get("category") in ("application", "library")}
+    named = {r.get("product") for r in recs if isinstance(r, dict) and r.get("category") in ("application", "library") and text(r.get("product"))}
     bad += [f"release_lines: no application or library record for {k!r}" for k in lines if k not in named]
     for sid, s in sources.items():
         if not isinstance(s, dict) or not set(SOURCE_REQUIRED) <= set(s) or not set(s) <= set(SOURCE_REQUIRED + SOURCE_OPTIONAL):

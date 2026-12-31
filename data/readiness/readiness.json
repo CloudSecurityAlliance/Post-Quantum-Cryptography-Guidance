@@ -7981,9 +7981,9 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "Needs OpenSSL 3.5 or later, or Windows CNG with PQC support. Some MLKem methods are marked experimental. .NET Framework can use the algorithms through the Microsoft.Bcl.Cryptography package.",
+      "conditions": "Linux: OpenSSL 3.5 or later. Windows: a version whose CNG has PQC support (see the Windows rows). Not supported on macOS, iOS or Android. .NET Framework can use it through the Microsoft.Bcl.Cryptography package, on the same Windows versions. Some MLKem methods are marked experimental.",
       "limitations": "An application must call it; runtime support does not show that one does. Some MLKem methods are marked experimental.",
-      "conflicts": null,
+      "conflicts": "Microsoft's cross-platform page still says 'Windows 11 Insiders (Latest)' for Windows. Its Windows update pages say the APIs shipped in released versions from KB5067036 (October 2025).",
       "evidence_type": "vendor_statement",
       "sources": [
         {
@@ -7996,7 +7996,7 @@
         },
         {
           "id": "dotnet-cross-platform-crypto",
-          "location": "'They're also available for .NET Framework using the Microsoft.Bcl.Cryptography NuGet package'"
+          "location": "ML-KEM platform table; '.NET Framework using the Microsoft.Bcl.Cryptography NuGet package'"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -8027,7 +8027,93 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "Needs OpenSSL 3.5 or later, or Windows CNG with PQC support. .NET Framework can use the algorithms through the Microsoft.Bcl.Cryptography package.",
+      "conditions": "Needs OpenSSL 3.5 or later, or Windows CNG with PQC support.",
+      "limitations": "An application must call it; runtime support does not show that one does. The classes are marked experimental (SYSLIB5006). Their status in .NET 11 was not checked.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "dotnet-10-libraries",
+          "location": "'The MLDsa, SlhDsa, and CompositeMLDsa classes are marked as [Experimental]'"
+        },
+        {
+          "id": "dotnet-10.0.0",
+          "location": "publication date"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "superseded",
+      "supersedes": null
+    },
+    {
+      "id": "dotnet-10-mldsa",
+      "category": "library",
+      "vendor": "Microsoft",
+      "product": ".NET",
+      "release": "10.0",
+      "patch": null,
+      "available_from": "2025-11-11",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "System.Security.Cryptography.MLDsa",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA"
+      ],
+      "mechanisms": [],
+      "hybrid": false,
+      "documented_state": "preview",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "Linux: OpenSSL 3.5 or later. Windows: a version whose CNG has PQC support (see the Windows rows). Not supported on macOS, iOS or Android. .NET Framework can use it through the Microsoft.Bcl.Cryptography package, on the same Windows versions.",
+      "limitations": "An application must call it; runtime support does not show that one does. The classes are marked experimental (SYSLIB5006). Their status in .NET 11 was not checked.",
+      "conflicts": "Microsoft's cross-platform page still says 'Windows 11 Insiders (Latest)' for Windows. Its Windows update pages say the APIs shipped in released versions from KB5067036 (October 2025).",
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "dotnet-10-libraries",
+          "location": "'The MLDsa, SlhDsa, and CompositeMLDsa classes are marked as [Experimental]'"
+        },
+        {
+          "id": "dotnet-10.0.0",
+          "location": "publication date"
+        },
+        {
+          "id": "dotnet-cross-platform-crypto",
+          "location": "ML-DSA platform table"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": "dotnet-10-sig"
+    },
+    {
+      "id": "dotnet-10-slhdsa",
+      "category": "library",
+      "vendor": "Microsoft",
+      "product": ".NET",
+      "release": "10.0",
+      "patch": null,
+      "available_from": "2025-11-11",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "System.Security.Cryptography.SlhDsa",
+      "protocol": null,
+      "algorithms": [
+        "SLH-DSA"
+      ],
+      "mechanisms": [],
+      "hybrid": false,
+      "documented_state": "preview",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "Linux with OpenSSL 3.5 or later only. Not supported on Windows, macOS, iOS or Android, so .NET Framework cannot use it either.",
       "limitations": "An application must call it; runtime support does not show that one does. The classes are marked experimental (SYSLIB5006). Their status in .NET 11 was not checked.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -8042,12 +8128,12 @@
         },
         {
           "id": "dotnet-cross-platform-crypto",
-          "location": "'They're also available for .NET Framework using the Microsoft.Bcl.Cryptography NuGet package'"
+          "location": "SLH-DSA platform table"
         }
       ],
       "reviewed_on": "2026-12-31",
       "revision_status": "current",
-      "supersedes": null
+      "supersedes": "dotnet-10-sig"
     },
     {
       "id": "apple-26-watch-link",

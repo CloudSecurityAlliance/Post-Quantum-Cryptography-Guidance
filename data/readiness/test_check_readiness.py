@@ -78,6 +78,10 @@ class Summary(unittest.TestCase):
     def test_release_lines_name_real_products(self):
         self.assertTrue(any("release_lines" in b for b in cr.problems({**DOC, "release_lines": {"No such product": "x"}})))
 
+    def test_a_malformed_product_is_reported_not_crashed_on(self):
+        lib = next(r for r in DOC["records"] if r["category"] == "library")
+        self.assertTrue(cr.problems({**DOC, "records": [{**lib, "product": []}]}))
+
     def test_a_first_version_that_is_not_established_is_said_on_the_page(self):
         said = "The first version that behaves this way was not established"
         self.assertEqual([x["id"] for x in DOC["records"] if said in (x["limitations"] or "") and x["revision_status"] == "current" and said not in (x["conditions"] or "")], [])
