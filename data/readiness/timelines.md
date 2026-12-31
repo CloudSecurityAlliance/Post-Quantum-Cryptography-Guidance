@@ -176,10 +176,10 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 | 2024-11-23 | release | SDK or library | Microsoft SymCrypt 103.6.0 | Signature | LMS | unknown | available | `symcrypt-103.6.0-lms` |
 | 2025-10-28 | release | **Platform API (OS)** (one of 2 possible firsts; same date, or dates too coarse to order) | Microsoft Windows 11 24H2/25H2 | Signature | ML-DSA-44, ML-DSA-65, ML-DSA-87 | unknown | available | `win11-24h2-25h2-mldsa-api` |
 | 2025-10-28 | release | **Platform API (OS)** (one of 2 possible firsts; same date, or dates too coarse to order) | Microsoft Windows 11 24H2/25H2 | Key establishment | ML-KEM-512, ML-KEM-768, ML-KEM-1024 | unknown | available | `win11-24h2-25h2-mlkem-api` |
-| 2025-11-11 | release | SDK or library | Microsoft .NET 10.0 | Signature | ML-DSA | unknown | preview | `dotnet-10-mldsa` |
-| 2025-11-11 | release | SDK or library | Microsoft .NET 10.0 | Key establishment | ML-KEM | unknown | available | `dotnet-10-mlkem` |
+| 2025-11-11 | release | SDK or library | Microsoft .NET 10.0 | Signature | ML-DSA-44, ML-DSA-65, ML-DSA-87 | unknown | available | `dotnet-10-mldsa` |
+| 2025-11-11 | release | SDK or library | Microsoft .NET 10.0 | Key establishment | ML-KEM-512, ML-KEM-768, ML-KEM-1024 | unknown | available | `dotnet-10-mlkem` |
 | 2025-11-11 | release | SDK or library | Microsoft .NET 10.0 | Signature | ML-DSA, SLH-DSA | unknown | superseded: preview | `dotnet-10-sig` |
-| 2025-11-11 | release | SDK or library | Microsoft .NET 10.0 | Signature | SLH-DSA | unknown | preview | `dotnet-10-slhdsa` |
+| 2025-11-11 | release | SDK or library | Microsoft .NET 10.0 | Signature | SLH-DSA-SHA2-128s, SLH-DSA-SHA2-128f, SLH-DSA-SHA2-192s, SLH-DSA-SHA2-192f, SLH-DSA-SHA2-256s, SLH-DSA-SHA2-256f, SLH-DSA-SHAKE-128s, SLH-DSA-SHAKE-128f, SLH-DSA-SHAKE-192s, SLH-DSA-SHAKE-192f, SLH-DSA-SHAKE-256s, SLH-DSA-SHAKE-256f | unknown | preview | `dotnet-10-slhdsa` |
 | 2025-11-11 | release | Platform API (OS) | Microsoft Windows Server 2025 | Signature | ML-DSA-44, ML-DSA-65, ML-DSA-87 | unknown | available | `winserver2025-mldsa-api` |
 | 2025-11-11 | release | Platform API (OS) | Microsoft Windows Server 2025 | Key establishment | ML-KEM-512, ML-KEM-768, ML-KEM-1024 | unknown | available | `winserver2025-mlkem-api` |
 | 2026-05 | release | **PKI (OS)** (first) | Microsoft Active Directory Certificate Services Windows Server 2025 | Signature | ML-DSA-44, ML-DSA-65, ML-DSA-87 | unknown | available | `ms-adcs-mldsa` |

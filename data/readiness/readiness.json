@@ -1738,6 +1738,27 @@
       "url": "https://learn.microsoft.com/en-us/dotnet/standard/security/cross-platform-cryptography",
       "published": null,
       "updated": null
+    },
+    "dotnet-10.0.0-mlkem": {
+      "publisher": "Microsoft",
+      "label": ".NET 10.0.0 source: MLKem.cs",
+      "url": "https://github.com/dotnet/runtime/blob/v10.0.0/src/libraries/Common/src/System/Security/Cryptography/MLKem.cs",
+      "published": null,
+      "updated": null
+    },
+    "dotnet-10.0.0-mldsa": {
+      "publisher": "Microsoft",
+      "label": ".NET 10.0.0 source: MLDsa.cs",
+      "url": "https://github.com/dotnet/runtime/blob/v10.0.0/src/libraries/Common/src/System/Security/Cryptography/MLDsa.cs",
+      "published": null,
+      "updated": null
+    },
+    "dotnet-10.0.0-slhdsa": {
+      "publisher": "Microsoft",
+      "label": ".NET 10.0.0 source: SlhDsa.cs",
+      "url": "https://github.com/dotnet/runtime/blob/v10.0.0/src/libraries/Common/src/System/Security/Cryptography/SlhDsa.cs",
+      "published": null,
+      "updated": null
     }
   },
   "release_lines": {
@@ -7974,15 +7995,19 @@
       "algorithms": [
         "ML-KEM"
       ],
-      "mechanisms": [],
+      "mechanisms": [
+        "ML-KEM-512",
+        "ML-KEM-768",
+        "ML-KEM-1024"
+      ],
       "hybrid": false,
       "documented_state": "available",
       "observed": null,
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "Linux: OpenSSL 3.5 or later. Windows: a version whose CNG has PQC support (see the Windows rows). Not supported on macOS, iOS or Android. .NET Framework can use it through the Microsoft.Bcl.Cryptography package, on the same Windows versions. Some MLKem methods are marked experimental.",
-      "limitations": "An application must call it; runtime support does not show that one does. Some MLKem methods are marked experimental.",
+      "conditions": "Linux: OpenSSL 3.5 or later. Windows: a version whose CNG has PQC support (see the Windows rows). Not supported on macOS, iOS or Android. .NET Framework can use it through the Microsoft.Bcl.Cryptography package, on the same Windows versions. Experimental: import and export in PKCS#8, SubjectPublicKeyInfo and PEM formats.",
+      "limitations": "An application must call it; runtime support does not show that one does. The class and its main methods are not marked experimental.",
       "conflicts": "Microsoft's cross-platform page still says 'Windows 11 Insiders (Latest)' for Windows. Its Windows update pages say the APIs shipped in released versions from KB5067036 (October 2025).",
       "evidence_type": "vendor_statement",
       "sources": [
@@ -7997,6 +8022,14 @@
         {
           "id": "dotnet-cross-platform-crypto",
           "location": "ML-KEM platform table; '.NET Framework using the Microsoft.Bcl.Cryptography NuGet package'"
+        },
+        {
+          "id": "dotnet-10.0.0-mlkem",
+          "location": "[Experimental] on some methods, not on the class"
+        },
+        {
+          "id": "ms-kb5067036",
+          "location": "[Post-Quantum Cryptography]: API support for ML-KEM and ML-DSA through CNG and .NET"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -8061,16 +8094,20 @@
       "algorithms": [
         "ML-DSA"
       ],
-      "mechanisms": [],
+      "mechanisms": [
+        "ML-DSA-44",
+        "ML-DSA-65",
+        "ML-DSA-87"
+      ],
       "hybrid": false,
-      "documented_state": "preview",
+      "documented_state": "available",
       "observed": null,
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "Linux: OpenSSL 3.5 or later. Windows: a version whose CNG has PQC support (see the Windows rows). Not supported on macOS, iOS or Android. .NET Framework can use it through the Microsoft.Bcl.Cryptography package, on the same Windows versions.",
-      "limitations": "An application must call it; runtime support does not show that one does. The classes are marked experimental (SYSLIB5006). Their status in .NET 11 was not checked.",
-      "conflicts": "Microsoft's cross-platform page still says 'Windows 11 Insiders (Latest)' for Windows. Its Windows update pages say the APIs shipped in released versions from KB5067036 (October 2025).",
+      "conditions": "Linux: OpenSSL 3.5 or later. Windows: a version whose CNG has PQC support (see the Windows rows). Not supported on macOS, iOS or Android. .NET Framework can use it through the Microsoft.Bcl.Cryptography package, on the same Windows versions. Experimental: import and export in PKCS#8, SubjectPublicKeyInfo and PEM formats, pre-hash signing and external mu.",
+      "limitations": "An application must call it; runtime support does not show that one does. The class and its main methods (key generation, SignData, VerifyData) are not marked experimental.",
+      "conflicts": "Microsoft's cross-platform page still says 'Windows 11 Insiders (Latest)' for Windows. Its Windows update pages say the APIs shipped in released versions from KB5067036 (October 2025). Microsoft's What's new page says the MLDsa class is marked experimental; the 10.0.0 source marks only some of its methods.",
       "evidence_type": "vendor_statement",
       "sources": [
         {
@@ -8084,6 +8121,14 @@
         {
           "id": "dotnet-cross-platform-crypto",
           "location": "ML-DSA platform table"
+        },
+        {
+          "id": "dotnet-10.0.0-mldsa",
+          "location": "[Experimental] on some methods, not on the class"
+        },
+        {
+          "id": "ms-kb5067036",
+          "location": "[Post-Quantum Cryptography]: API support for ML-KEM and ML-DSA through CNG and .NET"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -8106,7 +8151,20 @@
       "algorithms": [
         "SLH-DSA"
       ],
-      "mechanisms": [],
+      "mechanisms": [
+        "SLH-DSA-SHA2-128s",
+        "SLH-DSA-SHA2-128f",
+        "SLH-DSA-SHA2-192s",
+        "SLH-DSA-SHA2-192f",
+        "SLH-DSA-SHA2-256s",
+        "SLH-DSA-SHA2-256f",
+        "SLH-DSA-SHAKE-128s",
+        "SLH-DSA-SHAKE-128f",
+        "SLH-DSA-SHAKE-192s",
+        "SLH-DSA-SHAKE-192f",
+        "SLH-DSA-SHAKE-256s",
+        "SLH-DSA-SHAKE-256f"
+      ],
       "hybrid": false,
       "documented_state": "preview",
       "observed": null,
@@ -8114,7 +8172,7 @@
       "key_protection": "not_applicable",
       "validation": null,
       "conditions": "Linux with OpenSSL 3.5 or later only. Not supported on Windows, macOS, iOS or Android, so .NET Framework cannot use it either.",
-      "limitations": "An application must call it; runtime support does not show that one does. The classes are marked experimental (SYSLIB5006). Their status in .NET 11 was not checked.",
+      "limitations": "An application must call it; runtime support does not show that one does. The class is marked experimental (SYSLIB5006). Its status in .NET 11 was not checked.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -8129,6 +8187,10 @@
         {
           "id": "dotnet-cross-platform-crypto",
           "location": "SLH-DSA platform table"
+        },
+        {
+          "id": "dotnet-10.0.0-slhdsa",
+          "location": "[Experimental] on the class"
         }
       ],
       "reviewed_on": "2026-12-31",
