@@ -8,9 +8,9 @@ The recommendation is this project's. The facts under it are sourced.
 
 ## How urgent is it?
 
-- **Sign-in is a "before that day" problem.** To forge a passkey or token signature, an attacker needs a capable quantum computer at the time. Recording sign-ins today doesn't help forge one later.
+- **Sign-in must move before a capable quantum computer exists.** To forge a passkey or token signature, an attacker first has to work out the private key, which takes such a machine, and the key must still be trusted. A recorded sign-in can't simply be replayed, but it can reveal a public key to attack later. So retire old keys once their replacements work.
 - **Passwords and stored keys are different.** A password or API key sent over a connection with classical key exchange could be recorded now and recovered later, if it is still valid. That is one more reason to stop sending them.
-- **NIST's dates have moved.** Many passkeys use P-256 signatures. Under NIST standards, [P-256 is deprecated now and disallowed for new signatures after 2027](../data/migration-timelines.md#nists-revised-schedule-and-hybrids). If those standards bind you, ask your suppliers now when they will support something else.
+- **NIST's dates have moved.** Many passkeys use P-256 signatures. Under NIST standards, [P-256 is deprecated now and disallowed for new signatures after 2027](../data/migration-timelines.md#nists-revised-schedule-and-hybrids). If those standards bind you, ask your suppliers now when they will support something else. P-384 is a possible interim step where it is supported: NIST deprecates it only after 2028. It isn't post-quantum.
 
 ## People: passkeys
 
@@ -25,13 +25,13 @@ The recommendation is this project's. The facts under it are sourced.
 
 - **A standard format:** done. [RFC 9964](https://www.rfc-editor.org/rfc/rfc9964) (May 2026) defines ML-DSA signatures for COSE, the format passkeys use.
 - **The web standard:** not blocked, but not named. [WebAuthn Level 3](https://www.w3.org/TR/webauthn-3/) doesn't mention ML-DSA, but lets a site ask for more signature algorithms than those it lists.
-- **Both sides:** the site and the person's password manager or security key must both support it. Existing passkeys keep their old algorithm, so people will need new ones.
+- **Both sides:** the site and the person's password manager or security key must both support it. Support has started: [1Password says](https://1password.com/blog/post-quantum-passkeys) it can create and use ML-DSA passkeys on sites that accept them, though not yet create them on iOS or through its native macOS autofill extension. Okta [plans them for Q2 2027](https://www.okta.com/blog/identity-security/post-quantum-cryptography-readiness/). Existing passkeys keep their old algorithm, so each will need replacing.
 
 **An open question: how the sync itself is protected.** A post-quantum passkey is only as safe as the copy that travels between devices. Published designs still describe classical cryptography: [Apple's guide](https://support.apple.com/guide/security/secure-keychain-syncing-sec0a319b35f/web) (page dated May 2024) describes device identities using P-384, and P-256 for older devices. [1Password's white paper](https://1passwordstatic.com/files/security/1password-white-paper.pdf) (undated copy, read December 31, 2026) describes public-key encryption with 2048-bit RSA. Either may have changed, and neither page shows that synced passkeys are exposed. Ask your supplier.
 
 ## Machines and services: OAuth
 
-**Replace long-lived shared secrets,** such as API keys and service passwords.
+**Replace long-lived shared secrets,** such as API keys and service passwords. OAuth alone doesn't do that, because a client can still sign in with a long-lived secret. So:
 
 1. **Use workload identity where the platform offers it.** The platform vouches for the service, so there is no secret to store.
 2. **Otherwise, use public-key client authentication.** [RFC 9700, section 2.5](https://www.rfc-editor.org/rfc/rfc9700#section-2.5) recommends it, through mutual TLS or signed tokens (`private_key_jwt`).

@@ -13,7 +13,7 @@ Each document says at the top when it was written and what review it has had. Wh
 | [Maturity and decision economics](maturity.md) | Adapting assistance by service or scope, not an organization-wide score, and comparing options using evidence |
 | [Procurement and planned IT renewal](procurement.md) | Renewal opportunities and verifiable supplier requirements |
 | [Signing in](sign-in.md) | Passkeys for people, OAuth for machines and services, and the post-quantum work under both (December 31, 2026); AI-authored and AI-reviewed, not reviewed by a cryptographer |
-| [Misconceptions](misconceptions.md) | Common misconceptions, what is true in each, and the correction, with sources (December 14, 2026); AI-reviewed, not yet tested in graded runs |
+| [Misconceptions](misconceptions.md) | Common misconceptions, what is true in each, and the correction, with sources (December 14, 2026; MC41 and NIST's new dates added December 31); AI-reviewed, not yet tested in graded runs |
 
 ## The current situation and open questions
 

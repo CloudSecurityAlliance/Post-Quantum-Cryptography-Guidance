@@ -643,7 +643,7 @@
     "result": "pass"
    },
    "skills/pqc-plan/SKILL.md": {
-    "sha256": "1f6dc2c05de45226d8da2b04d5ac9c4b73bd9c50b881a1b045ff4b3f48455f51",
+    "sha256": "92dc83e594cdbc6a3fcdfe009d5eeeebc47755e73f79ca511b9be61fa517123f",
     "checked": "2026-12-31",
     "result": "pass",
     "note": "Read again by the author on 2026-12-31 after sign-in guidance was added (#203): planning advice and vendor questions, with no attack method."

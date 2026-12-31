@@ -1,6 +1,6 @@
 # Misconceptions about post-quantum cryptography, and how to answer them
 
-December 14, 2026. Status: authored and AI-reviewed; not yet tested in graded runs (behavior cases: #120).
+December 14, 2026 (MC41 and NIST's new dates added December 31, 2026). Status: authored and AI-reviewed; not yet tested in graded runs (behavior cases: #120).
 
 These beliefs come up again and again, in [news coverage](questions-from-the-news.md), in [community discussion](questions-from-the-community.md) and in planning conversations. Each entry gives:
 - what people say;
@@ -422,7 +422,7 @@ Two kinds of claims need care:
 
 ### MC41 · "We can move to passkeys or single sign-on instead of post-quantum cryptography."
 - **Heard from:** practitioners *(expected)*.
-- **True in it:** both are worth doing now. Passkeys resist phishing, and OAuth with short-lived tokens replaces long-lived shared secrets.
+- **True in it:** both are worth doing now. Passkeys resist phishing, and OAuth with short-lived tokens can replace long-lived shared secrets, if services use workload identity or public-key client authentication.
 - **Correction:** they are steps alongside the migration, not a replacement for it.
   - Passkeys, OAuth tokens and SAML assertions usually rely on public-key signatures, mostly RSA or elliptic curves today. Those still have to move to post-quantum signatures.
   - The opposite mistake is waiting for post-quantum passkeys, or keeping passwords until then. Move now, and update the algorithm later.
