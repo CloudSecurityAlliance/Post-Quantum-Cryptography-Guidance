@@ -1,0 +1,1341 @@
+{
+ "schema": "1.0.0",
+ "pulled_on": "2026-12-09",
+ "generator": "data/validations/pull_nist.py",
+ "source": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/validated-modules/search",
+ "standard": "FIPS 140-3",
+ "certificates_scanned": 873,
+ "modules": [
+  {
+   "cert": 4943,
+   "vendor": "Legion of the Bouncy Castle Inc.",
+   "module": "BC-FJA (Bouncy Castle FIPS Java API)",
+   "module_type": "Software",
+   "embodiment": "Multi-Chip Stand Alone",
+   "overall_level": "1",
+   "status": "Active",
+   "listed_date": "2025-01-17",
+   "validation_history": [
+    {
+     "date": "2025-01-17",
+     "type": "Initial"
+    },
+    {
+     "date": "2025-11-14",
+     "type": "Update"
+    },
+    {
+     "date": "2026-11-10",
+     "type": "Update"
+    }
+   ],
+   "sunset_date": "2030-01-16",
+   "algorithms": {
+    "LMS SigVer": [
+     "A4270"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/4943"
+  },
+  {
+   "cert": 5098,
+   "vendor": "Nuvoton Technology Corporation",
+   "module": "Nuvoton Cryptographic Library 3.0",
+   "module_type": "Hardware",
+   "embodiment": "Single Chip",
+   "overall_level": "1",
+   "status": "Active",
+   "listed_date": "2025-11-30",
+   "validation_history": [
+    {
+     "date": "2025-11-30",
+     "type": "Initial"
+    }
+   ],
+   "sunset_date": "2030-11-29",
+   "algorithms": {
+    "LMS SigVer": [
+     "A4659",
+     "A5276"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5098"
+  },
+  {
+   "cert": 5103,
+   "vendor": "STMicroelectronics",
+   "module": "Trusted Platform Module ST33KTPM2A / ST33KTPM2I",
+   "module_type": "Hardware",
+   "embodiment": "Single Chip",
+   "overall_level": "2",
+   "status": "Active",
+   "listed_date": "2025-12-08",
+   "validation_history": [
+    {
+     "date": "2025-12-08",
+     "type": "Initial"
+    }
+   ],
+   "sunset_date": "2030-12-07",
+   "algorithms": {
+    "LMS SigVer": [
+     "A5360"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5103"
+  },
+  {
+   "cert": 5109,
+   "vendor": "STMicroelectronics",
+   "module": "Trusted Platform Module ST33KTPM2X / ST33KTPM2XSPI",
+   "module_type": "Hardware",
+   "embodiment": "Single Chip",
+   "overall_level": "2",
+   "status": "Active",
+   "listed_date": "2025-12-15",
+   "validation_history": [
+    {
+     "date": "2025-12-15",
+     "type": "Initial"
+    }
+   ],
+   "sunset_date": "2030-12-14",
+   "algorithms": {
+    "LMS SigVer": [
+     "A5360"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5109"
+  },
+  {
+   "cert": 5198,
+   "vendor": "HP Inc.",
+   "module": "HP Endpoint Security Controller Cryptographic Library",
+   "module_type": "Hardware",
+   "embodiment": "SingleChip",
+   "overall_level": "1",
+   "status": "Active",
+   "listed_date": "2026-03-13",
+   "validation_history": [
+    {
+     "date": "2026-03-13",
+     "type": "Initial"
+    }
+   ],
+   "sunset_date": "2030-11-29",
+   "algorithms": {
+    "LMS SigVer": [
+     "A4659",
+     "A5276"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5198"
+  },
+  {
+   "cert": 5247,
+   "vendor": "Geomys LLC",
+   "module": "Go Cryptographic Module",
+   "module_type": "Software",
+   "embodiment": "MultiChipStand",
+   "overall_level": "1",
+   "status": "Active",
+   "listed_date": "2026-04-27",
+   "validation_history": [
+    {
+     "date": "2026-04-27",
+     "type": "Initial"
+    },
+    {
+     "date": "2026-07-07",
+     "type": "Update"
+    }
+   ],
+   "sunset_date": "2031-04-26",
+   "algorithms": {
+    "ML-KEM EncapDecap": [
+     "A6650",
+     "A8668"
+    ],
+    "ML-KEM KeyGen": [
+     "A6650",
+     "A8668"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5247"
+  },
+  {
+   "cert": 5261,
+   "vendor": "Cisco Systems, Inc.",
+   "module": "Linux Kernel FIPS Object Module (KFOM) Cryptographic Module",
+   "module_type": "Firmware-hybrid",
+   "embodiment": "MultiChipStand",
+   "overall_level": "1",
+   "status": "Active",
+   "listed_date": "2026-05-11",
+   "validation_history": [
+    {
+     "date": "2026-05-11",
+     "type": "Initial"
+    },
+    {
+     "date": "2026-08-03",
+     "type": "Update"
+    }
+   ],
+   "sunset_date": "2031-05-10",
+   "algorithms": {
+    "LMS SigVer": [
+     "A6627"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5261"
+  },
+  {
+   "cert": 5282,
+   "vendor": "Kryptus",
+   "module": "ASI-HSM AHX5 kNET Cryptographic Module",
+   "module_type": "Hardware",
+   "embodiment": "MultiChipStand",
+   "overall_level": "3",
+   "status": "Active",
+   "listed_date": "2026-05-20",
+   "validation_history": [
+    {
+     "date": "2026-05-20",
+     "type": "Initial"
+    }
+   ],
+   "sunset_date": "2031-05-19",
+   "algorithms": {
+    "ML-DSA KeyGen": [
+     "A6066"
+    ],
+    "ML-DSA SigGen": [
+     "A6066"
+    ],
+    "ML-DSA SigVer": [
+     "A6066"
+    ],
+    "ML-KEM EncapDecap": [
+     "A6066"
+    ],
+    "ML-KEM KeyGen": [
+     "A6066"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5282"
+  },
+  {
+   "cert": 5298,
+   "vendor": "Amazon Web Services, Inc",
+   "module": "AWS-LC 3 Cryptographic Module (dynamic)",
+   "module_type": "Software",
+   "embodiment": "MultiChipStand",
+   "overall_level": "1",
+   "status": "Active",
+   "listed_date": "2026-06-03",
+   "validation_history": [
+    {
+     "date": "2026-06-03",
+     "type": "Initial"
+    }
+   ],
+   "sunset_date": "2031-06-02",
+   "algorithms": {
+    "ML-KEM EncapDecap": [
+     "A6176",
+     "A6177",
+     "A6178",
+     "A6179",
+     "A6180",
+     "A6184",
+     "A6278",
+     "A6279"
+    ],
+    "ML-KEM KeyGen": [
+     "A6176",
+     "A6177",
+     "A6178",
+     "A6179",
+     "A6180",
+     "A6184",
+     "A6278",
+     "A6279"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5298"
+  },
+  {
+   "cert": 5300,
+   "vendor": "Thales Trusted Cyber Technologies",
+   "module": "Luna M7 Cryptographic Module",
+   "module_type": "Hardware",
+   "embodiment": "MultiChipEmbed",
+   "overall_level": "3",
+   "status": "Active",
+   "listed_date": "2026-06-03",
+   "validation_history": [
+    {
+     "date": "2026-06-03",
+     "type": "Initial"
+    }
+   ],
+   "sunset_date": "2031-06-02",
+   "algorithms": {
+    "LMS KeyGen": [
+     "A5021",
+     "A5022"
+    ],
+    "LMS SigGen": [
+     "A5021",
+     "A5022"
+    ],
+    "LMS SigVer": [
+     "A5021",
+     "A5022"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5300"
+  },
+  {
+   "cert": 5314,
+   "vendor": "Amazon Web Services, Inc",
+   "module": "AWS-LC 3 Cryptographic Module (static)",
+   "module_type": "Software",
+   "embodiment": "MultiChipStand",
+   "overall_level": "1",
+   "status": "Active",
+   "listed_date": "2026-06-05",
+   "validation_history": [
+    {
+     "date": "2026-06-05",
+     "type": "Initial"
+    }
+   ],
+   "sunset_date": "2031-06-04",
+   "algorithms": {
+    "ML-KEM EncapDecap": [
+     "A6288",
+     "A6289",
+     "A6291",
+     "A6295",
+     "A6312",
+     "A6313",
+     "A6314",
+     "A6315"
+    ],
+    "ML-KEM KeyGen": [
+     "A6288",
+     "A6289",
+     "A6291",
+     "A6295",
+     "A6312",
+     "A6313",
+     "A6314",
+     "A6315"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5314"
+  },
+  {
+   "cert": 5323,
+   "vendor": "Hewlett Packard Enterprise",
+   "module": "HPE Go Cryptographic Module",
+   "module_type": "Software",
+   "embodiment": "MultiChipStand",
+   "overall_level": "1",
+   "status": "Active",
+   "listed_date": "2026-06-10",
+   "validation_history": [
+    {
+     "date": "2026-06-10",
+     "type": "Initial"
+    },
+    {
+     "date": "2026-11-09",
+     "type": "Update"
+    }
+   ],
+   "sunset_date": "2031-04-26",
+   "algorithms": {
+    "ML-KEM EncapDecap": [
+     "A6650"
+    ],
+    "ML-KEM KeyGen": [
+     "A6650"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5323"
+  },
+  {
+   "cert": 5324,
+   "vendor": "Cisco Systems, Inc.",
+   "module": "Cisco Go Cryptographic Module based on the Geomys Go Cryptographic Module",
+   "module_type": "Software",
+   "embodiment": "MultiChipStand",
+   "overall_level": "1",
+   "status": "Active",
+   "listed_date": "2026-06-10",
+   "validation_history": [
+    {
+     "date": "2026-06-10",
+     "type": "Initial"
+    }
+   ],
+   "sunset_date": "2031-04-26",
+   "algorithms": {
+    "ML-KEM EncapDecap": [
+     "A6650"
+    ],
+    "ML-KEM KeyGen": [
+     "A6650"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5324"
+  },
+  {
+   "cert": 5325,
+   "vendor": "SUSE LLC",
+   "module": "SUSE Rancher Kubernetes Cryptographic Library",
+   "module_type": "Software",
+   "embodiment": "MultiChipStand",
+   "overall_level": "1",
+   "status": "Active",
+   "listed_date": "2026-06-10",
+   "validation_history": [
+    {
+     "date": "2026-06-10",
+     "type": "Initial"
+    }
+   ],
+   "sunset_date": "2031-04-26",
+   "algorithms": {
+    "ML-KEM EncapDecap": [
+     "A6650"
+    ],
+    "ML-KEM KeyGen": [
+     "A6650"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5325"
+  },
+  {
+   "cert": 5340,
+   "vendor": "Nuvoton Technology Corporation",
+   "module": "Nuvoton Cryptographic Library 3.3",
+   "module_type": "Hardware",
+   "embodiment": "SingleChip",
+   "overall_level": "1",
+   "status": "Active",
+   "listed_date": "2026-06-18",
+   "validation_history": [
+    {
+     "date": "2026-06-18",
+     "type": "Initial"
+    }
+   ],
+   "sunset_date": "2031-06-17",
+   "algorithms": {
+    "LMS SigVer": [
+     "A7343"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5340"
+  },
+  {
+   "cert": 5349,
+   "vendor": "SafeLogic, Inc.",
+   "module": "CryptoComply Native Go Module",
+   "module_type": "Software",
+   "embodiment": "MultiChipStand",
+   "overall_level": "1",
+   "status": "Active",
+   "listed_date": "2026-06-23",
+   "validation_history": [
+    {
+     "date": "2026-06-23",
+     "type": "Initial"
+    }
+   ],
+   "sunset_date": "2031-04-26",
+   "algorithms": {
+    "ML-KEM EncapDecap": [
+     "A6650"
+    ],
+    "ML-KEM KeyGen": [
+     "A6650"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5349"
+  },
+  {
+   "cert": 5361,
+   "vendor": "Dell Australia Pty Limited, BSAFE Product Team",
+   "module": "Dell BSAFE Crypto Module for Java",
+   "module_type": "Software",
+   "embodiment": "MultiChipStand",
+   "overall_level": "1",
+   "status": "Active",
+   "listed_date": "2026-06-30",
+   "validation_history": [
+    {
+     "date": "2026-06-30",
+     "type": "Initial"
+    }
+   ],
+   "sunset_date": "2031-06-29",
+   "algorithms": {
+    "LMS SigVer": [
+     "A6943"
+    ],
+    "ML-DSA KeyGen": [
+     "A6943"
+    ],
+    "ML-DSA SigGen": [
+     "A6943"
+    ],
+    "ML-DSA SigVer": [
+     "A6943"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5361"
+  },
+  {
+   "cert": 5416,
+   "vendor": "KIOXIA Corporation",
+   "module": "KIOXIA FIPS TC58NC1137GTC Crypto Sub-Chip Class A1",
+   "module_type": "Hardware",
+   "embodiment": "SingleChip",
+   "overall_level": "2",
+   "status": "Active",
+   "listed_date": "2026-07-14",
+   "validation_history": [
+    {
+     "date": "2026-07-14",
+     "type": "Initial"
+    }
+   ],
+   "sunset_date": "2031-07-13",
+   "algorithms": {
+    "LMS SigVer": [
+     "A7297"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5416"
+  },
+  {
+   "cert": 5450,
+   "vendor": "Thales Trusted Cyber Technologies",
+   "module": "Luna T7",
+   "module_type": "Hardware",
+   "embodiment": "MultiChipEmbed",
+   "overall_level": "3",
+   "status": "Active",
+   "listed_date": "2026-07-29",
+   "validation_history": [
+    {
+     "date": "2026-07-29",
+     "type": "Initial"
+    }
+   ],
+   "sunset_date": "2031-07-28",
+   "algorithms": {
+    "LMS KeyGen": [
+     "A6645",
+     "A6646",
+     "A7879",
+     "A7880"
+    ],
+    "LMS SigGen": [
+     "A6645",
+     "A6646",
+     "A7879",
+     "A7880"
+    ],
+    "LMS SigVer": [
+     "A6645",
+     "A6646",
+     "A7879",
+     "A7880"
+    ],
+    "ML-DSA KeyGen": [
+     "A7879",
+     "A7880"
+    ],
+    "ML-DSA SigGen": [
+     "A7879",
+     "A7880"
+    ],
+    "ML-DSA SigVer": [
+     "A7879",
+     "A7880"
+    ],
+    "ML-KEM EncapDecap": [
+     "A7879",
+     "A7880"
+    ],
+    "ML-KEM KeyGen": [
+     "A7879",
+     "A7880"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5450"
+  },
+  {
+   "cert": 5460,
+   "vendor": "Virtru Corporation",
+   "module": "Virtru Go Cryptographic Module",
+   "module_type": "Software",
+   "embodiment": "MultiChipStand",
+   "overall_level": "1",
+   "status": "Active",
+   "listed_date": "2026-08-05",
+   "validation_history": [
+    {
+     "date": "2026-08-05",
+     "type": "Initial"
+    }
+   ],
+   "sunset_date": "2031-04-26",
+   "algorithms": {
+    "ML-KEM EncapDecap": [
+     "A6650",
+     "A8668"
+    ],
+    "ML-KEM KeyGen": [
+     "A6650",
+     "A8668"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5460"
+  },
+  {
+   "cert": 5497,
+   "vendor": "Crypto4A Technologies Inc.",
+   "module": "QASM Cryptographic Module",
+   "module_type": "Hardware",
+   "embodiment": "MultiChipStand",
+   "overall_level": "3",
+   "status": "Active",
+   "listed_date": "2026-08-19",
+   "validation_history": [
+    {
+     "date": "2026-08-19",
+     "type": "Initial"
+    },
+    {
+     "date": "2026-08-21",
+     "type": "Update"
+    }
+   ],
+   "sunset_date": "2031-08-18",
+   "algorithms": {
+    "LMS KeyGen": [
+     "A5631"
+    ],
+    "LMS SigGen": [
+     "A5631"
+    ],
+    "LMS SigVer": [
+     "A5631"
+    ],
+    "ML-DSA KeyGen": [
+     "A5631"
+    ],
+    "ML-DSA SigGen": [
+     "A5631"
+    ],
+    "ML-DSA SigVer": [
+     "A5631"
+    ],
+    "ML-KEM EncapDecap": [
+     "A5631"
+    ],
+    "ML-KEM KeyGen": [
+     "A5631"
+    ],
+    "SLH-DSA KeyGen": [
+     "A5631"
+    ],
+    "SLH-DSA SigGen": [
+     "A5631"
+    ],
+    "SLH-DSA SigVer": [
+     "A5631"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5497"
+  },
+  {
+   "cert": 5503,
+   "vendor": "Sansec Technology Co., Ltd.",
+   "module": "Sansec HSM Cryptographic Module",
+   "module_type": "Hardware",
+   "embodiment": "MultiChipStand",
+   "overall_level": "3",
+   "status": "Active",
+   "listed_date": "2026-08-25",
+   "validation_history": [
+    {
+     "date": "2026-08-25",
+     "type": "Initial"
+    }
+   ],
+   "sunset_date": "2031-08-24",
+   "algorithms": {
+    "ML-DSA KeyGen": [
+     "A6703"
+    ],
+    "ML-DSA SigGen": [
+     "A6703"
+    ],
+    "ML-DSA SigVer": [
+     "A6703"
+    ],
+    "ML-KEM EncapDecap": [
+     "A6703"
+    ],
+    "ML-KEM KeyGen": [
+     "A6703"
+    ],
+    "SLH-DSA KeyGen": [
+     "A6703"
+    ],
+    "SLH-DSA SigGen": [
+     "A6703"
+    ],
+    "SLH-DSA SigVer": [
+     "A6703"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5503"
+  },
+  {
+   "cert": 5523,
+   "vendor": "Chainguard, Inc.",
+   "module": "Chainguard FIPS Provider for OpenSSL",
+   "module_type": "Software",
+   "embodiment": "MultiChipStand",
+   "overall_level": "1",
+   "status": "Active",
+   "listed_date": "2026-09-15",
+   "validation_history": [
+    {
+     "date": "2026-09-15",
+     "type": "Initial"
+    }
+   ],
+   "sunset_date": "2031-09-14",
+   "algorithms": {
+    "ML-DSA KeyGen": [
+     "A7584",
+     "A7585",
+     "A7593",
+     "A7610",
+     "A7611",
+     "A7612"
+    ],
+    "ML-DSA SigGen": [
+     "A7584",
+     "A7585",
+     "A7593",
+     "A7610",
+     "A7611",
+     "A7612"
+    ],
+    "ML-DSA SigVer": [
+     "A7584",
+     "A7585",
+     "A7593",
+     "A7610",
+     "A7611",
+     "A7612"
+    ],
+    "ML-KEM EncapDecap": [
+     "A7584",
+     "A7585",
+     "A7593",
+     "A7610",
+     "A7611",
+     "A7612"
+    ],
+    "ML-KEM KeyGen": [
+     "A7584",
+     "A7585",
+     "A7593",
+     "A7610",
+     "A7611",
+     "A7612"
+    ],
+    "SLH-DSA KeyGen": [
+     "A7583",
+     "A7584",
+     "A7585",
+     "A7591",
+     "A7593",
+     "A7604",
+     "A7606",
+     "A7608",
+     "A7610",
+     "A7611",
+     "A7612",
+     "A7614"
+    ],
+    "SLH-DSA SigGen": [
+     "A7583",
+     "A7584",
+     "A7585",
+     "A7591",
+     "A7593",
+     "A7604",
+     "A7606",
+     "A7608",
+     "A7610",
+     "A7611",
+     "A7612",
+     "A7614"
+    ],
+    "SLH-DSA SigVer": [
+     "A7583",
+     "A7584",
+     "A7585",
+     "A7591",
+     "A7593",
+     "A7604",
+     "A7606",
+     "A7608",
+     "A7610",
+     "A7611",
+     "A7612",
+     "A7614"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5523"
+  },
+  {
+   "cert": 5525,
+   "vendor": "SafeLogic, Inc.",
+   "module": "CryptoComply Module based on AWS-LC FIPS",
+   "module_type": "Software",
+   "embodiment": "MultiChipStand",
+   "overall_level": "1",
+   "status": "Active",
+   "listed_date": "2026-09-16",
+   "validation_history": [
+    {
+     "date": "2026-09-16",
+     "type": "Initial"
+    }
+   ],
+   "sunset_date": "2031-06-02",
+   "algorithms": {
+    "ML-KEM EncapDecap": [
+     "A6176",
+     "A6177",
+     "A6178",
+     "A6179",
+     "A6180",
+     "A6184",
+     "A6278",
+     "A6279"
+    ],
+    "ML-KEM KeyGen": [
+     "A6176",
+     "A6177",
+     "A6178",
+     "A6179",
+     "A6180",
+     "A6184",
+     "A6278",
+     "A6279"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5525"
+  },
+  {
+   "cert": 5555,
+   "vendor": "Fortanix, Inc.",
+   "module": "Fortanix DSM Appliance",
+   "module_type": "Hardware",
+   "embodiment": "MultiChipStand",
+   "overall_level": "3",
+   "status": "Active",
+   "listed_date": "2026-10-19",
+   "validation_history": [
+    {
+     "date": "2026-10-19",
+     "type": "Initial"
+    }
+   ],
+   "sunset_date": "2031-10-18",
+   "algorithms": {
+    "LMS KeyGen": [
+     "A5344"
+    ],
+    "LMS SigGen": [
+     "A5344"
+    ],
+    "LMS SigVer": [
+     "A5344"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5555"
+  },
+  {
+   "cert": 5567,
+   "vendor": "Beijing JN TASS Technology Co., Ltd.",
+   "module": "TASS Crypto Engine",
+   "module_type": "Hardware",
+   "embodiment": "MultiChipStand",
+   "overall_level": "3",
+   "status": "Active",
+   "listed_date": "2026-11-04",
+   "validation_history": [
+    {
+     "date": "2026-11-04",
+     "type": "Initial"
+    }
+   ],
+   "sunset_date": "2031-11-03",
+   "algorithms": {
+    "LMS KeyGen": [
+     "A6960"
+    ],
+    "LMS SigGen": [
+     "A6960"
+    ],
+    "LMS SigVer": [
+     "A6960"
+    ],
+    "ML-DSA KeyGen": [
+     "A6959"
+    ],
+    "ML-DSA SigGen": [
+     "A6959"
+    ],
+    "ML-DSA SigVer": [
+     "A6959"
+    ],
+    "ML-KEM EncapDecap": [
+     "A6959"
+    ],
+    "ML-KEM KeyGen": [
+     "A6959"
+    ],
+    "SLH-DSA KeyGen": [
+     "A6959"
+    ],
+    "SLH-DSA SigGen": [
+     "A6959"
+    ],
+    "SLH-DSA SigVer": [
+     "A6959"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5567"
+  },
+  {
+   "cert": 5581,
+   "vendor": "Geomys LLC",
+   "module": "Go Cryptographic Module",
+   "module_type": "Software",
+   "embodiment": "MultiChipStand",
+   "overall_level": "1",
+   "status": "Active",
+   "listed_date": "2026-11-13",
+   "validation_history": [
+    {
+     "date": "2026-11-13",
+     "type": "Initial"
+    },
+    {
+     "date": "2026-11-20",
+     "type": "Update"
+    }
+   ],
+   "sunset_date": "2031-11-12",
+   "algorithms": {
+    "ML-DSA KeyGen": [
+     "A8028"
+    ],
+    "ML-DSA SigGen": [
+     "A8028"
+    ],
+    "ML-DSA SigVer": [
+     "A8028"
+    ],
+    "ML-KEM EncapDecap": [
+     "A8028"
+    ],
+    "ML-KEM KeyGen": [
+     "A8028"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5581"
+  },
+  {
+   "cert": 5586,
+   "vendor": "The OpenSSL Corporation",
+   "module": "OpenSSL FIPS Provider",
+   "module_type": "Software",
+   "embodiment": "MultiChipStand",
+   "overall_level": "1",
+   "status": "Active",
+   "listed_date": "2026-11-13",
+   "validation_history": [
+    {
+     "date": "2026-11-13",
+     "type": "Initial"
+    },
+    {
+     "date": "2026-11-20",
+     "type": "Update"
+    },
+    {
+     "date": "2026-11-25",
+     "type": "Update"
+    }
+   ],
+   "sunset_date": "2031-11-12",
+   "algorithms": {
+    "ML-DSA KeyGen": [
+     "A9077"
+    ],
+    "ML-DSA SigGen": [
+     "A9077"
+    ],
+    "ML-DSA SigVer": [
+     "A9077"
+    ],
+    "ML-KEM EncapDecap": [
+     "A9077"
+    ],
+    "ML-KEM KeyGen": [
+     "A9077"
+    ],
+    "SLH-DSA KeyGen": [
+     "A9077"
+    ],
+    "SLH-DSA SigGen": [
+     "A9077"
+    ],
+    "SLH-DSA SigVer": [
+     "A9077"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5586"
+  },
+  {
+   "cert": 5587,
+   "vendor": "PQShield Ltd.",
+   "module": "PQCryptoLib-Core",
+   "module_type": "Software",
+   "embodiment": "MultiChipStand",
+   "overall_level": "1",
+   "status": "Active",
+   "listed_date": "2026-11-16",
+   "validation_history": [
+    {
+     "date": "2026-11-16",
+     "type": "Initial"
+    }
+   ],
+   "sunset_date": "2031-11-15",
+   "algorithms": {
+    "ML-DSA KeyGen": [
+     "A7693"
+    ],
+    "ML-DSA SigGen": [
+     "A7693"
+    ],
+    "ML-DSA SigVer": [
+     "A7693"
+    ],
+    "ML-KEM EncapDecap": [
+     "A7693"
+    ],
+    "ML-KEM KeyGen": [
+     "A7693"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5587"
+  },
+  {
+   "cert": 5588,
+   "vendor": "Marvell Semiconductor, Inc.",
+   "module": "LS2 HSM Family module",
+   "module_type": "Hardware",
+   "embodiment": "MultiChipEmbed",
+   "overall_level": "3",
+   "status": "Active",
+   "listed_date": "2026-11-16",
+   "validation_history": [
+    {
+     "date": "2026-11-16",
+     "type": "Initial"
+    }
+   ],
+   "sunset_date": "2031-11-15",
+   "algorithms": {
+    "ML-DSA KeyGen": [
+     "A6877"
+    ],
+    "ML-DSA SigGen": [
+     "A6877"
+    ],
+    "ML-DSA SigVer": [
+     "A6877"
+    ],
+    "ML-KEM EncapDecap": [
+     "A6877"
+    ],
+    "ML-KEM KeyGen": [
+     "A6877"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5588"
+  },
+  {
+   "cert": 5595,
+   "vendor": "Amazon Web Services, Inc.",
+   "module": "AWS-LC 4 Cryptographic Module (dynamic)",
+   "module_type": "Software",
+   "embodiment": "MultiChipStand",
+   "overall_level": "1",
+   "status": "Active",
+   "listed_date": "2026-11-19",
+   "validation_history": [
+    {
+     "date": "2026-11-19",
+     "type": "Initial"
+    }
+   ],
+   "sunset_date": "2031-11-18",
+   "algorithms": {
+    "ML-DSA KeyGen": [
+     "A7855",
+     "A7862",
+     "A7865",
+     "A7871",
+     "A7872",
+     "A7874",
+     "A7875",
+     "A7876"
+    ],
+    "ML-DSA SigGen": [
+     "A7855",
+     "A7862",
+     "A7865",
+     "A7871",
+     "A7872",
+     "A7874",
+     "A7875",
+     "A7876"
+    ],
+    "ML-DSA SigVer": [
+     "A7855",
+     "A7862",
+     "A7865",
+     "A7871",
+     "A7872",
+     "A7874",
+     "A7875",
+     "A7876"
+    ],
+    "ML-KEM EncapDecap": [
+     "A7855",
+     "A7862",
+     "A7865",
+     "A7871",
+     "A7872",
+     "A7874",
+     "A7875",
+     "A7876"
+    ],
+    "ML-KEM KeyGen": [
+     "A7855",
+     "A7862",
+     "A7865",
+     "A7871",
+     "A7872",
+     "A7874",
+     "A7875",
+     "A7876"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5595"
+  },
+  {
+   "cert": 5596,
+   "vendor": "Amazon Web Services, Inc.",
+   "module": "AWS-LC 4 Cryptographic Module (static)",
+   "module_type": "Software",
+   "embodiment": "MultiChipStand",
+   "overall_level": "1",
+   "status": "Active",
+   "listed_date": "2026-11-19",
+   "validation_history": [
+    {
+     "date": "2026-11-19",
+     "type": "Initial"
+    }
+   ],
+   "sunset_date": "2031-11-18",
+   "algorithms": {
+    "ML-DSA KeyGen": [
+     "A7902",
+     "A7910",
+     "A7911",
+     "A7913",
+     "A7914",
+     "A7915",
+     "A7917",
+     "A7920"
+    ],
+    "ML-DSA SigGen": [
+     "A7902",
+     "A7910",
+     "A7911",
+     "A7913",
+     "A7914",
+     "A7915",
+     "A7917",
+     "A7920"
+    ],
+    "ML-DSA SigVer": [
+     "A7902",
+     "A7910",
+     "A7911",
+     "A7913",
+     "A7914",
+     "A7915",
+     "A7917",
+     "A7920"
+    ],
+    "ML-KEM EncapDecap": [
+     "A7902",
+     "A7910",
+     "A7911",
+     "A7913",
+     "A7914",
+     "A7915",
+     "A7917",
+     "A7920"
+    ],
+    "ML-KEM KeyGen": [
+     "A7902",
+     "A7910",
+     "A7911",
+     "A7913",
+     "A7914",
+     "A7915",
+     "A7917",
+     "A7920"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5596"
+  },
+  {
+   "cert": 5600,
+   "vendor": "NVIDIA Corporation",
+   "module": "NVIDIA Vera PSC Cryptographic Module",
+   "module_type": "Hardware",
+   "embodiment": "SingleChip",
+   "overall_level": "1",
+   "status": "Active",
+   "listed_date": "2026-11-23",
+   "validation_history": [
+    {
+     "date": "2026-11-23",
+     "type": "Initial"
+    }
+   ],
+   "sunset_date": "2031-11-22",
+   "algorithms": {
+    "LMS SigVer": [
+     "A7686"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5600"
+  },
+  {
+   "cert": 5601,
+   "vendor": "Ctrl IQ, Inc.",
+   "module": "Rocky Linux 9 NSS Cryptographic Module",
+   "module_type": "Software",
+   "embodiment": "MultiChipStand",
+   "overall_level": "1",
+   "status": "Active",
+   "listed_date": "2026-11-23",
+   "validation_history": [
+    {
+     "date": "2026-11-23",
+     "type": "Initial"
+    }
+   ],
+   "sunset_date": "2031-11-22",
+   "algorithms": {
+    "ML-DSA KeyGen": [
+     "A7786"
+    ],
+    "ML-DSA SigGen": [
+     "A7786"
+    ],
+    "ML-DSA SigVer": [
+     "A7786"
+    ],
+    "ML-KEM EncapDecap": [
+     "A7786"
+    ],
+    "ML-KEM KeyGen": [
+     "A7786"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5601"
+  },
+  {
+   "cert": 5609,
+   "vendor": "Blackberry Limited",
+   "module": "Security Builder FIPS Module",
+   "module_type": "Software",
+   "embodiment": "MultiChipStand",
+   "overall_level": "1",
+   "status": "Active",
+   "listed_date": "2026-12-08",
+   "validation_history": [
+    {
+     "date": "2026-12-08",
+     "type": "Initial"
+    }
+   ],
+   "sunset_date": "2031-12-07",
+   "algorithms": {
+    "ML-DSA KeyGen": [
+     "A6987"
+    ],
+    "ML-DSA SigGen": [
+     "A6987"
+    ],
+    "ML-DSA SigVer": [
+     "A6987"
+    ],
+    "ML-KEM EncapDecap": [
+     "A6987"
+    ],
+    "ML-KEM KeyGen": [
+     "A6987"
+    ],
+    "SLH-DSA KeyGen": [
+     "A6987"
+    ],
+    "SLH-DSA SigGen": [
+     "A6987"
+    ],
+    "SLH-DSA SigVer": [
+     "A6987"
+    ]
+   },
+   "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5609"
+  }
+ ]
+}
