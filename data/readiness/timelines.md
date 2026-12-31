@@ -110,7 +110,7 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 | 2024-09-26 | release | **SDK or library** (one of 2 possible firsts; same date, or dates too coarse to order) | Mozilla Network Security Services (NSS) 3.105 | Key establishment | ML-KEM-768 | unknown | available | `nss-3.105-mlkem` |
 | 2024-09-26 | release | **SDK or library** (one of 2 possible firsts; same date, or dates too coarse to order) | Mozilla Network Security Services (NSS) 3.105 | Key establishment | mlkem768x25519 | unknown | available | `nss-3.105-tls` |
 | 2024-10-29 | release | **Protocol** (first) | Mozilla Firefox (desktop) 132 | Key establishment | mlkem768x25519 | unknown | default | `firefox-132-tls` |
-| 2025-02-04 | release | Protocol | Mozilla Firefox (desktop) 135 | Key establishment | mlkem768x25519 | unknown | available | `firefox-135-http3` |
+| 2025-02-04 | release | Protocol | Mozilla Firefox (desktop) 135 | Key establishment | mlkem768x25519 | unknown | default | `firefox-135-http3` |
 | 2025-11-11 | release | Protocol | Mozilla Firefox for Android 145 | Key establishment | mlkem768x25519 | unknown | default | `firefox-android-145-tls` |
 
 ### OpenJDK
@@ -126,7 +126,8 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2025-07-31 | release | **SDK or library** (first) | OpenJS Foundation Node.js 24.5.0 | Key establishment | X25519MLKEM768 | unknown | default | `node-24.5-tls-default` |
 | 2025-08-14 | release | SDK or library | OpenJS Foundation Node.js 24.6.0 | Signature | ML-DSA-44, ML-DSA-65, ML-DSA-87 | unknown | available | `node-24.6-mldsa` |
-| 2025-08-27 | release | SDK or library | OpenJS Foundation Node.js 24.7.0 | Key establishment | ML-KEM-512, ML-KEM-768, ML-KEM-1024 | unknown | available | `node-24.7-mlkem` |
+| 2025-08-27 | release | SDK or library | OpenJS Foundation Node.js 24.7.0 | Key establishment | ML-KEM-512, ML-KEM-768, ML-KEM-1024 | unknown | preview | `node-24.7-mlkem` |
+| 2026-08-03 | release | SDK or library | OpenJS Foundation Node.js 24.19.0 | Key establishment | ML-KEM-512, ML-KEM-768, ML-KEM-1024 | unknown | available | `node-24.19-mlkem` |
 
 ### OpenSSH
 
@@ -154,7 +155,8 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 
 | Date | Date is | Aspect | Product and release | Function | Algorithms | Layer | Documented state | Record |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-10-09 | release | **SDK or library** (first) | Python 3.15.0 | Key establishment | X25519MLKEM768 | unknown | default | `python-3.15-tls-default` |
+| 2026-06-10 | release | **SDK or library** (first) | Python 3.14.6 | Key establishment | X25519MLKEM768 | unknown | default | `python-3.14.6-tls-default` |
+| 2026-09-30 | release | SDK or library | Python 3.13.16 | Key establishment | X25519MLKEM768 | unknown | default | `python-3.13.16-tls-default` |
 
 ### strongSwan
 
