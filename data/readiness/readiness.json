@@ -1563,6 +1563,34 @@
       "url": "https://www.adobe.com/devnet-docs/acrobatetk/tools/DigSigDC/standards.html",
       "published": null,
       "updated": "2025-07-23"
+    },
+    "ms-kb5067036": {
+      "publisher": "Microsoft",
+      "label": "October 28, 2025: KB5067036 (OS Builds 26200.7019 and 26100.7019) Preview",
+      "url": "https://support.microsoft.com/help/5067036",
+      "published": "2025-10-28",
+      "updated": null
+    },
+    "ms-kb5068861-win11": {
+      "publisher": "Microsoft",
+      "label": "November 11, 2025: KB5068861 (OS Builds 26200.7171 and 26100.7171)",
+      "url": "https://support.microsoft.com/help/5068861",
+      "published": "2025-11-11",
+      "updated": null
+    },
+    "ms-kb5068861-server": {
+      "publisher": "Microsoft",
+      "label": "November 11, 2025: KB5068861 (OS Build 26100.7171), Windows Server 2025",
+      "url": "https://support.microsoft.com/en-gb/servicing/os/windows-server/2025/11/november-11-2025-kb5068861-os-build-26100-7171",
+      "published": "2025-11-11",
+      "updated": null
+    },
+    "ms-windows-crypto": {
+      "publisher": "Microsoft",
+      "label": "Cryptography and certificate management",
+      "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/system-security/cryptography-certificate-mgmt",
+      "published": null,
+      "updated": null
     }
   },
   "records": [
@@ -1587,7 +1615,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "The snapshot says PQ3 is deployed.",
+      "conditions": null,
       "limitations": "Messaging-specific; says nothing about other apps or protocols on the device. Function and default state not recorded in the snapshot.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -1932,6 +1960,96 @@
       "supersedes": null
     },
     {
+      "id": "winserver2025-mlkem-api",
+      "category": "operating_system",
+      "vendor": "Microsoft",
+      "product": "Windows Server",
+      "release": "2025",
+      "patch": "KB5068861",
+      "available_from": "2025-11-11",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "platform_api",
+      "interface": "CNG",
+      "protocol": null,
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "ML-KEM-512",
+        "ML-KEM-768",
+        "ML-KEM-1024"
+      ],
+      "hybrid": true,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": null,
+      "limitations": "API support does not show that an application uses it. The parameter sets come from an undated Microsoft page about Windows, not from the update page.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "ms-kb5068861-server",
+          "location": "[Post-Quantum Cryptography]: 'this update adds API support for NIST post-quantum cryptography algorithms ML-KEM and ML-DSA'"
+        },
+        {
+          "id": "ms-windows-crypto",
+          "location": "Post-quantum cryptography at a glance"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "winserver2025-mldsa-api",
+      "category": "operating_system",
+      "vendor": "Microsoft",
+      "product": "Windows Server",
+      "release": "2025",
+      "patch": "KB5068861",
+      "available_from": "2025-11-11",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "platform_api",
+      "interface": "CNG",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA"
+      ],
+      "mechanisms": [
+        "ML-DSA-44",
+        "ML-DSA-65",
+        "ML-DSA-87"
+      ],
+      "hybrid": true,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": null,
+      "limitations": "API support does not show that an application uses it. The parameter sets come from an undated Microsoft page about Windows, not from the update page.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "ms-kb5068861-server",
+          "location": "[Post-Quantum Cryptography]: 'this update adds API support for NIST post-quantum cryptography algorithms ML-KEM and ML-DSA'"
+        },
+        {
+          "id": "ms-windows-crypto",
+          "location": "Post-quantum cryptography at a glance"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
       "id": "winserver2025-2026-07-composite-api",
       "category": "operating_system",
       "vendor": "Microsoft",
@@ -1955,7 +2073,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": null,
+      "conditions": "Composite formats only: the algorithm combined with a classical one. Plain ML-KEM and ML-DSA came earlier and have their own records.",
       "limitations": "Covers both key establishment and signatures, so the function is left as not stated. Exact parameter sets are not recorded here.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -3620,7 +3738,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": null,
+      "conditions": "XMSS signing and key generation were not validated with Intel's constant-time tests.",
       "limitations": "General availability of features first shipped as previews (see the 2021.10, 2021.12, 1.2.0 and 1.4.0 records). How they are accelerated is not stated. The v2.4.0 release notes still say ippsXMSSSign() and ippsXMSSKeyGen() were not validated with Intel's constant-time execution tests.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -5055,7 +5173,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": null,
+      "conditions": "Google says BoringSSL 'is not intended for general use'.",
       "limitations": "Google says BoringSSL 'is not intended for general use' and does not recommend that third parties depend on it. It tags periodic snapshots as numbered releases but says they are not stability or development milestones, so this record covers the main branch. The first snapshot with this support was not established. Chrome and Android need their own records.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -5107,7 +5225,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": null,
+      "conditions": "Google says BoringSSL 'is not intended for general use'.",
       "limitations": "Google says BoringSSL 'is not intended for general use' and does not recommend that third parties depend on it. It tags periodic snapshots as numbered releases but says they are not stability or development milestones, so this record covers the main branch. The first snapshot with this support was not established. Chrome and Android need their own records.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -5158,7 +5276,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "The application chooses its groups, or gets the library default. The peer must support it.",
+      "conditions": "The application chooses its groups, or gets the library default. The peer must support it. Google says BoringSSL 'is not intended for general use'.",
       "limitations": "Google says BoringSSL 'is not intended for general use' and does not recommend that third parties depend on it. It tags periodic snapshots as numbered releases but says they are not stability or development milestones, so this record covers the main branch. The first snapshot with this support was not established. Chrome and Android need their own records. The header does not say whether this group is in the default list.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -6039,7 +6157,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "Only with the aws-lc-rs provider; the ring provider does not support post-quantum algorithms. The peer must support it.",
+      "conditions": "Only with the aws-lc-rs provider; the ring provider does not support post-quantum algorithms. The peer must support it. For private certificate hierarchies: the public web PKI does not support ML-DSA certificates.",
       "limitations": "For private certificate hierarchies: the project notes that the public web PKI does not support ML-DSA certificates.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -6084,7 +6202,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": null,
+      "conditions": "The project recommends caution before production use.",
       "limitations": "The project recommends caution before using it in production, 'since part of its content is experimental'. Library support does not show that an application uses it.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -6129,7 +6247,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": null,
+      "conditions": "The project recommends caution before production use.",
       "limitations": "The project recommends caution before using it in production, 'since part of its content is experimental'. Library support does not show that an application uses it.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -6170,7 +6288,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": null,
+      "conditions": "The project recommends caution before production use.",
       "limitations": "The project recommends caution before using it in production, 'since part of its content is experimental'. Library support does not show that an application uses it.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -6379,7 +6497,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "The server must support it.",
+      "conditions": "The server must support it. The PostQuantumKeyAgreementEnabled policy can turn it off.",
       "limitations": "Key exchange only; certificates are separate. The PostQuantumKeyAgreementEnabled policy can turn it off. HTTP/3 followed in 135.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -6426,7 +6544,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "The server must support it.",
+      "conditions": "The server must support it. The PostQuantumKeyAgreementEnabled policy can turn it off.",
       "limitations": "Key exchange only; certificates are separate. The PostQuantumKeyAgreementEnabled policy can turn it off.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -6994,7 +7112,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "Applies when ecdhCurve is not set. The peer must support it.",
+      "conditions": "For builds with the bundled OpenSSL 3.5; other builds depend on the OpenSSL they link to. Applies when ecdhCurve is not set. The peer must support it.",
       "limitations": "Inferred for 24.5.0 from its bundled OpenSSL 3.5.1; the documentation cited is for the main branch. A Node.js build linked to another OpenSSL can differ. Key exchange only; certificates are separate.",
       "conflicts": null,
       "evidence_type": "component_version_inference",
@@ -7229,7 +7347,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "For the python.org Windows and macOS installers, which build with OpenSSL 3.5.7, when the application does not call set_ecdh_curve. Other builds depend on the OpenSSL they link to. The peer must support it.",
+      "conditions": "3.13 series: 3.13.16 or later. 3.14 series: 3.14.6 or later. For the python.org Windows and macOS installers, which build with OpenSSL 3.5.7, when the application does not call set_ecdh_curve. Other builds depend on the OpenSSL they link to. The peer must support it.",
       "limitations": "Inferred from the OpenSSL version; not tested. 3.14.5 was built with OpenSSL 3.0.20, which has no ML-KEM. 3.15.0 (October 2026) also builds with OpenSSL 3.5 and adds set_groups, which can choose post-quantum groups. Key exchange only; certificates are separate.",
       "conflicts": null,
       "evidence_type": "component_version_inference",
@@ -7296,7 +7414,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "For the python.org Windows and macOS installers, which build with OpenSSL 3.5.9, when the application does not call set_ecdh_curve. Other builds depend on the OpenSSL they link to. The peer must support it.",
+      "conditions": "3.13 series: 3.13.16 or later. 3.14 series: 3.14.6 or later. For the python.org Windows and macOS installers, which build with OpenSSL 3.5.9, when the application does not call set_ecdh_curve. Other builds depend on the OpenSSL they link to. The peer must support it.",
       "limitations": "Inferred from the OpenSSL version; not tested. 3.13.15 was built with OpenSSL 3.0.21, which has no ML-KEM. Key exchange only; certificates are separate.",
       "conflicts": null,
       "evidence_type": "component_version_inference",
@@ -7481,7 +7599,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "TLS 1.3. Enable the groups by one of the methods linked from the groups page. The peer must support it.",
+      "conditions": "24H2 and 25H2: KB5089573 or later. 26H1: KB5095091 or later. TLS 1.3. Enable the groups by one of the methods linked from the groups page. The peer must support it.",
       "limitations": "Off by default in Schannel: an administrator must enable the groups. The groups page does not say which update added which group. Applications that don't use Schannel are separate.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -7530,7 +7648,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "TLS 1.3. Enable the groups by one of the methods linked from the groups page. The peer must support it.",
+      "conditions": "24H2 and 25H2: KB5089573 or later. 26H1: KB5095091 or later. TLS 1.3. Enable the groups by one of the methods linked from the groups page. The peer must support it.",
       "limitations": "Off by default in Schannel: an administrator must enable the groups. The groups page does not say which update added which group. Applications that don't use Schannel are separate.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -7686,6 +7804,104 @@
       "supersedes": "win-27h2-secure-boot"
     },
     {
+      "id": "win11-24h2-25h2-mlkem-api",
+      "category": "operating_system",
+      "vendor": "Microsoft",
+      "product": "Windows 11",
+      "release": "24H2/25H2",
+      "patch": "KB5067036",
+      "available_from": "2025-10-28",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "platform_api",
+      "interface": "CNG",
+      "protocol": null,
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "ML-KEM-512",
+        "ML-KEM-768",
+        "ML-KEM-1024"
+      ],
+      "hybrid": true,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "KB5067036 is an optional preview update; the November 11, 2025 security update (KB5068861) also includes it.",
+      "limitations": "API support does not show that an application uses it. The parameter sets come from an undated Microsoft page about Windows, not from the update page.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "ms-kb5067036",
+          "location": "[Post-Quantum Cryptography]: 'this update adds API support for NIST post-quantum cryptography algorithms ML-KEM and ML-DSA'"
+        },
+        {
+          "id": "ms-kb5068861-win11",
+          "location": "Includes the non-security updates from the previous month's optional preview release"
+        },
+        {
+          "id": "ms-windows-crypto",
+          "location": "Post-quantum cryptography at a glance"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "win11-24h2-25h2-mldsa-api",
+      "category": "operating_system",
+      "vendor": "Microsoft",
+      "product": "Windows 11",
+      "release": "24H2/25H2",
+      "patch": "KB5067036",
+      "available_from": "2025-10-28",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "platform_api",
+      "interface": "CNG",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA"
+      ],
+      "mechanisms": [
+        "ML-DSA-44",
+        "ML-DSA-65",
+        "ML-DSA-87"
+      ],
+      "hybrid": true,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "KB5067036 is an optional preview update; the November 11, 2025 security update (KB5068861) also includes it.",
+      "limitations": "API support does not show that an application uses it. The parameter sets come from an undated Microsoft page about Windows, not from the update page.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "ms-kb5067036",
+          "location": "[Post-Quantum Cryptography]: 'this update adds API support for NIST post-quantum cryptography algorithms ML-KEM and ML-DSA'"
+        },
+        {
+          "id": "ms-kb5068861-win11",
+          "location": "Includes the non-security updates from the previous month's optional preview release"
+        },
+        {
+          "id": "ms-windows-crypto",
+          "location": "Post-quantum cryptography at a glance"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
       "id": "win11-24h2-25h2-composite-api",
       "category": "operating_system",
       "vendor": "Microsoft",
@@ -7709,7 +7925,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "KB5095093 or later; it is an optional preview update.",
+      "conditions": "Composite formats only: the algorithm combined with a classical one. Plain ML-KEM and ML-DSA came earlier and have their own records. KB5095093 or later; it is an optional preview update.",
       "limitations": "Covers both key establishment and signatures, so the function is left as not stated. Exact parameter sets are not recorded here. The update page itself does not mention composite formats; the blog does.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -7751,7 +7967,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "KB5095091 or later; it is an optional preview update.",
+      "conditions": "Composite formats only: the algorithm combined with a classical one. Plain ML-KEM and ML-DSA on 26H1 are not recorded here. KB5095091 or later; it is an optional preview update.",
       "limitations": "Covers both key establishment and signatures, so the function is left as not stated. Exact parameter sets are not recorded here. The update page itself does not mention composite formats; the blog does.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -9179,7 +9395,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": null,
+      "conditions": "From a community manager's reply on Adobe's forum, not product documentation.",
       "limitations": "A community manager's reply on Adobe's forum, not product documentation. It names Acrobat, not Reader. It gives no date for support.",
       "conflicts": null,
       "evidence_type": "vendor_statement",

@@ -50,6 +50,10 @@ class Summary(unittest.TestCase):
         r, _ = rows(rec(id="a", release="1", available_from="2025-01-01", documented_state="default", conditions="Use 1.2 or later. The peer must support it."))
         self.assertEqual(r[0].split(" | ")[6], "Use 1.2 or later.")
 
+    def test_a_required_update_is_shown(self):
+        r, _ = rows(rec(id="a", release="24H2", patch="KB1", available_from="2025-01-01", documented_state="available"))
+        self.assertEqual(r[0].split(" | ")[4], "24H2, KB1 (2025-01-01): available")
+
     def test_conditions_of_two_releases_name_their_release(self):
         r, _ = rows(rec(id="a", release="1", available_from="2025-01-01", documented_state="opt_in", conditions="Set a policy."),
                     rec(id="b", release="2", available_from="2025-01-01", documented_state="default", conditions=None))
@@ -94,9 +98,9 @@ class Summary(unittest.TestCase):
         self.assertEqual(r, [])
 
     def test_unsupported_and_unknown_are_listed_not_tabulated(self):
-        r, page = rows(rec(id="a", release="1", available_from=None, date_basis=None, documented_state="not_supported"))
+        r, page = rows(rec(id="a", release="1", available_from=None, date_basis=None, documented_state="not_supported", conditions="Only a forum reply."))
         self.assertEqual(r, [])
-        self.assertIn("- P 1, key establishment, TLS, ML-KEM: not supported", page)
+        self.assertIn("- P 1, key establishment, TLS, ML-KEM: not supported. Only a forum reply. Sources: [", page)
 
     def test_only_module_certificates_are_linked(self):
         r, _ = rows(rec(id="a", release="1", available_from="2025-01-01", documented_state="available", stack_depth="algorithm",
@@ -117,8 +121,12 @@ class Summary(unittest.TestCase):
                     self.assertEqual(module[cert]["status"], "Active", cert)
                     for a in r["algorithms"]:
                         self.assertIn(a, have[cert], f"{r['id']}: certificate {cert}")
-                dates = set(cr.re.findall(r"\d{4}-\d\d-\d\d", r["validation"].split("NIST data as of")[0]))
-                self.assertLessEqual(dates, {module[c]["listed_date"] for c in cr.re.findall(r"\d+", group)}, r["id"])
+                dates = list(cr.re.findall(r"\d{4}-\d\d-\d\d", r["validation"].split("NIST data as of")[0]))
+                listed = [module[c]["listed_date"] for c in cr.re.findall(r"\d+", group)]
+                if len(dates) == len(listed):
+                    self.assertEqual(dates, listed, r["id"])  # one date each, in the same order
+                else:
+                    self.assertLessEqual(set(dates), set(listed), r["id"])
                 self.assertIn("NIST data as of " + nist["pulled_on"], r["validation"])
         self.assertGreater(seen, 0)
         self.assertIn("NIST data as of " + nist["pulled_on"], (cr.HERE / "summary.md").read_text(encoding="utf-8"))

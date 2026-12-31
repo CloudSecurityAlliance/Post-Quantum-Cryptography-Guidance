@@ -347,7 +347,7 @@ def releases(recs, fam):
     out, undated = [], "order unknown" if any(r["available_from"] for r in recs) else "not dated"
     for r in recs:
         methods = [m for m in r["mechanisms"] if family(m) in (fam, None)]
-        out.append(f"{r['release']} ({r['available_from'] or undated}): {state_label(r)}" + (f", {', '.join(methods)}" if methods else ""))
+        out.append(f"{r['release']}{', ' + r['patch'] if r['patch'] else ''} ({r['available_from'] or undated}): {state_label(r)}" + (f", {', '.join(methods)}" if methods else ""))
     return "; ".join(dict.fromkeys(out))
 
 
@@ -402,7 +402,8 @@ def summary(doc):
         if other:
             out += ["Recorded as planned, not supported, retired or unknown:", ""]
             out += [f"- {cell(r['product'])} {cell(r['release'])}, {LABEL[r['function']].lower()}, {cell(reach(r))}, "
-                    f"{cell(', '.join(NOT_STANDARD.get(x, x) for x in r['algorithms']) or 'algorithm not named')}: {state_label(r)}"
+                    f"{cell(', '.join(NOT_STANDARD.get(x, x) for x in r['algorithms']) or 'algorithm not named')}: {state_label(r)}."
+                    + (f" {cell(needs([r]))}" if needs([r]) else "") + f" Sources: {source_links([r], doc['sources'])}"
                     for r in sorted(other, key=lambda r: (r["product"].lower(), r["id"]))]
             out.append("")
     while out[-1] == "":
