@@ -420,6 +420,15 @@ Two kinds of claims need care:
 - **Evidence:** [CISA, ASD and NSA vendor questions](../data/questionnaires/asd-cisa-nsa-vendor-questions.md).
 - **Skills:** `pqc-vendors`.
 
+### MC41 · "We can move to passkeys or single sign-on instead of post-quantum cryptography."
+- **Heard from:** practitioners *(expected)*.
+- **True in it:** both are worth doing now. Passkeys resist phishing, and OAuth with short-lived tokens replaces long-lived shared secrets.
+- **Correction:** they are steps alongside the migration, not a replacement for it.
+  - Passkeys, OAuth tokens and SAML assertions usually rely on public-key signatures, mostly RSA or elliptic curves today. Those still have to move to post-quantum signatures.
+  - The opposite mistake is waiting for post-quantum passkeys, or keeping passwords until then. Move now, and update the algorithm later.
+- **Evidence:** [signing in](sign-in.md), with its sources.
+- **Skills:** `pqc-plan`, `pqc-vendors`.
+
 ## Adding to this catalog
 
 Add an entry when a misconception recurs in user reports, news, community discussion or evaluation failures. Each entry needs a primary source for the correction, and a behavior case once it is tested. Corrections change when the evidence does. Changes go through a pull request.

@@ -35,7 +35,8 @@ Helps a person ask providers the right post-quantum questions and read the answe
 **Pick questions from the published [vendor questions](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/data/questionnaires/asd-cisa-nsa-vendor-questions.md)** (ASD, CISA and NSA), fitted to those services, rather than inventing a list. If you can't open it, ask the person to paste it; until then, label any question you write as your own, provisional. Rephrase them plainly for the person's level, keep each question's source section, and give each one what a good answer looks like, from that section's "key response considerations". Typical fits:
 - a VPN or firewall: key exchange, authentication, firmware signing and how it is updated;
 - email, office and other hosted software: which customer data flows rely on traditional public-key cryptography, and when post-quantum support is generally available;
-- backups and archives: where copies are kept and how their keys are protected.
+- backups and archives: where copies are kept and how their keys are protected;
+- sign-in and identity (the project's own questions, not from that list): which signature algorithms passkeys and tokens use, when ML-DSA is planned for each, how people move from existing passkeys, and whether passkey syncing or recovery relies on RSA or elliptic curves.
 
 **Long-lived data.** When data must stay confidential for years, ask about the key exchange protecting that transfer and about stored copies: where they are and how their keys are protected. Record the lifetime with its source; a retention period is only a proxy for secrecy. Never say data was harvested without evidence; say what could have been observed.
 
