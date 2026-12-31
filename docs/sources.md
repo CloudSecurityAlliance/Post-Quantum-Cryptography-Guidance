@@ -35,6 +35,7 @@ See [open questions and research opportunities](research-watchlist.md) for sourc
 | Source | Consumption instructions and limits |
 |---|---|
 | [NIST PQC](https://csrc.nist.gov/projects/post-quantum-cryptography) | Retrieve FIPS and current transition guidance; identify parameter set and purpose. |
+| [NIST's algorithm transition schedule](https://csrc.nist.gov/projects/crypto-transitions/timelines) | The current status and dates for each algorithm, parameter set and use, also as JSON and CSV. Its dates supersede those in SP 800-131A and IR 8547, and NIST will update it. |
 | [NIST SP 800-131A](https://csrc.nist.gov/pubs/sp/800/131/a/r2/final) | Check current edition, distinguish deprecated, disallowed and legacy verification. |
 | [Canada SPIN](https://www.canada.ca/en/government/system/digital-government/policies-standards/spin/migrating-government-canada-post-quantum-cryptography.html) | Extract exact policy scope, dates, inventory deliverables; map to technical roadmap. |
 | [Canada roadmap](https://www.cyber.gc.ca/en/guidance/roadmap-migration-post-quantum-cryptography-government-canada-itsm40001) | Identify practical discovery and prioritization approaches; distinguish policy and guidance. |

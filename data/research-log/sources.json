@@ -649,6 +649,22 @@
       ]
     },
     {
+      "id": "nist-transition-timelines-2026-12-30",
+      "kind": "government_guidance",
+      "outlet": "NIST",
+      "title": "Accelerating Cryptographic Algorithm Transition Timelines",
+      "url": "https://csrc.nist.gov/News/2026/accelerating-cryptographic-algorithm-transition",
+      "published": "2026-12-30",
+      "research_date": "2026-12-31",
+      "access": "full",
+      "used_in": [
+        "docs/questions-from-the-news.md"
+      ],
+      "findings": [
+        "which-deadline"
+      ]
+    },
+    {
       "id": "asd-vendor-questions",
       "kind": "government_guidance",
       "outlet": "ASD's ACSC",

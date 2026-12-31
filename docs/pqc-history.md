@@ -160,6 +160,8 @@ Dates are when something was published or announced, unless the record says othe
 | 2026-12-02 | White House, NSA and CISA issue a joint statement | G06 |
 | 2026-12 | **NSA** lists six immediate actions | S07 |
 | 2026-12-02 | Nine technology companies back the US guidance | D05 |
+| 2026-12-30 | **NIST** brings its dates forward: P-256 and other smaller curves deprecated now and disallowed after 2027 | N20 |
+| 2026-12-30 | Five US agencies name the algorithms to migrate first | G08 |
 
 ## What the history shows
 
@@ -168,7 +170,7 @@ These are our readings, not the sources'.
 - **Candidates can fall late.** Rainbow was a finalist and SIKE had just been kept when each was broken. In 2026 HAWK was withdrawn. So plan to be able to change algorithms again.
 - **Age isn't proof.** Classic McEliece rests on a 1978 design. In 2026 new attacks led BSI to advise against new use, although it reported no practical break (B04).
 - **A hybrid is a safety net with limits.** With a sound combiner, such as the TLS 1.3 key exchanges in RFC 10024, the shared key stays secret as long as either part resists the attacker. So if the post-quantum part fails, the classical part still protects against today's computers, but not against a future quantum computer. That depends on the construction and on the hybrid actually being negotiated; check both.
-- **Some dates have moved earlier.** In 2022 the US goal was 2035 (G01). NIST still uses 2035 as its end date (N16), but federal agencies' most important systems now have to move by 2030 and 2031 (G05).
+- **Some dates have moved earlier.** In 2022 the US goal was 2035 (G01). Federal agencies' most important systems now have to move by 2030 and 2031 (G05). NIST kept 2035 as its end date in October 2026 (N16), then moved it to 2032 two months later, and to 2027 for curves such as P-256 (N20). As recently as May 2020, NIST listed P-256's level of security as acceptable for "2031 and Beyond" ([SP 800-57 Part 1 Rev. 5](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-57pt1r5.pdf), Table 4).
 - **Lattice cryptography wasn't new to standards.** A company was founded to sell NTRU in 1996, and IEEE published a lattice standard, 1363.1-2008, in 2009 (R09, I13). NIST's competition didn't start the field.
 - **Patents were a risk to adoption.** NIST obtained royalty-free protection under two patent portfolios for implementers and end users of its Kyber standard (N19).
 - **It took almost eight years from the call to the first three standards** (N03, N11), and deployment started before they were done (D02–D04).

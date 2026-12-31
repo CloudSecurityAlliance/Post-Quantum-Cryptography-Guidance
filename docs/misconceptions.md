@@ -38,8 +38,8 @@ Two kinds of claims need care:
 - **Correction:** the reason to move now is lead time and data lifetime.
   - Migration across products, suppliers and devices takes years.
   - Confidential data recorded today stays at risk for as long as it must stay secret.
-  - Dated timelines exist regardless of the news. Under NIST standards and guidelines, quantum-vulnerable public-key key establishment and signatures are deprecated after 2030 and disallowed after 2035. OMB, CNSA 2.0 and NCSC set their own dates and scopes (MC27).
-- **Evidence:** [NIST IR 8547](https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf); [strategy: obligations](STRATEGY.md#obligations-the-plans-rely-on).
+  - Dated timelines exist regardless of the news. Under NIST standards and guidelines, elliptic curves smaller than 384 bits, such as P-256, are deprecated now and disallowed after 2027; other quantum-vulnerable public-key algorithms, such as RSA, are deprecated after 2028; and all are planned to be generally disallowed after 2032. OMB, CNSA 2.0 and NCSC set their own dates and scopes (MC27).
+- **Evidence:** [NIST's schedule](https://csrc.nist.gov/projects/crypto-transitions/timelines) (December 30, 2026); [strategy: obligations](STRATEGY.md#obligations-the-plans-rely-on).
 - **Skills:** `pqc-start`, `pqc-plan`, `pqc-data-exposure`.
 
 ### MC03 · "It's marketing, a stock play, or politics."
@@ -285,7 +285,7 @@ Two kinds of claims need care:
 - **Heard from:** engineers *(expected)*.
 - **True in it:** hybrids are common in today's deployments, and pure post-quantum is the target in some profiles.
 - **Correction:** it depends on the profile.
-  - NIST allows hybrids and calls for analysis specific to each application.
+  - NIST allows hybrids and calls for analysis specific to each application. Its December 30, 2026 dates don't end that: a disallowed curve can still be one part of a hybrid [if another part is approved](../data/migration-timelines.md#nists-revised-schedule-and-hybrids).
   - For national security systems, NSA doesn't require hybrids for security and directs users away from hybrid or nonstandard solutions, except where it specifically allows them (for example, for interoperability).
   - France's ANSSI, by contrast, recommends hybridization.
 
@@ -295,7 +295,7 @@ Two kinds of claims need care:
 
 ### MC27 · "There's one deadline for everyone: 2030 or 2035."
 - **Heard from:** news coverage *(observed)*.
-- **True in it:** the NIST dates are widely cited.
+- **True in it:** NIST's earlier dates (after 2030 and after 2035) are widely cited. NIST replaced them on December 30, 2026.
 - **Correction:** obligations differ by issuer, jurisdiction, sector and contract. NIST, OMB, CNSA 2.0, NCSC, the EU and customers' own requirements each have their own scope and force. Find the ones that bind you, from the issuer's text (MC38).
 - **Evidence:** [strategy: obligations](STRATEGY.md#obligations-the-plans-rely-on); [migration timeline data](../data/migration-timelines.json).
 - **Skills:** `pqc-plan`, `pqc-validate`.

@@ -4,7 +4,7 @@
 
 ## What the evidence shows
 
-Multiple different kinds of evidence converge: UK priority actions by January 1, 2031 and Canadian priority migration by end-2031, with broader completion by 2035; US OMB priority key establishment in 2030, signatures in 2031, remaining systems in 2035; NIST's standards transition after 2030 and 2035; Australia and EU high-risk targets in 2030; EU and Germany medium-risk and feasible low-risk targets by 2035; earlier vendor roadmaps. These statements overlap and sometimes reference each other. Do not count them as independent discoveries of a cryptographic weakness.
+Multiple different kinds of evidence converge: UK priority actions by January 1, 2031 and Canadian priority migration by end-2031, with broader completion by 2035; US OMB priority key establishment in 2030, signatures in 2031, remaining systems in 2035; NIST's standards transition, with P-256 and other smaller elliptic curves disallowed after 2027 and a general disallowance planned after 2032; Australia and EU high-risk targets in 2030; EU and Germany medium-risk and feasible low-risk targets by 2035; earlier vendor roadmaps. These statements overlap and sometimes reference each other. Do not count them as independent discoveries of a cryptographic weakness.
 
 See the [source-linked tracker](../migration-timelines.md) and [canonical data](../migration-timelines.json). Cloudflare's [December 3 Project Quantum Leap announcement](https://blog.cloudflare.com/project-quantum-leap/) confirms end-2027 broad readiness, superseding its April 2029 roadmap. The historical records are preserved.
 
