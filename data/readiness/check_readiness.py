@@ -15,7 +15,8 @@ VIEWS = {"operating-systems.md": lambda doc: table(doc, "operating_system"),
          "hardware.md": lambda doc: table(doc, "hardware"),
          "libraries.md": lambda doc: table(doc, "library"),
          "applications.md": lambda doc: table(doc, "application"),
-         "timelines.md": lambda doc: timelines(doc)}
+         "timelines.md": lambda doc: timelines(doc),
+         "summary.md": lambda doc: summary(doc)}
 BEGIN, END = "<!-- BEGIN GENERATED: check_readiness.py -->", "<!-- END GENERATED -->"
 
 ENUMS = {
@@ -306,6 +307,77 @@ def timelines(doc):
             by_vendor.setdefault(r["vendor"], []).append(r["id"])
         out += ["### Not yet dated", "", f"{len(undated)} records have no `available_from` yet, so they are not placed on a timeline:", ""]
         out += [f"- {cell(v)}: " + ", ".join(f"`{i}`" for i in ids) for v, ids in sorted(by_vendor.items(), key=lambda kv: kv[0].lower())]
+    while out[-1] == "":
+        out.pop()
+    return "\n".join(out + [END])
+
+
+SUMMARY = (("operating_system", "Operating systems"), ("application", "Applications and servers"), ("library", "Libraries and runtimes"))
+NIST_FAMILIES = {"ML-KEM", "ML-DSA", "SLH-DSA", "LMS", "XMSS"}
+CMVP = "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/"
+
+
+def method_group(r):
+    """Keep methods outside NIST's standards in their own rows, so an early date for one can't pass for ML-KEM."""
+    if not r["algorithms"]:
+        return "not named"
+    return "NIST" if NIST_FAMILIES & set(r["algorithms"]) else "not a NIST standard"
+
+
+def reach(r):
+    """In a protocol (and which), or only there for software to call."""
+    if r["stack_depth"] == "protocol":
+        return r["protocol"] or "protocol not stated"
+    return {"format": "signed formats", "pki": "certificates", "not_stated": "not stated"}.get(r["stack_depth"], "library or API")
+
+
+def earliest(recs):
+    """The dated records that could be the earliest, or all of them if none is dated."""
+    dated = [r for r in recs if r["available_from"]]
+    if not dated:
+        return recs
+    end = min(date_range(r["available_from"])[1] for r in dated)
+    return [r for r in dated if date_range(r["available_from"])[0] <= end]
+
+
+def releases(recs):
+    seen = dict.fromkeys(f"{r['release']} ({r['available_from'] or 'not dated'}): {state_label(r)}" for r in recs)
+    return "; ".join(seen)
+
+
+def summary(doc):
+    """One row per product, function, place in the stack and kind of method, from the current records."""
+    src, out = doc["sources"], [BEGIN, f"*Generated from [readiness.json](readiness.json) by `check_readiness.py`, as of {doc['as_of']}. Edit the JSON, not this page.*", ""]
+    for category, title in SUMMARY:
+        recs = [r for r in doc["records"] if r["category"] == category and r["revision_status"] == "current"]
+        groups, other = {}, []
+        for r in recs:
+            if r["documented_state"] in SUPPORTING:
+                groups.setdefault((r["product"], r["function"], reach(r), method_group(r)), []).append(r)
+            else:
+                other.append(r)
+        out += [f"## {title}", "", "| Product | For | Where | Earliest recorded | On by default | Methods | FIPS 140-3 certificates | Sources | Checked |",
+                "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+        for key, g in sorted(groups.items(), key=lambda kv: tuple(x.lower() for x in kv[0])):
+            first = earliest([r for r in g if r["documented_state"] != "preview"] or g)  # a preview must not hide a supported release
+            on = [r for r in g if r["documented_state"] in ("default", "required")]
+            on = earliest(on) if on else []
+            shown = list({r["id"]: r for r in first + on}.values())
+            methods = list(dict.fromkeys(m for r in shown for m in (r["mechanisms"] or r["algorithms"]))) or ["not named"]
+            if len(methods) > 6:
+                methods = list(dict.fromkeys(a for r in shown for a in r["algorithms"]))
+            note = " (not a NIST standard)" if key[3] == "not a NIST standard" else ""
+            certs = sorted({c for r in g for c in re.findall(r"CMVP certificates? ([\d, and]+)", r["validation"] or "") for c in re.findall(r"\d+", c)}, key=int)
+            links = list(dict.fromkeys(f"[{src[s['id']]['publisher']}]({link(src[s['id']]['url'])})" for r in shown for s in r["sources"][:1]))
+            out.append("| " + " | ".join([cell(key[0]), LABEL[key[1]], cell(key[2]), cell(releases(first)), "none recorded" if not on else "from that release" if releases(on) == releases(first) else cell(releases(on)),
+                                           cell(", ".join(methods) + note), ", ".join(f"[{c}]({CMVP}{c})" for c in certs) or "none recorded", "; ".join(links),
+                                           min(r["reviewed_on"] for r in shown)]) + " |")
+        out.append("")
+        if other:
+            out += ["Recorded as planned, not supported, retired or unknown:", ""]
+            out += [f"- {cell(r['product'])} {cell(r['release'])}, {LABEL[r['function']].lower()}, {cell(reach(r))}: {state_label(r)}"
+                    for r in sorted(other, key=lambda r: (r["product"].lower(), r["id"]))]
+            out.append("")
     while out[-1] == "":
         out.pop()
     return "\n".join(out + [END])

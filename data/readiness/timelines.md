@@ -298,8 +298,9 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 
 ### Not yet dated
 
-38 records have no `available_from` yet, so they are not placed on a timeline:
+39 records have no `available_from` yet, so they are not placed on a timeline:
 
+- Adobe: `adobe-acrobat-pdf-signatures`
 - AMD: `amd-aocl-crypto-other-pqc-unknown`
 - Apache Software Foundation: `httpd-openssl35-tls`
 - Canonical: `ubuntu-26.10-openssl4`, `ubuntu-24.04-openssl`, `ubuntu-22.04-openssl`

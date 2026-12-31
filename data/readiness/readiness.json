@@ -1535,6 +1535,34 @@
       "url": "https://support.microsoft.com/help/5095093",
       "published": "2026-06-23",
       "updated": null
+    },
+    "openssh-100-mlkem-c": {
+      "publisher": "OpenSSH",
+      "label": "OpenSSH 10.0p1 source: kexmlkem768x25519.c",
+      "url": "https://raw.githubusercontent.com/openssh/openssh-portable/V_10_0_P1/kexmlkem768x25519.c",
+      "published": null,
+      "updated": null
+    },
+    "openssh-99-mlkem-c": {
+      "publisher": "OpenSSH",
+      "label": "OpenSSH 9.9p1 source: kexmlkem768x25519.c",
+      "url": "https://raw.githubusercontent.com/openssh/openssh-portable/V_9_9_P1/kexmlkem768x25519.c",
+      "published": null,
+      "updated": null
+    },
+    "adobe-pqc-2025-09": {
+      "publisher": "Adobe",
+      "label": "Adobe Community: Post quantum cryptography (PQC) in PDF signatures",
+      "url": "https://community.adobe.com/questions-9/post-quantum-cryptography-pqc-in-pdf-signatures-1304833",
+      "published": "2025-09-29",
+      "updated": null
+    },
+    "adobe-digsig-standards": {
+      "publisher": "Adobe",
+      "label": "Acrobat digital signatures: supported standards",
+      "url": "https://www.adobe.com/devnet-docs/acrobatetk/tools/DigSigDC/standards.html",
+      "published": null,
+      "updated": null
     }
   },
   "records": [
@@ -4276,7 +4304,7 @@
       "observed": null,
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
-      "validation": null,
+      "validation": "NIST CMVP certificate 5586 (OpenSSL FIPS Provider, active, listed 2026-11-13) lists ML-KEM. A certificate covers the module version it names, not this library release; check it before relying on it. NIST data as of 2026-12-09.",
       "conditions": null,
       "limitations": "Library support does not show that an application uses it. The notes do not list parameter sets.",
       "conflicts": null,
@@ -4318,7 +4346,7 @@
       "observed": null,
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
-      "validation": null,
+      "validation": "NIST CMVP certificate 5586 (OpenSSL FIPS Provider, active, listed 2026-11-13) lists ML-DSA and SLH-DSA. A certificate covers the module version it names, not this library release; check it before relying on it. NIST data as of 2026-12-09.",
       "conditions": null,
       "limitations": "Library support does not show that an application uses it. The notes do not list parameter sets.",
       "conflicts": null,
@@ -4405,7 +4433,7 @@
       "observed": null,
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
-      "validation": null,
+      "validation": "NIST CMVP certificates 5247 and 5581 (Go Cryptographic Module, both active, listed 2026-04-27 and 2026-11-13) list ML-KEM. A certificate covers the module version it names, not this library release; check it before relying on it. NIST data as of 2026-12-09.",
       "conditions": null,
       "limitations": "Library support does not show that an application uses it.",
       "conflicts": null,
@@ -4799,7 +4827,7 @@
       "key_protection": "unknown",
       "validation": null,
       "conditions": "Offered by default, but not the first choice until 10.0. The peer must support it.",
-      "limitations": "Key exchange only; host and user keys are separate. Requires OpenSSH 9.9 or later.",
+      "limitations": "Key exchange only; host and user keys are separate. Requires OpenSSH 9.9 or later. The ML-KEM code is OpenSSH's own copy of libcrux, not the system's OpenSSL; a distribution can change that.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -4810,6 +4838,10 @@
         {
           "id": "openssh-99-notes",
           "location": "'This algorithm \"mlkem768x25519-sha256\" is available by default'"
+        },
+        {
+          "id": "openssh-99-mlkem-c",
+          "location": "includes libcrux_mlkem768_sha3.h"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -4842,7 +4874,7 @@
       "key_protection": "unknown",
       "validation": null,
       "conditions": "Preferred by default. The peer must support it.",
-      "limitations": "Key exchange only; host and user keys are separate. A distribution can change the default.",
+      "limitations": "Key exchange only; host and user keys are separate. A distribution can change the default. The ML-KEM code is OpenSSH's own copy of libcrux, not the system's OpenSSL; a distribution can change that.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -4853,6 +4885,10 @@
         {
           "id": "openssh-pq",
           "location": "'it was made the new default scheme in OpenSSH 10.0 (April 2025)'"
+        },
+        {
+          "id": "openssh-100-mlkem-c",
+          "location": "includes libcrux_mlkem768_sha3.h"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -4885,7 +4921,7 @@
       "observed": null,
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
-      "validation": null,
+      "validation": "NIST CMVP certificates 5298, 5314, 5595 and 5596 (AWS-LC 3 and AWS-LC 4 Cryptographic Modules, dynamic and static, all active) list ML-KEM. A certificate covers the module version it names, not this library release; check it before relying on it. NIST data as of 2026-12-09.",
       "conditions": null,
       "limitations": "Library support does not show that an application uses it. Earlier releases had draft versions, which are not recorded here.",
       "conflicts": null,
@@ -4974,7 +5010,7 @@
       "observed": null,
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
-      "validation": null,
+      "validation": "NIST CMVP certificates 5595 and 5596 (AWS-LC 4 Cryptographic Module, dynamic and static, active, listed 2026-11-19) list ML-DSA. A certificate covers the module version it names, not this library release; check it before relying on it. NIST data as of 2026-12-09.",
       "conditions": null,
       "limitations": "Library support does not show that an application uses it. The date is when the release notes add ML-DSA-44 and ML-DSA-87; support for ML-DSA-65 may be earlier.",
       "conflicts": null,
@@ -9075,6 +9111,45 @@
         {
           "id": "freebsd-143-ann",
           "location": "Release date"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "adobe-acrobat-pdf-signatures",
+      "category": "application",
+      "vendor": "Adobe",
+      "product": "Acrobat",
+      "release": "as stated 2026-12-10",
+      "patch": null,
+      "available_from": null,
+      "date_basis": null,
+      "function": "signature",
+      "stack_depth": "format",
+      "interface": "PDF signatures",
+      "protocol": null,
+      "algorithms": [],
+      "mechanisms": [],
+      "hybrid": null,
+      "documented_state": "not_supported",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": null,
+      "limitations": "A community manager's reply on Adobe's forum, not product documentation. It names Acrobat, not Reader. It gives no date for support.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "adobe-pqc-2025-09",
+          "location": "Adobe Community Manager reply, 2026-12-10: 'Acrobat does not currently support post-quantum signatures'"
+        },
+        {
+          "id": "adobe-digsig-standards",
+          "location": "Supported algorithms: no post-quantum algorithm listed"
         }
       ],
       "reviewed_on": "2026-12-31",

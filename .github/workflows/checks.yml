@@ -29,6 +29,8 @@ jobs:
         run: python3 -I -m unittest discover -s evaluation -p 'test_*.py' -v
       - name: Research log tests
         run: python3 -I -m unittest discover -s data/research-log -p 'test_*.py' -v
+      - name: Readiness record tests
+        run: python3 -I -m unittest discover -s data/readiness -p 'test_*.py' -v
       - name: Vendor statement register tests
         run: python3 -I -m unittest discover -s data/vendors -p 'test_*.py' -v
       - name: Checker
