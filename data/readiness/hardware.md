@@ -5,7 +5,7 @@ Processors, systems-on-chip, adaptive SoCs, secure elements and roots of trust. 
 Working research, not independently tested or approved CSA guidance. Unknown is not a negative finding. Field definitions: [README](README.md).
 
 <!-- BEGIN GENERATED: check_readiness.py -->
-*Generated from [readiness.json](readiness.json) by `check_readiness.py`: 11 records, as of 2026-12-08. Edit the JSON, not this table.*
+*Generated from [readiness.json](readiness.json) by `check_readiness.py`: 11 records, as of 2026-12-31. Edit the JSON, not this table.*
 
 | Product | Release / patch | Since | Function | Stack depth | Where | Mechanism | Layer | Documented state | Sources, conditions and limits |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
