@@ -598,6 +598,20 @@
       "published": null,
       "updated": null
     },
+    "wolfssl-pr-9732": {
+      "publisher": "wolfSSL",
+      "label": "wolfSSL pull request 9732: Enable and use ML-KEM by default",
+      "url": "https://github.com/wolfSSL/wolfssl/pull/9732",
+      "published": null,
+      "updated": null
+    },
+    "wolfssl-5.9.1-configure": {
+      "publisher": "wolfSSL",
+      "label": "wolfSSL 5.9.1: configure.ac",
+      "url": "https://github.com/wolfSSL/wolfssl/blob/v5.9.1-stable/configure.ac",
+      "published": null,
+      "updated": null
+    },
     "rustls-0.23.22": {
       "publisher": "The rustls project",
       "label": "rustls 0.23.22: GitHub release",
@@ -4077,7 +4091,7 @@
       "key_protection": "not_applicable",
       "validation": null,
       "conditions": null,
-      "limitations": "Library support does not show that an application uses it. The separately certified FIPS edition (BC-FJA) needs its own record. The notes do not list parameter sets.",
+      "limitations": "Library support does not show that an application uses it. Earlier releases had draft versions, which are not recorded here. The separately certified FIPS edition (BC-FJA) needs its own record. The notes do not list parameter sets.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -4227,13 +4241,13 @@
       "key_protection": "not_applicable",
       "validation": null,
       "conditions": "The peer must support it.",
-      "limitations": "The notes call this 'draft support' and do not name the groups or say whether they are on by default.",
+      "limitations": "The first hybrid release; 1.78 (April 2024) had initial, non-hybrid ML-KEM support in TLS. The 1.81 notes call this 'draft support' and do not name the groups or say whether they are on by default; see the 1.87 record.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
         {
           "id": "bc-java-notes",
-          "location": "1.81: 'Draft support for hybrid ECDHE-MLKEM (draft-ietf-tls-ecdhe-mlkem-00)'"
+          "location": "1.81: 'Draft support for hybrid ECDHE-MLKEM (draft-ietf-tls-ecdhe-mlkem-00)'; 1.78: 'Added initial support for ML-KEM in TLS'"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -4264,13 +4278,52 @@
       "key_protection": "not_applicable",
       "validation": null,
       "conditions": "The peer must support it.",
-      "limitations": "The notes do not name the groups or say whether they are on by default.",
+      "limitations": "The first hybrid release; 2.5.0 (December 2024) had draft, non-hybrid ML-KEM support in TLS. The ECDHE-MLKEM entry does not name its groups or say whether they are on by default; curveSM2MLKEM768 is listed separately.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
         {
           "id": "bc-csharp-notes",
-          "location": "2.7.0: 'Hybrid ECDHE-MLKEM key shares in TLS 1.3 per draft-ietf-tls-ecdhe-mlkem-00'"
+          "location": "2.5.0: 'TLS: Added draft ML-KEM support'; 2.7.0: 'Hybrid ECDHE-MLKEM key shares in TLS 1.3 per draft-ietf-tls-ecdhe-mlkem-00'"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "bc-java-1.87-tls-default",
+      "category": "library",
+      "vendor": "Legion of the Bouncy Castle",
+      "product": "Bouncy Castle Java",
+      "release": "1.87",
+      "patch": null,
+      "available_from": "2026-11-11",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "BCJSSE",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "X25519MLKEM768"
+      ],
+      "hybrid": true,
+      "documented_state": "default",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "Applies when jdk.tls.namedGroups is not set. The peer must support it.",
+      "limitations": "Key exchange only. The 1.86 notes already describe hybrids offered by default, after the classical groups.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "bc-java-notes",
+          "location": "1.87: 'BCJSSE now lists X25519MLKEM768 first among its default named groups, and a TLS 1.3 client sends a key share for it'; 1.86: the default candidate list and jdk.tls.namedGroups"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -4301,7 +4354,7 @@
       "key_protection": "not_applicable",
       "validation": null,
       "conditions": null,
-      "limitations": "Windows, Azure Linux and other products that use SymCrypt need their own records. The changelog does not list parameter sets.",
+      "limitations": "Windows, Azure Linux and other products that use SymCrypt need their own records. The changelog does not list parameter sets. Microsoft warns that 103.5.0 has a bug that can crash a program when it imports an RSA public key, and says to use the latest version.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -4311,7 +4364,7 @@
         },
         {
           "id": "symcrypt-103.5.0",
-          "location": "103.5.0, published 2024-09-06"
+          "location": "103.5.0, published 2024-09-06; the WARNING at the top"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -4342,7 +4395,7 @@
       "key_protection": "not_applicable",
       "validation": null,
       "conditions": null,
-      "limitations": "Windows, Azure Linux and other products that use SymCrypt need their own records. The changelog does not list parameter sets.",
+      "limitations": "Windows, Azure Linux and other products that use SymCrypt need their own records. The changelog does not list parameter sets. Microsoft warns that 103.5.0 has a bug that can crash a program when it imports an RSA public key, and says to use the latest version.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
@@ -4352,7 +4405,7 @@
         },
         {
           "id": "symcrypt-103.5.0",
-          "location": "103.5.0, published 2024-09-06"
+          "location": "103.5.0, published 2024-09-06; the WARNING at the top"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -4463,14 +4516,14 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "Needs a build with liboqs (3.8.9 adds leancrypto as an option). The peer must support it.",
+      "conditions": "Needs a build with liboqs, or with leancrypto from 3.8.9. From 3.8.10 only leancrypto works. The peer must support it.",
       "limitations": "Recorded as preview because the project calls it experimental. A distribution's build can differ.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
         {
           "id": "gnutls-news",
-          "location": "3.8.8: 'Experimental support for X25519MLKEM768 and SecP256r1MLKEM768 key exchange in TLS 1.3'"
+          "location": "3.8.8: 'Experimental support for X25519MLKEM768 and SecP256r1MLKEM768 key exchange in TLS 1.3'; 3.8.10: 'liboqs support for PQC has been removed'"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -4504,14 +4557,14 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "ML-DSA support was introduced in 3.8.9 as a build option (leancrypto or liboqs); the notes do not say whether that still applies.",
+      "conditions": "Needs a build with leancrypto; 3.8.10 removed liboqs support. The peer must support it.",
       "limitations": "The 3.8.9 notes call ML-DSA support experimental; the 3.8.10 notes do not repeat or withdraw that.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
         {
           "id": "gnutls-news",
-          "location": "3.8.10: 'ML-DSA signatures can now be used in TLS'; 3.8.9: 'Experimental support for ML-DSA signature algorithm'"
+          "location": "3.8.10: 'ML-DSA signatures can now be used in TLS'; 'liboqs support for PQC has been removed'; 3.8.9: 'Experimental support for ML-DSA signature algorithm'"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -4519,13 +4572,13 @@
       "supersedes": null
     },
     {
-      "id": "wolfssl-5.7.2-mldsa",
+      "id": "wolfssl-5.7.4-mldsa",
       "category": "library",
       "vendor": "wolfSSL",
       "product": "wolfSSL",
-      "release": "5.7.2",
+      "release": "5.7.4",
       "patch": null,
-      "available_from": "2024-07-08",
+      "available_from": "2024-10-24",
       "date_basis": "release",
       "function": "signature",
       "stack_depth": "algorithm",
@@ -4546,13 +4599,13 @@
       "key_protection": "not_applicable",
       "validation": null,
       "conditions": null,
-      "limitations": "This release came out before NIST published the final FIPS 204 in August 2024, so use a later release. Library support does not show that an application uses it.",
+      "limitations": "The first release with the final standard. 5.7.2 (July 2024) had an earlier version. Library support does not show that an application uses it.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
         {
           "id": "wolfssl-changelog",
-          "location": "5.7.2 (July 08, 2024): 'Added Dilithium/ML-DSA: Implementation of ML-DSA-44/65/87'"
+          "location": "5.7.4 (Oct 24, 2024): 'Dilithium, Kyber: Update to final specification (PR 7877)'; 5.7.2: 'Added Dilithium/ML-DSA: Implementation of ML-DSA-44/65/87'"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -4619,14 +4672,67 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "A build can turn it off.",
-      "limitations": "On by default in the build. The note does not say that TLS connections offer it by default. Earlier releases had ML-KEM as an option; the first date is not recorded.",
+      "conditions": "The default depends on the build configuration, and --disable-mlkem turns it off.",
+      "limitations": "On by default in the build. Earlier releases had ML-KEM as an option; the first date is not recorded.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
       "sources": [
         {
           "id": "wolfssl-changelog",
           "location": "5.9.1 (Apr. 8, 2026): 'Enabled PQC algorithm ML-KEM (FIPS203) on by default'"
+        },
+        {
+          "id": "wolfssl-5.9.1-configure",
+          "location": "the mlkem option: default enabled"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "wolfssl-5.9.1-tls-default",
+      "category": "library",
+      "vendor": "wolfSSL",
+      "product": "wolfSSL",
+      "release": "5.9.1",
+      "patch": null,
+      "available_from": "2026-04-08",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "wolfSSL",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "X25519MLKEM768",
+        "SecP256r1MLKEM768",
+        "SecP384r1MLKEM1024"
+      ],
+      "hybrid": true,
+      "documented_state": "default",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "The default depends on the build configuration. The peer must support it.",
+      "limitations": "The groups are enabled by default; the source read does not say which one a client prefers or sends a key share for. Pure ML-KEM groups are off by default.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "wolfssl-pr-9732",
+          "location": "Algorithm changes: groups enabled by default"
+        },
+        {
+          "id": "wolfssl-changelog",
+          "location": "5.9.1: PR 9732"
+        },
+        {
+          "id": "wolfssl-5.9.1-configure",
+          "location": "the pqc-hybrids and tls-mlkem-standalone options"
         }
       ],
       "reviewed_on": "2026-12-31",
