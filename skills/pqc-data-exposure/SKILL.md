@@ -53,7 +53,7 @@ Finds which confidential data could be recorded today and decrypted once a large
 
 **Timing.** Use Mosca's heuristic, as in [business modernization](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/docs/business-modernization.md): if the confidentiality lifetime plus migration lead time exceeds a hypothetical threat horizon, there may be a shortfall. Use ranges or scenarios for the horizon, never a prediction, and don't rule out horizons without evidence. For the last traffic sent before migration completes, compare lifetime plus migration time with the horizon. For traffic already sent, compare its *remaining* lifetime; migrating doesn't change that answer.
 
-Early attacks will probably be costly; if costs then fall (our reasoning; give no rate or date), less valuable data becomes worth attacking. Being an unlikely early target orders work; it never makes long-lived data safe.
+Early attacks will likely be costly; if costs then fall (our reasoning; give no rate/date), lower-value data becomes worth attacking. Being an unlikely early target orders work; it never makes long-lived data safe.
 
 **What was sent can't be recalled.** Upgrading a hop protects future traffic only, and shortening retention doesn't touch a copy recorded in transit. Long-lived secrets that crossed a classical hop (passwords, API keys, wrapped keys) may need rotating after the upgrade: record that as a plan step. Rotation limits future misuse; it can't protect what was already captured.
 
