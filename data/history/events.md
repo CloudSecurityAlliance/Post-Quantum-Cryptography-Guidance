@@ -570,7 +570,7 @@ IDs show the track: **R** research, **N** NIST, **S** NSA, **G** other US govern
 - **What happened:** NIST will deprecate quantum-vulnerable public-key cryptography, such as RSA and elliptic curves, after 2030, and disallow it under its standards after 2035.
 > deprecate quantum-vulnerable public-key cryptography after 2030 and disallow its use under NIST standards and guidelines after 2035
 > 10/27/26: IR 8547 (Final)
-- **Date is:** final publication. Deprecated (after 2030) means still allowed but with some risk. Disallowed (after 2035) means not allowed for the stated purpose.
+- **Date is:** final publication. Deprecated (after 2030) means still allowed but with some risk. Disallowed (after 2035) means not allowed for the stated purpose. NIST replaced these dates on 2026-12-30 (N20).
 - **Source:** [NIST IR 8547](https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf), §4; [publication page](https://csrc.nist.gov/pubs/ir/8547/final)
 
 ### G06 · 2026-12-02 · White House, NSA and CISA joint statement

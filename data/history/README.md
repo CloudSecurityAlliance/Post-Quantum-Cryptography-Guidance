@@ -75,6 +75,6 @@ On December 4 the project asked which organizations helped make post-quantum cry
 
 ## Still to find out
 
-- Would an "Around it" line catch these errors while writing, and is it worth it for 74 events?
+- Would an "Around it" line catch these errors while writing, and is it worth it for every event?
 - How often do the sources change or disappear?
 - Can this work without the author and the reviewer both being AI?

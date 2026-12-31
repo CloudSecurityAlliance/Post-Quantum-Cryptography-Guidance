@@ -971,7 +971,7 @@
         "Continued progress toward a cryptanalytically relevant quantum computer",
         "Recently disclosed cryptanalytic advances that affect traditional public-key algorithms"
       ],
-      "notes": "The status changes after the stated year. After a scheme is disallowed for new key establishment, NIST says it can still be one input to an approved composite (hybrid) technique, as long as another input comes from an approved key-establishment scheme. Not an enterprise migration deadline or universal statutory obligation.",
+      "notes": "The status changes after the stated year. After a scheme is disallowed for new key establishment, NIST says it can still be one input to an approved composite (hybrid) technique, as long as another input comes from an approved key-establishment scheme. Likewise, a signature algorithm disallowed for signing can still be one component of a dual signature, as long as at least one other component is approved for signature generation. Not an enterprise migration deadline or universal statutory obligation.",
       "target_evidence_date": "2026-12-30",
       "target_evidence_date_type": "source_publication",
       "target_evidence_source_id": "nist-transitions"
@@ -1027,7 +1027,7 @@
         "Continued progress toward a cryptanalytically relevant quantum computer",
         "Recently disclosed cryptanalytic advances that affect traditional public-key algorithms"
       ],
-      "notes": "The status changes after the stated year. NIST's words are 'planned to be generally disallowed': verifying signatures and recomputing keys for information already protected stay allowed as legacy use. After a scheme is disallowed for new key establishment, NIST says it can still be one input to an approved composite (hybrid) technique, as long as another input comes from an approved key-establishment scheme. Not an enterprise migration deadline or universal statutory obligation.",
+      "notes": "The status changes after the stated year. NIST's words are 'planned to be generally disallowed': verifying signatures and recomputing keys for information already protected stay allowed as legacy use. After a scheme is disallowed for new key establishment, NIST says it can still be one input to an approved composite (hybrid) technique, as long as another input comes from an approved key-establishment scheme. Likewise, a signature algorithm disallowed for signing can still be one component of a dual signature, as long as at least one other component is approved for signature generation. Not an enterprise migration deadline or universal statutory obligation.",
       "target_evidence_date": "2026-12-30",
       "target_evidence_date_type": "source_publication",
       "target_evidence_source_id": "nist-transitions"

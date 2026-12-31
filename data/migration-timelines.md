@@ -77,7 +77,7 @@ Planned changes by browser and platform root programs, as announced by December 
 
 ## NIST's revised schedule, and hybrids
 
-On December 30, 2026 NIST replaced the dates in IR 8547 with [a schedule that gives a status for each algorithm, parameter set and use](https://csrc.nist.gov/projects/crypto-transitions/timelines). The four new NIST rows summarize it; the two IR 8547 rows are kept as history. Check the schedule for the exact algorithm you use: DSA signing, RSA below 2048 bits, the smallest curves (P-192, K-163 and B-163) and finite-field Diffie-Hellman with FIPS 186-type parameters, for example, are already disallowed for new use.
+On December 30, 2026 NIST replaced the dates in IR 8547 with [a schedule that gives a status for each algorithm, parameter set and use](https://csrc.nist.gov/projects/crypto-transitions/timelines). The four new NIST rows summarize it; the two IR 8547 rows are kept as history. Check the schedule for the exact algorithm you use: DSA signing, RSA below 2048 bits, the smallest curves (P-192, K-163 and B-163) and finite-field Diffie-Hellman with FIPS 186-type parameters, for example, are already disallowed for new use. The larger binary curves (K-409, K-571, B-409 and B-571) are deprecated now, but not disallowed until after 2032.
 
 **A hybrid that uses P-256 or X25519 with ML-KEM doesn't have to be turned off.** NIST says a scheme disallowed for new key establishment "can still be one input to an approved composite (hybrid) key-establishment technique, such as one that combines it with ML-KEM, as long as another input comes from an approved key-establishment scheme."
 
