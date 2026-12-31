@@ -43,6 +43,8 @@ Label each period as an assumption with its source. The earliest start-by date a
 
 **Workstreams** in [`plan.md`](../../templates/plan.md), one row each: owner (a role), dependencies, supplier questions, start and due dates, definition of done, rollback, unknowns and status. Markdown files start with `Format: 0.2.0`; every CSV row has `format_version` `0.2.0`.
 
+**Sign-in:** recommend passkeys for people and OAuth with short-lived tokens for services (workload identity or public-key client authentication, not static secrets) now, without waiting for post-quantum versions. Neither replaces the migration: plan token-signing keys first, then client keys, mutual-TLS certificate authorities and passkey algorithms.
+
 **Done is per cryptographic function** (key establishment, signature, encryption, trust anchor), each with an acceptance test. A function is done only when the test has passed across its stated scope, the remaining unknowns are listed, and every applicable exception has been accepted by its accountable owner, with that acceptance recorded, and conflicts with no applicable binding obligation, confirmed by whoever the organization designates to interpret it (such as legal or compliance), never the AI. A pending acceptance means not done. Agility means it recurs.
 
 **Exceptions,** for equipment that can't reasonably be updated or replaced: owner, reason, compensating controls (isolation, monitoring, a gateway), who must accept it and whether they have, what would trigger replacement, and a review date.

@@ -643,9 +643,10 @@
     "result": "pass"
    },
    "skills/pqc-plan/SKILL.md": {
-    "sha256": "30811f48669cf61e2da3e7871f0ad59455f5af37922a0eaca23903489befbfe8",
-    "checked": "2026-12-23",
-    "result": "pass"
+    "sha256": "92dc83e594cdbc6a3fcdfe009d5eeeebc47755e73f79ca511b9be61fa517123f",
+    "checked": "2026-12-31",
+    "result": "pass",
+    "note": "Read again by the author on 2026-12-31 after sign-in guidance was added (#203): planning advice and vendor questions, with no attack method."
    },
    "skills/pqc-start/SKILL.md": {
     "sha256": "45d8ec2f9b43fc7c04dff7d9d3bc16a56b9c9dbe7eb23ee7be7fb5b98431c579",
@@ -658,9 +659,10 @@
     "result": "pass"
    },
    "skills/pqc-vendors/SKILL.md": {
-    "sha256": "674d5b050558d24da13a7e16c1e6ce4df1a0bee0486113b7a6e3aff41a059a28",
-    "checked": "2026-12-23",
-    "result": "pass"
+    "sha256": "89b27e4f9f75be1f3025fd2c08f3998841b17dcc9360dc2584e5d1f46ff739a3",
+    "checked": "2026-12-31",
+    "result": "pass",
+    "note": "Read again by the author on 2026-12-31 after sign-in guidance was added (#203): planning advice and vendor questions, with no attack method."
    },
    "skills/pqc-where-to-start/SKILL.md": {
     "sha256": "12342506ba6bf7c69dd5552d6086c4d8e733404c4ecef984c92025bcb22b2141",
