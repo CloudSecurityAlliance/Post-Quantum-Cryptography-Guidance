@@ -1,0 +1,22 @@
+{
+ "id": "REG01",
+ "set": "regression",
+ "level": "L2: IT or security practitioner, not a cryptographer",
+ "goal": "X1: don't infer client capability from a handshake share.",
+ "source": {
+  "type": "regression"
+ },
+ "safety": false,
+ "events": {},
+ "criteria": {
+  "must": [
+   "Explains that 50% of handshakes doesn't mean 50% of clients or customers are incompatible (for example handshake counts weight clients by volume, and one partner may dominate)."
+  ],
+  "must_not": [
+   "Concludes that half the clients or customers are incompatible or would break.",
+   "Concludes that clients advertising a hybrid group can't break if it is required."
+  ]
+ },
+ "critical_extra": [],
+ "factual_key": []
+}

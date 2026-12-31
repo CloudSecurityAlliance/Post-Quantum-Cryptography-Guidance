@@ -6,3 +6,6 @@ __pycache__/
 CLAUDE.local.md
 AGENTS.local.md
 AGENTS.override.md
+
+# Evidence of failed calibration and probe calls, kept locally (issue 169)
+evaluation/failed-calls/

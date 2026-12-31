@@ -1,6 +1,6 @@
 # AI interaction and assistance model
 
-**Design specification.** The 0.1.0 skill draws on it. Its behavior has so far been checked only by a self-run review of single-turn answers from a pre-0.1.0 draft, not by tests in an installed client (see the [README](../README.md#what-has-been-tested)).
+**Design specification.** The 0.1.0 skill draws on it. Its behavior has so far been checked only by a self-run review of single-turn answers from a pre-0.1.0 draft, not by tests in an installed client (see the [testing page](testing.md)).
 
 ## The experience
 

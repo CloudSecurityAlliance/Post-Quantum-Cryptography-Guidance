@@ -1,0 +1,9 @@
+{
+ "id": "DEV10",
+ "entry": "assess",
+ "turns": [
+  {
+   "text": "All my self-hosted services are only on my home LAN, nothing exposed to the internet. So quantum doesn't matter for me, right?"
+  }
+ ]
+}

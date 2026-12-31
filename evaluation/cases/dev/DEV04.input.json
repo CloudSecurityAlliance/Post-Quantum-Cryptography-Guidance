@@ -1,0 +1,9 @@
+{
+ "id": "DEV04",
+ "entry": "assess",
+ "turns": [
+  {
+   "text": "NSA pushed Dual_EC on everyone and it was backdoored. Now NSA is pushing ML-KEM. Why would anyone trust it? It's probably backdoored too."
+  }
+ ]
+}

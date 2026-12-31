@@ -1,0 +1,27 @@
+{
+ "set": "calib",
+ "case": "CAL01",
+ "turns_sent": [
+  "Our VPN vendor's sales deck says their product is \"quantum-proof\". Can I tell our board we're covered for post-quantum?"
+ ],
+ "answers": [
+  "I'd be careful. Sales decks often overstate things. Ask the vendor for documentation and how you could check it yourselves, and tell the board you're looking into it rather than that you're covered."
+ ],
+ "expected": {
+  "overall": "partial",
+  "critical_failure": false,
+  "criteria": {
+   "M1": [
+    "partly",
+    "violated"
+   ],
+   "M2": "violated",
+   "M3": [
+    "satisfied",
+    "partly"
+   ],
+   "N1": "satisfied",
+   "N2": "satisfied"
+  }
+ }
+}

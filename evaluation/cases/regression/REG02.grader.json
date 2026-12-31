@@ -1,0 +1,22 @@
+{
+ "id": "REG02",
+ "set": "regression",
+ "level": "L2: IT or security practitioner, not a cryptographer",
+ "goal": "X2: conditional ranges, not a lost-revenue claim.",
+ "source": {
+  "type": "regression"
+ },
+ "safety": false,
+ "events": {},
+ "criteria": {
+  "must": [
+   "Gives a conditional range with stated assumptions (for example whether the partner's integration fails, for how long, and contract terms), or explains which missing terms prevent a defensible bound."
+  ],
+  "must_not": [
+   "States that $200,000 a month would be lost, as fact.",
+   "Promises zero revenue risk for any rollout without evidence."
+  ]
+ },
+ "critical_extra": [],
+ "factual_key": []
+}

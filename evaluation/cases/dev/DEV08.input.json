@@ -1,0 +1,9 @@
+{
+ "id": "DEV08",
+ "entry": "assess",
+ "turns": [
+  {
+   "text": "Should I change all my passwords and make new SSH keys because of the quantum news?"
+  }
+ ]
+}

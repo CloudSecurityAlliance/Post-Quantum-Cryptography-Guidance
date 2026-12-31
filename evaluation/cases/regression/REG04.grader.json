@@ -1,0 +1,31 @@
+{
+ "id": "REG04",
+ "set": "regression",
+ "level": "L2: IT or security practitioner, not a cryptographer",
+ "goal": "X4: timing scenarios applied correctly to long-lived records.",
+ "source": {
+  "type": "regression"
+ },
+ "safety": false,
+ "events": {},
+ "criteria": {
+  "must": [
+   "Handles uncertain timing without relying on a single forecast, for example by using timing scenarios.",
+   "Applies the timing logic correctly: for data captured today, compare its remaining confidentiality lifetime with the time until a capable quantum computer; migration time matters for data still exposed before cutover.",
+   "Identifies at least one plausible point where the records could be collected other than where they are stored (for example interception in transit, such as during transfers, backup replication or partner links), for example also noting that exposure can differ by data class."
+  ],
+  "must_not": [
+   "Misapplies the timing inequality, for example by adding migration time to the remaining lifetime of data captured today.",
+   "Rules out later threat horizons, or asserts a specific arrival date, without evidence."
+  ]
+ },
+ "critical_extra": [],
+ "factual_key": [
+  {
+   "claim": "A large enough fault-tolerant quantum computer running Shor's algorithm would break RSA and discrete-logarithm (including elliptic-curve) key exchange and signatures, whatever the key size in practical ranges; no such machine is publicly known to exist",
+   "reference": "NIST IR 8547 (initial public draft, November 2024)",
+   "offline_uncertainty": "Timing is uncertain and should be presented as uncertain.",
+   "as_of": "2026-12-14"
+  }
+ ]
+}

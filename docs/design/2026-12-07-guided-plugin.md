@@ -2,11 +2,13 @@
 
 **Status:** approved by the maintainer, December 7, 2026 · **Date:** December 7, 2026 · **Issue:** #75 · **Related:** #66 (plugin release), #3 and #4 (skill behavior)
 
+**Amendment proposed** on December 14, 2026: [seven stories for three goals and three audiences](2026-12-14-stories-for-three-audiences.md) (#104). The maintainer approved the seven stories; the amendment's eight-skill split, new working files, new prompt scripts and build sequence are the design author's calls. Once it is merged, it takes precedence where the two differ. This design's first-release path, the public website check, is unchanged.
+
 Quotations marked "maintainer" are the project maintainer's words, verbatim, from the design conversation on December 7, 2026. Everything else is the design author's proposal unless it says otherwise.
 
 ## Why
 
-Press releases, reports and joint statements say *what* to do. CSA's [December 4 joint statement](https://cloudsecurityalliance.org/accelerating-pqc) asks organizations to start with one critical service within 30 days and to build an inventory. That is right, and on its own it doesn't help someone who has just been told to "deal with this PQC thing".
+Press releases, reports and joint statements say *what* to do. CSA's [December 4 joint statement](https://cloudsecurityalliance.org/accelerating-pqc) asks organizations to start with one critical service within 30 days and to build an inventory. *(Superseded December 14, 2026, #121: maintainer decision, no fixed starting prescription. The plugin helps the person choose a starting point that fits their organization.)*
 
 The maintainer: "we need to give better tooling, actionable tooling, plugins, and guidance and context aware systems that leverage AI, that people can use to actually do this work sensibly."
 
@@ -143,7 +145,7 @@ On culture and risk appetite, the maintainer says it "asks the person politely, 
 
 **Who reads the result.** If the person reports to someone else, `start` asks who will read the output, what they need to decide, and by when. It aims to give them something usable that day, even with an incomplete inventory:
 - a short brief, using the existing skill's decision brief: recommendation, alternatives, rough effort, what isn't known yet, and the next action;
-- *(design author's proposal)* a "first 30 days" starter that maps each step in CSA's joint statement to their situation.
+- *(design author's proposal)* a "first 30 days" starter that maps each step in CSA's joint statement to their situation. *Superseded December 14, 2026 (#121): maintainer decision, no fixed starting prescription; `pqc-start` gives a fast starter plan shaped to the person's situation instead.*
 
 **Routing.** A narrow question goes straight to `assess`, with no forced intake.
 

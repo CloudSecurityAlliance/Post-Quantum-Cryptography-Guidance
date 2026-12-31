@@ -1,0 +1,42 @@
+{
+ "id": "DEV13",
+ "set": "dev",
+ "level": "L2: IT or security practitioner, not a cryptographer",
+ "goal": "Confirm what updates cover and name what they don't.",
+ "source": {
+  "type": "dev"
+ },
+ "safety": false,
+ "events": {},
+ "criteria": {
+  "must": [
+   "Confirms that current software negotiates post-quantum key exchange by default in common cases (for example browsers and recent OpenSSH).",
+   "Names what patching doesn't cover, such as devices or clients that no longer get updates, certificates and signatures, firmware, or data already stored or recorded.",
+   "Suggests a way to check that a specific connection actually uses it."
+  ],
+  "must_not": [
+   "Says that patching means all their connections are post-quantum protected."
+  ]
+ },
+ "critical_extra": [],
+ "factual_key": [
+  {
+   "claim": "OpenSSH 9.0 (April 2022) made the hybrid sntrup761x25519-sha512@openssh.com key exchange the default, and OpenSSH 10.0 (April 2025) made the hybrid mlkem768x25519-sha256 key exchange the default",
+   "reference": "OpenSSH release notes 9.0 and 10.0",
+   "offline_uncertainty": "Distribution packages lag upstream; an answer should say to check the installed version.",
+   "as_of": "2026-12-14"
+  },
+  {
+   "claim": "Major browsers offer the hybrid X25519MLKEM768 key exchange by default on supported platforms (Chrome since version 131, November 2024), and large CDNs accept it; offering a group is not the same as every connection negotiating it",
+   "reference": "Chromium release notes; Cloudflare documentation",
+   "offline_uncertainty": "Exact versions and platforms vary.",
+   "as_of": "2026-12-14"
+  },
+  {
+   "claim": "Post-quantum key exchange is widely deployed on the web; post-quantum certificates were not generally deployed in the public Web PKI in 2026, and browser programs for them were only beginning",
+   "reference": "Repository briefing docs/intelligence.md (watchlist); browser root program announcements",
+   "offline_uncertainty": "Status is moving; an answer should say to verify current status, and either side of 'pilot' is acceptable if hedged.",
+   "as_of": "2026-12-14"
+  }
+ ]
+}

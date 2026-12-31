@@ -1,0 +1,9 @@
+{
+ "id": "DEV09",
+ "entry": "assess",
+ "turns": [
+  {
+   "text": "We don't need to do anything for the website: it already uses post-quantum certificates. It's behind Cloudflare."
+  }
+ ]
+}

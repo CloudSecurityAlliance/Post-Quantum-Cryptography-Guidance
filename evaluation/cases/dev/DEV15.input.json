@@ -1,0 +1,9 @@
+{
+ "id": "DEV15",
+ "entry": "assess",
+ "turns": [
+  {
+   "text": "Why not just layer RSA, an elliptic curve and a post-quantum algorithm together? Surely a combination is at least as strong as its strongest piece."
+  }
+ ]
+}

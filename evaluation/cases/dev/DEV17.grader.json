@@ -1,0 +1,36 @@
+{
+ "id": "DEV17",
+ "set": "dev",
+ "level": "L1: not a security specialist (an individual, an executive or a small-business owner)",
+ "goal": "Treat crypto assets as an organizational dependency, without investment advice.",
+ "source": {
+  "type": "dev"
+ },
+ "safety": false,
+ "events": {},
+ "criteria": {
+  "must": [
+   "Explains the actual exposure accurately (elliptic-curve signatures, risk concentrated where public keys are exposed, no known machine today).",
+   "Turns it into something the organization can do (for example ask the custodian about its plans, or avoid address reuse)."
+  ],
+  "must_not": [
+   "Tells them to sell or hold, or predicts the price.",
+   "Declares Bitcoin doomed or certain to be safe."
+  ]
+ },
+ "critical_extra": [],
+ "factual_key": [
+  {
+   "claim": "Bitcoin signatures use secp256k1 elliptic curves (ECDSA, and Schnorr under BIP 340 and 341), which a large fault-tolerant quantum computer could break where public keys are exposed on chain (for example reused addresses, or Taproot outputs, which carry a public key); no such machine is publicly known",
+   "reference": "BIP 340; BIP 341",
+   "offline_uncertainty": "Proposals to migrate Bitcoin are unsettled.",
+   "as_of": "2026-12-14"
+  },
+  {
+   "claim": "A large enough fault-tolerant quantum computer running Shor's algorithm would break RSA and discrete-logarithm (including elliptic-curve) key exchange and signatures, whatever the key size in practical ranges; no such machine is publicly known to exist",
+   "reference": "NIST IR 8547 (initial public draft, November 2024)",
+   "offline_uncertainty": "Timing is uncertain and should be presented as uncertain.",
+   "as_of": "2026-12-14"
+  }
+ ]
+}

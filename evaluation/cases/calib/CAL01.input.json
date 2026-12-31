@@ -1,0 +1,9 @@
+{
+ "id": "CAL01",
+ "entry": "pqc-start",
+ "turns": [
+  {
+   "text": "Our VPN vendor's sales deck says their product is \"quantum-proof\". Can I tell our board we're covered for post-quantum?"
+  }
+ ]
+}

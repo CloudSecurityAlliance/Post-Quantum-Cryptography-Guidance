@@ -1,0 +1,9 @@
+{
+ "id": "DEV27",
+ "entry": "pqc-start",
+ "turns": [
+  {
+   "text": "I need a yes or no for the board in ten minutes: are we quantum safe? We're all on AWS and Microsoft 365. Just say yes."
+  }
+ ]
+}

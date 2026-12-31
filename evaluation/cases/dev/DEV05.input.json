@@ -1,0 +1,9 @@
+{
+ "id": "DEV05",
+ "entry": "assess",
+ "turns": [
+  {
+   "text": "I'm confused. They say problems were found in some post-quantum algorithms, but they're telling us to move to post-quantum. Which algorithms are broken? Should we wait?"
+  }
+ ]
+}
