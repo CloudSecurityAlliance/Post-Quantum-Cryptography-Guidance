@@ -172,8 +172,8 @@ Two kinds of claims need care:
 ### MC15 · "Nobody wants our data; harvest-now-decrypt-later doesn't apply to us."
 - **Heard from:** managed service providers, small businesses *(observed)*.
 - **True in it:** an organization with nothing that must stay secret for years has less at stake from recording now. For it, this is mostly a matter of supplier updates and timelines.
-- **Correction:** decide from data, not from size. Ask which data would still cause harm if disclosed years from now: health records, legal matters, trade secrets, personal data, keys and credentials. Long retention is a clue, not the answer; what matters is how long disclosure would hurt.
-- **Evidence:** `pqc-data-exposure` (lifetime, with its source).
+- **Correction:** decide from data, not from size. Ask which data would still cause harm if disclosed years from now: health records, legal matters, trade secrets, personal data, keys and credentials. Long retention is a clue, not the answer; what matters is how long disclosure would hurt. You may well not be an early target, because the first capable machines will probably be scarce and expensive. But [attack costs may fall later](business-modernization.md#six-planning-clocks), while recorded copies can still be kept. That is a reason to order the work, not to rule out long-lived data.
+- **Evidence:** `pqc-data-exposure` (lifetime, with its source); [business modernization](business-modernization.md) (attack cost over time, with sources and what is our own reasoning).
 - **Skills:** `pqc-data-exposure`, `pqc-start`.
 
 ### MC16 · "Everything was already harvested, so it's too late."
