@@ -190,6 +190,20 @@ class AfterVerdict(Exception):
     """A local error (a write) after a verdict was committed: not a failed model call, and the verdict stands."""
 
 
+def stops_at_once(work, stop):
+    """Set `stop` in the worker when its job fails without explanation, before it can start the next queued job. The
+    main thread sets it too late: it sees the failure only after the worker has moved on (issue 190)."""
+    def guarded(item):
+        try:
+            return work(item)
+        except AfterVerdict:            # the verdict was kept: only a local write failed
+            raise
+        except BaseException:
+            stop.set()
+            raise
+    return guarded
+
+
 def grade_one(grader, turns_sent, answers, call=None, template=None, stop=None, guard=None, config_text=None,
               holds=None, replay=None, keep=None, inflight=None):
     """Grade one transcript. A failed call or a reply that isn't a grade raises harness.CallFailed and is never
@@ -901,7 +915,7 @@ def _grade_run(run_dir, workers, rubric_audit=None):
         return oid, res["overall"]
 
     with ThreadPoolExecutor(max_workers=min(workers, 4)) as ex:
-        futs = {ex.submit(work, x): x for x in todo}
+        futs = {ex.submit(stops_at_once(work, stop), x): x for x in todo}
         try:
             for f in as_completed(futs):
                 try:
@@ -1056,7 +1070,7 @@ def calibrate(workers, call=None):
 
     rows, failed = [], []
     with ThreadPoolExecutor(max_workers=min(workers, 4)) as ex:
-        futs = {ex.submit(work, n): n for n in ready}
+        futs = {ex.submit(stops_at_once(work, stop), n): n for n in ready}
         try:
             for f in as_completed(futs):
                 try:
