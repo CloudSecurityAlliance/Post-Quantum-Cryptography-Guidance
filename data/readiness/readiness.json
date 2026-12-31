@@ -1528,6 +1528,13 @@
       "url": "https://raw.githubusercontent.com/freebsd/freebsd-src/release/14.3.0/crypto/openssl/VERSION.dat",
       "published": null,
       "updated": null
+    },
+    "ms-kb5095093": {
+      "publisher": "Microsoft",
+      "label": "KB5095093 (OS Builds 26200.8737 and 26100.8737, Preview)",
+      "url": "https://support.microsoft.com/help/5095093",
+      "published": "2026-06-23",
+      "updated": null
     }
   },
   "records": [
@@ -2009,10 +2016,6 @@
       "sources": [
         {
           "id": "ms-tls-2026-11",
-          "location": null
-        },
-        {
-          "id": "ms-schannel-groups",
           "location": null
         }
       ],
@@ -2546,9 +2549,11 @@
       "date_basis": "release",
       "function": "key_establishment",
       "stack_depth": "protocol",
-      "interface": null,
+      "interface": "OpenSSL 3.5.5",
       "protocol": "TLS",
-      "algorithms": [],
+      "algorithms": [
+        "ML-KEM"
+      ],
       "mechanisms": [],
       "hybrid": true,
       "documented_state": "default",
@@ -2579,7 +2584,7 @@
         },
         {
           "id": "ubuntu-2610",
-          "location": "Says 26.04 LTS also makes the algorithms available"
+          "location": "Says 26.04 LTS, like 26.10, offers the algorithms and prefers hybrid key exchange by default"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -7604,6 +7609,90 @@
       "supersedes": "win-27h2-secure-boot"
     },
     {
+      "id": "win11-24h2-25h2-composite-api",
+      "category": "operating_system",
+      "vendor": "Microsoft",
+      "product": "Windows 11",
+      "release": "24H2/25H2",
+      "patch": "KB5095093",
+      "available_from": "2026-06-23",
+      "date_basis": "release",
+      "function": "not_stated",
+      "stack_depth": "platform_api",
+      "interface": "Composite crypto APIs",
+      "protocol": null,
+      "algorithms": [
+        "ML-KEM",
+        "ML-DSA"
+      ],
+      "mechanisms": [],
+      "hybrid": true,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "KB5095093 or later; it is an optional preview update.",
+      "limitations": "Covers both key establishment and signatures, so the function is left as not stated. Exact parameter sets are not recorded here. The update page itself does not mention composite formats; the blog does.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "ms-windows-pqc",
+          "location": "Composite algorithms"
+        },
+        {
+          "id": "ms-kb5095093",
+          "location": "Release date"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "win11-26h1-composite-api",
+      "category": "operating_system",
+      "vendor": "Microsoft",
+      "product": "Windows 11",
+      "release": "26H1",
+      "patch": "KB5095091",
+      "available_from": "2026-06-23",
+      "date_basis": "release",
+      "function": "not_stated",
+      "stack_depth": "platform_api",
+      "interface": "Composite crypto APIs",
+      "protocol": null,
+      "algorithms": [
+        "ML-KEM",
+        "ML-DSA"
+      ],
+      "mechanisms": [],
+      "hybrid": true,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "unknown",
+      "validation": null,
+      "conditions": "KB5095091 or later; it is an optional preview update.",
+      "limitations": "Covers both key establishment and signatures, so the function is left as not stated. Exact parameter sets are not recorded here. The update page itself does not mention composite formats; the blog does.",
+      "conflicts": null,
+      "evidence_type": "vendor_statement",
+      "sources": [
+        {
+          "id": "ms-windows-pqc",
+          "location": "Composite algorithms"
+        },
+        {
+          "id": "ms-kb5095091",
+          "location": "Release date"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
       "id": "rhel-10.2-ssh-nist-curves",
       "category": "operating_system",
       "vendor": "Red Hat",
@@ -7828,7 +7917,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "Both ends need ML-DSA certificates and support.",
+      "conditions": "The authenticating end, usually the server, needs an ML-DSA certificate, and the peer must support ML-DSA.",
       "limitations": "Enabled for TLS connections; a certificate still has to be issued with ML-DSA. Release date not recorded.",
       "conflicts": null,
       "evidence_type": "vendor_statement",

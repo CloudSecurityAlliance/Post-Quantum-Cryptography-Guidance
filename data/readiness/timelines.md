@@ -66,7 +66,7 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 | 2025-10-09 | release | Protocol (OS) | Canonical Ubuntu 25.10 | Key establishment | mlkem768x25519-sha256 | unknown | default | `ubuntu-25.10-ssh-default` |
 | 2025-10-09 | release | Protocol (OS) | Canonical Ubuntu 25.10 | Key establishment | ML-KEM | unknown | default | `ubuntu-25.10-tls-default` |
 | 2026-04-23 | release | Protocol (OS) | Canonical Ubuntu 26.04 LTS | Key establishment | mlkem768x25519-sha256 | unknown | default | `ubuntu-26.04-ssh-default` |
-| 2026-04-23 | release | Protocol (OS) | Canonical Ubuntu 26.04 LTS | Key establishment | not stated | unknown | default | `ubuntu-26.04-tls-default` |
+| 2026-04-23 | release | Protocol (OS) | Canonical Ubuntu 26.04 LTS | Key establishment | ML-KEM | unknown | default | `ubuntu-26.04-tls-default` |
 | 2026-10-15 | release | Full algorithm (OS) | Canonical Ubuntu 26.10 | Key establishment | ML-KEM | unknown | available | `ubuntu-26.10-openssl-kem` |
 | 2026-10-15 | release | Full algorithm (OS) | Canonical Ubuntu 26.10 | Signature | ML-DSA, SLH-DSA | unknown | available | `ubuntu-26.10-openssl-sig` |
 | 2026-10-15 | release | Protocol (OS) | Canonical Ubuntu 26.10 | Key establishment | mlkem768x25519-sha256 | unknown | default | `ubuntu-26.10-ssh-default` |
@@ -178,8 +178,10 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 | 2025-11-11 | release | SDK or library | Microsoft .NET 10.0 | Signature | ML-DSA, SLH-DSA | unknown | preview | `dotnet-10-sig` |
 | 2026-05 | release | **PKI (OS)** (first) | Microsoft Active Directory Certificate Services Windows Server 2025 | Signature | ML-DSA-44, ML-DSA-65, ML-DSA-87 | unknown | available | `ms-adcs-mldsa` |
 | 2026-05-26 | release | **Protocol (OS)** (first) | Microsoft Windows 11 24H2/25H2 | Key establishment | X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024 | unknown | opt-in | `win11-24h2-25h2-tls-hybrid-optin` |
+| 2026-06-23 | release | **Platform API (OS)** (one of 2 possible firsts; same date, or dates too coarse to order) | Microsoft Windows 11 24H2/25H2 | Not stated | ML-KEM, ML-DSA | unknown | available | `win11-24h2-25h2-composite-api` |
+| 2026-06-23 | release | **Platform API (OS)** (one of 2 possible firsts; same date, or dates too coarse to order) | Microsoft Windows 11 26H1 | Not stated | ML-KEM, ML-DSA | unknown | available | `win11-26h1-composite-api` |
 | 2026-06-23 | release | Protocol (OS) | Microsoft Windows 11 26H1 | Key establishment | X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024 | unknown | opt-in | `win11-26h1-tls-hybrid-optin` |
-| 2026-07-14 | release | **Platform API (OS)** (first) | Microsoft Windows Server 2025 | Not stated | ML-KEM, ML-DSA | unknown | available | `winserver2025-2026-07-composite-api` |
+| 2026-07-14 | release | Platform API (OS) | Microsoft Windows Server 2025 | Not stated | ML-KEM, ML-DSA | unknown | available | `winserver2025-2026-07-composite-api` |
 | 2026-07-14 | release | Protocol (OS) | Microsoft Windows Server 2025 | Key establishment | X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024 | unknown | opt-in | `winserver2025-2026-07-tls-hybrid-optin` |
 | 2026-10 | retrospective | Protocol (OS) | Microsoft Windows 11, Windows Server October 2026 security update | Signature | ML-DSA | unknown | available | `win-2026-10-tls-mldsa-auth` |
 | 2026-10 | retrospective | Protocol (OS) | Microsoft Windows 11, Windows Server October 2026 security update | Key establishment | ML-KEM-512, ML-KEM-768, ML-KEM-1024 | unknown | opt-in | `win-2026-10-tls-mlkem-optin` |
