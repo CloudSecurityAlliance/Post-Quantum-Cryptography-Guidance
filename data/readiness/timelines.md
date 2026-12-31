@@ -5,7 +5,7 @@ When each vendor's products began supporting each aspect of post-quantum cryptog
 Working research, not independently tested or approved CSA guidance. Unknown is not a negative finding. Field definitions: [README](README.md).
 
 <!-- BEGIN GENERATED: check_readiness.py -->
-*Generated from [readiness.json](readiness.json) by `check_readiness.py`, as of 2026-12-08. Edit the JSON, not this page.*
+*Generated from [readiness.json](readiness.json) by `check_readiness.py`, as of 2026-12-31. Edit the JSON, not this page.*
 
 ### AMD
 
@@ -39,9 +39,46 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 | 2026-11-04 | release | SDK or library | Intel Cryptography Primitives Library (formerly IPP Cryptography) 2.4.0 | Key establishment | ML-KEM | L1 | available | `intel-ippcp-2.4.0-kem-ga` |
 | 2026-11-04 | release | SDK or library | Intel Cryptography Primitives Library (formerly IPP Cryptography) 2.4.0 | Signature | ML-DSA | L1 | available | `intel-ippcp-2.4.0-mldsa-ga` |
 
+### Mozilla
+
+| Date | Date is | Aspect | Product and release | Function | Algorithms | Layer | Documented state | Record |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2024-09-26 | release | **SDK or library** (one of 2 possible firsts; same date, or dates too coarse to order) | Mozilla Network Security Services (NSS) 3.105 | Key establishment | ML-KEM-768 | unknown | available | `nss-3.105-mlkem` |
+| 2024-09-26 | release | **SDK or library** (one of 2 possible firsts; same date, or dates too coarse to order) | Mozilla Network Security Services (NSS) 3.105 | Key establishment | mlkem768x25519 | unknown | available | `nss-3.105-tls` |
+
+### OpenJDK
+
+| Date | Date is | Aspect | Product and release | Function | Algorithms | Layer | Documented state | Record |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2025-03-18 | release | **SDK or library** (one of 2 possible firsts; same date, or dates too coarse to order) | OpenJDK JDK 24 | Signature | ML-DSA-44, ML-DSA-65, ML-DSA-87 | unknown | available | `jdk-24-mldsa` |
+| 2025-03-18 | release | **SDK or library** (one of 2 possible firsts; same date, or dates too coarse to order) | OpenJDK JDK 24 | Key establishment | ML-KEM-512, ML-KEM-768, ML-KEM-1024 | unknown | available | `jdk-24-mlkem` |
+
+### OpenSSH
+
+| Date | Date is | Aspect | Product and release | Function | Algorithms | Layer | Documented state | Record |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2022-04-08 | release | **Protocol** (first) | OpenSSH 9.0 | Key establishment | sntrup761x25519-sha512@openssh.com | unknown | default | `openssh-9.0-sntrup` |
+| 2024-09-19 | release | Protocol | OpenSSH 9.9 | Key establishment | mlkem768x25519-sha256 | unknown | default | `openssh-9.9-mlkem` |
+| 2025-04-09 | release | Protocol | OpenSSH 10.0 | Key establishment | mlkem768x25519-sha256 | unknown | default | `openssh-10.0-mlkem-default` |
+
+### OpenSSL
+
+| Date | Date is | Aspect | Product and release | Function | Algorithms | Layer | Documented state | Record |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2025-04-08 | release | **SDK or library** (one of 3 possible firsts; same date, or dates too coarse to order) | OpenSSL 3.5.0 | Key establishment | ML-KEM | unknown | available | `openssl-3.5-mlkem` |
+| 2025-04-08 | release | **SDK or library** (one of 3 possible firsts; same date, or dates too coarse to order) | OpenSSL 3.5.0 | Signature | ML-DSA, SLH-DSA | unknown | available | `openssl-3.5-sig` |
+| 2025-04-08 | release | **SDK or library** (one of 3 possible firsts; same date, or dates too coarse to order) | OpenSSL 3.5.0 | Key establishment | X25519MLKEM768 | unknown | default | `openssl-3.5-tls-default` |
+
+### The Go Project
+
+| Date | Date is | Aspect | Product and release | Function | Algorithms | Layer | Documented state | Record |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2025-02-11 | release | **SDK or library** (one of 2 possible firsts; same date, or dates too coarse to order) | The Go Project Go standard library 1.24 | Key establishment | ML-KEM-768, ML-KEM-1024 | unknown | available | `go-1.24-mlkem` |
+| 2025-02-11 | release | **SDK or library** (one of 2 possible firsts; same date, or dates too coarse to order) | The Go Project Go standard library 1.24 | Key establishment | X25519MLKEM768 | unknown | default | `go-1.24-tls-default` |
+
 ### Not yet dated
 
-42 records have no `available_from` yet, so they are not placed on a timeline:
+44 records have no `available_from` yet, so they are not placed on a timeline:
 
 - AMD: `amd-aocl-crypto-other-pqc-unknown`
 - Apple: `apple-17.4-imessage-pq3`, `apple-26-tls-hybrid`, `apple-26-ikev2`, `apple-26-cryptokit-mlkem`, `apple-26-cryptokit-mldsa`, `apple-macos-26-ssh`
@@ -51,6 +88,7 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 - Google: `android-17-keystore-mldsa`, `android-17-apk-signing`, `android-tls-unresolved`
 - Intel: `intel-qat-pqc-role`
 - Microsoft: `win11-24h2-25h2-tls-hybrid`, `win11-26h1-tls-hybrid`, `winserver2025-2026-07-tls-hybrid`, `winserver2025-2026-07-composite-api`, `win-2026-10-tls-mlkem`, `win-2026-10-tls-mldsa-auth`, `ms-adcs-mldsa`, `win-27h2-secure-boot`
+- Open Quantum Safe: `liboqs-0.17-kem`, `liboqs-0.17-sig`
 - Red Hat: `rhel-9.7-tls-optin`, `rhel-10.0-oqs-preview`, `rhel-10.1-openssl`, `rhel-10.1-tls-default`, `rhel-10.1-ssh-default`
 - SUSE: `sles-16-openssl`, `sles-16-ssh-default`, `sles-16-tls`
 <!-- END GENERATED -->

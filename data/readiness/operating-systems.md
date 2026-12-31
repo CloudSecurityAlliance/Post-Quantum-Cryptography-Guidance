@@ -7,7 +7,7 @@
 Each row is one release or build range, one function and one point in the stack, so a release can appear several times. **Stack depth** says how far support reaches: *algorithm* (a library implements it), *platform API* (apps can call it), *protocol* (negotiated in TLS, SSH, IKEv2 or messaging), *format* (used in a signed artifact such as an app or boot image), *PKI* (certificates can be issued). **Documented state** is what the vendor or package evidence says; "not tested" means no observation has been recorded here. "Not stated" means the source summary did not name it, not that it is absent. Field definitions: [README](README.md).
 
 <!-- BEGIN GENERATED: check_readiness.py -->
-*Generated from [readiness.json](readiness.json) by `check_readiness.py`: 40 records, as of 2026-12-08. Edit the JSON, not this table.*
+*Generated from [readiness.json](readiness.json) by `check_readiness.py`: 40 records, as of 2026-12-31. Edit the JSON, not this table.*
 
 | Product | Release / patch | Since | Function | Stack depth | Where | Mechanism | Layer | Documented state | Sources, conditions and limits |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

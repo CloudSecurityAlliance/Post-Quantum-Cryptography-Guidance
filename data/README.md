@@ -87,7 +87,7 @@ Current snapshot (December 23, 2026): **46 selected PQC migration milestones, 45
 
 | File | Purpose |
 |---|---|
-| [readiness/readiness.json](readiness/readiness.json) | Product capability records: one release, function and stack depth per record, with documented state, a dated first appearance, evidence type and sources. Generated from it: tables for [operating systems](readiness/operating-systems.md), [hardware](readiness/hardware.md) and [libraries and SDKs](readiness/libraries.md), and per-vendor [timelines](readiness/timelines.md). |
+| [readiness/readiness.json](readiness/readiness.json) | Product capability records: one release, function and stack depth per record, with documented state, a dated first appearance, evidence type and sources. Generated from it: tables for [operating systems](readiness/operating-systems.md), [hardware](readiness/hardware.md), [libraries and SDKs](readiness/libraries.md) and [applications](readiness/applications.md), and per-vendor [timelines](readiness/timelines.md). |
 | [vendors/statements.json](vendors/statements.json) | Vendor statement register: one record per vendor publication, with the plans, shipped capabilities and advice it states, attributed to the vendor; plans link to timeline milestones where one exists, and capabilities can link to readiness records. Generated from it: the [index](vendors/index.md), by function and by date. Inclusion and neutrality rules are in [vendors/README.md](vendors/README.md). |
 | [migration-timelines.json](migration-timelines.json) | Canonical evidence: source metadata and normalized milestones with scope, authority, dates and evidence status. |
 | [migration-timelines.md](migration-timelines.md) | Human-readable view with links to original publications. |
