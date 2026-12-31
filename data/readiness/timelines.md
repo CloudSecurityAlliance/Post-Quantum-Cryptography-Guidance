@@ -70,9 +70,9 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 | 2024-10-30 | release | **SDK or library** (one of 2 possible firsts; same date, or dates too coarse to order) | Legion of the Bouncy Castle Bouncy Castle Java 1.79 | Signature | ML-DSA, SLH-DSA | unknown | available | `bc-java-1.79-sig` |
 | 2024-12-01 | release | SDK or library | Legion of the Bouncy Castle Bouncy Castle C# 2.5.0 | Key establishment | ML-KEM | unknown | available | `bc-csharp-2.5.0-mlkem` |
 | 2024-12-01 | release | SDK or library | Legion of the Bouncy Castle Bouncy Castle C# 2.5.0 | Signature | ML-DSA, SLH-DSA | unknown | available | `bc-csharp-2.5.0-sig` |
-| 2025-06-04 | release | SDK or library | Legion of the Bouncy Castle Bouncy Castle Java 1.81 | Key establishment | ML-KEM | unknown | available | `bc-java-1.81-tls` |
+| 2025-06-04 | release | SDK or library | Legion of the Bouncy Castle Bouncy Castle Java 1.81 | Key establishment | X25519MLKEM768 | unknown | default | `bc-java-1.81-tls-default` |
 | 2026-07-30 | release | SDK or library | Legion of the Bouncy Castle Bouncy Castle C# 2.7.0 | Key establishment | ML-KEM | unknown | available | `bc-csharp-2.7.0-tls` |
-| 2026-11-11 | release | SDK or library | Legion of the Bouncy Castle Bouncy Castle Java 1.87 | Key establishment | X25519MLKEM768 | unknown | default | `bc-java-1.87-tls-default` |
+| 2026-11-11 | release | SDK or library | Legion of the Bouncy Castle Bouncy Castle Java 1.87 | Key establishment | X25519MLKEM768 | unknown | default | `bc-java-1.87-tls-preferred` |
 
 ### Microsoft
 
@@ -137,8 +137,8 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 
 | Date | Date is | Aspect | Product and release | Function | Algorithms | Layer | Documented state | Record |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2024-10-24 | release | **SDK or library** (first) | wolfSSL 5.7.4 | Signature | ML-DSA-44, ML-DSA-65, ML-DSA-87 | unknown | available | `wolfssl-5.7.4-mldsa` |
-| 2026-03-18 | release | SDK or library | wolfSSL 5.9.0 | Signature | SLH-DSA | unknown | available | `wolfssl-5.9.0-slhdsa` |
+| 2024-10-24 | release | **SDK or library** (first) | wolfSSL 5.7.4 | Signature | ML-DSA-44, ML-DSA-65, ML-DSA-87 | unknown | preview | `wolfssl-5.7.4-mldsa` |
+| 2026-03-18 | release | SDK or library | wolfSSL 5.9.0 | Signature | SLH-DSA | unknown | opt-in | `wolfssl-5.9.0-slhdsa` |
 | 2026-04-08 | release | SDK or library | wolfSSL 5.9.1 | Key establishment | ML-KEM | unknown | default | `wolfssl-5.9.1-mlkem-default` |
 | 2026-04-08 | release | SDK or library | wolfSSL 5.9.1 | Key establishment | X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024 | unknown | default | `wolfssl-5.9.1-tls-default` |
 
