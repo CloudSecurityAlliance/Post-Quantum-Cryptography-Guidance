@@ -829,6 +829,13 @@
       "published": null,
       "updated": null
     },
+    "haproxy-3.5.0-quic": {
+      "publisher": "HAProxy",
+      "label": "HAProxy 3.5.0 source: quic_ssl.c",
+      "url": "https://github.com/haproxy/haproxy/blob/v3.5.0/src/quic_ssl.c",
+      "published": null,
+      "updated": null
+    },
     "haproxy-3.5.0-ssl": {
       "publisher": "HAProxy",
       "label": "HAProxy 3.5.0 source: ssl_sock.c",
@@ -1113,6 +1120,13 @@
       "publisher": "Python Software Foundation",
       "label": "Python 3.14.6 source: _ssl.c",
       "url": "https://github.com/python/cpython/blob/v3.14.6/Modules/_ssl.c",
+      "published": null,
+      "updated": null
+    },
+    "python-3.13.16-ssl": {
+      "publisher": "Python Software Foundation",
+      "label": "Python 3.13.16 source: _ssl.c",
+      "url": "https://github.com/python/cpython/blob/v3.13.16/Modules/_ssl.c",
       "published": null,
       "updated": null
     },
@@ -5871,7 +5885,7 @@
       "key_protection": "unknown",
       "validation": null,
       "conditions": "Needs OpenSSL 3.5 or later, TLS 1.3 and ssl_ecdh_curve left at its default, auto. An explicit list without a hybrid group turns it off. The client must support it.",
-      "limitations": "The first version that behaves this way was not established. Key exchange only; certificates are separate. Inferred from the source code and the OpenSSL default; not tested.",
+      "limitations": "The first version that behaves this way was not established. Key exchange only; certificates are separate. Inferred from the source code and the OpenSSL default; not tested. HTTP/3 was not checked separately.",
       "conflicts": null,
       "evidence_type": "component_version_inference",
       "sources": [
@@ -5960,14 +5974,18 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "For bind lines. Needs OpenSSL 3.5 or later, TLS 1.3 and no curves, ecdhe or ssl-default-bind-curves setting. An explicit list without a hybrid group turns it off. The client must support it.",
-      "limitations": "The first version that behaves this way was not established. Key exchange only; certificates are separate. Inferred from the source code and the OpenSSL default; not tested. Builds with other TLS libraries, such as AWS-LC, need their own check.",
+      "conditions": "For TCP bind lines. Needs OpenSSL 3.5 or later, TLS 1.3 and no curves, ecdhe or ssl-default-bind-curves setting. An explicit list without a hybrid group turns it off. The client must support it.",
+      "limitations": "The first version that behaves this way was not established. Key exchange only; certificates are separate. Inferred from the source code and the OpenSSL default; not tested. QUIC bind lines use HAProxy's own list. It puts X25519MLKEM768 last with OpenSSL's QUIC API and leaves it out in other builds. Builds with other TLS libraries, such as AWS-LC, need their own check.",
       "conflicts": null,
       "evidence_type": "component_version_inference",
       "sources": [
         {
           "id": "haproxy-3.5.0-ssl",
-          "location": "curves and ecdhe handling for bind lines: no list is set unless one is configured"
+          "location": "curves and ecdhe handling for TCP bind lines: no list is set unless one is configured"
+        },
+        {
+          "id": "haproxy-3.5.0-quic",
+          "location": "default_quic_curves"
         },
         {
           "id": "openssl-35-notes",
@@ -6003,9 +6021,9 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "Applies when ecdh_curves is not set. The runtime flag envoy.reloadable_features.pqc_default_ecdh_curves can turn it off. The client must support it.",
-      "limitations": "Key exchange only; certificates are separate. 1.39.0 did not have it in its default list. Products built on Envoy can set their own list.",
-      "conflicts": null,
+      "conditions": "Applies when neither ecdh_curves nor a compliance policy is set. A compliance policy can replace the group list: FIPS_202205 allows only P-256 and P-384. The runtime flag envoy.reloadable_features.pqc_default_ecdh_curves can turn it off. The client must support it.",
+      "limitations": "Key exchange only; certificates are separate. 1.39.0 did not have it in its default list. HTTP/3 was not checked separately. Products built on Envoy can set their own list.",
+      "conflicts": "The API documentation in the same release still lists the older default curves, without the hybrid. This record follows the source code.",
       "evidence_type": "vendor_statement",
       "sources": [
         {
@@ -6023,6 +6041,10 @@
         {
           "id": "envoy-1.40.2-ssl-docs",
           "location": "Post-Quantum Cryptography (PQC)"
+        },
+        {
+          "id": "envoy-1.40.0-tls-api",
+          "location": "compliance policies; ecdh_curves defaults"
         },
         {
           "id": "envoy-1.40.0-release",
@@ -6058,9 +6080,9 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "Set tls_maximum_protocol_version to TLSv1_3. The group is then in the default list. The runtime flag envoy.reloadable_features.pqc_default_ecdh_curves can turn it off. The server must support it.",
-      "limitations": "Key exchange only; certificates are separate. The group is in the default list, but a client connection stops at TLS 1.2 by default and the group needs TLS 1.3. Products built on Envoy can set their own list.",
-      "conflicts": "The changelog and documentation say the default covers upstream connections. That is true of the group list, but not of what is offered while the maximum version is TLS 1.2.",
+      "conditions": "Set tls_maximum_protocol_version to TLSv1_3. The group is then offered, unless ecdh_curves or a compliance policy is set. A compliance policy can replace the group list: FIPS_202205 allows only P-256 and P-384. The runtime flag envoy.reloadable_features.pqc_default_ecdh_curves can turn it off. The server must support it.",
+      "limitations": "Key exchange only; certificates are separate. The group is in the default list, but a client connection stops at TLS 1.2 by default and the group needs TLS 1.3. HTTP/3 was not checked separately. Products built on Envoy can set their own list.",
+      "conflicts": "The changelog and documentation say the default covers upstream connections. That is true of the group list, but not of what is offered while the maximum version is TLS 1.2. The API documentation in the same release still lists the older default curves, without the hybrid. This record follows the source code.",
       "evidence_type": "vendor_statement",
       "sources": [
         {
@@ -6621,6 +6643,10 @@
         {
           "id": "python-3.13.16",
           "location": "release date"
+        },
+        {
+          "id": "python-3.13.16-ssl",
+          "location": "groups are set only by set_ecdh_curve"
         },
         {
           "id": "openssl-35-notes",
