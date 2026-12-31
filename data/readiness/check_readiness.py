@@ -111,6 +111,11 @@ def problems(doc):
     if bad:
         return bad
     sources, recs = doc["sources"], doc["records"]
+    lines = doc.get("release_lines", {})
+    if not isinstance(lines, dict) or not all(text(v) for v in lines.values()):
+        return ["top level: 'release_lines' must map product names to non-empty text"]
+    named = {r.get("product") for r in recs if isinstance(r, dict) and r.get("category") in ("application", "library")}
+    bad += [f"release_lines: no application or library record for {k!r}" for k in lines if k not in named]
     for sid, s in sources.items():
         if not isinstance(s, dict) or not set(SOURCE_REQUIRED) <= set(s) or not set(s) <= set(SOURCE_REQUIRED + SOURCE_OPTIONAL):
             bad.append(f"source {sid}: needs exactly {SOURCE_REQUIRED}, optionally {SOURCE_OPTIONAL}")
@@ -380,9 +385,10 @@ def summary(doc):
                 continue
             for fam in r["algorithms"] or [UNNAMED]:
                 groups.setdefault((r["product"], r["function"], reach(r), fam), []).append(r)
+        lines = category != "operating_system"  # an operating system release is its own line and has its own record
         supported = {k[:3] for k, g in groups.items() if any(r["documented_state"] != "preview" for r in g)}
-        out += [f"## {title}", "", "| Product | For | Where | Algorithm | Earliest recorded | On by default | Conditions | FIPS 140-3 certificates | Sources | Checked |",
-                "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+        out += [f"## {title}", "", "| Product | For | Where | Algorithm | Earliest recorded | On by default | Conditions | FIPS 140-3 certificates | Sources | Checked |" + (" Older releases |" if lines else ""),
+                "|" + " --- |" * (11 if lines else 10)]
         for key, g in sorted(groups.items(), key=lambda kv: tuple(x.lower() for x in kv[0])):
             fam = key[3]
             ready = [r for r in g if r["documented_state"] != "preview"]
@@ -395,9 +401,9 @@ def summary(doc):
             certs = sorted({c for r in g for part in re.findall(r"CMVP certificates? ([\d, and]+)", r["validation"] or "") for c in re.findall(r"\d+", part)}, key=int)
             a, b = releases(first, fam), releases(on, fam)
             out.append("| " + " | ".join([
-                cell(key[0]), LABEL[key[1]], cell(key[2]), cell(NOT_STANDARD.get(fam, fam)), cell(a), "none recorded" if not on else "from that release" if a == b else cell(b),
+                cell(key[0]), LABEL[key[1]], cell(key[2]), cell(NOT_STANDARD.get(fam, fam)), cell(a), "none recorded" if not on else ("from that release" if any(r["available_from"] for r in first) else "in that release") if a == b else cell(b),
                 cell(needs(shown)) or "none recorded", ", ".join(f"[{c}]({CMVP}{c})" for c in certs) or "none recorded", source_links(shown, doc["sources"]),
-                min(r["reviewed_on"] for r in shown)]) + " |")
+                min(r["reviewed_on"] for r in shown)] + ([cell(doc.get("release_lines", {}).get(key[0], "not checked"))] if lines else [])) + " |")
         out.append("")
         if other:
             out += ["Recorded as planned, not supported, retired or unknown:", ""]

@@ -206,6 +206,12 @@ Working research, not independently tested or approved CSA guidance. Unknown is 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2025-03-18 | release | **SDK or library** (one of 2 possible firsts; same date, or dates too coarse to order) | OpenJDK JDK 24 | Signature | ML-DSA-44, ML-DSA-65, ML-DSA-87 | unknown | available | `jdk-24-mldsa` |
 | 2025-03-18 | release | **SDK or library** (one of 2 possible firsts; same date, or dates too coarse to order) | OpenJDK JDK 24 | Key establishment | ML-KEM-512, ML-KEM-768, ML-KEM-1024 | unknown | available | `jdk-24-mlkem` |
+| 2026-09 | release | SDK or library | OpenJDK JDK 27 | Key establishment | X25519MLKEM768 | unknown | default | `jdk-27-tls-default` |
+| 2026-10-20 | release | SDK or library | OpenJDK JDK 17.0.21 | Signature | ML-DSA-44, ML-DSA-65, ML-DSA-87 | unknown | available | `jdk-17.0.21-mldsa` |
+| 2026-10-20 | release | SDK or library | OpenJDK JDK 17.0.21 | Key establishment | ML-KEM-512, ML-KEM-768, ML-KEM-1024 | unknown | available | `jdk-17.0.21-mlkem` |
+| 2026-10-20 | release | SDK or library | OpenJDK JDK 21.0.13 | Signature | ML-DSA-44, ML-DSA-65, ML-DSA-87 | unknown | available | `jdk-21.0.13-mldsa` |
+| 2026-10-20 | release | SDK or library | OpenJDK JDK 21.0.13 | Key establishment | ML-KEM-512, ML-KEM-768, ML-KEM-1024 | unknown | available | `jdk-21.0.13-mlkem` |
+| 2026-10-20 | release | SDK or library | OpenJDK JDK 25.0.5 | Key establishment | X25519MLKEM768 | unknown | default | `jdk-25.0.5-tls-default` |
 
 ### OpenJS Foundation
 

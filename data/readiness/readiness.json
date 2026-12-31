@@ -1619,7 +1619,136 @@
       "url": "https://github.com/nodejs/node/blob/v22.20.0/doc/api/tls.md",
       "published": null,
       "updated": null
+    },
+    "jdk-17.0.21-release": {
+      "publisher": "OpenJDK",
+      "label": "JDK 17.0.21: GitHub release",
+      "url": "https://github.com/openjdk/jdk17u/releases/tag/jdk-17.0.21-ga",
+      "published": "2026-10-20",
+      "updated": null
+    },
+    "jdk-17.0.21-sunjce": {
+      "publisher": "OpenJDK",
+      "label": "JDK 17.0.21 source: SunJCE.java",
+      "url": "https://github.com/openjdk/jdk17u/blob/jdk-17.0.21-ga/src/java.base/share/classes/com/sun/crypto/provider/SunJCE.java",
+      "published": null,
+      "updated": null
+    },
+    "jdk-17.0.21-sun": {
+      "publisher": "OpenJDK",
+      "label": "JDK 17.0.21 source: SunEntries.java",
+      "url": "https://github.com/openjdk/jdk17u/blob/jdk-17.0.21-ga/src/java.base/share/classes/sun/security/provider/SunEntries.java",
+      "published": null,
+      "updated": null
+    },
+    "jdk-21.0.13-release": {
+      "publisher": "OpenJDK",
+      "label": "JDK 21.0.13: GitHub release",
+      "url": "https://github.com/openjdk/jdk21u/releases/tag/jdk-21.0.13-ga",
+      "published": "2026-10-20",
+      "updated": null
+    },
+    "jdk-21.0.13-sunjce": {
+      "publisher": "OpenJDK",
+      "label": "JDK 21.0.13 source: SunJCE.java",
+      "url": "https://github.com/openjdk/jdk21u/blob/jdk-21.0.13-ga/src/java.base/share/classes/com/sun/crypto/provider/SunJCE.java",
+      "published": null,
+      "updated": null
+    },
+    "jdk-21.0.13-sun": {
+      "publisher": "OpenJDK",
+      "label": "JDK 21.0.13 source: SunEntries.java",
+      "url": "https://github.com/openjdk/jdk21u/blob/jdk-21.0.13-ga/src/java.base/share/classes/sun/security/provider/SunEntries.java",
+      "published": null,
+      "updated": null
+    },
+    "jdk-25.0.5-release": {
+      "publisher": "OpenJDK",
+      "label": "JDK 25.0.5: GitHub release",
+      "url": "https://github.com/openjdk/jdk25u/releases/tag/jdk-25.0.5-ga",
+      "published": "2026-10-20",
+      "updated": null
+    },
+    "jdk-25.0.5-groups": {
+      "publisher": "OpenJDK",
+      "label": "JDK 25.0.5 source: NamedGroup.java",
+      "url": "https://github.com/openjdk/jdk25u/blob/jdk-25.0.5-ga/src/java.base/share/classes/sun/security/ssl/NamedGroup.java",
+      "published": null,
+      "updated": null
+    },
+    "jdk-27-release": {
+      "publisher": "OpenJDK",
+      "label": "JDK 27: GitHub release",
+      "url": "https://github.com/openjdk/jdk/releases/tag/jdk-27-ga",
+      "published": "2026-09",
+      "updated": null
+    },
+    "jdk-27-groups": {
+      "publisher": "OpenJDK",
+      "label": "JDK 27 source: NamedGroup.java",
+      "url": "https://github.com/openjdk/jdk/blob/jdk-27-ga/src/java.base/share/classes/sun/security/ssl/NamedGroup.java",
+      "published": null,
+      "updated": null
+    },
+    "nginx-1.28.0-openssl": {
+      "publisher": "nginx",
+      "label": "nginx 1.28.0 source: ngx_event_openssl.c",
+      "url": "https://github.com/nginx/nginx/blob/release-1.28.0/src/event/ngx_event_openssl.c",
+      "published": null,
+      "updated": null
+    },
+    "nginx-1.30.0-openssl": {
+      "publisher": "nginx",
+      "label": "nginx 1.30.0 source: ngx_event_openssl.c",
+      "url": "https://github.com/nginx/nginx/blob/release-1.30.0/src/event/ngx_event_openssl.c",
+      "published": null,
+      "updated": null
+    },
+    "haproxy-3.0.0-ssl": {
+      "publisher": "HAProxy",
+      "label": "HAProxy 3.0.0 source: ssl_sock.c",
+      "url": "https://github.com/haproxy/haproxy/blob/v3.0.0/src/ssl_sock.c",
+      "published": null,
+      "updated": null
+    },
+    "haproxy-3.2.0-ssl": {
+      "publisher": "HAProxy",
+      "label": "HAProxy 3.2.0 source: ssl_sock.c",
+      "url": "https://github.com/haproxy/haproxy/blob/v3.2.0/src/ssl_sock.c",
+      "published": null,
+      "updated": null
+    },
+    "envoy-1.39.0-context": {
+      "publisher": "Envoy project",
+      "label": "Envoy 1.39.0 source: context_impl.cc",
+      "url": "https://github.com/envoyproxy/envoy/blob/v1.39.0/source/common/tls/context_impl.cc",
+      "published": null,
+      "updated": null
+    },
+    "bc-lts-2.73.7-provider": {
+      "publisher": "Legion of the Bouncy Castle",
+      "label": "Bouncy Castle Java LTS 2.73.7 source: BouncyCastleProvider.java",
+      "url": "https://github.com/bcgit/bc-lts-java/blob/r2rv73dot7/prov/src/main/java/org/bouncycastle/jce/provider/BouncyCastleProvider.java",
+      "published": null,
+      "updated": null
+    },
+    "dotnet-cross-platform-crypto": {
+      "publisher": "Microsoft",
+      "label": "Cross-platform cryptography in .NET",
+      "url": "https://learn.microsoft.com/en-us/dotnet/standard/security/cross-platform-cryptography",
+      "published": null,
+      "updated": null
     }
+  },
+  "release_lines": {
+    "JDK": "17, 21, 25 and 26 checked; 8 and 11 not checked",
+    "Node.js": "22 checked for TLS; 20 not checked",
+    "Python": "3.13 checked; older not checked",
+    "nginx": "1.28.0 and 1.30.0 checked",
+    "HAProxy": "3.0.0 and 3.2.0 checked",
+    "Envoy (downstream: clients to Envoy)": "1.39.0 checked",
+    "Envoy (upstream: Envoy to servers)": "1.39.0 checked",
+    "Bouncy Castle Java": "LTS 2.73.7 checked for library support"
   },
   "records": [
     {
@@ -4724,6 +4853,96 @@
       "supersedes": null
     },
     {
+      "id": "jdk-17.0.21-mlkem",
+      "category": "library",
+      "vendor": "OpenJDK",
+      "product": "JDK",
+      "release": "17.0.21",
+      "patch": null,
+      "available_from": "2026-10-20",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "algorithm",
+      "interface": "Java security APIs",
+      "protocol": null,
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "ML-KEM-512",
+        "ML-KEM-768",
+        "ML-KEM-1024"
+      ],
+      "hybrid": false,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "17 series: 17.0.21 or later. 21 series: 21.0.13 or later. Otherwise 24 or later. Oracle JDK and other builds were not checked.",
+      "limitations": "An API programs can call. Read from the source code: 17.0.20 does not have it. The default TLS groups in this release have no post-quantum group.",
+      "conflicts": null,
+      "evidence_type": "component_version_inference",
+      "sources": [
+        {
+          "id": "jdk-17.0.21-sunjce",
+          "location": "registers ML-KEM and its three parameter sets"
+        },
+        {
+          "id": "jdk-17.0.21-release",
+          "location": "Release date"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "jdk-21.0.13-mlkem",
+      "category": "library",
+      "vendor": "OpenJDK",
+      "product": "JDK",
+      "release": "21.0.13",
+      "patch": null,
+      "available_from": "2026-10-20",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "algorithm",
+      "interface": "Java security APIs",
+      "protocol": null,
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "ML-KEM-512",
+        "ML-KEM-768",
+        "ML-KEM-1024"
+      ],
+      "hybrid": false,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "17 series: 17.0.21 or later. 21 series: 21.0.13 or later. Otherwise 24 or later. Oracle JDK and other builds were not checked.",
+      "limitations": "An API programs can call. Read from the source code: 21.0.12 does not have it. The default TLS groups in this release have no post-quantum group.",
+      "conflicts": null,
+      "evidence_type": "component_version_inference",
+      "sources": [
+        {
+          "id": "jdk-21.0.13-sunjce",
+          "location": "registers ML-KEM and its three parameter sets"
+        },
+        {
+          "id": "jdk-21.0.13-release",
+          "location": "Release date"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
       "id": "jdk-24-mlkem",
       "category": "library",
       "vendor": "OpenJDK",
@@ -4750,7 +4969,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": null,
+      "conditions": "17 series: 17.0.21 or later. 21 series: 21.0.13 or later. Otherwise 24 or later. Oracle JDK and other builds were not checked.",
       "limitations": "An API programs can call. The JEP lists ML-KEM in TLS among its non-goals, so this is not TLS support.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -4762,6 +4981,96 @@
         {
           "id": "jdk-24-project",
           "location": "General Availability on 18 March 2025"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "jdk-17.0.21-mldsa",
+      "category": "library",
+      "vendor": "OpenJDK",
+      "product": "JDK",
+      "release": "17.0.21",
+      "patch": null,
+      "available_from": "2026-10-20",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "Java security APIs",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA"
+      ],
+      "mechanisms": [
+        "ML-DSA-44",
+        "ML-DSA-65",
+        "ML-DSA-87"
+      ],
+      "hybrid": false,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "17 series: 17.0.21 or later. 21 series: 21.0.13 or later. Otherwise 24 or later. Oracle JDK and other builds were not checked.",
+      "limitations": "An API programs can call. Read from the source code: 17.0.20 does not have it. The default TLS groups in this release have no post-quantum group.",
+      "conflicts": null,
+      "evidence_type": "component_version_inference",
+      "sources": [
+        {
+          "id": "jdk-17.0.21-sun",
+          "location": "registers ML-DSA and its three parameter sets"
+        },
+        {
+          "id": "jdk-17.0.21-release",
+          "location": "Release date"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "jdk-21.0.13-mldsa",
+      "category": "library",
+      "vendor": "OpenJDK",
+      "product": "JDK",
+      "release": "21.0.13",
+      "patch": null,
+      "available_from": "2026-10-20",
+      "date_basis": "release",
+      "function": "signature",
+      "stack_depth": "algorithm",
+      "interface": "Java security APIs",
+      "protocol": null,
+      "algorithms": [
+        "ML-DSA"
+      ],
+      "mechanisms": [
+        "ML-DSA-44",
+        "ML-DSA-65",
+        "ML-DSA-87"
+      ],
+      "hybrid": false,
+      "documented_state": "available",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "17 series: 17.0.21 or later. 21 series: 21.0.13 or later. Otherwise 24 or later. Oracle JDK and other builds were not checked.",
+      "limitations": "An API programs can call. Read from the source code: 21.0.12 does not have it. The default TLS groups in this release have no post-quantum group.",
+      "conflicts": null,
+      "evidence_type": "component_version_inference",
+      "sources": [
+        {
+          "id": "jdk-21.0.13-sun",
+          "location": "registers ML-DSA and its three parameter sets"
+        },
+        {
+          "id": "jdk-21.0.13-release",
+          "location": "Release date"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -4795,7 +5104,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": null,
+      "conditions": "17 series: 17.0.21 or later. 21 series: 21.0.13 or later. Otherwise 24 or later. Oracle JDK and other builds were not checked.",
       "limitations": "An API programs can call. The JEP lists JAR-file signing among its non-goals.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -4807,6 +5116,92 @@
         {
           "id": "jdk-24-project",
           "location": "General Availability on 18 March 2025"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "jdk-25.0.5-tls-default",
+      "category": "library",
+      "vendor": "OpenJDK",
+      "product": "JDK",
+      "release": "25.0.5",
+      "patch": null,
+      "available_from": "2026-10-20",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "JSSE (sun.security.ssl)",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "X25519MLKEM768"
+      ],
+      "hybrid": true,
+      "documented_state": "default",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "25 series: 25.0.5 or later. Otherwise 27 or later. Not in 17.0.21, 21.0.13 or 26. Applies when neither the application nor jdk.tls.namedGroups sets the groups. Oracle JDK and other builds were not checked. The peer must support it.",
+      "limitations": "Read from the source code; not tested. 25.0.4 does not have it. Key exchange only; certificates are separate.",
+      "conflicts": null,
+      "evidence_type": "component_version_inference",
+      "sources": [
+        {
+          "id": "jdk-25.0.5-groups",
+          "location": "default named groups: X25519MLKEM768 comes first"
+        },
+        {
+          "id": "jdk-25.0.5-release",
+          "location": "Release date"
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "revision_status": "current",
+      "supersedes": null
+    },
+    {
+      "id": "jdk-27-tls-default",
+      "category": "library",
+      "vendor": "OpenJDK",
+      "product": "JDK",
+      "release": "27",
+      "patch": null,
+      "available_from": "2026-09",
+      "date_basis": "release",
+      "function": "key_establishment",
+      "stack_depth": "protocol",
+      "interface": "JSSE (sun.security.ssl)",
+      "protocol": "TLS",
+      "algorithms": [
+        "ML-KEM"
+      ],
+      "mechanisms": [
+        "X25519MLKEM768"
+      ],
+      "hybrid": true,
+      "documented_state": "default",
+      "observed": null,
+      "execution_layer": "unknown",
+      "key_protection": "not_applicable",
+      "validation": null,
+      "conditions": "25 series: 25.0.5 or later. Otherwise 27 or later. Not in 17.0.21, 21.0.13 or 26. Applies when neither the application nor jdk.tls.namedGroups sets the groups. Oracle JDK and other builds were not checked. The peer must support it.",
+      "limitations": "Read from the source code; not tested. JDK 26 does not have it. Key exchange only; certificates are separate.",
+      "conflicts": null,
+      "evidence_type": "component_version_inference",
+      "sources": [
+        {
+          "id": "jdk-27-groups",
+          "location": "default named groups: X25519MLKEM768 comes first"
+        },
+        {
+          "id": "jdk-27-release",
+          "location": "Release date"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -5349,7 +5744,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": null,
+      "conditions": "The separate LTS edition has ML-KEM in 2.73.7; earlier LTS versions were not checked.",
       "limitations": "Library support does not show that an application uses it. Earlier releases had draft versions, which are not recorded here. The separately certified FIPS edition (BC-FJA) needs its own record. The notes do not list parameter sets.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -5357,6 +5752,10 @@
         {
           "id": "bc-java-notes",
           "location": "1.79: 'The PQC algorithms, ML-KEM, ML-DSA (including pre-hash), and SLH-DSA (including pre-hash) have been added to the BC provider and the lightweight API'"
+        },
+        {
+          "id": "bc-lts-2.73.7-provider",
+          "location": "loads the SLHDSA, MLDSA and MLKEM algorithm classes"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -5424,7 +5823,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": null,
+      "conditions": "The separate LTS edition has ML-DSA and SLH-DSA in 2.73.7; earlier LTS versions were not checked.",
       "limitations": "Library support does not show that an application uses it. The separately certified FIPS edition (BC-FJA) needs its own record. The notes do not list parameter sets.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -5432,6 +5831,10 @@
         {
           "id": "bc-java-notes",
           "location": "1.79: 'The PQC algorithms, ML-KEM, ML-DSA (including pre-hash), and SLH-DSA (including pre-hash) have been added to the BC provider and the lightweight API'"
+        },
+        {
+          "id": "bc-lts-2.73.7-provider",
+          "location": "loads the SLHDSA, MLDSA and MLKEM algorithm classes"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -6662,7 +7065,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "Needs OpenSSL 3.5 or later, TLS 1.3 and ssl_ecdh_curve left at its default, auto. An explicit list without a hybrid group turns it off. The client must support it.",
+      "conditions": "1.28.0 and 1.30.0 behave the same way. The first version that behaves this way was not established. Needs OpenSSL 3.5 or later, TLS 1.3 and ssl_ecdh_curve left at its default, auto. An explicit list without a hybrid group turns it off. The client must support it.",
       "limitations": "The first version that behaves this way was not established. Key exchange only; certificates are separate. Inferred from the source code and the OpenSSL default; not tested. HTTP/3 was not checked separately.",
       "conflicts": null,
       "evidence_type": "component_version_inference",
@@ -6678,6 +7081,14 @@
         {
           "id": "openssl-35-notes",
           "location": "3.5: default groups 'include and prefer hybrid PQC KEM groups'"
+        },
+        {
+          "id": "nginx-1.28.0-openssl",
+          "location": "ngx_ssl_ecdh_curve: returns without setting a list when the value is auto"
+        },
+        {
+          "id": "nginx-1.30.0-openssl",
+          "location": "ngx_ssl_ecdh_curve: returns without setting a list when the value is auto"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -6709,7 +7120,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "Needs OpenSSL 3.5 or later, TLS 1.3 and no group list set through SSLOpenSSLConfCmd. If the certificate file holds EC parameters, mod_ssl limits key exchange to that one curve, which turns the hybrid off. The client must support it.",
+      "conditions": "The first version that behaves this way was not established. Needs OpenSSL 3.5 or later, TLS 1.3 and no group list set through SSLOpenSSLConfCmd. If the certificate file holds EC parameters, mod_ssl limits key exchange to that one curve, which turns the hybrid off. The client must support it.",
       "limitations": "The first version that behaves this way was not established. Key exchange only; certificates are separate. Inferred from the source code and the OpenSSL default; not tested.",
       "conflicts": null,
       "evidence_type": "component_version_inference",
@@ -6752,7 +7163,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "For TCP bind lines. Needs OpenSSL 3.5 or later, TLS 1.3 and no curves, ecdhe or ssl-default-bind-curves setting. An explicit list without a hybrid group turns it off. The client must support it.",
+      "conditions": "3.0.0 and 3.2.0 behave the same way. The first version that behaves this way was not established. For TCP bind lines. Needs OpenSSL 3.5 or later, TLS 1.3 and no curves, ecdhe or ssl-default-bind-curves setting. An explicit list without a hybrid group turns it off. The client must support it.",
       "limitations": "The first version that behaves this way was not established. Key exchange only; certificates are separate. Inferred from the source code and the OpenSSL default; not tested. QUIC bind lines use HAProxy's own list. It puts X25519MLKEM768 last with OpenSSL's QUIC API and leaves it out in other builds. Builds with other TLS libraries, such as AWS-LC, need their own check.",
       "conflicts": null,
       "evidence_type": "component_version_inference",
@@ -6768,6 +7179,14 @@
         {
           "id": "openssl-35-notes",
           "location": "3.5: default groups 'include and prefer hybrid PQC KEM groups'"
+        },
+        {
+          "id": "haproxy-3.0.0-ssl",
+          "location": "no list is set when neither curves nor ecdhe is given"
+        },
+        {
+          "id": "haproxy-3.2.0-ssl",
+          "location": "no list is set when neither curves nor ecdhe is given"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -6799,7 +7218,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "Applies when neither ecdh_curves nor a compliance policy is set. A compliance policy can replace the group list: FIPS_202205 allows only P-256 and P-384. The runtime flag envoy.reloadable_features.pqc_default_ecdh_curves can turn it off. The client must support it.",
+      "conditions": "1.40.0 made it the default. 1.39.0 can use it if you list the group in ecdh_curves (from the source code; not tested). Applies when neither ecdh_curves nor a compliance policy is set. A compliance policy can replace the group list: FIPS_202205 allows only P-256 and P-384. The runtime flag envoy.reloadable_features.pqc_default_ecdh_curves can turn it off. The client must support it.",
       "limitations": "Key exchange only; certificates are separate. 1.39.0 did not have it in its default list. HTTP/3 was not checked separately. Products built on Envoy can set their own list.",
       "conflicts": "The API documentation in the same release still lists the older default curves, without the hybrid. This record follows the source code.",
       "evidence_type": "vendor_statement",
@@ -6827,6 +7246,10 @@
         {
           "id": "envoy-1.40.0-release",
           "location": "publication date"
+        },
+        {
+          "id": "envoy-1.39.0-context",
+          "location": "ecdh_curves is passed to BoringSSL without an allowlist"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -6858,7 +7281,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "Set tls_maximum_protocol_version to TLSv1_3. The group is then offered, unless ecdh_curves or a compliance policy is set. A compliance policy can replace the group list: FIPS_202205 allows only P-256 and P-384. The runtime flag envoy.reloadable_features.pqc_default_ecdh_curves can turn it off. The server must support it.",
+      "conditions": "1.39.0 can also use it if you list the group in ecdh_curves (from the source code; not tested). Set tls_maximum_protocol_version to TLSv1_3. The group is then offered, unless ecdh_curves or a compliance policy is set. A compliance policy can replace the group list: FIPS_202205 allows only P-256 and P-384. The runtime flag envoy.reloadable_features.pqc_default_ecdh_curves can turn it off. The server must support it.",
       "limitations": "Key exchange only; certificates are separate. The group is in the default list, but a client connection stops at TLS 1.2 by default and the group needs TLS 1.3. HTTP/3 was not checked separately. Products built on Envoy can set their own list.",
       "conflicts": "The changelog and documentation say the default covers upstream connections. That is true of the group list, but not of what is offered while the maximum version is TLS 1.2. The API documentation in the same release still lists the older default curves, without the hybrid. This record follows the source code.",
       "evidence_type": "vendor_statement",
@@ -6878,6 +7301,10 @@
         {
           "id": "envoy-1.40.0-release",
           "location": "publication date"
+        },
+        {
+          "id": "envoy-1.39.0-context",
+          "location": "ecdh_curves is passed to BoringSSL without an allowlist"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -7054,7 +7481,7 @@
       "execution_layer": "unknown",
       "key_protection": "unknown",
       "validation": null,
-      "conditions": "Needs OpenSSL 3.5 or later, TLS 1.3 and no tls-groups setting. An explicit list without a hybrid group turns it off. The peer must support it.",
+      "conditions": "The first version that behaves this way was not established. Needs OpenSSL 3.5 or later, TLS 1.3 and no tls-groups setting. An explicit list without a hybrid group turns it off. The peer must support it.",
       "limitations": "The first version that behaves this way was not established. Key exchange only; certificates are separate. Inferred from the source code and the OpenSSL default; not tested. Builds with mbed TLS or wolfSSL need their own check. OpenVPN Connect and Access Server are separate products.",
       "conflicts": "The manual gives an older default list for OpenSSL 1.1 and later, without a hybrid group. OpenSSL 3.5 changed that default.",
       "evidence_type": "component_version_inference",
@@ -7554,7 +7981,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "Needs OpenSSL 3.5 or later, or Windows CNG with PQC support. Some MLKem methods are marked experimental.",
+      "conditions": "Needs OpenSSL 3.5 or later, or Windows CNG with PQC support. Some MLKem methods are marked experimental. .NET Framework can use the algorithms through the Microsoft.Bcl.Cryptography package.",
       "limitations": "An application must call it; runtime support does not show that one does. Some MLKem methods are marked experimental.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -7566,6 +7993,10 @@
         {
           "id": "dotnet-10.0.0",
           "location": "publication date"
+        },
+        {
+          "id": "dotnet-cross-platform-crypto",
+          "location": "'They're also available for .NET Framework using the Microsoft.Bcl.Cryptography NuGet package'"
         }
       ],
       "reviewed_on": "2026-12-31",
@@ -7596,7 +8027,7 @@
       "execution_layer": "unknown",
       "key_protection": "not_applicable",
       "validation": null,
-      "conditions": "Needs OpenSSL 3.5 or later, or Windows CNG with PQC support.",
+      "conditions": "Needs OpenSSL 3.5 or later, or Windows CNG with PQC support. .NET Framework can use the algorithms through the Microsoft.Bcl.Cryptography package.",
       "limitations": "An application must call it; runtime support does not show that one does. The classes are marked experimental (SYSLIB5006). Their status in .NET 11 was not checked.",
       "conflicts": null,
       "evidence_type": "vendor_statement",
@@ -7608,6 +8039,10 @@
         {
           "id": "dotnet-10.0.0",
           "location": "publication date"
+        },
+        {
+          "id": "dotnet-cross-platform-crypto",
+          "location": "'They're also available for .NET Framework using the Microsoft.Bcl.Cryptography NuGet package'"
         }
       ],
       "reviewed_on": "2026-12-31",

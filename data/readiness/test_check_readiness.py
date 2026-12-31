@@ -68,6 +68,20 @@ class Summary(unittest.TestCase):
                 want = [cr.cell(x["product"]), cr.LABEL[x["function"]], cr.cell(cr.reach(x)), cr.NOT_STANDARD.get(a, a)]
                 self.assertTrue(any(line[2:].split(" | ")[:4] == want for line in page), (x["id"], a))
 
+    def test_older_releases_default_to_not_checked(self):
+        r = rec(id="a", category="library", release="1", available_from=None, date_basis=None, documented_state="default")
+        page = lambda **k: next(x for x in cr.summary({"as_of": "2026-12-31", "sources": DOC["sources"], "records": [r], **k}).split("\n") if x.startswith("| P "))
+        self.assertTrue(page().endswith(" | not checked |"))
+        self.assertTrue(page(release_lines={"P": "0.9 checked"}).endswith(" | 0.9 checked |"))
+        self.assertIn(" | in that release | ", page())  # undated: "from that release" would claim a first version
+
+    def test_release_lines_name_real_products(self):
+        self.assertTrue(any("release_lines" in b for b in cr.problems({**DOC, "release_lines": {"No such product": "x"}})))
+
+    def test_a_first_version_that_is_not_established_is_said_on_the_page(self):
+        said = "The first version that behaves this way was not established"
+        self.assertEqual([x["id"] for x in DOC["records"] if said in (x["limitations"] or "") and x["revision_status"] == "current" and said not in (x["conditions"] or "")], [])
+
     def test_an_unknown_gives_its_reason(self):
         _, page = rows(rec(id="a", release="1", available_from=None, date_basis=None, documented_state="unknown", conditions=None, limitations="Backports not checked."))
         self.assertIn("ML-KEM: unknown. Backports not checked. Sources: [", page)

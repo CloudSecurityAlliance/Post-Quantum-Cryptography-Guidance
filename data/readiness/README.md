@@ -51,6 +51,7 @@ Every record has every field, in this order. `null` means not recorded or not es
 | `category` | `operating_system`, `library`, `hardware`, `service`, `application` or `appliance` |
 | `vendor`, `product`, `release` | Who, what, and which release or build range the record covers |
 | `patch` | Exact update, build or package threshold, if any |
+| `release_lines` (top level) | For an application or library, which older maintained release lines were checked for the same support. A product that is not listed shows as *not checked* in the summary |
 | `available_from`, `date_basis` | When the capability first appeared, as YYYY, YYYY-MM or YYYY-MM-DD, and what that date is: `release` (shipped), `announcement` (vendor announced it), `validation` (date of a certification or validation), `retrospective` (a date a later vendor document gives for an earlier event) or `document` (only the date of the source that mentions it). It is never later than `as_of`; a planned future date goes in `conditions`. Both set or both `null`. Use the precision the source gives; never round a year up to a day |
 | `function`, `stack_depth` | As above |
 | `interface` | The library, provider, API or component that does the work, such as Schannel or OpenSSL 3.5 |
