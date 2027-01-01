@@ -13,7 +13,7 @@ import check_skills as cs  # noqa: E402
 PIN = "https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance"
 SHARED = f"{cs.MARK_BEGIN}\nNo data leaves. Read only what you are pointed to.\n{cs.MARK_END}\n"
 LEGACY_A = f"# Assess\n\nSee [the guide]({PIN}/v0.1.0/docs/guide.md).\n"
-LEGACY_B = f"# Assess\n\n{cs.RELEASE_LINE}\n\n{SHARED}\nSee [the guide]({PIN}/v0.2.0/templates/README.md).\n"
+LEGACY_B = f"# Assess\n\n{cs.RELEASE_LINE}\n\n{SHARED}\nSee [the guide]({PIN}/v0.2.1/templates/README.md).\n"
 PACKAGED = "skills/post-quantum-cryptography-guidance/SKILL.md"
 
 EXPECTED = {
@@ -173,9 +173,9 @@ class TestRules(CheckerTestCase):
 
     def test_pinned_url_path_exists(self):
         t = tree_c()
-        t["skills/pqc-start/SKILL.md"] = skill("pqc-start", f"[r]({PIN}/v0.2.0/templates/README.md)")
+        t["skills/pqc-start/SKILL.md"] = skill("pqc-start", f"[r]({PIN}/v0.2.1/templates/README.md)")
         self.assertEqual(self.run_check(t), [])
-        t["skills/pqc-start/SKILL.md"] = skill("pqc-start", f"[r]({PIN}/v0.2.0/docs/nope.md)")
+        t["skills/pqc-start/SKILL.md"] = skill("pqc-start", f"[r]({PIN}/v0.2.1/docs/nope.md)")
         self.assertOneProblemNaming(self.run_check(t), "skills/pqc-start/SKILL.md")
 
     def test_stale_pin_rejected(self):
@@ -294,9 +294,9 @@ class TestHardening(CheckerTestCase):
 
     def test_pin_traversal_and_blob_links_fail(self):
         t = tree_c()
-        t["skills/pqc-start/SKILL.md"] = skill("pqc-start", f"[r]({PIN}/v0.2.0/../../etc/hosts)")
+        t["skills/pqc-start/SKILL.md"] = skill("pqc-start", f"[r]({PIN}/v0.2.1/../../etc/hosts)")
         self.assertOneProblemNaming(self.run_check(t), "skills/pqc-start/SKILL.md")
-        blob = "https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/v0.2.0/templates/README.md"
+        blob = "https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/blob/v0.2.1/templates/README.md"
         t["skills/pqc-start/SKILL.md"] = skill("pqc-start", f"[b]({blob})")
         self.assertOneProblemNaming(self.run_check(t), "skills/pqc-start/SKILL.md")
 
@@ -426,7 +426,7 @@ class TestRound3(CheckerTestCase):
     def test_percent_encoded_pin_resolves(self):
         t = tree_c()
         t["templates/my file.md"] = "# Mine\n"
-        t["skills/pqc-start/SKILL.md"] = skill("pqc-start", f"[r]({PIN}/v0.2.0/templates/my%20file.md)")
+        t["skills/pqc-start/SKILL.md"] = skill("pqc-start", f"[r]({PIN}/v0.2.1/templates/my%20file.md)")
         self.assertEqual(self.run_check(t), [])
 
 

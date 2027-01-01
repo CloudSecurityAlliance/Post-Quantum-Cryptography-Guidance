@@ -1,5 +1,17 @@
 # Change history
 
+## 0.2.1 — January 2027 (preview)
+
+**Update if you use 0.2.0: its NIST dates are out of date.** NIST published a new schedule on December 30, 2026. The evaluation wasn't rerun for this release, and the gates 0.2.0 didn't meet are still open; see [what has been tested](docs/testing.md).
+
+- **NIST's new dates** ([#212](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/pull/212), [#220](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/pull/220)). P-256 and Ed25519 are deprecated now. After 2027 they're limited to verifying signatures and recomputing keys for information protected before then, or to being one part of an approved hybrid. RSA-2048+ and P-384 become deprecated after 2028. General disallowance is planned after 2032. Algorithms weaker than 112 bits were already disallowed for new protection. These replace 2030 and 2035 in the `assess` skill, the [migration timeline](data/migration-timelines.md) and the guidance.
+- **Microsoft's new target** ([#220](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/pull/220)): the `assess` skill now gives hybrid cryptography for critical products and services by the end of 2027.
+- **New guidance:** [sign-in, passkeys and OAuth](docs/sign-in.md), with matching additions to the plan and vendor skills ([#214](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/pull/214)); and why data that isn't worth attacking at first may become so as attacks get cheaper, with an addition to the data exposure skill ([#213](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/pull/213)).
+- **What software supports post-quantum cryptography:** many more [readiness records](data/readiness/README.md), now including libraries, browsers, web servers and VPNs, with a [summary page](data/readiness/summary.md) ([#204](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/204)).
+- **NIST validations:** [public records](data/validations/README.md) of validated implementations of post-quantum algorithms, and of validated modules that include them ([#90](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/pull/90)).
+
+Working-file formats haven't changed: they're still format `0.2.0`.
+
 ## 0.2.0 — December 15, 2026 (preview)
 
 **A preview: the release bar isn't met.** By the maintainer's decision ([#111](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/111)), 0.2.0 is released on Claude's final-pass results, as measured, with every unmet gate stated. Improvements continue toward 0.3.0.

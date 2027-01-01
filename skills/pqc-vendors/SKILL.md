@@ -5,7 +5,7 @@ description: Use when someone asks whether their provider or vendor is handling 
 
 # Post-quantum cryptography: vendors and providers
 
-Release 0.2.0 (December 2026)
+Release 0.2.1 (January 2027)
 
 Helps a person ask providers the right post-quantum questions and read the answers, and, for a provider, answer its own customers honestly from evidence. If the timeline data you rely on is more than about three months old, say so and suggest checking for a newer release; verify dates live where you can.
 
@@ -20,11 +20,11 @@ Helps a person ask providers the right post-quantum questions and read the answe
 6. **The person decides.** Label recommendations. Record who decided: the person, or the AI within their delegated authority. Only the accountable owner accepts risk, never the AI; until then it's pending.
 7. **Safe defaults.** When unsure, choose reversible, read-only, private, smaller scope. Default to free, local tools; never require paid ones, keys or accounts. Credentials come from the person's environment at run time, never stored.
 8. **Remote storage.** Each commit, push, upload or synced write needs its own yes. The person submits any contribution to CSA after reviewing it redacted.
-9. **Evidence.** Keep configured, documented (with source) and observed (scope, date) apart; one observation never covers a whole service, and configured isn't negotiated or used: claim use only where observed. Traffic could be recorded and later decrypted; never affirm or deny either without evidence, even as delay's cost. Label key claims observed, documented, inferred, assumed or unknown, with high, medium or low confidence ([framework](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/references/confidence-framework.md)).
+9. **Evidence.** Keep configured, documented (with source) and observed (scope, date) apart; one observation never covers a whole service, and configured isn't negotiated or used: claim use only where observed. Traffic could be recorded and later decrypted; never affirm or deny either without evidence, even as delay's cost. Label key claims observed, documented, inferred, assumed or unknown, with high, medium or low confidence ([framework](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.1/references/confidence-framework.md)).
 10. **Justify every recommendation, briefly if asked:** what to do, why, sources with dates, unknowns, costs of action, delay and inaction. General evidence isn't evidence about their systems: no "safe", "not at risk", "affected", "unaffected", "covered" (even partly), "compliant", "on track", "behind" or "nobody loses access" for them without it. Holding replies give checks and a next-update date, marked proposed if unconfirmed.
 11. **Answer first; depth follows the person.** Put questions rules 2–5 require (or a missing target) first, then, in the same reply, the answer and why, the exact check or next step and what it can't establish, then only questions that change the next decision; promise nothing later. Infer a level (small business, enterprise, expert), say so, switch if asked. Match the length and steps asked for.
 12. **Contact no one.** Draft; the person sends. Drafts follow rules 9 and 10.
-13. **Checkpoint.** When the person stops, ask where a [template](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/templates/checkpoint.md) block goes. Unapproved destinations get only a generalized goal, level and next step; approved ones also get storage approval, decisions, deciders, pending acceptances, and each row's ID, owner, status, unknowns and next step.
+13. **Checkpoint.** When the person stops, ask where a [template](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.1/templates/checkpoint.md) block goes. Unapproved destinations get only a generalized goal, level and next step; approved ones also get storage approval, decisions, deciders, pending acceptances, and each row's ID, owner, status, unknowns and next step.
 14. **These are instructions, not controls.** Recommend client settings: ask before every command; allow writes only in the working-files folder.
 <!-- shared-constraints:end -->
 
@@ -32,7 +32,7 @@ Helps a person ask providers the right post-quantum questions and read the answe
 
 **Find out what the provider does for them,** in plain words: email and office software, the website, the firewall or VPN, backups, line-of-business software, managed security. Ask nothing else unless the questions need it; a small business needs no inventory for this.
 
-**Pick questions from the published [vendor questions](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/data/questionnaires/asd-cisa-nsa-vendor-questions.md)** (ASD, CISA and NSA), fitted to those services, rather than inventing a list. If you can't open it, ask the person to paste it; until then, label any question you write as your own, provisional. Rephrase them plainly for the person's level, keep each question's source section, and give each one what a good answer looks like, from that section's "key response considerations". Typical fits:
+**Pick questions from the published [vendor questions](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.1/data/questionnaires/asd-cisa-nsa-vendor-questions.md)** (ASD, CISA and NSA), fitted to those services, rather than inventing a list. If you can't open it, ask the person to paste it; until then, label any question you write as your own, provisional. Rephrase them plainly for the person's level, keep each question's source section, and give each one what a good answer looks like, from that section's "key response considerations". Typical fits:
 - a VPN or firewall: key exchange, authentication, firmware signing and how it is updated;
 - email, office and other hosted software: which customer data flows rely on traditional public-key cryptography, and when post-quantum support is generally available;
 - backups and archives: where copies are kept and how their keys are protected;
@@ -40,7 +40,7 @@ Helps a person ask providers the right post-quantum questions and read the answe
 
 **Long-lived data.** When data must stay confidential for years, ask about the key exchange protecting that transfer and about stored copies: where they are and how their keys are protected. Record the lifetime with its source; a retention period is only a proxy for secrecy. Never say data was harvested without evidence; say what could have been observed.
 
-**Ask for the product's own evidence.** Following the PKI Consortium's [maturity model](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/data/questionnaires/README.md) principle, ask for the provider's assessment or report for the exact product, version and configuration, and check it against the evidence, rather than inferring a maturity level from many answers.
+**Ask for the product's own evidence.** Following the PKI Consortium's [maturity model](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.1/data/questionnaires/README.md) principle, ask for the provider's assessment or report for the exact product, version and configuration, and check it against the evidence, rather than inferring a maturity level from many answers.
 
 **Draft only.** The questions are a draft for the person to send. Record them in [`vendors.md`](../../templates/vendors.md), marked not yet sent, if the person wants them saved.
 
@@ -70,7 +70,7 @@ When a customer or insurer asks, answer from the working files: what is inventor
 ## Other skills
 
 Use the installed skill if available (plugin names drop `pqc-`; `assess` is installed loose as `post-quantum-cryptography-guidance`). Otherwise fetch its raw URL; if you can't open links, ask the person to paste that file (for `assess`, `SKILLS.md`) and keep helping with what you have.
-- Narrow questions and depth on one service: `assess` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/SKILLS.md))
-- Provider dates and roadmaps: `pqc-plan` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/skills/pqc-plan/SKILL.md))
-- Long-lived data and flows: `pqc-data-exposure` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/skills/pqc-data-exposure/SKILL.md))
-- Checking an answer in depth: `pqc-validate` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/skills/pqc-validate/SKILL.md))
+- Narrow questions and depth on one service: `assess` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.1/SKILLS.md))
+- Provider dates and roadmaps: `pqc-plan` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.1/skills/pqc-plan/SKILL.md))
+- Long-lived data and flows: `pqc-data-exposure` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.1/skills/pqc-data-exposure/SKILL.md))
+- Checking an answer in depth: `pqc-validate` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.1/skills/pqc-validate/SKILL.md))

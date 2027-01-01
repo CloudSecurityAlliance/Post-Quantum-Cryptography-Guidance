@@ -1,6 +1,6 @@
 # Prompt scripts
 
-Release 0.2.0 (December 2026)
+Release 0.2.1 (January 2027)
 
 A prompt script is a set of instructions for an AI assistant, not a program. It describes a check in pseudo-code, with platform notes and links to primary documentation. The assistant reads it, asks which platform and tools the person has, and drafts a script with them. The person sees the full script and its targets, then runs it themselves or approves one read-only run. Any change to the script or its targets, and any further run, needs a new yes.
 
