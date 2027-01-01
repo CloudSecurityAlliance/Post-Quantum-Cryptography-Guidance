@@ -1,6 +1,6 @@
 # Prompt script: hybrid key-exchange canary runbook
 
-Release 0.2.0 (December 2026)
+Release 0.2.1 (January 2027)
 
 ## Purpose
 

@@ -1,6 +1,6 @@
 # Prompt script: certificate inventory
 
-Release 0.2.0 (December 2026)
+Release 0.2.1 (January 2027)
 
 ## Purpose
 

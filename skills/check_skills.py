@@ -16,8 +16,8 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote
 
-RELEASE_LINE = "Release 0.2.0 (December 2026)"
-PIN_REF = "v0.2.0"
+RELEASE_LINE = "Release 0.2.1 (January 2027)"
+PIN_REF = "v0.2.1"
 LEGACY_PIN_REF = "v0.1.0"
 MARK_BEGIN = "<!-- shared-constraints:begin -->"
 MARK_END = "<!-- shared-constraints:end -->"

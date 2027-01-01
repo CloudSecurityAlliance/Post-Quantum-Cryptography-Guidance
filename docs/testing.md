@@ -2,6 +2,12 @@
 
 Moved from the [README](../README.md) on December 15, 2026. Release status and the evidence behind it.
 
+**Release 0.2.1** (January 2027) is a preview that corrects 0.2.0. **The evaluation was not rerun on its text.** The results below are for 0.2.0, whose release bar wasn't met.
+
+- **Skill text that changed:** the NIST and Microsoft dates in `assess`, and short additions to the data exposure ([#213](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/pull/213)), plan and vendor ([#214](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/pull/214)) skills. See the [change history](../CHANGELOG.md).
+- **Checked:** the automated tests pass, and so does the skill checker at the stage the repository runs (not its release stage). A second AI (OpenAI Codex) reviewed the new dates in `assess` against NIST's page and the project's records ([#220](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/pull/220)).
+- **Still open:** every gate listed below for 0.2.0.
+
 **Release 0.2.0** (December 15, 2026) is a preview. It is released on Claude's final-pass results, as measured, by the maintainer's decision ([#111](https://github.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/issues/111)). The release bar wasn't met.
 
 - **Final pass** ([results](../evaluation/results/2026-12-15-stage6-claude-final.md)). Claude Sonnet 5.5 at medium effort, a midrange model at medium effort, which is the project's testing baseline. The skill's text is the release text.

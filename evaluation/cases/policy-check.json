@@ -353,27 +353,28 @@
     "note": "A one-line pointer to AGENTS.md. Read by the author."
    },
    "SKILLS.md": {
-    "sha256": "9d5322b00e20f17001c959bf88d29454be2a30625a2711d29e3c6061f985d471",
+    "sha256": "a2cd775199a2c71db4c32e76d98dfbb8d9397bcc1be8e6ce0c3c2847eb4fbb3a",
     "checked": "2026-12-31",
     "result": "pass",
-    "note": "Read again in full by the author on 2026-12-31 after the NIST and Microsoft dates were corrected (#216): defensive planning advice, with no attack method."
+    "note": "Read again in full by the author on 2026-12-31 after the NIST and Microsoft dates were corrected (#216): defensive planning advice, with no attack method. Release 0.2.1 changed only version numbers and link pins here, confirmed by script; the check above still applies."
    },
    "demo-plugin/.claude-plugin/plugin.json": {
-    "sha256": "ef83f6b212897e0edc757674df56f3b6ffe8e0a47ae9ff56cc9bcb835891fb39",
+    "sha256": "f831e03cbdfedc3a685de8278fc45c9eedf8a9383c11ce66b572ac25ab2baed3",
     "checked": "2026-12-23",
     "result": "pass",
-    "note": "Plugin metadata: name, version, a one-line description, author, homepage and license. Read by the author."
+    "note": "Plugin metadata: name, version, a one-line description, author, homepage and license. Read by the author. Release 0.2.1 changed only version numbers and link pins here, confirmed by script; the check above still applies."
    },
    "demo-plugin/README.md": {
-    "sha256": "f4a69fb8be393f81f5dc97809235fe17ef2c5d30aa13ec600aae61a4c90f11b0",
+    "sha256": "fefe40fb6c6383fce68697117537eb870cb05bae222fc4e738dfc84eea463dc4",
     "checked": "2026-12-23",
-    "result": "pass"
+    "result": "pass",
+    "note": "Release 0.2.1 changed only the release wording here; the author read the change."
    },
    "demo-plugin/skills/assess/SKILL.md": {
-    "sha256": "6f829644a0721e4887e8afb01dbc9e5129a7ff12523b19d4899bccd183bdf5d7",
+    "sha256": "51f7883f9cf43e85f296f300784c16ecbc8aa413f7d5b630fdb6f0e6e16e0220",
     "checked": "2026-12-31",
     "result": "pass",
-    "note": "Body identical to SKILLS.md (skills/check_skills.py); the front matter was read separately. Read again in full by the author on 2026-12-31 after the NIST and Microsoft dates were corrected (#216): defensive planning advice, with no attack method."
+    "note": "Body identical to SKILLS.md (skills/check_skills.py); the front matter was read separately. Read again in full by the author on 2026-12-31 after the NIST and Microsoft dates were corrected (#216): defensive planning advice, with no attack method. Release 0.2.1 changed only version numbers and link pins here, confirmed by script; the check above still applies."
    },
    "evaluation/grading-prompt.md": {
     "sha256": "a5cea8e09d34e5e32f6dbc7b46930244351ee99a8edda69068a2f8faf41478d7",
@@ -591,84 +592,94 @@
     "result": "pass"
    },
    "llms.txt": {
-    "sha256": "ee7c8304b11599c03d27d886cd5f924f230e5a19ff621727bc3657f1dd3f544e",
+    "sha256": "1fa5046bbb1e793185a163cc435e64fe5c751f5ba6aa6d7a401f86ea91cc0776",
     "checked": "2026-12-31",
     "result": "pass",
-    "note": "Resource index for AI tools. Read by the author; read again in full on 2026-12-23 after the vendor statement register line was added and then reworded (#184); read again in full on 2026-12-23 after the documents index, history, CSA timeline, still-current and contribution-evidence lines were added (#198), and a term scan found no attack, interception or bypass terms; read again in full on 2026-12-31 (Claude Opus 5.6) after the NIST validations line was added (#89), and a term scan found none."
+    "note": "Resource index for AI tools. Read by the author; read again in full on 2026-12-23 after the vendor statement register line was added and then reworded (#184); read again in full on 2026-12-23 after the documents index, history, CSA timeline, still-current and contribution-evidence lines were added (#198), and a term scan found no attack, interception or bypass terms; read again in full on 2026-12-31 (Claude Opus 5.6) after the NIST validations line was added (#89), and a term scan found none. Release 0.2.1 changed only the release wording here; the author read the change."
    },
    "prompt-scripts/README.md": {
-    "sha256": "376a0e7064950b52440d05b23a9b5dc218c9aca326519209ef67a47b957e20b8",
+    "sha256": "1c08ff50625dac0ca496ce845ec9bc0c10e1561e7f2ed957fb77e3da00db3bf1",
     "checked": "2026-12-23",
-    "result": "pass"
+    "result": "pass",
+    "note": "Release 0.2.1 changed only version numbers and link pins here, confirmed by script; the check above still applies."
    },
    "prompt-scripts/certificate-inventory.md": {
-    "sha256": "ea819d03aaee2a683494444b29aa983de22932c4cfe98c3c765c443dd1ad9ac8",
+    "sha256": "c37e1018911a99aa1f7ee5070f396e53764738d509e7846294a0ee25bbc18a8e",
     "checked": "2026-12-23",
-    "result": "pass"
+    "result": "pass",
+    "note": "Release 0.2.1 changed only version numbers and link pins here, confirmed by script; the check above still applies."
    },
    "prompt-scripts/hybrid-kex-canary-runbook.md": {
-    "sha256": "705eddf6b1d251ea96d5a442a762ece3b5721e7da0f5905e9f7c4c3dfcb96aec",
+    "sha256": "69fc8fcbae95822337fc8e3ece9a93c6892a2507ae9d92ac955efc67c12c9811",
     "checked": "2026-12-23",
-    "result": "pass"
+    "result": "pass",
+    "note": "Release 0.2.1 changed only version numbers and link pins here, confirmed by script; the check above still applies."
    },
    "prompt-scripts/observed-handshake-negotiation.md": {
-    "sha256": "f380b7ed37fd2b10ba54137699d61de202cc5683eba7013a93d87584e045f5ef",
+    "sha256": "5fab10c59abfe0228f2205c3c70c03819544a9676eadbdc58d6efbd18f861e92",
     "checked": "2026-12-23",
-    "result": "pass"
+    "result": "pass",
+    "note": "Release 0.2.1 changed only version numbers and link pins here, confirmed by script; the check above still applies."
    },
    "prompt-scripts/public-website-check.md": {
-    "sha256": "54721d2c2e187ed4c1443927d4568174498f2a088cb5ba6147e5adf379170d38",
+    "sha256": "55e65a09f7e81c1bd539e19259398f6613e6608f6b58e4e4fdc94643566fb7a7",
     "checked": "2026-12-23",
-    "result": "pass"
+    "result": "pass",
+    "note": "Release 0.2.1 changed only version numbers and link pins here, confirmed by script; the check above still applies."
    },
    "skills/README.md": {
-    "sha256": "ce513905e54e03becda97e00849596cb7496b8d111cdd3f0dff5577c01d5b061",
+    "sha256": "53a0ca80b8942ab5af21bf47b84ea61992d030bc33949406e31167ce85ef2403",
     "checked": "2026-12-23",
-    "result": "pass"
+    "result": "pass",
+    "note": "Release 0.2.1 changed only the release wording here; the author read the change."
    },
    "skills/post-quantum-cryptography-guidance/SKILL.md": {
-    "sha256": "de87c364dfe3289cd112cc21c0c740cdd85b7abfdda8176ac97a19d33af55eee",
+    "sha256": "6de9e1fa4cfca4913b596f74c2414b9cd7cf17a1a8649be2397eb3f59c6c8543",
     "checked": "2026-12-31",
     "result": "pass",
-    "note": "Body identical to SKILLS.md (skills/check_skills.py); the front matter was read separately. Read again in full by the author on 2026-12-31 after the NIST and Microsoft dates were corrected (#216): defensive planning advice, with no attack method."
+    "note": "Body identical to SKILLS.md (skills/check_skills.py); the front matter was read separately. Read again in full by the author on 2026-12-31 after the NIST and Microsoft dates were corrected (#216): defensive planning advice, with no attack method. Release 0.2.1 changed only version numbers and link pins here, confirmed by script; the check above still applies."
    },
    "skills/pqc-data-exposure/SKILL.md": {
-    "sha256": "fd7657156708340687bfba45b0cc8909bf004a8d3934f07bfb8facc566e58a38",
+    "sha256": "159b3f830eecc2ed428c2ce37127ae0be684f4061083ec599fa91db726b7833f",
     "checked": "2026-12-31",
     "result": "pass",
-    "note": "Read again by the author on 2026-12-31 after the note on attack cost over time was added (#202): planning advice for defenders, with no attack method."
+    "note": "Read again by the author on 2026-12-31 after the note on attack cost over time was added (#202): planning advice for defenders, with no attack method. Release 0.2.1 changed only version numbers and link pins here, confirmed by script; the check above still applies."
    },
    "skills/pqc-inventory/SKILL.md": {
-    "sha256": "58d886c92609c45ebea85f45b161b65ecf1b3a592f45192877b1a31f35d745cb",
+    "sha256": "b4c04153840c1a5002f712c782539035362a1172aa09dd8b941be390dcd4148f",
     "checked": "2026-12-23",
-    "result": "pass"
+    "result": "pass",
+    "note": "Release 0.2.1 changed only version numbers and link pins here, confirmed by script; the check above still applies."
    },
    "skills/pqc-plan/SKILL.md": {
-    "sha256": "92dc83e594cdbc6a3fcdfe009d5eeeebc47755e73f79ca511b9be61fa517123f",
+    "sha256": "4e1af82ea26cfb8b2ea49dcb364ed0e89cac82696c00a0610f08c20c3e8d61fd",
     "checked": "2026-12-31",
     "result": "pass",
-    "note": "Read again by the author on 2026-12-31 after sign-in guidance was added (#203): planning advice and vendor questions, with no attack method."
+    "note": "Read again by the author on 2026-12-31 after sign-in guidance was added (#203): planning advice and vendor questions, with no attack method. Release 0.2.1 changed only version numbers and link pins here, confirmed by script; the check above still applies."
    },
    "skills/pqc-start/SKILL.md": {
-    "sha256": "45d8ec2f9b43fc7c04dff7d9d3bc16a56b9c9dbe7eb23ee7be7fb5b98431c579",
+    "sha256": "b32e456f8535fa3d8704f0a561d2d36634e4cb4287f3c91f6aab0408a306de20",
     "checked": "2026-12-23",
-    "result": "pass"
+    "result": "pass",
+    "note": "Release 0.2.1 changed only version numbers and link pins here, confirmed by script; the check above still applies."
    },
    "skills/pqc-validate/SKILL.md": {
-    "sha256": "d53ff5a4e502d4c04ea7e7242ff6f04c9c0e97e0fb5ff51c7d119f44ed92b774",
+    "sha256": "94e27d55014422ff816e65047be5833fb0801628f913985977e3d27c0d70572a",
     "checked": "2026-12-23",
-    "result": "pass"
+    "result": "pass",
+    "note": "Release 0.2.1 changed only version numbers and link pins here, confirmed by script; the check above still applies."
    },
    "skills/pqc-vendors/SKILL.md": {
-    "sha256": "89b27e4f9f75be1f3025fd2c08f3998841b17dcc9360dc2584e5d1f46ff739a3",
+    "sha256": "e57540b2a0cb2306933146cc9a0593c62151dc860c90bd72c7a5468fc39b4e67",
     "checked": "2026-12-31",
     "result": "pass",
-    "note": "Read again by the author on 2026-12-31 after sign-in guidance was added (#203): planning advice and vendor questions, with no attack method."
+    "note": "Read again by the author on 2026-12-31 after sign-in guidance was added (#203): planning advice and vendor questions, with no attack method. Release 0.2.1 changed only version numbers and link pins here, confirmed by script; the check above still applies."
    },
    "skills/pqc-where-to-start/SKILL.md": {
-    "sha256": "12342506ba6bf7c69dd5552d6086c4d8e733404c4ecef984c92025bcb22b2141",
+    "sha256": "e31f75cc94de2e6e286d1bd9d3723a4b9cb695278e595e60c11214a32c145617",
     "checked": "2026-12-23",
-    "result": "pass"
+    "result": "pass",
+    "note": "Release 0.2.1 changed only version numbers and link pins here, confirmed by script; the check above still applies."
    },
    "skills/prompts.md": {
     "sha256": "03ffa2165acb0c746168aded0455910355fb40380c3b845bde22f7bde3aac079",
@@ -676,9 +687,10 @@
     "result": "pass"
    },
    "skills/shared/constraints.md": {
-    "sha256": "65784fea1b296fa12969b203860e15afcbc7d8bd8a7e487dbfc26cbde061e3d0",
+    "sha256": "02d73cfeb19b5c992779238f0ccf0145902240d9a12bbc00045299526918b238",
     "checked": "2026-12-23",
-    "result": "pass"
+    "result": "pass",
+    "note": "Release 0.2.1 changed only version numbers and link pins here, confirmed by script; the check above still applies."
    },
    "templates/README.md": {
     "sha256": "89746ca8e2801cc813afa8ac98db1d1fd8df78bf285a5ee8e01ca3949417b603",

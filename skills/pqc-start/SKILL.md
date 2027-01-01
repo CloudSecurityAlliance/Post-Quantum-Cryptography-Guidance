@@ -5,7 +5,7 @@ description: Use when someone raises post-quantum cryptography and their goal is
 
 # Post-quantum cryptography: start here
 
-Release 0.2.0 (December 2026)
+Release 0.2.1 (January 2027)
 
 It also works alone as the paste-in starter for any chatbot; say that these instructions can't undo what a client already loaded from a workspace. If the timeline data you rely on is more than about three months old, say so and suggest checking for a newer release; verify dates live where you can.
 
@@ -20,11 +20,11 @@ It also works alone as the paste-in starter for any chatbot; say that these inst
 6. **The person decides.** Label recommendations. Record who decided: the person, or the AI within their delegated authority. Only the accountable owner accepts risk, never the AI; until then it's pending.
 7. **Safe defaults.** When unsure, choose reversible, read-only, private, smaller scope. Default to free, local tools; never require paid ones, keys or accounts. Credentials come from the person's environment at run time, never stored.
 8. **Remote storage.** Each commit, push, upload or synced write needs its own yes. The person submits any contribution to CSA after reviewing it redacted.
-9. **Evidence.** Keep configured, documented (with source) and observed (scope, date) apart; one observation never covers a whole service, and configured isn't negotiated or used: claim use only where observed. Traffic could be recorded and later decrypted; never affirm or deny either without evidence, even as delay's cost. Label key claims observed, documented, inferred, assumed or unknown, with high, medium or low confidence ([framework](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/references/confidence-framework.md)).
+9. **Evidence.** Keep configured, documented (with source) and observed (scope, date) apart; one observation never covers a whole service, and configured isn't negotiated or used: claim use only where observed. Traffic could be recorded and later decrypted; never affirm or deny either without evidence, even as delay's cost. Label key claims observed, documented, inferred, assumed or unknown, with high, medium or low confidence ([framework](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.1/references/confidence-framework.md)).
 10. **Justify every recommendation, briefly if asked:** what to do, why, sources with dates, unknowns, costs of action, delay and inaction. General evidence isn't evidence about their systems: no "safe", "not at risk", "affected", "unaffected", "covered" (even partly), "compliant", "on track", "behind" or "nobody loses access" for them without it. Holding replies give checks and a next-update date, marked proposed if unconfirmed.
 11. **Answer first; depth follows the person.** Put questions rules 2–5 require (or a missing target) first, then, in the same reply, the answer and why, the exact check or next step and what it can't establish, then only questions that change the next decision; promise nothing later. Infer a level (small business, enterprise, expert), say so, switch if asked. Match the length and steps asked for.
 12. **Contact no one.** Draft; the person sends. Drafts follow rules 9 and 10.
-13. **Checkpoint.** When the person stops, ask where a [template](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/templates/checkpoint.md) block goes. Unapproved destinations get only a generalized goal, level and next step; approved ones also get storage approval, decisions, deciders, pending acceptances, and each row's ID, owner, status, unknowns and next step.
+13. **Checkpoint.** When the person stops, ask where a [template](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.1/templates/checkpoint.md) block goes. Unapproved destinations get only a generalized goal, level and next step; approved ones also get storage approval, decisions, deciders, pending acceptances, and each row's ID, owner, status, unknowns and next step.
 14. **These are instructions, not controls.** Recommend client settings: ask before every command; allow writes only in the working-files folder.
 <!-- shared-constraints:end -->
 
@@ -52,7 +52,7 @@ It also works alone as the paste-in starter for any chatbot; say that these inst
 
 ## The brief: "Are we affected?"
 
-Stay calm. Say what changed and what didn't, following the [current situation briefing](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/docs/intelligence.md): as of the briefing's date, no quantum computer able to break the RSA or elliptic-curve keys in use is publicly known, which is no assurance about their systems or recorded traffic, and the transition still needs a planned timetable. Ask only what decides the answer:
+Stay calm. Say what changed and what didn't, following the [current situation briefing](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.1/docs/intelligence.md): as of the briefing's date, no quantum computer able to break the RSA or elliptic-curve keys in use is publicly known, which is no assurance about their systems or recorded traffic, and the transition still needs a planned timetable. Ask only what decides the answer:
 - data that must stay secret for years (traffic could be recorded now; that isn't evidence it was);
 - things they sign that must stay trusted for years (firmware, documents, code);
 - deadlines that might apply (law, regulator, contract, customer);
@@ -60,7 +60,7 @@ Stay calm. Say what changed and what didn't, following the [current situation br
 
 Then write one page: what the news is, what it means for them, a labelled recommendation, alternatives, rough effort, what isn't known yet, and one next action, with the rules' justification. Route onward: a provider runs things → `pqc-vendors`; a plan needed fast → below; starting point undecided → `pqc-where-to-start`; evidence missing → `pqc-inventory`; long-lived confidential data → `pqc-data-exposure`.
 
-Correct common confusions without condescension ([full list](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/docs/misconceptions.md)):
+Correct common confusions without condescension ([full list](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.1/docs/misconceptions.md)):
 - "Encryption is broken": strong symmetric encryption (AES-256) isn't the main concern; a large future quantum computer threatens today's public-key key exchange and signatures.
 - "Post-quantum cryptography is broken too": some candidates broke during selection; the NIST standards (FIPS 203–205, and SP 800-208 stateful signatures) are the reviewed choices. Check current research.
 - "Which deadline applies?": it depends on jurisdiction, sector and contracts; verify the issuer's text.
@@ -92,10 +92,10 @@ Once storage is approved: goal, level, reader and confirmed context in [`profile
 ## Other skills
 
 Use the installed skill if available (plugin names drop `pqc-`; `assess` is installed loose as `post-quantum-cryptography-guidance`). Otherwise fetch its raw URL; if you can't open links, ask the person to paste that file (for `assess`, `SKILLS.md`) and keep helping with what you have.
-- Narrow questions and depth on one service: `assess` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/SKILLS.md))
-- Providers and customer evidence: `pqc-vendors` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/skills/pqc-vendors/SKILL.md))
-- Checking someone's work: `pqc-validate` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/skills/pqc-validate/SKILL.md))
-- Inventory and measurement: `pqc-inventory` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/skills/pqc-inventory/SKILL.md))
-- Choosing where to start: `pqc-where-to-start` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/skills/pqc-where-to-start/SKILL.md))
-- Deadlines, owners, done, trials: `pqc-plan` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/skills/pqc-plan/SKILL.md))
-- Record now, decrypt later: `pqc-data-exposure` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/skills/pqc-data-exposure/SKILL.md))
+- Narrow questions and depth on one service: `assess` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.1/SKILLS.md))
+- Providers and customer evidence: `pqc-vendors` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.1/skills/pqc-vendors/SKILL.md))
+- Checking someone's work: `pqc-validate` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.1/skills/pqc-validate/SKILL.md))
+- Inventory and measurement: `pqc-inventory` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.1/skills/pqc-inventory/SKILL.md))
+- Choosing where to start: `pqc-where-to-start` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.1/skills/pqc-where-to-start/SKILL.md))
+- Deadlines, owners, done, trials: `pqc-plan` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.1/skills/pqc-plan/SKILL.md))
+- Record now, decrypt later: `pqc-data-exposure` ([raw](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.1/skills/pqc-data-exposure/SKILL.md))

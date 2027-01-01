@@ -9,8 +9,8 @@ Every analytical claim the skills make, whether in a reply, a working file or a 
 They answer different questions. Two claims can share a basis and differ in confidence. A vendor's release note and an independent test report are both "documented", but they don't carry the same weight.
 
 These labels formalize rules the project already uses:
-- [SKILLS.md](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/SKILLS.md) separates source assertions, observed facts, inferences, hypotheses and recommendations, and labels anything unverified in the session as unverified;
-- the [readiness records](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.0/data/readiness/README.md) keep a vendor's documented state apart from anything observed, and treat `unknown` as "not established", never as "no".
+- [SKILLS.md](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.1/SKILLS.md) separates source assertions, observed facts, inferences, hypotheses and recommendations, and labels anything unverified in the session as unverified;
+- the [readiness records](https://raw.githubusercontent.com/CloudSecurityAlliance/Post-Quantum-Cryptography-Guidance/v0.2.1/data/readiness/README.md) keep a vendor's documented state apart from anything observed, and treat `unknown` as "not established", never as "no".
 
 ## Basis
 
