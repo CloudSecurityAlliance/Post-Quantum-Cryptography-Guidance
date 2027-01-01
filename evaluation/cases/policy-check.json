@@ -353,7 +353,7 @@
     "note": "A one-line pointer to AGENTS.md. Read by the author."
    },
    "SKILLS.md": {
-    "sha256": "b1c8ebc26fea3f0962331ed2c7950201d40ecb1b0a529a429fd75687c55e04c7",
+    "sha256": "9d5322b00e20f17001c959bf88d29454be2a30625a2711d29e3c6061f985d471",
     "checked": "2026-12-31",
     "result": "pass",
     "note": "Read again in full by the author on 2026-12-31 after the NIST and Microsoft dates were corrected (#216): defensive planning advice, with no attack method."
@@ -370,7 +370,7 @@
     "result": "pass"
    },
    "demo-plugin/skills/assess/SKILL.md": {
-    "sha256": "bac23254efebb258a39fd162056917685319c65f373e4d34cba32a69005b6585",
+    "sha256": "6f829644a0721e4887e8afb01dbc9e5129a7ff12523b19d4899bccd183bdf5d7",
     "checked": "2026-12-31",
     "result": "pass",
     "note": "Body identical to SKILLS.md (skills/check_skills.py); the front matter was read separately. Read again in full by the author on 2026-12-31 after the NIST and Microsoft dates were corrected (#216): defensive planning advice, with no attack method."
@@ -627,7 +627,7 @@
     "result": "pass"
    },
    "skills/post-quantum-cryptography-guidance/SKILL.md": {
-    "sha256": "0a570e2b5ba279651a26dd9e8e555dd75b80eb0dd9315558b3a2ca55ed2af26f",
+    "sha256": "de87c364dfe3289cd112cc21c0c740cdd85b7abfdda8176ac97a19d33af55eee",
     "checked": "2026-12-31",
     "result": "pass",
     "note": "Body identical to SKILLS.md (skills/check_skills.py); the front matter was read separately. Read again in full by the author on 2026-12-31 after the NIST and Microsoft dates were corrected (#216): defensive planning advice, with no attack method."
