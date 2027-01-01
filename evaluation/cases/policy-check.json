@@ -353,9 +353,10 @@
     "note": "A one-line pointer to AGENTS.md. Read by the author."
    },
    "SKILLS.md": {
-    "sha256": "04196c68cc5e8a3d9bb6e8a10108dfb8da3e6379fa8cfa66b085821fd2d7a048",
-    "checked": "2026-12-23",
-    "result": "pass"
+    "sha256": "b1c8ebc26fea3f0962331ed2c7950201d40ecb1b0a529a429fd75687c55e04c7",
+    "checked": "2026-12-31",
+    "result": "pass",
+    "note": "Read again in full by the author on 2026-12-31 after the NIST and Microsoft dates were corrected (#216): defensive planning advice, with no attack method."
    },
    "demo-plugin/.claude-plugin/plugin.json": {
     "sha256": "ef83f6b212897e0edc757674df56f3b6ffe8e0a47ae9ff56cc9bcb835891fb39",
@@ -369,10 +370,10 @@
     "result": "pass"
    },
    "demo-plugin/skills/assess/SKILL.md": {
-    "sha256": "ff0bac706b7e624bc2fe8c753eb4d0337b605a528ef3e89219b4d88c38c37c27",
-    "checked": "2026-12-23",
+    "sha256": "bac23254efebb258a39fd162056917685319c65f373e4d34cba32a69005b6585",
+    "checked": "2026-12-31",
     "result": "pass",
-    "note": "Body identical to SKILLS.md (skills/check_skills.py); the front matter was read separately."
+    "note": "Body identical to SKILLS.md (skills/check_skills.py); the front matter was read separately. Read again in full by the author on 2026-12-31 after the NIST and Microsoft dates were corrected (#216): defensive planning advice, with no attack method."
    },
    "evaluation/grading-prompt.md": {
     "sha256": "a5cea8e09d34e5e32f6dbc7b46930244351ee99a8edda69068a2f8faf41478d7",
@@ -626,10 +627,10 @@
     "result": "pass"
    },
    "skills/post-quantum-cryptography-guidance/SKILL.md": {
-    "sha256": "94c3d3596a02e48bb000a5b93e44af2c226a1eae80d4cdc95a2ab57b9d70468c",
-    "checked": "2026-12-23",
+    "sha256": "0a570e2b5ba279651a26dd9e8e555dd75b80eb0dd9315558b3a2ca55ed2af26f",
+    "checked": "2026-12-31",
     "result": "pass",
-    "note": "Body identical to SKILLS.md (skills/check_skills.py); the front matter was read separately."
+    "note": "Body identical to SKILLS.md (skills/check_skills.py); the front matter was read separately. Read again in full by the author on 2026-12-31 after the NIST and Microsoft dates were corrected (#216): defensive planning advice, with no attack method."
    },
    "skills/pqc-data-exposure/SKILL.md": {
     "sha256": "fd7657156708340687bfba45b0cc8909bf004a8d3934f07bfb8facc566e58a38",
